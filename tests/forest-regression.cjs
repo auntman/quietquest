@@ -3,8 +3,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const root = path.join(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const script = html.split('<script>')[1].split('const VIEW=')[0];
+const script = fs.readFileSync(path.join(root, 'world-records.js'), 'utf8') + '\n' +
+  fs.readFileSync(path.join(root, 'app.js'), 'utf8').split('const VIEW=')[0];
 const app = vm.createContext({ location: { pathname: '/' }, performance, crypto: require('node:crypto').webcrypto });
 vm.runInContext(script, app);
 const api = vm.runInContext('({makeWorld, forestPopulationEnsure, forestPopulationAdd, forestLifeStage, forestPopulationAdvance, forestSpawnBrood, forestActiveArea, forestUnlocked, forestAll48, forestSceneryPlan, validGarden, validate, defaultProfile, FOREST_ART, FANTASY_ART, SEASON_RECORDS, FOREST_FIELD_GUIDE, FOREST_AREAS})', app);
