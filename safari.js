@@ -1,8 +1,8 @@
 'use strict';
 const SAFARI_AREAS=[
- {name:'草原',species:[0,1,2,4,6]},
- {name:'水辺',species:[0,2,3,7]},
- {name:'アカシアの林',species:[1,2,4,5,8]}
+ {name:'草原',background:'savanna',species:[0,1,2,4,6]},
+ {name:'水辺',background:'water',species:[0,2,3,7]},
+ {name:'アカシアの林',background:'woods',species:[1,2,4,5,8]}
 ];
 function safariArea(count){
  if(count<6)return SAFARI_AREAS[0];
@@ -23,7 +23,7 @@ function habitatDraw(area,candidates,weights,rng=Math.random){
  return list[Math.floor(rng()*list.length)];
 }
 function safariArt(id){
- const name={'safari-0':'zebra','safari-1':'giraffe','safari-2':'elephant'}[id];
+ const name={'safari-0':'zebra','safari-1':'giraffe','safari-2':'elephant','safari-3':'hippo','safari-4':'rhino','safari-5':'leopard','safari-6':'lion','safari-7':'crocodile','safari-8':'unicorn'}[id];
  return name?'assets/safari/'+name+'.webp':'';
 }
 function safariHerd(world){

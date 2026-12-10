@@ -126,7 +126,7 @@ with sync_playwright() as pw:
     assert page.evaluate("p.events.length===1 && currentEvent(p,'auto').id!==p.events[0].id && currentEvent(p,'auto',new Date(2000,0,2)).id===p.events[0].id")
     page.click('button[data-tab=main]')
     page.select_option('#themeStatus','all')
-# A restored profile starts without an active microphone or manual input.
+    # A restored profile starts without an active microphone or manual input.
     page.click('#manual')
     page.select_option('#theme','forest')
     page.select_option('#mode','continue')
@@ -136,6 +136,11 @@ with sync_playwright() as pw:
     assert page.evaluate("p.eventRecords[p.events[0].id]===1 && validate(data)===data")
     page.click('button[data-tab=achievements]')
     assert '観察記念章 × 1' in page.locator('#eventLog').inner_text()
+    assert page.evaluate("""async()=>{const entries=[...items('safari').map(a=>safariArt(a.id)),...SAFARI_AREAS.map(a=>'assets/safari/'+a.background+'.webp')];
+      for(const src of entries){const im=new Image();im.src=src;await im.decode();if(!im.naturalWidth)return false}
+      return Object.keys(T).filter(k=>k!=='class').every(k=>!!themeGrowth(k,makeWorld()))
+        && themeGrowth('box',{total:3,seen:['box-0','box-1','box-2']}).includes('1組')
+    }""")
     assert not errors, errors
     print('PASS: three juvenile arrivals, two simulated hours, forest JSON export/import, IndexedDB, safari habitats, image decoding, aquarium expansion, audio defaults/settings, annual selective transfer, profile JSON, trash restore and event replay')
     browser.close()
