@@ -1,6 +1,6 @@
 'use strict';
 const TRANSFER_FIELDS={
- catalog:['catalog'], worlds:['worlds','forestIdentity','forestArchives'],
+ catalog:['catalog','eventRecords'], worlds:['worlds','forestIdentity','forestArchives'],
  avatars:['avatars'], history:['history'], settings:['config','favorites']
 };
 function selectedProfileCopy(source,name){
@@ -10,6 +10,7 @@ function selectedProfileCopy(source,name){
  for(const key of keys)for(const field of TRANSFER_FIELDS[key]){
   if(Object.hasOwn(source,field))target[field]=structuredClone(source[field]);
  }
+ if(keys.includes('catalog')||keys.includes('settings'))target.events=structuredClone(source.events||[]);
  if(!keys.includes('avatars'))delete target.worlds.class;
  return target;
 }
