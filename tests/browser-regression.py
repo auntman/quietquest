@@ -20,7 +20,7 @@ with sync_playwright() as pw:
     page = browser.new_page()
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
-    page.on('dialog', lambda dialog: dialog.accept())
+    page.on('dialog', lambda dialog: dialog.accept('次年度テスト') if dialog.type=='prompt' else dialog.accept())
     page.goto(f'http://127.0.0.1:{server.server_port}')
     page.click('#manual')
     page.select_option('#mode','continue')
@@ -96,7 +96,28 @@ with sync_playwright() as pw:
     page.select_option('#themeStatus','簡易版')
     page.click('#randomTheme')
     assert page.evaluate("themeStatus(document.getElementById('theme').value)==='簡易版'")
+    page.click('button[data-tab=data]')
+    page.get_by_text('年度引継ぎ・部分バックアップ',exact=True).click()
+    original = page.evaluate('p.id')
+    page.locator('#carry-worlds').uncheck()
+    page.locator('#carry-history').uncheck()
+    page.click('#carryYear')
+    year = page.evaluate('p.id')
+    assert year != original and page.evaluate("p.name==='次年度テスト' && !Object.keys(p.worlds).length && !p.history.length && p.catalog['safari-0'].count>0")
+    with page.expect_download() as partial:
+        page.click('#partExport')
+    page.locator('#partImport').set_input_files(partial.value.path())
+    for _ in range(100):
+        if page.evaluate('data.profiles.length===3'):break
+        page.wait_for_timeout(50)
+    imported = page.evaluate('p.id')
+    assert imported not in [original,year]
+    page.click('#deleteProfile')
+    assert page.evaluate('data.trash.length===1 && validate(data)===data')
+    page.get_by_text('ごみ箱',exact=True).click()
+    page.click('#trashRestore')
+    assert page.evaluate('p.id')==imported and page.evaluate('data.profiles.length===3 && data.trash.length===0 && validate(data)===data')
     assert not errors, errors
-    print('PASS: three juvenile arrivals, two simulated hours, forest JSON export/import, IndexedDB, safari habitats, image decoding, aquarium expansion, audio defaults/settings and restart')
+    print('PASS: three juvenile arrivals, two simulated hours, forest JSON export/import, IndexedDB, safari habitats, image decoding, aquarium expansion, audio defaults/settings, annual selective transfer, profile JSON and trash restore')
     browser.close()
 server.shutdown()
