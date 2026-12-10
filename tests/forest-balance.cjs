@@ -1,7 +1,7 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const root=path.join(__dirname,'..');
 const ctx=vm.createContext({location:{pathname:'/'},performance,crypto:require('node:crypto').webcrypto});
-vm.runInContext(fs.readFileSync(path.join(root,'world-records.js'),'utf8')+'\n'+fs.readFileSync(path.join(root,'app.js'),'utf8').split('const VIEW=')[0],ctx);
+vm.runInContext(fs.readFileSync(path.join(root,'audio.js'),'utf8')+'\n'+fs.readFileSync(path.join(root,'world-records.js'),'utf8')+'\n'+fs.readFileSync(path.join(root,'app.js'),'utf8').split('const VIEW=')[0],ctx);
 const api=vm.runInContext('({makeWorld,forestEnsure,forestActiveArea,forestDraw,forestFinishMiss,forestNextMisses,fantasyEligible,forestAwardLife,seasonalBonus,forestAll48,forestCount,forestComplete,FOREST_ART,FANTASY_ART,FOREST_SEASONS,DEFAULT_R})',ctx);
 for(const difficulty of ['standard','easy','hard']){
  const results={forest220:0,normal220:0,seasons220:0,fantasy220:0,all1000:0};

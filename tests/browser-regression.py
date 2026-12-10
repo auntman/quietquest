@@ -34,6 +34,10 @@ with sync_playwright() as pw:
     page.click('#end')
     page.evaluate('persist(true)')
     page.reload()
+    for _ in range(200):
+        if page.evaluate("typeof ready!=='undefined' && ready"): break
+        page.wait_for_timeout(25)
+    assert page.evaluate("ready")
     page.click('button[data-tab=viewing]')
     expected = page.evaluate('JSON.stringify(p.worlds.forest)')
     with page.expect_download() as download:
@@ -46,6 +50,10 @@ with sync_playwright() as pw:
     assert page.evaluate('JSON.stringify(p.worlds.forest)') == expected
     page.evaluate('persist(true)')
     page.reload()
+    for _ in range(200):
+        if page.evaluate("typeof ready!=='undefined' && ready"): break
+        page.wait_for_timeout(25)
+    assert page.evaluate("ready")
     page.click('#manual')
     page.select_option('#theme','safari')
     page.select_option('#mode','continue')
@@ -59,8 +67,31 @@ with sync_playwright() as pw:
     page.click('#end')
     page.evaluate('persist(true)')
     page.reload()
+    for _ in range(200):
+        if page.evaluate("typeof ready!=='undefined' && ready"): break
+        page.wait_for_timeout(25)
+    assert page.evaluate("ready")
     assert page.evaluate('p.worlds.safari.total===31 && validate(data)===data')
+    assert page.evaluate("AUDIO_CHANNELS.every(k=>document.getElementById('audio-'+k).value==='0') && !playbackContext")
+    page.click('#manual')
+    page.select_option('#theme','aquarium')
+    page.evaluate("""()=>{document.getElementById('audio-arrival').value='35';
+      document.getElementById('audio-arrival').dispatchEvent(new Event('input'))}""")
+    page.click('#start')
+    page.evaluate("""()=>{for(let i=0;i<20;i++){const a=choose('aquarium');
+      if(!aquariumTank(i).species.includes(Number(a.id.split('-')[1])))throw Error('tank');
+      award(false,a.id)}draw(true)}""")
+    assert page.evaluate("playbackContext.state==='running' && document.querySelector('#preview .stageLabel').textContent.includes('2槽')")
+    assert page.evaluate("items('aquarium').length===11 && items('aquarium').every(a=>Number.isInteger(a.rarity))")
+    page.click('#end')
+    page.evaluate('persist(true)')
+    page.reload()
+    for _ in range(200):
+        if page.evaluate("typeof ready!=='undefined' && ready"): break
+        page.wait_for_timeout(25)
+    assert page.evaluate("ready")
+    assert page.evaluate("p.worlds.aquarium.total===20 && p.config['audio-arrival']==='35' && validate(data)===data")
     assert not errors, errors
-    print('PASS: three juvenile arrivals, two simulated hours, forest JSON export/import, IndexedDB, safari habitats, image decoding and restart')
+    print('PASS: three juvenile arrivals, two simulated hours, forest JSON export/import, IndexedDB, safari habitats, image decoding, aquarium expansion, audio defaults/settings and restart')
     browser.close()
 server.shutdown()

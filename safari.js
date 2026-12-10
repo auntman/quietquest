@@ -10,7 +10,10 @@ function safariArea(count){
  return SAFARI_AREAS[[2,0,1][Math.floor((count-15)/3)%3]];
 }
 function safariChoose(count,candidates,weights,rng=Math.random){
- const pool=safariArea(count).species.map(i=>candidates[i]);
+ return habitatDraw(safariArea(count),candidates,weights,rng);
+}
+function habitatDraw(area,candidates,weights,rng=Math.random){
+ const pool=area.species.map(i=>candidates[i]);
  const kinds=[...new Set(pool.map(a=>a.rarity))];
  const sum=kinds.reduce((n,k)=>n+weights[k],0);
  if(!sum)return pool[Math.floor(rng()*pool.length)];
