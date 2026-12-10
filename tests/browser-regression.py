@@ -141,6 +141,12 @@ with sync_playwright() as pw:
       return Object.keys(T).filter(k=>k!=='class').every(k=>!!themeGrowth(k,makeWorld()))
         && themeGrowth('box',{total:3,seen:['box-0','box-1','box-2']}).includes('1組')
     }""")
+    assert page.evaluate("""async()=>{for(const key of ['insects','ice']){
+      const available=new Set();
+      for(let i=0;i<24;i++){const h=routeHabitat(key,i);h.species.forEach(n=>available.add(n));}
+      if(available.size!==items(key).length)return false;
+      for(const h of FIELD_HABITATS[key]){const im=new Image();im.src='assets/'+key+'/'+h.background+'.webp';await im.decode()}
+    }return !FIELD_HABITATS.ice[0].species.includes(2)&&!FIELD_HABITATS.ice[1].species.includes(0)}""")
     assert not errors, errors
     print('PASS: three juvenile arrivals, two simulated hours, forest JSON export/import, IndexedDB, safari habitats, image decoding, aquarium expansion, audio defaults/settings, annual selective transfer, profile JSON, trash restore and event replay')
     browser.close()

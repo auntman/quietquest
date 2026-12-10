@@ -1,0 +1,46 @@
+# 動物の森の生物別実装表
+
+実在40種について、v0.8.9 βの図鑑IDと実装を照合した。成長欄の「成体表示」は今回の採用範囲。幼体を一律に追加せず、生活史や観察目標が画面で読み取れる種に専用素材を割り当てる。動きはゲーム内の表現。全種の姿勢・種の識別点の生態監修、学校での投影サイズの最終確認は継続。
+
+| エリア | 種名 | 成長素材 | 主な動作・相互作用 | 図鑑資料 |
+|---|---|---|---|---|
+| はじまりの森 | ノウサギ | 子ウサギ → 成長したノウサギ | 採餌・跳躍、幼体は伏せる | [参照](https://www.qsr.mlit.go.jp/chikugo/siryo/02-kawa/01_chikugo/honyurui/nousagi.html) |
+| はじまりの森 | ニホンリス | 成体表示 | 秋の木の実集めを別枠で記録 | [参照](https://noichizoo.or.jp/park/zoo/children-zoo/japanese-squirrel.html) |
+| はじまりの森 | キツネ | 子ギツネ → 成長したキツネ | 周囲確認、記録した親に子が寄る | [参照](https://www.qsr.mlit.go.jp/chikugo/siryo/02-kawa/01_chikugo/honyurui/kitune.html) |
+| はじまりの森 | タヌキ | 成体表示 | 歩行 | [参照](https://www.knsk-osaka.jp/zukan/zukan_database/mammal/f0de16a243c8957/a1c260a57984dbf.html) |
+| はじまりの森 | キジ | 成体表示 | 歩行 | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1345.html) |
+| はじまりの森 | ヒバリ | 成体表示 | 飛翔 | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1481.html?transfer=mobile_to_pc) |
+| はじまりの森 | モズ | 成体表示 | 飛翔 | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1502.html) |
+| はじまりの森 | ホオジロ | 成体表示 | 跳躍 | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1487.html) |
+| はじまりの森 | ニホンカナヘビ | 成体表示 | 地表移動 | [参照](https://www.kensetsu.metro.tokyo.lg.jp/river/kankyo/ikimono/ikimono/ryou/501277) |
+| はじまりの森 | トノサマバッタ | バッタの幼虫 → 成虫 | 幼虫の短い跳躍、植えた草に定位 | [参照](https://www.city.sapporo.jp/kankyo/biodiversity/chosa/documents/minizukan03konchu.pdf#page=11) |
+| 深緑の森 | ニホンジカ | 子ジカ → 成長したシカ | 採餌、子は成体の近くに表示。夏毛・冬毛 | [参照](https://www.nies.go.jp/biodiversity/invasive/DB/detail/10340.html) |
+| 深緑の森 | ニホンザル | 成体表示 | 登る | [参照](https://www.knsk-osaka.jp/zukan/zukan_database/mammal/f0de16a243c8957/f8f6bc271403de9.html) |
+| 深緑の森 | フクロウ | 成体表示 | 休息 | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1483.html) |
+| 深緑の森 | ムササビ | 成体表示 | 滑空 | [参照](https://www.ffpri.go.jp/tmk/introduction/documents/musasabi_panfu.pdf#page=2) |
+| 深緑の森 | ニホンカモシカ | 成体表示 | 歩行 | [参照](https://www.knsk-osaka.jp/zukan/zukan_database/mammal/f0de16a243c8957/ddc9e3b4850a172.html) |
+| 深緑の森 | ツキノワグマ | 成体表示 | 歩行 | [参照](https://www.knsk-osaka.jp/zukan/zukan_database/mammal/f0de16a243c8957/b31c972f856d40e.html) |
+| 深緑の森 | アナグマ | 成体表示 | 地表移動 | [参照](https://www.toyama-familypark.jp/zukan/646) |
+| 深緑の森 | ヤマネ | 成体表示 | 登る | [参照](https://www.pref.nagasaki.jp/bunkadb/index.php/view/755) |
+| 深緑の森 | アカゲラ | 成体表示 | 登る | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/4521.html) |
+| 深緑の森 | オオルリ | 成体表示 | 飛翔 | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1397.html) |
+| せせらぎの森 | ニホンアマガエル | オタマジャクシ → 尾の残る子ガエル → 尾のなくなったカエル | 跳躍 | [参照](https://www.cgr.mlit.go.jp/yasaka/ikimono/organism2018/e0003.htm) |
+| せせらぎの森 | モリアオガエル | 枝の泡巣 → 水に落ちたオタマジャクシ → カエル | 成体2匹と環境条件で産卵、枝から水中へ | [参照](https://www.nies.go.jp/biodiversity/invasive/DB/detail/40110.html) |
+| せせらぎの森 | アカハライモリ | 成体表示 | 水中移動 | [参照](https://www.city.himeji.lg.jp/shisei/0000032167.html) |
+| せせらぎの森 | サワガニ | 成体表示 | 横歩き | [参照](https://www.qsr.mlit.go.jp/chikugo/siryo/02-kawa/01_chikugo/teisei/sawagani.html) |
+| せせらぎの森 | カワセミ | 成体表示 | 飛び込み | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1408.html) |
+| せせらぎの森 | キセキレイ | 成体表示 | 跳躍 | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1412.html) |
+| せせらぎの森 | ヤマセミ | 成体表示 | 飛び込み | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1503.html) |
+| せせらぎの森 | カワガラス | 成体表示 | 水中移動 | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1407.html) |
+| せせらぎの森 | ゲンジボタル | 成体表示 | 夏の特別観察を別枠で記録 | [参照](https://www.city.yokosuka.kanagawa.jp/0880/g_info/l100050815.html) |
+| せせらぎの森 | オニヤンマ | ヤゴ → 成虫 | 飛翔 | [参照](https://www.chigamu.jp/chigadabe/detail/9355_4_1071/) |
+| 天空の森 | ヤマドリ | 成体表示 | 歩行 | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1504.html) |
+| 天空の森 | ニホンテン | 成体表示 | 歩行 | [参照](https://www.knsk-osaka.jp/zukan/zukan_database/mammal/f0de16a243c8957/f7e2f459d31ba06.html) |
+| 天空の森 | オコジョ | 成体表示 | 夏毛・冬毛 | [参照](https://oze-fnd.or.jp/ozb/learning/d65/) |
+| 天空の森 | ニホンモモンガ | 成体表示 | 休息 | [参照](https://www.rinya.maff.go.jp/j/kokuyu_rinya/kakusyu_siryo/pdf/00527_2_h8_006.pdf#page=3) |
+| 天空の森 | ホシガラス | 成体表示 | 跳躍 | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1489.html?transfer=mobile_to_pc) |
+| 天空の森 | ゴジュウカラ | 成体表示 | 登る | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1522.html) |
+| 天空の森 | イヌワシ | 成体表示 | 滑空 | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1383.html) |
+| 天空の森 | クマタカ | 成体表示 | 飛翔 | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1417.html) |
+| 天空の森 | ルリビタキ | 成体表示 | 跳躍 | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1360.html) |
+| 天空の森 | コガラ | 成体表示 | 跳躍 | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1424.html) |
