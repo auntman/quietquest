@@ -67,3 +67,7 @@ a.action{display:inline-flex;padding:.65rem .9rem;border:1px solid var(--line);b
 
 @keyframes school-swim{0%,100%{translate:-12% 0}50%{translate:14% -4%}}
 @media(prefers-reduced-motion:no-preference){.motion .swimmer,.active-motion .swimmer{animation:school-swim 7s ease-in-out infinite}}
+
+@keyframes qqForageHop{0%,40%,100%{translate:0 0;rotate:0deg}18%,28%{rotate:-4deg}62%{translate:4% -7%}73%{translate:7% 0}}
+@keyframes qqFoxLook{0%,25%,100%{translate:0 0;rotate:0deg}45%,65%{translate:6% 0;rotate:-2deg}78%{translate:6% 0;rotate:1deg}}
+@keyframes qqDeerGraze{0%,45%,100%{rotate:0deg;translate:0 0}58%,80%{rotate:-3deg;translate:0 2%}}

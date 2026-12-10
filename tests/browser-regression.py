@@ -91,6 +91,11 @@ with sync_playwright() as pw:
         page.wait_for_timeout(25)
     assert page.evaluate("ready")
     assert page.evaluate("p.worlds.aquarium.total===20 && p.config['audio-arrival']==='35' && validate(data)===data")
+    page.select_option('#themeStatus','完成版')
+    assert page.locator('#themeEmpty').is_visible() and page.locator('#start').is_disabled()
+    page.select_option('#themeStatus','簡易版')
+    page.click('#randomTheme')
+    assert page.evaluate("themeStatus(document.getElementById('theme').value)==='簡易版'")
     assert not errors, errors
     print('PASS: three juvenile arrivals, two simulated hours, forest JSON export/import, IndexedDB, safari habitats, image decoding, aquarium expansion, audio defaults/settings and restart')
     browser.close()
