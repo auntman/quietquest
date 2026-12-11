@@ -94,3 +94,35 @@ function townDistrictSummary(w){return townDistricts(w).map(d=>d.name+'：'+(!d.
 function townDistrictFocusText(w,key){const d=townDistrictFocus(w,key);if(!d)return '全地区を自動抽選します。';const all=townCandidates(w.total),pending=all.some(i=>d.indices.includes(i)&&(!w.seen.includes('town-'+i)||(i<8&&townLevel(w,'town-'+i)<3)));return d.name+(pending?'を優先整備中。':'：現在の候補は整備済みのため、全地区から抽選します。')}
 function townDistrictOptions(select,w){for(const opt of select.options){const d=TOWN_DISTRICTS.find(x=>x.key===opt.value);opt.disabled=!!d&&!townDistrictUnlocked(w,d)}if(select.selectedOptions[0]?.disabled)select.value='auto'}
 function townDistrictPlan(total,key,objects=[]){const w={total},focus=townDistrictFocus(w,key);return TOWN_DISTRICTS.flatMap(d=>d.indices.filter(i=>(townDistrictUnlocked(w,d)&&TOWN_UNLOCKS[i]<=total)||objects.some(o=>o.id==='town-'+i)).map(i=>({id:i,x:TOWN_SLOTS[i][0],y:TOWN_SLOTS[i][1],color:d.color,focused:d===focus})))}
+
+// Exact next-draw distribution of habitatDraw, without making a draw or
+// modifying discovery history. Rarity weights apply to eligible rarity groups.
+function townDrawDistribution(w,weights,focus='auto'){
+ const pool=townDistrictCandidates(w,focus).map(i=>items('town')[i]),kinds=[...new Set(pool.map(a=>a.rarity))];
+ const sum=kinds.reduce((n,k)=>n+weights[k],0),result=pool.map(a=>({id:a.id,name:a.name,rarity:a.rarity,prob:0}));
+ const distribute=(list,prob)=>{const fresh=list.filter(a=>!w.seen.includes(a.id)),eligible=fresh.length?fresh:list;for(const a of eligible)result.find(x=>x.id===a.id).prob=prob/eligible.length};
+ if(sum===0)distribute(pool,1);else for(const k of kinds)distribute(pool.filter(a=>a.rarity===k),weights[k]/sum);
+ return result
+}
+function townDrawDiagnostics(w,weights,focus='auto'){
+ const current=townDrawDistribution(w,weights,focus);
+ // At full unlock in all-district mode, a zero-weight group is unreachable
+ // if any eligible group has positive weight. Completed targets are excluded.
+ const missing=items('town').filter(a=>!w.seen.includes(a.id));
+ const remaining=items('town').filter(a=>townCanUpgrade(a.id)&&townLevel(w,a.id)<3);
+ const allKinds=[...new Set(items('town').map(a=>a.rarity))];
+ const weighted=allKinds.some(k=>weights[k]>0);
+ const blocked=weighted?missing.filter(a=>weights[a.rarity]===0).map(a=>a.name):[];
+ const blockedUpgrades=weighted?remaining.filter(a=>weights[a.rarity]===0).map(a=>a.name):[];
+ const next=TOWN_UNLOCKS.find(t=>t>w.total);
+ return {current,blocked,blockedUpgrades,next:next===undefined?null:next-w.total}
+}
+function townProbabilityText(d){
+ return d.current.map(a=>a.name+' '+(a.prob===0?'0':a.prob<.0001?'<0.01':(a.prob*100).toFixed(2).replace(/\.?0+$/,''))+'%').join(' ／ ')
+}
+function townBalanceWarning(d){
+ const notes=[];
+ if(d.blocked.length)notes.push('全地区自動のままでは解放後も抽選できない未発見枠：'+d.blocked.join('・'));
+ if(d.blockedUpgrades.length)notes.push('全地区自動のままでは解放後も自動改良できない施設：'+d.blockedUpgrades.join('・'));
+ return notes.length?notes.join(' ／ ')+'。レア設定や優先地区を確認してください。':'全地区自動の確率設定で、解放後の未発見・未改良枠に0%のレア度はありません。'
+}
