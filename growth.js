@@ -293,3 +293,59 @@ function farmActivity(id,day,weather,life='on'){
 }
 const FARM_ACTIVITY_LABEL=Object.freeze({rest:'休息',peck:'ついばむ',graze:'採食',park:'待機',work:'農作業'});
 function farmMotionAllowed(s){return s.farmLifeMode!=='off'&&s.farmEnv?.quality!=='light'&&['natural','active'].includes(s.motion)&&!s.farmPaused&&!['準備中','一時停止','終了','デモ停止'].includes(s.status)}
+
+
+/* Farm rescue is opt-in. Discovery and needed crop replanting have independent streaks. */
+function farmPoolDistribution(w,weights,indices){
+ const pool=indices.map(i=>items('farm')[i]),kinds=[...new Set(pool.map(a=>a.rarity))],sum=kinds.reduce((n,k)=>n+weights[k],0),out=Object.fromEntries(pool.map(a=>[a.id,0]));
+ function spread(list,p){const fresh=list.filter(a=>!w.seen.includes(a.id)),valid=fresh.length?fresh:list;for(const a of valid)out[a.id]=p/valid.length}
+ if(!sum)spread(pool,1);else for(const k of kinds)spread(pool.filter(a=>a.rarity===k),weights[k]/sum);
+ return out
+}
+function farmDrawDistribution(w,weights,focus='auto'){
+ const base=farmPoolDistribution(w,weights,farmCandidates(w.total)),pool=farmZonePool(w,weights,focus),part=pool.length?farmPoolDistribution(w,weights,pool):null;
+ return items('farm').filter(a=>Object.hasOwn(base,a.id)).map(a=>({...a,prob:part?(base[a.id]+(part[a.id]||0))/2:base[a.id]}))
+}
+function farmRemainingNeeds(w){
+ const needs=Object.fromEntries(FARM_RESOURCES.map(k=>[k,0]));
+ for(const f of FARM_FACILITIES){const l=farmFacilityLevel(w,f.id);for(const [k,n] of Object.entries(f.cost))needs[k]+=n*(3-l*(l+1)/2)}
+ return Object.fromEntries(FARM_RESOURCES.map(k=>[k,Math.max(0,needs[k]-farmStock(w,k))]))
+}
+function validFarmRescue(w){
+ const v=w.farmRescue;if(v===undefined)return true;
+ return !!v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===2&&['discovery','replant'].every(k=>Number.isSafeInteger(v[k])&&v[k]>=0&&v[k]<=100&&v[k]<=w.total)
+}
+function farmRescuePlan(w,weights,focus='auto',mode='off',threshold=20){
+ const settings=townRescueSettings(mode,threshold),base=farmDrawDistribution(w,weights,focus),needs=farmRemainingNeeds(w);
+ const eligible=base.filter(a=>a.prob>0&&weights[a.rarity]>0);
+ const discovery=eligible.filter(a=>!w.seen.includes(a.id));
+ const replant=eligible.filter(a=>farmCrop(a.id)&&w.seen.includes(a.id)&&farmEntry(w,a.id).units===12&&needs[FARM_NAMES[farmIndex(a.id)]]>0);
+ const counts=w.farmRescue||{discovery:0,replant:0};
+ const chance=(list,k)=>!list.length||settings.mode==='off'?0:settings.mode==='fixed'?Number(counts[k]>=settings.threshold):Math.min(1,counts[k]/settings.threshold);
+ const d=chance(discovery,'discovery'),p=chance(replant,'replant');
+ const current=base.map(a=>({...a,prob:d*(discovery.some(x=>x.id===a.id)?1/discovery.length:0)+(1-d)*p*(replant.some(x=>x.id===a.id)?1/replant.length:0)+(1-d)*(1-p)*a.prob}));
+ return {...settings,discovery,replant,counts,d,p,current,needs}
+}
+function farmRescueDraw(w,weights,rng=Math.random,focus='auto',mode='off',threshold=20){
+ if(mode==='off')return farmDraw(w,weights,rng,focus);
+ const plan=farmRescuePlan(w,weights,focus,mode,threshold);
+ for(const [chance,pool] of [[plan.d,plan.discovery],[plan.p,plan.replant]])if(chance>0&&(chance===1||rng()<chance))return pool[Math.floor(rng()*pool.length)];
+ return farmDraw(w,weights,rng,focus)
+}
+function farmRescueRecord(w,plan,id,{manual=false,fresh=false}={}){
+ if(manual)return;
+ if(plan.mode==='off'){if(w.farmRescue)w.farmRescue={discovery:0,replant:0};return}
+ const old=plan.counts;w.farmRescue={
+ discovery:fresh||!plan.discovery.length?0:Math.min(100,old.discovery+1),
+ replant:plan.replant.some(a=>a.id===id)||!plan.replant.length?0:Math.min(100,old.replant+1)
+ }
+}
+function farmBalanceText(plan){
+ return plan.mode==='off'?'救済OFF（従来の抽選）':'未発見救済：'+plan.counts.discovery+'回・次回 '+Math.round(plan.d*100)+'% ／ 再栽培救済：'+plan.counts.replant+'回・未発見救済が出なかった場合 '+Math.round(plan.p*100)+'%';
+}
+function farmBalanceWarning(w,weights,plan){
+ const blocked=items('farm').filter(a=>!w.seen.includes(a.id)&&weights[a.rarity]===0),need=FARM_RESOURCES.filter(k=>plan.needs[k]>0).map(k=>FARM_RESOURCE_NAMES[k]+' '+plan.needs[k]);
+ const extra=blocked.length&&weights.some(n=>n>0)?' ／ 0%設定の未発見枠：'+blocked.map(a=>a.name).join('・')+'（全解放後の自動抽選では到達不能）':'';
+ return '全施設拡張までの不足資源：'+(need.join('・')||'なし')+extra
+}
+function farmMilestones(w){return {collected:items('farm').every(a=>w.seen.includes(a.id)),harvested:items('farm').filter(a=>farmCrop(a.id)).every(a=>(w.farmLife?.[a.id]?.harvests||0)>0),produced:FARM_RESOURCES.every(k=>(farmEconomy(w).produced[k]||0)>0),expanded:FARM_FACILITIES.every(f=>farmFacilityLevel(w,f.id)===2)}}
