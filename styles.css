@@ -192,3 +192,22 @@ a.action{display:inline-flex;padding:.65rem .9rem;border:1px solid var(--line);b
 @keyframes qqFarmPeck{0%,100%{transform:translateY(0) rotate(0)}45%,65%{transform:translateY(2px) rotate(5deg)}}
 @keyframes qqFarmWork{0%,100%{transform:translateX(-5px)}50%{transform:translateX(5px)}}
 @media(prefers-reduced-motion:reduce){.farm-object .farm-picture{animation:none!important}}
+
+#farmViewPreview .projection{min-height:400px}
+#farmViewPreview:fullscreen{background:#172f38}
+#farmViewPreview:fullscreen .projection{height:100vh}
+#farmGuide{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(410px,100%),1fr));gap:16px}
+.farm-guide-row{padding:16px;border:1px solid var(--line);border-radius:14px}
+.farm-guide-row h4{margin:0 0 12px}
+.farm-guide-row p{margin-bottom:0;line-height:1.65}
+.farm-strip{display:flex;gap:6px;flex-wrap:wrap}
+.farm-strip figure{flex:1 1 74px;margin:0;padding:6px;text-align:center;border:2px solid transparent;font-size:13px}
+.farm-strip figure[aria-current]{background:#eff8f0;border-color:#217960;border-radius:10px;color:#175d48;font-weight:bold}
+.farm-strip img{height:80px;width:100%;object-fit:contain}
+
+#demoPreview .projection[data-layout=theater]:has(.farm-object){aspect-ratio:16/7;min-height:330px}
+#farmViewPreview .projection:not(:fullscreen){aspect-ratio:16/7}
+#farmViewPreview:fullscreen .projection{aspect-ratio:auto}
+@media(max-width:650px){
+ .farm-object .farm-stage{font-size:10px;padding:2px;white-space:normal;line-height:1.15;text-align:center}
+}
