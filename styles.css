@@ -141,3 +141,23 @@ a.action{display:inline-flex;padding:.65rem .9rem;border:1px solid var(--line);b
 .creature.town-building .town-level{flex:none;font-size:clamp(9px,1.1vw,14px);line-height:1.2;padding:2px 5px;color:#fff;background:#243f48e6}
 .creature.town-building[data-level="2"] .town-level{background:#286850}
 .creature.town-building[data-level="3"] .town-level{background:#825b26}
+
+/* Separate, bounded decorative layer, consistent with the town road coordinates. */
+.town-life{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;overflow:hidden}
+.town-life-actor{transform-box:view-box;transform-origin:0 0}
+.town-life[data-motion="on"] .town-life-walk{animation:qqTownWalk 18s ease-in-out infinite}
+.town-life[data-motion="on"] .town-life-shop{animation:qqTownShop 16s ease-in-out infinite}
+.town-life[data-motion="on"] .town-life-school{animation:qqTownSchool 20s ease-in-out infinite}
+.town-life[data-motion="on"] .town-life-park{animation:qqTownPark 9s ease-in-out infinite}
+.town-life[data-motion="on"] .town-life-drive{animation:qqTownDrive 25s linear infinite}
+.town-life[data-motion="on"] .town-life-return{animation:qqTownReturn 29s linear infinite}
+.town-life[data-motion="on"] .town-life-train{animation:qqTownTrain 40s linear infinite}
+.town-life[data-paused="yes"] .town-life-actor{animation-play-state:paused}
+@keyframes qqTownWalk{0%,100%{transform:translateX(0)}50%{transform:translateX(132px)}}
+@keyframes qqTownShop{0%,100%{transform:translateX(0)}50%{transform:translateX(-90px)}}
+@keyframes qqTownSchool{0%,100%{transform:translateX(0)}50%{transform:translateX(-110px)}}
+@keyframes qqTownPark{0%,100%{transform:translateX(0)}50%{transform:translateX(20px)}}
+@keyframes qqTownDrive{from{transform:translateX(-170px)}to{transform:translateX(690px)}}
+@keyframes qqTownReturn{from{transform:translateX(180px)}to{transform:translateX(-690px)}}
+@keyframes qqTownTrain{0%{transform:translateX(-530px)}35%,60%{transform:translateX(0)}100%{transform:translateX(390px)}}
+@media(prefers-reduced-motion:reduce){.town-life .town-life-actor{animation:none!important}}
