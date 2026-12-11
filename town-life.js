@@ -7,7 +7,7 @@ function townLifePlan(objects,day='day',mode='on'){
  if(has(0)){
   out.push({id:'resident',kind:'person',x:104,y:246,color:'#cf9168',motion:night?'still':'walk'});
   if(has(2))out.push({id:'shopper',kind:'person',x:448,y:246,color:'#739ba5',motion:night?'still':'shop'});
-  if(has(3)&&!night)out.push({id:'school',kind:'person',x:624,y:246,color:'#d7af65',motion:'school'});
+  if(has(3)&&!night)out.push({id:'school',kind:'person',x:136,y:303,color:'#d7af65',motion:'school'});
  }
  if(has(1)&&!night){
   out.push({id:'park-a',kind:'person',x:256,y:241,color:'#e2b96f',motion:'park'});
@@ -43,4 +43,14 @@ function renderTownLife(world,s,day){
  layer.setAttribute('data-key',key);layer.replaceChildren();
  if(plan.some(a=>a.kind==='train')){const track=townLifeNode('g',{class:'town-track',stroke:'#52666b','stroke-width':1.3});for(let x=0;x<800;x+=12)track.append(townLifeNode('path',{d:'M'+x+' 334 v12',stroke:'#887963','stroke-width':2}));track.append(townLifeNode('path',{d:'M0 337 H800 M0 344 H800',fill:'none'}));layer.append(track)}
  for(const a of plan)layer.append(townLifeShape(a))
+}
+
+function renderTownDistricts(world,s){
+ let layer=world.querySelector('.town-districts');
+ if(s.theme!=='town'||s.off){layer?.remove();return}
+ const plan=townDistrictPlan(s.total,s.townDistrict,s.objects),key=JSON.stringify(plan);
+ if(!layer){layer=townLifeNode('svg',{class:'town-districts',viewBox:'0 0 800 350',preserveAspectRatio:'none','aria-hidden':'true'});world.append(layer)}
+ if(layer.getAttribute('data-key')===key)return;
+ layer.setAttribute('data-key',key);layer.replaceChildren();
+ for(const p of plan){const x=p.x*8,y=p.y*3.5;layer.append(townLifeNode('rect',{x:x-60,y:y-17,width:120,height:19,rx:7,fill:p.color,'fill-opacity':p.focused?.55:.26,stroke:p.focused?'#fff4bb':p.color,'stroke-width':p.focused?3:1,'stroke-dasharray':p.focused?'none':'4 3'}))}
 }

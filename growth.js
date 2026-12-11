@@ -30,14 +30,14 @@ function themeGrowth(key,world){
 }
 
 const TOWN_UNLOCKS=Object.freeze([0,0,0,5,5,12,12,12,24]);
-const TOWN_SLOTS=Object.freeze([[13,69],[34,69],[56,69],[78,69],[17,90],[38,90],[59,90],[80,90],[50,44]]);
+const TOWN_SLOTS=Object.freeze([[13,69],[34,69],[56,69],[17,90],[38,90],[78,69],[80,90],[59,90],[50,44]]);
 const TOWN_FILES=Object.freeze(['house','park','shop','school','hospital','office','station','museum','city']);
 const TOWN_FACTS=Object.freeze(['生活する場所。','遊びや休息、緑のある場所。','品物やサービスを提供する場所。','子どもたちが学ぶ場所。','診療や治療を受ける場所。','仕事や事業の拠点となる建物。','鉄道に乗り降りする場所。','資料を収集し、保存・展示する施設。','ゲーム内の街の発展を表す特別な景観。']);
 function townIndex(id){return /^town-[0-8]$/.test(id)?Number(id.slice(5)):-1}
 function townArt(id){const i=townIndex(id);return i<0?'':'assets/town/'+TOWN_FILES[i]+'.svg'}
 function townKind(id){const i=townIndex(id);return i<0?'':i===8?'街の発展景観（ゲーム表現）':'施設・街区（模式イラスト）'}
 function townCandidates(total){return TOWN_UNLOCKS.flatMap((n,i)=>total>=n?[i]:[])}
-function townDraw(w,weights,rng=Math.random){return habitatDraw({species:townCandidates(w.total)},items('town'),weights,rng,w.seen)}
+function townDraw(w,weights,rng=Math.random,focus='auto'){return habitatDraw({species:townDistrictCandidates(w,focus)},items('town'),weights,rng,w.seen)}
 function townResidents(w){return items('town').flatMap((a,i)=>{if(!w.seen.includes(a.id))return [];const o=w.objects.findLast(x=>x.id===a.id);return [{...a,...o,serial:o?.serial||'town-resident-'+a.id,x:TOWN_SLOTS[i][0],y:TOWN_SLOTS[i][1],townLevel:townLevel(w,a.id)}]})}
 function townProgress(w){const count=items('town').filter(a=>w.seen.includes(a.id)).length;return '整備施設 '+count+' / 9枠 ／ 改良完了 '+townMaxCount(w)+' / 8 ／ 建設記録 '+w.total+'回'}
 
@@ -61,3 +61,30 @@ function townRecord(w,id,{fresh=false,manual=false}={}){const before=townLevel(w
 }
 function townUpgradeSummary(w){const found=items('town').filter(a=>townCanUpgrade(a.id)&&w.seen.includes(a.id));return found.length?found.map(a=>a.name+' Lv.'+townLevel(w,a.id)+(townLevel(w,a.id)<3?'（次の改良まで'+((townLevel(w,a.id)===1?2:5)-townUpgradeCount(w,a.id))+'回）':'')).join(' ／ '):'建設後、同じ施設の自動抽選で改良できます。'}
 function townGoal(w){const m=townMilestones(w);return m.upgraded&&m.developed?'全施設・全改良達成！':m.developed?'街の完成！ 次は全8施設の改良を目指そう。':m.upgraded?'全8施設の改良完了！ 残りの施設を建設しよう。':'目標：9枠を集めて街を完成させよう。'}
+
+// District status is derived from existing discovery and upgrade records.
+const TOWN_DISTRICTS=Object.freeze([
+ {key:'residential',name:'住宅・緑地地区',unlock:0,indices:[0,1],color:'#6da88a'},
+ {key:'commercial',name:'商業・業務地区',unlock:0,indices:[2,5],color:'#d1a46c'},
+ {key:'public',name:'公共施設地区',unlock:5,indices:[3,4,7],color:'#83a8c8'},
+ {key:'transport',name:'交通・都市中心地区',unlock:12,indices:[6,8],color:'#a59bc8'}
+]);
+function townDistrictUnlocked(w,d){return w.total>=d.unlock}
+function townDistrictFocus(w,key){return TOWN_DISTRICTS.find(d=>d.key===key&&townDistrictUnlocked(w,d))||null}
+function townDistrictCandidates(w,key='auto'){
+ const all=townCandidates(w.total),d=townDistrictFocus(w,key);
+ if(!d)return all;
+ const pending=all.filter(i=>d.indices.includes(i)&&(!w.seen.includes('town-'+i)||(i<8&&townLevel(w,'town-'+i)<3)));
+ return pending.length?pending:all
+}
+function townDistrictProgress(w,d){
+ const found=d.indices.filter(i=>w.seen.includes('town-'+i)).length;
+ const upgrades=d.indices.filter(i=>i<8),max=upgrades.filter(i=>townLevel(w,'town-'+i)===3).length;
+ return {key:d.key,name:d.name,unlock:d.unlock,open:townDistrictUnlocked(w,d),found,total:d.indices.length,max,upgradeTotal:upgrades.length,complete:found===d.indices.length,improved:found===d.indices.length&&max===upgrades.length}
+}
+function townDistricts(w){return TOWN_DISTRICTS.map(d=>townDistrictProgress(w,d))}
+function townDistrictNew(before,w){const after=townDistricts(w);return after.flatMap((d,i)=>[...(!before[i].open&&d.open?[d.name+' 解放']:[]),...(!before[i].complete&&d.complete?[d.name+' 整備完了']:[]),...(!before[i].improved&&d.improved?[d.name+' 全改良完了']:[])])}
+function townDistrictSummary(w){return townDistricts(w).map(d=>d.name+'：'+(!d.open?'あと'+Math.max(0,d.unlock-w.total)+'回で解放'+(d.found?'（建設済 '+d.found+'）':''):d.found+'/'+d.total+'枠・改良 '+d.max+'/'+d.upgradeTotal+(d.improved?' 完成・全改良済':d.complete?' 整備完了':''))).join(' ／ ')}
+function townDistrictFocusText(w,key){const d=townDistrictFocus(w,key);if(!d)return '全地区を自動抽選します。';const all=townCandidates(w.total),pending=all.some(i=>d.indices.includes(i)&&(!w.seen.includes('town-'+i)||(i<8&&townLevel(w,'town-'+i)<3)));return d.name+(pending?'を優先整備中。':'：現在の候補は整備済みのため、全地区から抽選します。')}
+function townDistrictOptions(select,w){for(const opt of select.options){const d=TOWN_DISTRICTS.find(x=>x.key===opt.value);opt.disabled=!!d&&!townDistrictUnlocked(w,d)}if(select.selectedOptions[0]?.disabled)select.value='auto'}
+function townDistrictPlan(total,key,objects=[]){const w={total},focus=townDistrictFocus(w,key);return TOWN_DISTRICTS.flatMap(d=>d.indices.filter(i=>(townDistrictUnlocked(w,d)&&TOWN_UNLOCKS[i]<=total)||objects.some(o=>o.id==='town-'+i)).map(i=>({id:i,x:TOWN_SLOTS[i][0],y:TOWN_SLOTS[i][1],color:d.color,focused:d===focus})))}
