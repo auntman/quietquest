@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const root = path.join(__dirname, '..');
-const script = fs.readFileSync(path.join(root, 'themes.js'), 'utf8') + '\n' + fs.readFileSync(path.join(root, 'events.js'), 'utf8') + '\n' + fs.readFileSync(path.join(root, 'audio.js'), 'utf8') + '\n' + fs.readFileSync(path.join(root, 'world-records.js'), 'utf8') + '\n' +
+const script = fs.readFileSync(path.join(root, 'themes.js'), 'utf8') + '\n' + fs.readFileSync(path.join(root, 'events.js'), 'utf8') + '\n' + fs.readFileSync(path.join(root, 'audio.js'), 'utf8') + '\n' + fs.readFileSync(path.join(root, 'world-records.js'), 'utf8') + '\n' + fs.readFileSync(path.join(root, 'town-worlds.js'), 'utf8') + '\n' +
   fs.readFileSync(path.join(root, 'app.js'), 'utf8').split('const VIEW=')[0];
 const app = vm.createContext({ location: { pathname: '/' }, performance, crypto: require('node:crypto').webcrypto });
 vm.runInContext(script, app);

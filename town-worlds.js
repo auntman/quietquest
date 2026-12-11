@@ -68,7 +68,7 @@ function renderTownWorldCatalog(){
  const root=$('townWorldCatalogEntries'),history=$('townWorldHistory');
  if(!$('townWorldCatalog').open){root.replaceChildren();history.replaceChildren();return}
  const w=savedTown(),filter=$('townWorldFilter').value,found=items('town').filter(a=>w.seen.includes(a.id)&&(!filter||TOWN_DISTRICTS.find(d=>d.key===filter)?.indices.includes(townIndex(a.id))));
- root.replaceChildren(...(found.length?found.map(a=>{const tile=el('div','tile'),pic=el('img','forest-thumb');pic.src=townArt(a.id,townLevel(w,a.id));pic.alt=a.name;pic.loading='lazy';pic.onerror=()=>pic.replaceWith(el('div','symbol',a.emoji));tile.append(pic,el('b','',a.name),el('small','muted',townWorldRecordText(w,a.id)));return tile}):[el('p','muted','該当する施設の建設記録はありません。')]));
+ root.replaceChildren(...(found.length?found.map(a=>{const tile=el('div','tile'),pic=el('img','forest-thumb');pic.src=townArt(a.id,townLevel(w,a.id),'day',$('townViewArtStyle').value);pic.alt=a.name;pic.loading='lazy';pic.onerror=()=>pic.replaceWith(el('div','symbol',a.emoji));tile.append(pic,el('b','',a.name),el('small','muted',townWorldRecordText(w,a.id)));return tile}):[el('p','muted','該当する施設の建設記録はありません。')]));
  $('townWorldRecordScope').textContent='累計建設 '+w.total+'回 ／ 詳細記録の開始前 '+(w.townRecords?.baseTotal??w.total)+'回（施設別内訳・日時は不明）';
  history.replaceChildren(...(w.townActivities?.length?w.townActivities.map(e=>el('p','',new Date(e.date).toLocaleString('ja-JP')+' ／ '+e.name+' ／ '+fmt(e.seconds)+' ／ 自動'+e.auto+'・手動'+e.manual)):[el('p','muted','この版以降の継続活動記録はまだありません。')]));
 }

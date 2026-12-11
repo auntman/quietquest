@@ -23,15 +23,15 @@ function renderTownTitles(){
  $('townCertificate').disabled=!p.worlds.town||!m.developed;
  $('townNextFarm').disabled=!!run||!writable;
 }
-function townViewState(w,{day='day',motion='natural',life='on',district='auto',season='cycle',weather='auto',quality='standard'}={}){
- return {theme:'town',townEnv:townClimate(w.total,season,weather,quality),townDistrict:townDistrictFocus(w,district)?.key||'auto',townLifeMode:life,title:'街づくり',activity:'',goal:'',tasks:'',off:false,remaining:null,status:'観賞',state:'ready',manual:false,objects:townResidents(w),total:w.total,seen:w.seen.length,participants:0,progress:0,discovery:null,layout:'theater',gauge:'off',motion,effect:'off',daylight:day,noticeMode:'none',showClock:false,showCount:false,showSound:false,showDiscovery:false,message:null}
+function townViewState(w,{day='day',motion='natural',life='on',district='auto',season='cycle',weather='auto',quality='standard',style='classic'}={}){
+ return {theme:'town',townArtStyle:style,townEnv:townClimate(w.total,season,weather,quality),townDistrict:townDistrictFocus(w,district)?.key||'auto',townLifeMode:life,title:'街づくり',activity:'',goal:'',tasks:'',off:false,remaining:null,status:'観賞',state:'ready',manual:false,objects:townResidents(w),total:w.total,seen:w.seen.length,participants:0,progress:0,discovery:null,layout:'theater',gauge:'off',motion,effect:'off',daylight:day,noticeMode:'none',showClock:false,showCount:false,showSound:false,showDiscovery:false,message:null}
 }
 let townImageBusy=false;
 function renderTownViewing(){
  if(!p)return;renderTownWorldList();renderTownWorldCatalog();const w=savedTown();townDistrictOptions($('townViewDistrict'),w);
  $('townViewNote').textContent=(run?'活動中：進行中の活動は停止しません。 ':'')+(p.worlds.town?townProgress(w)+' ／ '+townLongGoal(w):'継続活動で街を保存すると、ここに施設が表示されます。');
  $('townViewSave').disabled=townImageBusy||!p.worlds.town;
- renderProjection($('townViewPreview'),townViewState(w,{day:$('townViewDay').value,motion:$('townViewMotion').value,life:$('townViewLife').value,district:$('townViewDistrict').value,season:$('townViewSeason').value,weather:$('townViewWeather').value,quality:$('townViewQuality').value}));
+ renderProjection($('townViewPreview'),townViewState(w,{day:$('townViewDay').value,motion:$('townViewMotion').value,life:$('townViewLife').value,district:$('townViewDistrict').value,season:$('townViewSeason').value,weather:$('townViewWeather').value,quality:$('townViewQuality').value,style:$('townViewArtStyle').value}));
 }
 async function saveTownCertificate(){
  const w=structuredClone(savedTown()),name=p?.name+' ／ '+townIdentity(p).name;if(!p?.worlds?.town||!townMilestones(w).developed)return;
@@ -51,7 +51,7 @@ async function saveTownMemorial(){
  try{const w=structuredClone(savedTown()),name=p.name+' ／ '+townIdentity(p).name,day=$('townViewDay').value,showStats=$('townViewStats').checked,objects=townResidents(w),stamp=localDateStamp();
  const climate=townClimate(w.total,$('townViewSeason').value,$('townViewWeather').value,$('townViewQuality').value);const svg=illustratedScenery('town',w.total,day,climate);svg.setAttribute('width','800');svg.setAttribute('height','350');svg.setAttribute('preserveAspectRatio','none');
  url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml;charset=utf-8'}));
- const [bg,...imgs]=await Promise.all([loadLocalImage(url),...objects.map(o=>loadLocalImage(townArt(o.id,o.townLevel,day)))]);if(!bg||imgs.some(x=>!x))throw Error('必要な素材の読込に失敗しました');
+ const [bg,...imgs]=await Promise.all([loadLocalImage(url),...objects.map(o=>loadLocalImage(townArt(o.id,o.townLevel,day,$('townViewArtStyle').value)))]);if(!bg||imgs.some(x=>!x))throw Error('必要な素材の読込に失敗しました');
  const canvas=el('canvas');canvas.width=1600;canvas.height=700;const c=canvas.getContext('2d');if(!c)throw Error('画像合成を利用できません');const W=canvas.width,H=canvas.height;c.drawImage(bg,0,0,W,H);
  for(const plan of townDistrictPlan(w.total,'auto',objects)){c.fillStyle=plan.color+'44';c.fillRect(W*plan.x/100-120,H*plan.y/100-34,240,38)}
  const list=objects.map((o,i)=>({o,im:imgs[i]})).sort((a,b)=>a.o.y-b.o.y);
@@ -66,6 +66,6 @@ function bindTownRecords(){
  $('townViewOpen').onclick=()=>selectTab('town-view');
  $('townViewFull').onclick=()=>$('townViewPreview').requestFullscreen?.().catch(()=>warn('全画面に切り替えられませんでした。'));
  $('townViewSave').onclick=saveTownMemorial;
- for(const id of ['townViewDay','townViewMotion','townViewLife','townViewDistrict','townViewSeason','townViewWeather','townViewQuality'])$(id).onchange=renderTownViewing;
+ for(const id of ['townViewDay','townViewMotion','townViewLife','townViewDistrict','townViewSeason','townViewWeather','townViewQuality','townViewArtStyle'])$(id).onchange=renderTownViewing;
  $('townNextFarm').onclick=()=>{if(run||!writable)return;if(!themeChoices().includes('farm'))$('themeStatus').value='all';$('theme').value='farm';$('theme').dispatchEvent(new Event('input'));selectTab('main')};
 }

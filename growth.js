@@ -34,7 +34,13 @@ const TOWN_SLOTS=Object.freeze([[13,69],[34,69],[56,69],[17,90],[38,90],[78,69],
 const TOWN_FILES=Object.freeze(['house','park','shop','school','hospital','office','station','museum','city']);
 const TOWN_FACTS=Object.freeze(['生活する場所。','遊びや休息、緑のある場所。','品物やサービスを提供する場所。','子どもたちが学ぶ場所。','診療や治療を受ける場所。','仕事や事業の拠点となる建物。','鉄道に乗り降りする場所。','資料を収集し、保存・展示する施設。','ゲーム内の街の発展を表す特別な景観。']);
 function townIndex(id){return /^town-[0-8]$/.test(id)?Number(id.slice(5)):-1}
-function townArt(id,level=1,day='day'){const i=townIndex(id);if(i<0)return '';const lv=i<8&&[2,3].includes(Number(level))?Number(level):1;return 'assets/town/'+TOWN_FILES[i]+(lv===1?'':'-lv'+lv)+(day==='night'?'-night':'')+'.svg'}
+function townArt(id,level=1,day='day',style='classic'){
+ const i=townIndex(id);if(i<0)return '';
+ const lv=i<8&&[2,3].includes(Number(level))?Number(level):1;
+ const file=TOWN_FILES[i]+(lv===1?'':'-lv'+lv);
+ if(style==='painted'&&day!=='night')return 'assets/town/painted/'+file+'.webp';
+ return 'assets/town/'+file+(day==='night'?'-night':'')+'.svg';
+}
 function townKind(id){const i=townIndex(id);return i<0?'':i===8?'街の発展景観（ゲーム表現）':'施設・街区（模式イラスト）'}
 function townCandidates(total){return TOWN_UNLOCKS.flatMap((n,i)=>total>=n?[i]:[])}
 function townDraw(w,weights,rng=Math.random,focus='auto'){return habitatDraw({species:townDistrictCandidates(w,focus)},items('town'),weights,rng,w.seen)}
