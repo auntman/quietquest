@@ -201,7 +201,7 @@ function farmSummary(w){return items('farm').filter(a=>farmLiving(a.id)&&w.seen.
 function farmResidents(w){return items('farm').flatMap((a,i)=>{if(!w.seen.includes(a.id))return [];const stage=farmLiving(a.id)?farmStage(a.id,farmEntry(w,a.id).units):'base';return [{...a,serial:'farm-resident-'+a.id,x:FARM_SLOTS[i][0],y:FARM_SLOTS[i][1],lifeStage:stage,lifeLabel:FARM_STAGE_LABEL[stage]}]})}
 function farmArt(id,stage){const i=farmIndex(id);if(i<0)return '';const file=FARM_NAMES[i];if(farmCrop(id))return 'assets/farm/'+file+'-'+(['seed','sprout','growing','harvest'].includes(stage)?stage:'harvest')+'.svg';if(farmAnimal(id))return 'assets/farm/'+file+'-'+(stage==='young'?'young':'adult')+'.svg';return 'assets/farm/'+file+'.svg'}
 function farmKind(id){return farmCrop(id)?'作物（成長はゲーム表現）':farmAnimal(id)?'家畜（成長はゲーム表現）':farmIndex(id)>=0?'農場の環境・資材（ゲーム表現）':''}
-function farmBackdrop(total,day='day'){
+function farmBackdrop(total,day='day',levels={}){
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','scenery');svg.setAttribute('viewBox','0 0 800 350');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('aria-hidden','true');
  const N=(tag,attrs)=>{const e=document.createElementNS(svg.namespaceURI,tag);for(const[k,v]of Object.entries(attrs))e.setAttribute(k,String(v));svg.append(e)};
  const night=day==='night',sky=night?'#304762':day==='dusk'?'#dec2b0':day==='dawn'?'#cfdae0':'#c9e2e4',grass=night?'#536f62':'#a9c18b';
@@ -211,5 +211,54 @@ function farmBackdrop(total,day='day'){
  for(let i=0;i<4;i++){const x=45+i*164;N('path',{d:'M'+x+' 182h135l20 47h-166Z',fill:night?'#76685b':'#b89573',stroke:night?'#6f6e62':'#9b7c61','stroke-width':1.5});for(let j=0;j<3;j++)N('path',{d:'M'+(x+6)+' '+(193+j*12)+'h125',stroke:night?'#968577':'#d7b38b','stroke-width':2})}
  if(total>=4){N('rect',{x:32,y:276,width:540,height:63,rx:8,fill:night?'#59786c':'#98b67e'});for(const y of [275,339]){N('path',{d:'M24 '+y+'H580',stroke:'#b4a58b','stroke-width':3});for(let x=24;x<=580;x+=35)N('path',{d:'M'+x+' '+(y-10)+'v13',stroke:'#9a856a','stroke-width':3})}}
  if(total>=16){N('rect',{x:630,y:275,width:150,height:64,rx:5,fill:night?'#7a7a70':'#d1be9d'});N('path',{d:'M620 275L705 241L790 275Z',fill:night?'#6c7080':'#ad7860'})}
+ const level=k=>Math.max(0,Math.min(2,Number(levels[k])||0));
+ if(level('field')){for(let i=0;i<level('field')*3;i++)N('path',{d:'M'+(55+i*101)+' 173h85',stroke:night?'#adb28a':'#e4d9a2','stroke-width':3});}
+ if(level('pasture')){for(let i=0;i<level('pasture')*5;i++){const x=40+i*53;N('rect',{x,y:319,width:35,height:7,rx:3,fill:night?'#91a08c':'#d9ce9e'})}}
+ if(level('barn')){const x=70;N('rect',{x,y:110,width:80+level('barn')*17,height:62,fill:night?'#747d82':'#cc9e82'});N('path',{d:'M60 110l60 -35 65 35Z',fill:night?'#59697a':'#9c735d'});N('rect',{x:100,y:135,width:25,height:37,fill:'#806e5e'});}
+ if(level('store')){const x=675;N('rect',{x,y:105,width:65+level('store')*12,height:66,fill:night?'#7c8384':'#d1c5a3'});N('path',{d:'M665 105l48 -24 48 24Z',fill:night?'#626f7e':'#9d8268'});for(let i=0;i<level('store');i++)N('rect',{x:682+i*25,y:136,width:21,height:35,fill:'#a89473'})}
  return svg
+}
+
+const FARM_RESOURCES=Object.freeze(['carrot','corn','tomato','egg','wool','milk']);
+const FARM_RESOURCE_NAMES=Object.freeze({carrot:'ニンジン',corn:'トウモロコシ',tomato:'トマト',egg:'卵',wool:'羊毛',milk:'牛乳'});
+const FARM_FACILITIES=Object.freeze([
+ {id:'field',name:'畑',unlock:4,cost:{carrot:2,corn:2}},
+ {id:'pasture',name:'牧草地',unlock:8,cost:{corn:2,wool:2}},
+ {id:'barn',name:'畜舎',unlock:12,cost:{tomato:2,egg:2}},
+ {id:'store',name:'倉庫',unlock:16,cost:{carrot:1,tomato:1,milk:2}}
+]);
+const FARM_ANIMAL_PRODUCTS=Object.freeze({'farm-4':'egg','farm-5':'wool','farm-6':'milk'});
+function farmEmptyEconomy(){return {produced:{},spent:{},cycles:{},levels:{}}}
+function farmEconomy(w){return w.farmEconomy||farmEmptyEconomy()}
+function farmStock(w,id){const e=farmEconomy(w);return (e.produced[id]||0)-(e.spent[id]||0)}
+function farmFacilityLevel(w,id){return farmEconomy(w).levels[id]||0}
+function farmEconomySnapshot(w){return Object.fromEntries(FARM_FACILITIES.map(f=>[f.id,farmFacilityLevel(w,f.id)]))}
+function farmCost(w,f){const l=farmFacilityLevel(w,f.id);return Object.fromEntries(Object.entries(f.cost).map(([k,n])=>[k,n*(l+1)]))}
+function farmCanExpand(w,f){return !!f&&w.total>=f.unlock&&farmFacilityLevel(w,f.id)<2&&Object.entries(farmCost(w,f)).every(([k,n])=>farmStock(w,k)>=n)}
+function farmExpand(w,id){const f=FARM_FACILITIES.find(x=>x.id===id);if(!farmCanExpand(w,f))return '';const cost=farmCost(w,f),e=w.farmEconomy??=farmEmptyEconomy();for(const [k,n] of Object.entries(cost))e.spent[k]=(e.spent[k]||0)+n;e.levels[id]=farmFacilityLevel(w,id)+1;return f.name+'：拡張Lv.'+e.levels[id]}
+function farmEconomyRecord(w,before,{manual=false,mode='auto'}={}){
+ if(manual)return [];
+ const e=w.farmEconomy??=farmEmptyEconomy(),events=[];
+ const produce=(key,n)=>{if(n<=0)return;e.produced[key]=(e.produced[key]||0)+n;events.push(FARM_RESOURCE_NAMES[key]+' +'+n)};
+ for(let i=1;i<=3;i++){const id='farm-'+i,delta=(w.farmLife?.[id]?.harvests||0)-(before.harvests[id]||0);produce(FARM_NAMES[i],delta)}
+ for(const [id,key] of Object.entries(FARM_ANIMAL_PRODUCTS)){
+  if(!before.adult.includes(id)||!w.seen.includes(id))continue;
+  const n=(e.cycles[id]||0)+1;if(n>=4){e.cycles[id]=0;produce(key,1)}else e.cycles[id]=n
+ }
+ if(mode==='auto'){const f=FARM_FACILITIES.find(x=>farmCanExpand(w,x));if(f)events.push(farmExpand(w,f.id))}
+ return events
+}
+function farmBeforeAward(w){return {harvests:Object.fromEntries(items('farm').filter(a=>farmCrop(a.id)).map(a=>[a.id,w.farmLife?.[a.id]?.harvests||0])),adult:items('farm').filter(a=>farmAnimal(a.id)&&w.seen.includes(a.id)&&farmEntry(w,a.id).units===16).map(a=>a.id)}}
+function farmResourceText(w){const e=farmEconomy(w);return FARM_RESOURCES.map(k=>FARM_RESOURCE_NAMES[k]+' '+farmStock(w,k)+'（累計 '+(e.produced[k]||0)+'）').join(' ／ ')}
+function farmFacilityText(w){return FARM_FACILITIES.map(f=>f.name+' Lv.'+farmFacilityLevel(w,f.id)+'/2'+(w.total<f.unlock?'（あと'+(f.unlock-w.total)+'回で解放）':farmFacilityLevel(w,f.id)===2?'（完成）':'（次：'+Object.entries(farmCost(w,f)).map(([k,n])=>FARM_RESOURCE_NAMES[k]+n).join('・')+'）')).join(' ／ ')}
+function validFarmEconomy(w){
+ if(w.farmEconomy===undefined)return true;const e=w.farmEconomy;
+ const obj=x=>!!x&&typeof x==='object'&&!Array.isArray(x),integer=n=>Number.isSafeInteger(n)&&n>=0;
+ if(!obj(e)||!['produced','spent','cycles','levels'].every(k=>obj(e[k])))return false;
+ if(!Object.entries(e.produced).every(([k,n])=>FARM_RESOURCES.includes(k)&&integer(n)&&n<=w.total))return false;
+ if(!Object.entries(e.spent).every(([k,n])=>FARM_RESOURCES.includes(k)&&integer(n)&&n<=(e.produced[k]||0)))return false;
+ if(!Object.entries(e.cycles).every(([id,n])=>Object.hasOwn(FARM_ANIMAL_PRODUCTS,id)&&w.seen.includes(id)&&integer(n)&&n<4))return false;
+ if(!Object.entries(e.levels).every(([id,n])=>FARM_FACILITIES.some(f=>f.id===id&&w.total>=f.unlock)&&integer(n)&&n<=2))return false;
+ const expected={};for(const f of FARM_FACILITIES){const l=e.levels[f.id]||0;for(const [k,n] of Object.entries(f.cost))expected[k]=(expected[k]||0)+n*l*(l+1)/2}
+ return FARM_RESOURCES.every(k=>(e.spent[k]||0)===(expected[k]||0))
 }
