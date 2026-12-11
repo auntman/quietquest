@@ -169,3 +169,6 @@ a.action{display:inline-flex;padding:.65rem .9rem;border:1px solid var(--line);b
 #townViewPreview .projection{min-height:350px}
 #townViewPreview:fullscreen{background:#172f38;display:flex;align-items:stretch}
 #townViewPreview:fullscreen .projection{width:100%;height:100vh}
+
+/* Dedicated town art uses the same footprint at each upgrade; artwork also changes. */
+.creature.town-building .town-picture{filter:drop-shadow(0 2px 2px #243f4930)}

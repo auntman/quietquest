@@ -49,9 +49,9 @@ async function saveTownMemorial(){
  if(townImageBusy||!p?.worlds?.town)return;townImageBusy=true;const status=$('townViewImageStatus');$('townViewSave').disabled=true;
  status.textContent='記念画像を合成中…';let url=null;
  try{const w=structuredClone(savedTown()),name=p.name,day=$('townViewDay').value,showStats=$('townViewStats').checked,objects=townResidents(w),stamp=localDateStamp();
- const svg=illustratedScenery('town',w.total,day);svg.setAttribute('width','800');svg.setAttribute('height','350');svg.setAttribute('xmlns','http://www.w3.org/2000/svg');svg.setAttribute('preserveAspectRatio','none');
+ const svg=illustratedScenery('town',w.total,day);svg.setAttribute('width','800');svg.setAttribute('height','350');svg.setAttribute('preserveAspectRatio','none');
  url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml;charset=utf-8'}));
- const [bg,...imgs]=await Promise.all([loadLocalImage(url),...objects.map(o=>loadLocalImage(townArt(o.id)))]);if(!bg||imgs.some(x=>!x))throw Error('必要な素材の読込に失敗しました');
+ const [bg,...imgs]=await Promise.all([loadLocalImage(url),...objects.map(o=>loadLocalImage(townArt(o.id,o.townLevel,day)))]);if(!bg||imgs.some(x=>!x))throw Error('必要な素材の読込に失敗しました');
  const canvas=el('canvas');canvas.width=1600;canvas.height=700;const c=canvas.getContext('2d');if(!c)throw Error('画像合成を利用できません');const W=canvas.width,H=canvas.height;c.drawImage(bg,0,0,W,H);
  for(const plan of townDistrictPlan(w.total,'auto',objects)){c.fillStyle=plan.color+'44';c.fillRect(W*plan.x/100-120,H*plan.y/100-34,240,38)}
  const list=objects.map((o,i)=>({o,im:imgs[i]})).sort((a,b)=>a.o.y-b.o.y);
