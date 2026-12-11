@@ -29,6 +29,7 @@ function habitatResidents(key,w,area,discoverySerial){if(!area)return [];const a
  for(const a of habitatCandidates(key,area)){if(!seen.has(a.id)||species.has(a.id))continue;add(recent.findLast(o=>o.id===a.id)||{...a,img:'',serial:'resident-'+key+'-'+a.id})}
  for(const o of recent.slice().reverse())add(o);
  if(key==='aquarium'){const swimmers=out.filter(o=>!aquariumBottom(o.id)).sort((a,b)=>a.id.localeCompare(b.id)),bed=out.filter(o=>aquariumBottom(o.id));return [...swimmers.map((o,i)=>({...o,x:12+i%5*18,y:30+Math.floor(i/5)*16+i%2*5})),...bed.map((o,i)=>({...o,x:9+i*82/Math.max(1,bed.length-1),y:83+i%2*4}))]}
+ if(key==='ice')return iceResidents(out);
  if(key==='safari')return out.sort((a,b)=>a.id.localeCompare(b.id)).map((o,i)=>({...o,x:12+i%4*23+Math.floor(i/4)*4,y:59+Math.floor(i/4)*22+i%2*3}));
  return out.map((o,i)=>{const airborne=key==='insects'&&insectMotion(o.id)==='fly',scenery=key==='insects'&&insectMotion(o.id)==='scenery';return {...o,x:12+i%6*15,y:scenery?87-i%2*4:(airborne?32:63)+Math.floor(i/6)*13+i%2*4,airborne}});
 }
@@ -37,3 +38,15 @@ const INSECT_ART=Object.freeze(['ant','ladybug','butterfly','bee','beetle','gras
 function insectArt(id){if(!/^insects-\d+$/.test(id))return '';const name=INSECT_ART[Number(id.slice(8))];return name?'assets/insects/'+name+'.webp':''}
 function insectKind(id){return id==='insects-8'?'幻想（架空）':id==='insects-9'||id==='insects-10'?'環境素材':insectArt(id)?'昆虫（AIイラスト・種の同定未確認）':''}
 function insectMotion(id){return ['insects-9','insects-10'].includes(id)?'scenery':['insects-2','insects-3','insects-7','insects-8'].includes(id)?'fly':id==='insects-5'?'hop':'crawl'}
+
+const ICE_ART=Object.freeze(['penguin','seal','polar-bear','whale','arctic-fox','snowflake','iceberg','aurora','ice-spirit']);
+function iceArt(id){if(!/^ice-[0-8]$/.test(id))return '';return 'assets/ice/'+ICE_ART[Number(id.slice(4))]+'.webp'}
+function iceKind(id){if(!iceArt(id))return '';return id==='ice-8'?'幻想（架空）':['ice-5','ice-6','ice-7'].includes(id)?'自然の観察・景観':'動物（AIイラスト・種の同定未確認）'}
+function iceMotion(id){return id==='ice-7'?'aurora':id==='ice-5'?'crystal':id==='ice-6'?'iceberg':id==='ice-3'?'swim':id==='ice-1'?'slide':'walk'}
+function iceResidents(out){
+ const animals=out.filter(o=>!['ice-5','ice-6','ice-7'].includes(o.id)),natural=out.filter(o=>['ice-5','ice-6','ice-7'].includes(o.id));
+ const unique=[...new Map(natural.slice().reverse().map(o=>[o.id,o])).values()];
+ const scenery=unique.map(o=>({...o,...(o.id==='ice-7'?{x:57,y:23}:o.id==='ice-6'?{x:80,y:60}:{x:14,y:31}),airborne:false}));
+ const placed=animals.map((o,i)=>({...o,x:14+i%5*18,y:o.id==='ice-3'?65+i%2*4:76+Math.floor(i/5)*8+i%2*3,airborne:false}));
+ return [...scenery,...placed]
+}

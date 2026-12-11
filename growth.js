@@ -14,7 +14,7 @@ function themeGrowth(key,world){
  const [kind,config]=entry,total=world.total,found=new Set(world.seen);
  let score;
  switch(kind){
- case 'observation':score=key==='forest'?forestCount(world.seen):found.size;break;
+ case 'observation':if(key==='ice'||key==='insects'){const list=items(key);return '観察記録 '+list.filter(a=>found.has(a.id)).length+' / '+list.length+'枠'}score=key==='forest'?forestCount(world.seen):found.size;break;
  case 'habitat':score=total;break;
  case 'building':score=Math.floor(total/5);break;
  case 'cultivation':score=Math.floor(total/4);break;
