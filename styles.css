@@ -131,3 +131,13 @@ a.action{display:inline-flex;padding:.65rem .9rem;border:1px solid var(--line);b
 .ice-life-label{font-size:clamp(9px,1.2vw,13px);background:#17344bda;color:#fff;white-space:nowrap;border-radius:4px;padding:1px 4px;line-height:1.2}
 
 .creature.town-building{width:20%;height:23%;transform:translate(-50%,-100%);display:flex;align-items:flex-end;justify-content:center;z-index:2}.creature.town-building .town-picture{width:100%;height:100%;object-fit:contain;object-position:center bottom;border-radius:0;background:transparent}.creature.town-building[data-id="town-8"]{width:30%;height:30%;z-index:1}.motion .creature.town-building:not(.new),.active-motion .creature.town-building:not(.new),.creature.town-building.new{animation:none}
+
+/* The levels are symbolic size differences, not final facility illustrations. */
+.creature.town-building{flex-direction:column;align-items:center;justify-content:flex-end}
+.creature.town-building .town-picture{flex:1;min-height:0}
+.creature.town-building[data-level="2"]{width:21%;height:25%}
+.creature.town-building[data-level="3"]{width:22%;height:27%}
+.creature.town-building[data-id="town-8"]{width:30%;height:30%}
+.creature.town-building .town-level{flex:none;font-size:clamp(9px,1.1vw,14px);line-height:1.2;padding:2px 5px;color:#fff;background:#243f48e6}
+.creature.town-building[data-level="2"] .town-level{background:#286850}
+.creature.town-building[data-level="3"] .town-level{background:#825b26}

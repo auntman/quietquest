@@ -38,5 +38,26 @@ function townArt(id){const i=townIndex(id);return i<0?'':'assets/town/'+TOWN_FIL
 function townKind(id){const i=townIndex(id);return i<0?'':i===8?'街の発展景観（ゲーム表現）':'施設・街区（模式イラスト）'}
 function townCandidates(total){return TOWN_UNLOCKS.flatMap((n,i)=>total>=n?[i]:[])}
 function townDraw(w,weights,rng=Math.random){return habitatDraw({species:townCandidates(w.total)},items('town'),weights,rng,w.seen)}
-function townResidents(w){return items('town').flatMap((a,i)=>{if(!w.seen.includes(a.id))return [];const o=w.objects.findLast(x=>x.id===a.id);return [{...a,...o,serial:o?.serial||'town-resident-'+a.id,x:TOWN_SLOTS[i][0],y:TOWN_SLOTS[i][1]}]})}
-function townProgress(w){const count=items('town').filter(a=>w.seen.includes(a.id)).length;return '整備施設 '+count+' / 9枠 ／ 建設記録 '+w.total+'回'}
+function townResidents(w){return items('town').flatMap((a,i)=>{if(!w.seen.includes(a.id))return [];const o=w.objects.findLast(x=>x.id===a.id);return [{...a,...o,serial:o?.serial||'town-resident-'+a.id,x:TOWN_SLOTS[i][0],y:TOWN_SLOTS[i][1],townLevel:townLevel(w,a.id)}]})}
+function townProgress(w){const count=items('town').filter(a=>w.seen.includes(a.id)).length;return '整備施設 '+count+' / 9枠 ／ 改良完了 '+townMaxCount(w)+' / 8 ／ 建設記録 '+w.total+'回'}
+
+// Upgrade counts are earned only after this feature is installed, never inferred
+// from the capped recent-object list or from another world's catalog.
+const TOWN_UPGRADE_MAX=5;
+function townCanUpgrade(id){const i=townIndex(id);return i>=0&&i<8}
+function validTownBuild(w){const b=w.townBuild;if(b===undefined)return true;
+ if(!b||typeof b!=='object'||Array.isArray(b))return false;
+ return Object.entries(b).every(([id,n])=>townCanUpgrade(id)&&w.seen.includes(id)&&Number.isSafeInteger(n)&&n>=0&&n<=TOWN_UPGRADE_MAX)
+}
+function townUpgradeCount(w,id){return townCanUpgrade(id)&&Number.isSafeInteger(w.townBuild?.[id])?Math.min(TOWN_UPGRADE_MAX,Math.max(0,w.townBuild[id])):0}
+function townLevel(w,id){if(!w.seen.includes(id))return 0;const n=townUpgradeCount(w,id);return n>=5?3:n>=2?2:1}
+function townMaxCount(w){return items('town').filter(a=>townCanUpgrade(a.id)&&townLevel(w,a.id)===3).length}
+function townMilestones(w){return {developed:items('town').every(a=>w.seen.includes(a.id)),upgraded:townMaxCount(w)===8}}
+function townRecord(w,id,{fresh=false,manual=false}={}){const before=townLevel(w,id);
+ if(!fresh&&!manual&&townCanUpgrade(id)&&w.seen.includes(id)){
+  const b=w.townBuild??={};b[id]=Math.min(TOWN_UPGRADE_MAX,townUpgradeCount(w,id)+1)
+ }
+ const after=townLevel(w,id);return !fresh&&after>before?after:0
+}
+function townUpgradeSummary(w){const found=items('town').filter(a=>townCanUpgrade(a.id)&&w.seen.includes(a.id));return found.length?found.map(a=>a.name+' Lv.'+townLevel(w,a.id)+(townLevel(w,a.id)<3?'（次の改良まで'+((townLevel(w,a.id)===1?2:5)-townUpgradeCount(w,a.id))+'回）':'')).join(' ／ '):'建設後、同じ施設の自動抽選で改良できます。'}
+function townGoal(w){const m=townMilestones(w);return m.upgraded&&m.developed?'全施設・全改良達成！':m.developed?'街の完成！ 次は全8施設の改良を目指そう。':m.upgraded?'全8施設の改良完了！ 残りの施設を建設しよう。':'目標：9枠を集めて街を完成させよう。'}
