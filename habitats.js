@@ -30,5 +30,10 @@ function habitatResidents(key,w,area,discoverySerial){if(!area)return [];const a
  for(const o of recent.slice().reverse())add(o);
  if(key==='aquarium'){const swimmers=out.filter(o=>!aquariumBottom(o.id)).sort((a,b)=>a.id.localeCompare(b.id)),bed=out.filter(o=>aquariumBottom(o.id));return [...swimmers.map((o,i)=>({...o,x:12+i%5*18,y:30+Math.floor(i/5)*16+i%2*5})),...bed.map((o,i)=>({...o,x:9+i*82/Math.max(1,bed.length-1),y:83+i%2*4}))]}
  if(key==='safari')return out.sort((a,b)=>a.id.localeCompare(b.id)).map((o,i)=>({...o,x:12+i%4*23+Math.floor(i/4)*4,y:59+Math.floor(i/4)*22+i%2*3}));
- return out.map((o,i)=>{const airborne=key==='insects'&&['insects-2','insects-3','insects-7','insects-8'].includes(o.id);return {...o,x:12+i%6*15,y:(airborne?32:63)+Math.floor(i/6)*13+i%2*4,airborne}});
+ return out.map((o,i)=>{const airborne=key==='insects'&&insectMotion(o.id)==='fly',scenery=key==='insects'&&insectMotion(o.id)==='scenery';return {...o,x:12+i%6*15,y:scenery?87-i%2*4:(airborne?32:63)+Math.floor(i/6)*13+i%2*4,airborne}});
 }
+
+const INSECT_ART=Object.freeze(['ant','ladybug','butterfly','bee','beetle','grasshopper','caterpillar','fly','fantasy-butterfly','flowers','fallen-log']);
+function insectArt(id){if(!/^insects-\d+$/.test(id))return '';const name=INSECT_ART[Number(id.slice(8))];return name?'assets/insects/'+name+'.webp':''}
+function insectKind(id){return id==='insects-8'?'幻想（架空）':id==='insects-9'||id==='insects-10'?'環境素材':insectArt(id)?'昆虫（AIイラスト・種の同定未確認）':''}
+function insectMotion(id){return ['insects-9','insects-10'].includes(id)?'scenery':['insects-2','insects-3','insects-7','insects-8'].includes(id)?'fly':id==='insects-5'?'hop':'crawl'}
