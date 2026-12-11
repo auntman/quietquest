@@ -16,3 +16,19 @@ function fieldObjects(key,w){
   return {...o,x:12+(i%6)*15,y:(airborne?32:63)+Math.floor(i/6)*13+i%2*4,airborne};
  });
 }
+
+const HABITAT_UNLOCKS={safari:[0,6,15],aquarium:[0,12],insects:[0,8],ice:[0,8]};
+function habitatAreas(key){return key==='safari'?SAFARI_AREAS:key==='aquarium'?AQUARIUM_TANKS:FIELD_HABITATS[key]||[]}
+function habitatUnlocked(key,total){return habitatAreas(key).filter((_,i)=>total>=HABITAT_UNLOCKS[key][i])}
+function habitatSelected(key,total,preference='auto',routeCount=total){const areas=habitatAreas(key),selected=areas.find(a=>a.background===preference);return selected&&habitatUnlocked(key,total).includes(selected)?selected:routeHabitat(key,Math.max(0,routeCount))}
+function habitatFromState(key,total,background){return habitatAreas(key).find(a=>a.background===background)||routeHabitat(key,Math.max(0,total-1))}
+function habitatCandidates(key,area){const list=area?items(key):[];return area?area.species.map(i=>list[i]).filter(Boolean):[]}
+function habitatResidents(key,w,area,discoverySerial){if(!area)return [];const allowed=new Set(habitatCandidates(key,area).map(a=>a.id)),recent=w.objects.filter(o=>allowed.has(o.id)),seen=new Set(w.seen),out=[],serials=new Set(),species=new Set(),limit=key==='safari'?8:12;
+ const add=o=>{if(o&&out.length<limit&&!serials.has(o.serial)){out.push(o);serials.add(o.serial);species.add(o.id)}};
+ if(discoverySerial)add(w.objects.find(o=>o.serial===discoverySerial));
+ for(const a of habitatCandidates(key,area)){if(!seen.has(a.id)||species.has(a.id))continue;add(recent.findLast(o=>o.id===a.id)||{...a,img:'',serial:'resident-'+key+'-'+a.id})}
+ for(const o of recent.slice().reverse())add(o);
+ if(key==='aquarium'){const swimmers=out.filter(o=>!aquariumBottom(o.id)).sort((a,b)=>a.id.localeCompare(b.id)),bed=out.filter(o=>aquariumBottom(o.id));return [...swimmers.map((o,i)=>({...o,x:12+i%5*18,y:30+Math.floor(i/5)*16+i%2*5})),...bed.map((o,i)=>({...o,x:9+i*82/Math.max(1,bed.length-1),y:83+i%2*4}))]}
+ if(key==='safari')return out.sort((a,b)=>a.id.localeCompare(b.id)).map((o,i)=>({...o,x:12+i%4*23+Math.floor(i/4)*4,y:59+Math.floor(i/4)*22+i%2*3}));
+ return out.map((o,i)=>{const airborne=key==='insects'&&['insects-2','insects-3','insects-7','insects-8'].includes(o.id);return {...o,x:12+i%6*15,y:(airborne?32:63)+Math.floor(i/6)*13+i%2*4,airborne}});
+}

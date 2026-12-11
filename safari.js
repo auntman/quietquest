@@ -12,15 +12,15 @@ function safariArea(count){
 function safariChoose(count,candidates,weights,rng=Math.random){
  return habitatDraw(safariArea(count),candidates,weights,rng);
 }
-function habitatDraw(area,candidates,weights,rng=Math.random){
+function habitatDraw(area,candidates,weights,rng=Math.random,seen=[]){
  const pool=area.species.map(i=>candidates[i]);
  const kinds=[...new Set(pool.map(a=>a.rarity))];
  const sum=kinds.reduce((n,k)=>n+weights[k],0);
- if(!sum)return pool[Math.floor(rng()*pool.length)];
+ if(!sum){const fresh=pool.filter(a=>!seen.includes(a.id)),eligible=fresh.length?fresh:pool;return eligible[Math.floor(rng()*eligible.length)]}
  let roll=rng()*sum;
  const rarity=kinds.find(k=>(roll-=weights[k])<0);
- const list=pool.filter(a=>a.rarity===rarity);
- return list[Math.floor(rng()*list.length)];
+ const list=pool.filter(a=>a.rarity===rarity),fresh=list.filter(a=>!seen.includes(a.id)),eligible=fresh.length?fresh:list;
+ return eligible[Math.floor(rng()*eligible.length)];
 }
 function safariArt(id){
  const name={'safari-0':'zebra','safari-1':'giraffe','safari-2':'elephant','safari-3':'hippo','safari-4':'rhino','safari-5':'leopard','safari-6':'lion','safari-7':'crocodile','safari-8':'unicorn'}[id];
