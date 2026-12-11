@@ -1,7 +1,7 @@
 'use strict';
 const FIELD_HABITATS={
  insects:[{name:'花の草原',background:'meadow',species:[0,1,2,3,5,6,9]},{name:'雑木林',background:'grove',species:[0,1,4,6,7,8,10]}],
- ice:[{name:'南極の海辺',background:'antarctic',species:[0,1,3,5,6]},{name:'北極の氷原',background:'arctic',species:[1,2,4,5,6,7,8]}]
+ ice:[{name:'南極の海辺',background:'antarctic',species:[0,1,3,5,6,7]},{name:'北極の氷原',background:'arctic',species:[1,2,4,5,6,7,8]}]
 };
 function routeHabitat(key,n){
  if(key==='safari')return safariArea(n);
@@ -70,3 +70,21 @@ function insectMotionFor(o){return o.lifeStage==='egg'||o.lifeStage==='pupa'?'sc
 function insectPosition(o,i){const motion=insectMotionFor(o),airborne=motion==='fly';return {...o,x:12+i%6*15,y:motion==='scenery'?87-i%2*4:(airborne?32:63)+Math.floor(i/6)*13+i%2*4,airborne}}
 function insectDemoResidents(key,out,stage){if(key!=='insects'||stage==='adult')return out;return out.map((o,i)=>{const step=INSECT_LIFE[o.id]?.steps.find(x=>x.key===(stage==='juvenile'?(o.id==='insects-5'?'nymph':'larva'):stage));return step?insectPosition({...o,lifeStage:step.key,lifeLabel:step.label},i):o})}
 function insectMetamorphosis(id){return ['insects-0','insects-1','insects-2','insects-3','insects-4','insects-7'].includes(id)?'完全変態':id==='insects-5'?'不完全変態':''}
+
+const ICE_DAYS=['day','dusk','night','dawn'];
+const ICE_DAY_LABEL={day:'昼',dusk:'夕方',night:'夜',dawn:'朝'};
+function iceDayFor(total,mode='cycle'){return ICE_DAYS.includes(mode)?mode:ICE_DAYS[Math.floor(Math.max(0,Number(total)||0)/3)%4]}
+function iceDrawArea(area,day){if(!area||day==='night')return area;return {...area,species:area.species.filter(i=>i!==7)}}
+function iceVisibleResidents(key,objects,day){return key==='ice'&&day!=='night'?objects.filter(o=>o.id!=='ice-7'):objects}
+function iceAuroraAllowed(area,day){return day==='night'&&!!area?.species.includes(7)}
+const ICE_FIELD_GUIDE=Object.freeze({
+ 'ice-0':{label:'環境省 南極キッズ',url:'https://www.env.go.jp/nature/nankyoku/kankyohogo/nankyoku_kids/hakase/kagaku/penguin_idou.html',fact:'ペンギンは空を飛ばない鳥の仲間。翼を使って水の中を泳ぐ。南極にすむ種類もいる。'},
+ 'ice-1':{label:'サンシャイン水族館',url:'https://sunshinecity.jp/aquarium/animals/azarashi.html',fact:'アザラシは水中で多くの時間を過ごす哺乳類。北極・南極だけでなく、日本近海などにもすむ種類がいる。'},
+ 'ice-2':{label:'WWFジャパン',url:'https://www.wwf.or.jp/activities/basicinfo/3565.html',fact:'ホッキョクグマは北極圏にすみ、南極には自然分布しない。海氷を利用してアザラシなどを狩る。'},
+ 'ice-3':{label:'環境省 南極キッズ',url:'https://www.env.go.jp/nature/nankyoku/kankyohogo/nankyoku_kids/donnatokoro/ikimono/umi.html',fact:'クジラは魚ではなく哺乳類。南極の海では、オキアミを食べるヒゲクジラの仲間も見られる。'},
+ 'ice-4':{label:'米国アラスカ州魚類野生生物局（英語）',url:'https://www.awc.adfg.alaska.gov/index.cfm?adfg=arcticfox.printerfriendly',fact:'ホッキョクギツネは北極圏のツンドラなどにすむ。白色型は夏に褐色の短い毛、冬に白い厚い毛になる。冬も暗い色の型がいる。'},
+ 'ice-5':{label:'気象庁 雨・雪について',url:'https://www.jma.go.jp/jma/kishou/know/faq/faq1.html',fact:'雪は大気中の水蒸気からできる氷の結晶。気温などの条件によって結晶の形はさまざま。'},
+ 'ice-6':{label:'環境省 南極地域観測隊同行日記',url:'https://www.env.go.jp/nature/nankyoku/message/article65/65-3.html',fact:'氷山は氷河や棚氷などから分かれて海に浮かぶ大きな氷の塊。海水が凍ってできる海氷とは由来が異なる。'},
+ 'ice-7':{label:'国立極地研究所',url:'https://www.nipr.ac.jp/antarctic/science-plan9/houga-spuas01.html',fact:'宇宙から降り込む電子などが大気の粒子に衝突して光を出す現象。南北両極で見られる。ゲームでは夜だけ観察できる。'},
+ 'ice-8':{label:'',url:'',fact:'氷の幻獣はQuietQuestの架空の生き物。実在動物や自然現象ではない。'}
+});
