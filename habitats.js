@@ -26,11 +26,12 @@ function habitatCandidates(key,area){const list=area?items(key):[];return area?a
 function habitatResidents(key,w,area,discoverySerial){if(!area)return [];const allowed=new Set(habitatCandidates(key,area).map(a=>a.id)),recent=w.objects.filter(o=>allowed.has(o.id)),seen=new Set(w.seen),out=[],serials=new Set(),species=new Set(),limit=key==='safari'?8:12;
  const add=o=>{if(o&&out.length<limit&&!serials.has(o.serial)){out.push(o);serials.add(o.serial);species.add(o.id)}};
  if(discoverySerial)add(w.objects.find(o=>o.serial===discoverySerial));
+ for(const o of iceLifeRepresentatives(w,key,area))add(o);
  for(const o of insectLifeRepresentatives(w,key,area))add(o);
  for(const a of habitatCandidates(key,area)){if(!seen.has(a.id)||species.has(a.id))continue;add(recent.findLast(o=>o.id===a.id)||{...a,img:'',serial:'resident-'+key+'-'+a.id})}
  for(const o of recent.slice().reverse())add(o);
  if(key==='aquarium'){const swimmers=out.filter(o=>!aquariumBottom(o.id)).sort((a,b)=>a.id.localeCompare(b.id)),bed=out.filter(o=>aquariumBottom(o.id));return [...swimmers.map((o,i)=>({...o,x:12+i%5*18,y:30+Math.floor(i/5)*16+i%2*5})),...bed.map((o,i)=>({...o,x:9+i*82/Math.max(1,bed.length-1),y:83+i%2*4}))]}
- if(key==='ice')return iceResidents(out);
+ if(key==='ice')return icePairResidents(iceResidents(out.map(o=>iceLifeMark(w,o))),w);
  if(key==='safari')return out.sort((a,b)=>a.id.localeCompare(b.id)).map((o,i)=>({...o,x:12+i%4*23+Math.floor(i/4)*4,y:59+Math.floor(i/4)*22+i%2*3}));
  return key==='insects'?out.map((o,i)=>insectPosition(insectLifeMark(w,o),i)):out.map((o,i)=>({...o,x:12+i%6*15,y:63+Math.floor(i/6)*13+i%2*4,airborne:false}));
 }
@@ -88,3 +89,18 @@ const ICE_FIELD_GUIDE=Object.freeze({
  'ice-7':{label:'国立極地研究所',url:'https://www.nipr.ac.jp/antarctic/science-plan9/houga-spuas01.html',fact:'宇宙から降り込む電子などが大気の粒子に衝突して光を出す現象。南北両極で見られる。ゲームでは夜だけ観察できる。'},
  'ice-8':{label:'',url:'',fact:'氷の幻獣はQuietQuestの架空の生き物。実在動物や自然現象ではない。'}
 });
+
+const ICE_CHICK_GROW_SECONDS=1800;
+function iceNorthSeason(total,mode='cycle'){return mode==='summer'||mode==='winter'?mode:Math.floor(Math.max(0,Number(total)||0)/12)%2?'summer':'winter'}
+function iceSeasonFor(area,total,mode='cycle'){const north=iceNorthSeason(total,mode);return area?.background==='antarctic'?(north==='summer'?'winter':'summer'):north}
+function iceSeasonLabel(season){return season==='summer'?'夏':'冬'}
+function validIceLife(w){const l=w.iceLife;if(l===undefined)return true;return !!(l&&typeof l==='object'&&!Array.isArray(l)&&Number.isFinite(l.clock)&&l.clock>=0&&l.clock<=ICE_CHICK_GROW_SECONDS&&typeof l.serial==='string'&&l.serial&&typeof l.parentSerial==='string'&&l.parentSerial&&l.serial!==l.parentSerial&&w.seen.includes('ice-0'))}
+function iceLifeStart(w,o,{fresh=false,manual=false,area=''}={}){if(o.id!=='ice-0'||fresh||manual||area!=='antarctic'||w.iceLife||!w.seen.includes('ice-0')||typeof o.serial!=='string'||!o.serial)return false;const parent=w.objects.findLast(x=>x.id==='ice-0'&&typeof x.serial==='string'&&x.serial&&x.serial!==o.serial);w.iceLife={clock:0,serial:o.serial,parentSerial:parent?.serial||'ice-parent-'+o.serial};return true}
+function iceLifeAdvance(w,dt,rate){const l=w.iceLife;if(!l||!Number.isFinite(dt)||!Number.isFinite(rate)||dt<=0||rate<=0)return;l.clock=Math.min(ICE_CHICK_GROW_SECONDS,l.clock+dt*Math.min(1,rate))}
+function iceLifeStage(w){return !w.iceLife?null:w.iceLife.clock>=ICE_CHICK_GROW_SECONDS?'grown':'chick'}
+function iceLifeSummary(w){return !w.iceLife?(w.seen.includes('ice-0')?'南極で再発見するとヒナの観察が始まります':'ペンギン未発見'):iceLifeStage(w)==='grown'?'ペンギン：成長観察完了':'ペンギンのヒナ：成長観察中（あと'+Math.ceil((ICE_CHICK_GROW_SECONDS-w.iceLife.clock)/60)+'分・有効育成時間）'}
+function iceLifeRepresentatives(w,key,area){if(key!=='ice'||area?.background!=='antarctic'||!w.iceLife)return [];const a=items('ice')[0],l=w.iceLife,child=w.objects.find(o=>o.id==='ice-0'&&o.serial===l.serial)||{...a,img:'',serial:l.serial};if(iceLifeStage(w)==='grown')return [child];const parent=w.objects.find(o=>o.id==='ice-0'&&o.serial===l.parentSerial)||{...a,img:'',serial:l.parentSerial};return [parent,child]}
+function iceLifeMark(w,o){return w.iceLife&&o.id==='ice-0'&&o.serial===w.iceLife.serial?{...o,lifeStage:iceLifeStage(w),lifeLabel:iceLifeStage(w)==='chick'?'ヒナ':'成長後'}:o}
+function icePairResidents(out,w){const l=w.iceLife;if(!l||iceLifeStage(w)!=='chick')return out;const p=out.find(o=>o.serial===l.parentSerial),c=out.find(o=>o.serial===l.serial);if(!p||!c)return out;return out.map(o=>o.serial===l.serial?{...o,x:Math.min(91,p.x+7),y:Math.min(88,p.y+5)}:o)}
+function iceVariantArt(id,season,stage){if(id==='ice-0'&&stage==='chick')return 'assets/ice/penguin-chick.webp';if(id==='ice-4'&&season==='summer')return 'assets/ice/arctic-fox-summer.webp';return iceArt(id)}
+function iceDemoResidents(key,out,mode){if(key!=='ice'||mode!=='family')return out;const p=out.find(o=>o.id==='ice-0');if(!p)return out;return [...out,{...p,serial:'demo-ice-chick-'+p.serial,x:Math.min(91,p.x+7),y:Math.min(88,p.y+5),lifeStage:'chick',lifeLabel:'ヒナ'}].slice(0,13)}

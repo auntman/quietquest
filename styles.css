@@ -121,3 +121,11 @@ a.action{display:inline-flex;padding:.65rem .9rem;border:1px solid var(--line);b
 .creature.insect-animal[data-life] .insect-picture{min-height:0;height:80%;flex:1;object-position:center}
 .creature.insect-animal .insect-life-label{font-size:clamp(9px,1.2vw,13px);padding:2px 4px;white-space:nowrap}
 .creature.insect-animal:is([data-life="egg"],[data-life="pupa"]){width:clamp(28px,8%,95px)}
+
+/* Polar seasonal tint: symbolic, not a reconstruction of sea-ice extent. */
+.ice-season-tint{position:absolute;inset:0;pointer-events:none}
+.forest-scene[data-ice-season="winter"] .ice-season-tint{background:linear-gradient(170deg,#9ec9f519,#cce5ff28)}
+.forest-scene[data-ice-season="summer"] .ice-season-tint{background:linear-gradient(160deg,#ffe2a013,#ffe2a00a)}
+.creature.ice-animal[data-life="chick"]{width:clamp(21px,6%,66px);height:16%;flex-direction:column;z-index:3}
+.creature.ice-animal[data-life="chick"] .ice-picture{min-height:0;height:85%;flex:1}
+.ice-life-label{font-size:clamp(9px,1.2vw,13px);background:#17344bda;color:#fff;white-space:nowrap;border-radius:4px;padding:1px 4px;line-height:1.2}
