@@ -1,6 +1,6 @@
 'use strict';
 const TRANSFER_FIELDS={
- catalog:['catalog','eventRecords'], worlds:['worlds','forestIdentity','forestArchives'],
+ catalog:['catalog','eventRecords'], worlds:['worlds','forestIdentity','forestArchives','townIdentity','townArchives'],
  avatars:['avatars'], history:['history'], settings:['config','favorites']
 };
 function selectedProfileCopy(source,name){

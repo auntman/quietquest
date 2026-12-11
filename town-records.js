@@ -15,7 +15,7 @@ function townLongGoal(w){const m=townMilestones(w);if(!m.developed||!m.upgraded)
 function savedTown(){return p?.worlds?.town||makeWorld()}
 function renderTownTitles(){
  if(!p)return;const w=savedTown(),ids=new Set(townTitleIds(w)),m=townMilestones(w),districts=townDistricts(w);
- $('townTitleScope').textContent='セーブ：'+p.name+' ／ 継続世界'+(p.worlds.town?'':'（まだ保存なし）');
+ $('townTitleScope').textContent='セーブ：'+p.name+' ／ '+townIdentity(p).name+(p.worlds.town?'':'（まだ保存なし）');
  $('townTitleGoal').textContent=townLongGoal(w);
  $('townTitleGrid').replaceChildren(...TOWN_TITLES.map(t=>{const box=el('div','titlecard');box.dataset.earned=String(ids.has(t.id));box.append(el('b','',t.name),el('small','muted',t.condition),el('small','',ids.has(t.id)?'獲得済み':'未獲得'));return box}));
  const metrics=[['建設した施設・景観',items('town').filter(a=>w.seen.includes(a.id)).length,9],['地区整備完了',districts.filter(d=>d.complete).length,4],['施設改良完了',townMaxCount(w),8],['称号',ids.size,TOWN_TITLES.length]];
@@ -28,13 +28,13 @@ function townViewState(w,{day='day',motion='natural',life='on',district='auto'}=
 }
 let townImageBusy=false;
 function renderTownViewing(){
- if(!p)return;const w=savedTown();townDistrictOptions($('townViewDistrict'),w);
+ if(!p)return;renderTownWorldList();renderTownWorldCatalog();const w=savedTown();townDistrictOptions($('townViewDistrict'),w);
  $('townViewNote').textContent=(run?'活動中：進行中の活動は停止しません。 ':'')+(p.worlds.town?townProgress(w)+' ／ '+townLongGoal(w):'継続活動で街を保存すると、ここに施設が表示されます。');
  $('townViewSave').disabled=townImageBusy||!p.worlds.town;
  renderProjection($('townViewPreview'),townViewState(w,{day:$('townViewDay').value,motion:$('townViewMotion').value,life:$('townViewLife').value,district:$('townViewDistrict').value}));
 }
 async function saveTownCertificate(){
- const w=structuredClone(savedTown()),name=p?.name||'';if(!p?.worlds?.town||!townMilestones(w).developed)return;
+ const w=structuredClone(savedTown()),name=p?.name+' ／ '+townIdentity(p).name;if(!p?.worlds?.town||!townMilestones(w).developed)return;
  const status=$('townCertificateStatus');
  try{const canvas=el('canvas');canvas.width=1440;canvas.height=960;const c=canvas.getContext('2d');if(!c)throw Error('画像合成を利用できません');
  const perfect=townMilestones(w).upgraded,stamp=localDateStamp();
@@ -48,7 +48,7 @@ async function saveTownCertificate(){
 async function saveTownMemorial(){
  if(townImageBusy||!p?.worlds?.town)return;townImageBusy=true;const status=$('townViewImageStatus');$('townViewSave').disabled=true;
  status.textContent='記念画像を合成中…';let url=null;
- try{const w=structuredClone(savedTown()),name=p.name,day=$('townViewDay').value,showStats=$('townViewStats').checked,objects=townResidents(w),stamp=localDateStamp();
+ try{const w=structuredClone(savedTown()),name=p.name+' ／ '+townIdentity(p).name,day=$('townViewDay').value,showStats=$('townViewStats').checked,objects=townResidents(w),stamp=localDateStamp();
  const svg=illustratedScenery('town',w.total,day);svg.setAttribute('width','800');svg.setAttribute('height','350');svg.setAttribute('preserveAspectRatio','none');
  url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml;charset=utf-8'}));
  const [bg,...imgs]=await Promise.all([loadLocalImage(url),...objects.map(o=>loadLocalImage(townArt(o.id,o.townLevel,day)))]);if(!bg||imgs.some(x=>!x))throw Error('必要な素材の読込に失敗しました');
