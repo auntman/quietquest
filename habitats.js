@@ -26,12 +26,13 @@ function habitatCandidates(key,area){const list=area?items(key):[];return area?a
 function habitatResidents(key,w,area,discoverySerial){if(!area)return [];const allowed=new Set(habitatCandidates(key,area).map(a=>a.id)),recent=w.objects.filter(o=>allowed.has(o.id)),seen=new Set(w.seen),out=[],serials=new Set(),species=new Set(),limit=key==='safari'?8:12;
  const add=o=>{if(o&&out.length<limit&&!serials.has(o.serial)){out.push(o);serials.add(o.serial);species.add(o.id)}};
  if(discoverySerial)add(w.objects.find(o=>o.serial===discoverySerial));
+ for(const o of insectLifeRepresentatives(w,key,area))add(o);
  for(const a of habitatCandidates(key,area)){if(!seen.has(a.id)||species.has(a.id))continue;add(recent.findLast(o=>o.id===a.id)||{...a,img:'',serial:'resident-'+key+'-'+a.id})}
  for(const o of recent.slice().reverse())add(o);
  if(key==='aquarium'){const swimmers=out.filter(o=>!aquariumBottom(o.id)).sort((a,b)=>a.id.localeCompare(b.id)),bed=out.filter(o=>aquariumBottom(o.id));return [...swimmers.map((o,i)=>({...o,x:12+i%5*18,y:30+Math.floor(i/5)*16+i%2*5})),...bed.map((o,i)=>({...o,x:9+i*82/Math.max(1,bed.length-1),y:83+i%2*4}))]}
  if(key==='ice')return iceResidents(out);
  if(key==='safari')return out.sort((a,b)=>a.id.localeCompare(b.id)).map((o,i)=>({...o,x:12+i%4*23+Math.floor(i/4)*4,y:59+Math.floor(i/4)*22+i%2*3}));
- return out.map((o,i)=>{const airborne=key==='insects'&&insectMotion(o.id)==='fly',scenery=key==='insects'&&insectMotion(o.id)==='scenery';return {...o,x:12+i%6*15,y:scenery?87-i%2*4:(airborne?32:63)+Math.floor(i/6)*13+i%2*4,airborne}});
+ return key==='insects'?out.map((o,i)=>insectPosition(insectLifeMark(w,o),i)):out.map((o,i)=>({...o,x:12+i%6*15,y:63+Math.floor(i/6)*13+i%2*4,airborne:false}));
 }
 
 const INSECT_ART=Object.freeze(['ant','ladybug','butterfly','bee','beetle','grasshopper','caterpillar','fly','fantasy-butterfly','flowers','fallen-log']);
@@ -50,3 +51,21 @@ function iceResidents(out){
  const placed=animals.map((o,i)=>({...o,x:14+i%5*18,y:o.id==='ice-3'?65+i%2*4:76+Math.floor(i/5)*8+i%2*3,airborne:false}));
  return [...scenery,...placed]
 }
+
+const INSECT_LIFE_SOURCE='https://www.aist.go.jp/aist_j/press_release/pr2022/pr20220222/pr20220222.html';
+const INSECT_LIFE=Object.freeze({
+ 'insects-2':{name:'チョウ',kind:'完全変態',steps:[{at:0,key:'egg',label:'卵',art:'assets/insects/butterfly-egg.svg',diagram:true},{at:300,key:'larva',label:'幼虫',art:'assets/insects/caterpillar.webp'},{at:900,key:'pupa',label:'さなぎ',art:'assets/insects/butterfly-pupa.svg',diagram:true},{at:1800,key:'adult',label:'成虫'}],fact:'卵からかえった幼虫は脱皮して成長し、さなぎを経て成虫になる。',source:INSECT_LIFE_SOURCE},
+ 'insects-5':{name:'バッタ',kind:'不完全変態',steps:[{at:0,key:'egg',label:'卵（卵鞘の例）',art:'assets/insects/grasshopper-eggs.svg',diagram:true},{at:300,key:'nymph',label:'幼虫',art:'assets/forest/characters/locust-young.webp'},{at:1500,key:'adult',label:'成虫'}],fact:'卵からかえった幼虫は脱皮を繰り返し、さなぎを経ずに成虫になる。トノサマバッタの卵は卵鞘に包まれる。',source:'https://www.my.metro.tokyo.lg.jp/w/000-20240705-42348273'}
+});
+function validInsectLife(w){const l=w.insectLife;if(l===undefined)return true;if(!l||typeof l!=='object'||Array.isArray(l)||!Number.isFinite(l.clock)||l.clock<0||!l.entries||typeof l.entries!=='object'||Array.isArray(l.entries))return false;const ids=new Set();for(const [id,e] of Object.entries(l.entries)){if(!Object.hasOwn(INSECT_LIFE,id)||!w.seen.includes(id)||!e||typeof e!=='object'||Array.isArray(e)||typeof e.serial!=='string'||!e.serial||ids.has(e.serial)||!Number.isFinite(e.joined)||e.joined<0||e.joined>l.clock)return false;ids.add(e.serial)}return true}
+function insectLifeStage(id,clock,joined){const c=INSECT_LIFE[id];if(!c)return null;const age=Math.max(0,clock-joined);return c.steps.findLast(step=>age>=step.at)||c.steps[0]}
+function insectLifeStart(w,o,{fresh=false,manual=false,area=''}={}){if(fresh||manual||area!=='meadow'||!Object.hasOwn(INSECT_LIFE,o.id)||w.insectLife?.entries[o.id])return false;const l=w.insectLife??={clock:0,entries:{}};l.entries[o.id]={serial:o.serial,joined:l.clock};return true}
+function insectLifeAdvance(w,dt,rate,speed=1){const l=w.insectLife;if(!l||!Number.isFinite(dt)||!Number.isFinite(rate)||!Number.isFinite(speed)||dt<=0||rate<=0)return;const active=Object.entries(l.entries).some(([id,e])=>insectLifeStage(id,l.clock,e.joined).key!=='adult');if(active)l.clock+=dt*Math.min(1,rate)*Math.max(.5,Math.min(2,speed))}
+function insectLifeImage(id,stage){return INSECT_LIFE[id]?.steps.find(x=>x.key===stage)?.art||insectArt(id)}
+function insectLifeMark(w,o){const l=w.insectLife,e=l?.entries[o.id];if(!e||e.serial!==o.serial)return o;const step=insectLifeStage(o.id,l.clock,e.joined);return {...o,lifeStage:step.key,lifeLabel:step.label}}
+function insectLifeRepresentatives(w,key,area){if(key!=='insects'||!w.insectLife)return [];return habitatCandidates(key,area).flatMap(a=>{const e=w.insectLife.entries[a.id];if(!e)return [];return [w.objects.find(o=>o.serial===e.serial&&o.id===a.id)||{...a,img:'',serial:e.serial}]})}
+function insectLifeSummary(w){return Object.entries(INSECT_LIFE).map(([id,c])=>{const e=w.insectLife?.entries[id];if(!e)return c.name+'：'+(w.seen.includes(id)?'再発見で観察開始':'未発見');const step=insectLifeStage(id,w.insectLife.clock,e.joined);return c.name+'：'+step.label+(step.key==='adult'?'（成長観察完了）':'（観察中）')}).join(' ／ ')}
+function insectMotionFor(o){return o.lifeStage==='egg'||o.lifeStage==='pupa'?'scenery':o.lifeStage==='larva'?'crawl':o.lifeStage==='nymph'?'hop':insectMotion(o.id)}
+function insectPosition(o,i){const motion=insectMotionFor(o),airborne=motion==='fly';return {...o,x:12+i%6*15,y:motion==='scenery'?87-i%2*4:(airborne?32:63)+Math.floor(i/6)*13+i%2*4,airborne}}
+function insectDemoResidents(key,out,stage){if(key!=='insects'||stage==='adult')return out;return out.map((o,i)=>{const step=INSECT_LIFE[o.id]?.steps.find(x=>x.key===(stage==='juvenile'?(o.id==='insects-2'?'larva':'nymph'):stage));return step?insectPosition({...o,lifeStage:step.key,lifeLabel:step.label},i):o})}
+function insectMetamorphosis(id){return ['insects-0','insects-1','insects-2','insects-3','insects-4','insects-7'].includes(id)?'完全変態':id==='insects-5'?'不完全変態':''}

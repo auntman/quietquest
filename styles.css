@@ -116,3 +116,8 @@ a.action{display:inline-flex;padding:.65rem .9rem;border:1px solid var(--line);b
 }
 .motion .ice-animal:is([data-ice-motion="crystal"],[data-ice-motion="iceberg"]):not(.new),.active-motion .ice-animal:is([data-ice-motion="crystal"],[data-ice-motion="iceberg"]):not(.new){animation:none}
 @media(prefers-reduced-motion:reduce){.creature.ice-animal{animation:none!important}}
+
+.creature.insect-animal[data-life]{flex-direction:column;width:clamp(28px,10%,115px);height:18%;z-index:2}
+.creature.insect-animal[data-life] .insect-picture{min-height:0;height:80%;flex:1;object-position:center}
+.creature.insect-animal .insect-life-label{font-size:clamp(9px,1.2vw,13px);padding:2px 4px;white-space:nowrap}
+.creature.insect-animal:is([data-life="egg"],[data-life="pupa"]){width:clamp(28px,8%,95px)}
