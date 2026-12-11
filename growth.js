@@ -126,3 +126,35 @@ function townBalanceWarning(d){
  if(d.blockedUpgrades.length)notes.push('全地区自動のままでは解放後も自動改良できない施設：'+d.blockedUpgrades.join('・'));
  return notes.length?notes.join(' ／ ')+'。レア設定や優先地区を確認してください。':'全地区自動の確率設定で、解放後の未発見・未改良枠に0%のレア度はありません。'
 }
+
+// Opt-in rescue: a world-local streak of automatic draws without construction
+// or actual upgrade credit. Rescue never bypasses district/unlock eligibility.
+function townRescueSettings(mode='off',threshold=20){
+ const n=Number(threshold);return {mode:['fixed','ramp'].includes(mode)?mode:'off',threshold:Number.isFinite(n)?Math.max(5,Math.min(100,Math.round(n))):20}
+}
+function validTownRescue(w){return w.townRescue===undefined||(Number.isSafeInteger(w.townRescue)&&w.townRescue>=0&&w.townRescue<=100&&w.townRescue<=w.total)}
+function townRescueCount(w){return Number.isSafeInteger(w.townRescue)?Math.min(100,Math.max(0,w.townRescue)):0}
+function townRescuePlan(w,weights,focus='auto',mode='off',threshold=20){
+ const settings=townRescueSettings(mode,threshold),base=townDrawDistribution(w,weights,focus);
+ const targets=base.filter(a=>a.prob>0&&(!w.seen.includes(a.id)||(townCanUpgrade(a.id)&&townLevel(w,a.id)<3)));
+ const count=townRescueCount(w),chance=!targets.length||settings.mode==='off'?0:settings.mode==='fixed'?Number(count>=settings.threshold):Math.min(1,count/settings.threshold);
+ const current=base.map(a=>({...a,prob:a.prob*(1-chance)+(targets.some(x=>x.id===a.id)?chance/targets.length:0)}));
+ return {...settings,targets,count,chance,current}
+}
+function townRescueDraw(w,weights,rng=Math.random,focus='auto',mode='off',threshold=20){
+ const plan=townRescuePlan(w,weights,focus,mode,threshold);
+ if(plan.chance>0&&(plan.chance===1||rng()<plan.chance)){
+  const id=plan.targets[Math.floor(rng()*plan.targets.length)].id;return items('town').find(a=>a.id===id)
+ }
+ return townDraw(w,weights,rng,focus)
+}
+function townRescueRecord(w,plan,{manual=false,productive=false}={}){
+ if(manual)return;
+ if(plan.mode==='off'||productive||!plan.targets.length){if(w.townRescue!==undefined)w.townRescue=0;return}
+ w.townRescue=Math.min(100,townRescueCount(w)+1)
+}
+function townRescueText(plan){
+ if(plan.mode==='off')return '救済OFF（従来の抽選）';
+ if(!plan.targets.length)return '現在の抽選範囲には救済可能な未整備・未改良施設がありません。';
+ return '進展なし '+plan.count+'回 ／ 基準 '+plan.threshold+'回 ／ 次回の救済分岐 '+Math.round(plan.chance*100)+'%（施設別実効確率は下記）'
+}
