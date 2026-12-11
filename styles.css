@@ -181,3 +181,5 @@ a.action{display:inline-flex;padding:.65rem .9rem;border:1px solid var(--line);b
 .town-life[data-motion="on"] .town-life-shelter{animation:qqTownShelter 16s ease-in-out infinite}
 @keyframes qqTownShelter{0%,100%{transform:translateX(0)}50%{transform:translateX(25px)}}
 @media(prefers-reduced-motion:reduce){.town-weather{animation:none!important}}
+
+.creature.farm-object{width:19%;height:24%;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;animation:none!important}.farm-object .farm-picture{width:100%;flex:1;min-height:0;object-fit:contain;object-position:center bottom;background:transparent;border-radius:0}.farm-stage{font-size:clamp(9px,1.1vw,14px);color:#fff;background:#3f6154e6;padding:2px 5px;border-radius:4px;white-space:nowrap}.farm-object[data-id='farm-8']{width:22%;height:21%}

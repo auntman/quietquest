@@ -17,7 +17,7 @@ function themeGrowth(key,world){
  case 'observation':if(key==='ice'||key==='insects'){const list=items(key);return '観察記録 '+list.filter(a=>found.has(a.id)).length+' / '+list.length+'枠'}score=key==='forest'?forestCount(world.seen):found.size;break;
  case 'habitat':score=total;break;
  case 'building':if(key==='town')return townProgress(world);score=Math.floor(total/5);break;
- case 'cultivation':score=Math.floor(total/4);break;
+ case 'cultivation':if(key==='farm')return farmProgress(world);score=Math.floor(total/4);break;
  case 'exploration':score=1+Math.floor(total/8);break;
  case 'companions':score=found.size;break;
  case 'collection':{
@@ -157,4 +157,59 @@ function townRescueText(plan){
  if(plan.mode==='off')return '救済OFF（従来の抽選）';
  if(!plan.targets.length)return '現在の抽選範囲には救済可能な未整備・未改良施設がありません。';
  return '進展なし '+plan.count+'回 ／ 基準 '+plan.threshold+'回 ／ 次回の救済分岐 '+Math.round(plan.chance*100)+'%（施設別実効確率は下記）'
+}
+
+
+const FARM_UNLOCKS=Object.freeze([0,0,0,4,4,8,12,16,24]);
+const FARM_NAMES=Object.freeze(['seed','carrot','corn','tomato','chicken','sheep','cow','tractor','gold']);
+const FARM_SLOTS=Object.freeze([[15,65],[35,65],[55,65],[76,65],[18,90],[38,90],[59,90],[81,90],[50,40]]);
+function farmIndex(id){return /^farm-[0-8]$/.test(id)?Number(id.slice(5)):-1}
+function farmCrop(id){const i=farmIndex(id);return i>=1&&i<=3}
+function farmAnimal(id){const i=farmIndex(id);return i>=4&&i<=6}
+function farmLiving(id){return farmCrop(id)||farmAnimal(id)}
+function farmLimit(id){return farmCrop(id)?12:16}
+function farmStage(id,units){if(farmCrop(id))return units>=12?'harvest':units>=6?'growing':units>=2?'sprout':'seed';if(farmAnimal(id))return units>=16?'adult':'young';return 'base'}
+const FARM_STAGE_LABEL=Object.freeze({seed:'種まき',sprout:'発芽',growing:'生育中',harvest:'収穫済み',young:'幼体',adult:'成長後',base:''});
+function farmEntry(w,id){return w.farmLife?.[id]||{units:farmLimit(id),harvests:0}}
+function farmEnsure(w){const state=w.farmLife??={};for(const a of items('farm'))if(farmLiving(a.id)&&w.seen.includes(a.id)&&!Object.hasOwn(state,a.id))state[a.id]={units:farmLimit(a.id),harvests:0};return state}
+function validFarmLife(w){
+ if(w.farmLife===undefined)return true;const v=w.farmLife;
+ if(!v||typeof v!=='object'||Array.isArray(v))return false;
+ return Object.entries(v).every(([id,e])=>farmLiving(id)&&w.seen.includes(id)&&e&&typeof e==='object'&&!Array.isArray(e)&&Number.isSafeInteger(e.units)&&e.units>=0&&e.units<=farmLimit(id)&&Number.isSafeInteger(e.harvests)&&e.harvests>=0&&e.harvests<=w.total&&(!farmAnimal(id)||e.harvests===0));
+}
+function farmCandidates(total){return FARM_UNLOCKS.flatMap((n,i)=>total>=n?[i]:[])}
+function farmDraw(w,weights,rng=Math.random){return habitatDraw({species:farmCandidates(w.total)},items('farm'),weights,rng,w.seen)}
+function farmSpeed(value){return value==='slow'?1:value==='fast'?4:2}
+function farmAward(w,id,{fresh=false,manual=false,speed='normal'}={}){
+ const state=w.farmLife??={},events=[],step=farmSpeed(speed);
+ // The caller initializes legacy entries before modifying seen.
+ const replant=!fresh&&!manual&&farmCrop(id)&&state[id]?.units===12;
+ if(!manual)for(const [key,e] of Object.entries(state)){
+  if(e.units>=farmLimit(key))continue;
+  const before=farmStage(key,e.units);e.units=Math.min(farmLimit(key),e.units+step);const stage=farmStage(key,e.units);
+  if(stage!==before){if(stage==='harvest')e.harvests++;events.push(items('farm')[farmIndex(key)].name+'：'+FARM_STAGE_LABEL[stage])}
+ }
+ if(farmLiving(id)&&(fresh||!Object.hasOwn(state,id)||replant)){
+  const old=state[id];state[id]={units:0,harvests:old?.harvests||0};
+  events.push(items('farm')[farmIndex(id)].name+'：'+(farmCrop(id)?'種まき':'幼体が仲間入り'))
+ }
+ return events
+}
+function farmHarvests(w){return items('farm').filter(a=>farmCrop(a.id)).reduce((n,a)=>n+(w.farmLife?.[a.id]?.harvests||0),0)}
+function farmProgress(w){return '発見 '+items('farm').filter(a=>w.seen.includes(a.id)).length+'/9枠 ／ 収穫 '+farmHarvests(w)+'回 ／ 農場記録 '+w.total+'回'}
+function farmSummary(w){return items('farm').filter(a=>farmLiving(a.id)&&w.seen.includes(a.id)).map(a=>{const e=farmEntry(w,a.id);return a.name+'：'+FARM_STAGE_LABEL[farmStage(a.id,e.units)]+(farmCrop(a.id)?'（収穫 '+e.harvests+'回）':'')}).join(' ／ ')||'作物や家畜が登場すると育成が始まります。'}
+function farmResidents(w){return items('farm').flatMap((a,i)=>{if(!w.seen.includes(a.id))return [];const stage=farmLiving(a.id)?farmStage(a.id,farmEntry(w,a.id).units):'base';return [{...a,serial:'farm-resident-'+a.id,x:FARM_SLOTS[i][0],y:FARM_SLOTS[i][1],lifeStage:stage,lifeLabel:FARM_STAGE_LABEL[stage]}]})}
+function farmArt(id,stage){const i=farmIndex(id);if(i<0)return '';const file=FARM_NAMES[i];if(farmCrop(id))return 'assets/farm/'+file+'-'+(['seed','sprout','growing','harvest'].includes(stage)?stage:'harvest')+'.svg';if(farmAnimal(id))return 'assets/farm/'+file+'-'+(stage==='young'?'young':'adult')+'.svg';return 'assets/farm/'+file+'.svg'}
+function farmKind(id){return farmCrop(id)?'作物（成長はゲーム表現）':farmAnimal(id)?'家畜（成長はゲーム表現）':farmIndex(id)>=0?'農場の環境・資材（ゲーム表現）':''}
+function farmBackdrop(total,day='day'){
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','scenery');svg.setAttribute('viewBox','0 0 800 350');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('aria-hidden','true');
+ const N=(tag,attrs)=>{const e=document.createElementNS(svg.namespaceURI,tag);for(const[k,v]of Object.entries(attrs))e.setAttribute(k,String(v));svg.append(e)};
+ const night=day==='night',sky=night?'#304762':day==='dusk'?'#dec2b0':day==='dawn'?'#cfdae0':'#c9e2e4',grass=night?'#536f62':'#a9c18b';
+ N('rect',{width:800,height:350,fill:sky});N('circle',{cx:674,cy:54,r:24,fill:night?'#dce6e5':'#f7e9b9'});
+ N('path',{d:'M0 153Q120 83 246 145T530 132T800 120V350H0Z',fill:night?'#405e65':'#89aa8f'});N('path',{d:'M0 184Q220 147 420 181T800 159V350H0Z',fill:grass});
+ N('path',{d:'M0 244H800V262H0Z',fill:night?'#8a8275':'#dac6a4'});
+ for(let i=0;i<4;i++){const x=45+i*164;N('path',{d:'M'+x+' 182h135l20 47h-166Z',fill:night?'#76685b':'#b89573',stroke:night?'#6f6e62':'#9b7c61','stroke-width':1.5});for(let j=0;j<3;j++)N('path',{d:'M'+(x+6)+' '+(193+j*12)+'h125',stroke:night?'#968577':'#d7b38b','stroke-width':2})}
+ if(total>=4){N('rect',{x:32,y:276,width:540,height:63,rx:8,fill:night?'#59786c':'#98b67e'});for(const y of [275,339]){N('path',{d:'M24 '+y+'H580',stroke:'#b4a58b','stroke-width':3});for(let x=24;x<=580;x+=35)N('path',{d:'M'+x+' '+(y-10)+'v13',stroke:'#9a856a','stroke-width':3})}}
+ if(total>=16){N('rect',{x:630,y:275,width:150,height:64,rx:5,fill:night?'#7a7a70':'#d1be9d'});N('path',{d:'M620 275L705 241L790 275Z',fill:night?'#6c7080':'#ad7860'})}
+ return svg
 }
