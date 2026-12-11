@@ -21,9 +21,10 @@ function townLifePlan(objects,day='day',mode='on',weather='sun'){
 function townLifeKey(plan){return JSON.stringify(plan)}
 function townLifeStatus(objects,day,mode,weather){if(mode==='off')return '生活演出：OFF';const p=townLifePlan(objects,day,mode,weather);if(!p.length)return '施設が建つと、街の生活が始まります。';const counts=k=>p.filter(a=>a.kind===k).length;return '生活演出：住民 '+counts('person')+'人 ／ 自動車 '+counts('car')+'台 ／ 電車 '+counts('train')+'編成（ゲーム上の演出）'}
 function townLifeNode(tag,attrs={}){const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));return e}
-function townLifeShape(a){
+function townLifeShape(a,style='classic',day='day'){
  const g=townLifeNode('g',{class:'town-life-actor town-life-'+a.motion});
  const body=townLifeNode('g',{transform:'translate('+a.x+' '+a.y+')'});g.append(body);
+ if(style==='painted'){townPaintedActor(body,a,day);return g}
  const R=(x,y,w,h,fill,rx=2)=>townLifeNode('rect',{x,y,width:w,height:h,fill,rx,stroke:'#354d59','stroke-width':.7});
  const C=(cx,cy,r,fill)=>townLifeNode('circle',{cx,cy,r,fill,stroke:'#354d59','stroke-width':.6});
  const P=(d,fill)=>townLifeNode('path',{d,fill,stroke:'#354d59','stroke-width':.7,'stroke-linejoin':'round'});
@@ -36,14 +37,14 @@ function townLifeShape(a){
 function renderTownLife(world,s,day){
  let layer=world.querySelector('.town-life');
  if(s.theme!=='town'||s.off||s.townLifeMode==='off'){layer?.remove();return}
- const plan=townLifePlan(s.objects,day,s.townLifeMode,s.townEnv?.weather),key=townLifeKey(plan);
+ const plan=townLifePlan(s.objects,day,s.townLifeMode,s.townEnv?.weather),key=townLifeKey(plan)+'|'+(s.townArtStyle||'classic')+'|'+day;
  if(!layer){layer=townLifeNode('svg',{class:'town-life',viewBox:'0 0 800 350',preserveAspectRatio:'none','aria-hidden':'true'});world.append(layer)}
  layer.setAttribute('data-motion',s.motion==='natural'||s.motion==='active'?'on':'off');
  layer.setAttribute('data-paused',s.status==='一時停止'||s.status==='終了'||s.status==='デモ停止'||s.townPaused||s.message?.pause?'yes':'no');
  if(layer.getAttribute('data-key')===key)return;
  layer.setAttribute('data-key',key);layer.replaceChildren();
  if(plan.some(a=>a.kind==='train')){const track=townLifeNode('g',{class:'town-track',stroke:'#52666b','stroke-width':1.3});for(let x=0;x<800;x+=12)track.append(townLifeNode('path',{d:'M'+x+' 334 v12',stroke:'#887963','stroke-width':2}));track.append(townLifeNode('path',{d:'M0 337 H800 M0 344 H800',fill:'none'}));layer.append(track)}
- for(const a of plan)layer.append(townLifeShape(a))
+ for(const a of plan)layer.append(townLifeShape(a,s.townArtStyle,day))
 }
 
 function renderTownDistricts(world,s){
@@ -54,4 +55,28 @@ function renderTownDistricts(world,s){
  if(layer.getAttribute('data-key')===key)return;
  layer.setAttribute('data-key',key);layer.replaceChildren();
  for(const p of plan){const x=p.x*8,y=p.y*3.5;layer.append(townLifeNode('rect',{x:x-60,y:y-17,width:120,height:19,rx:7,fill:p.color,'fill-opacity':p.focused?.55:.26,stroke:p.focused?'#fff4bb':p.color,'stroke-width':p.focused?3:1,'stroke-dasharray':p.focused?'none':'4 3'}))}
+}
+
+// Small, hand-authored vector sprites with softer shading, independent of buildings.
+function townPaintedActor(body,a,day){
+ const night=day==='night',ink=night?'#394b58':'#647a78',light=night?'#b1c3ca':'#e6ebe0';
+ const P=(d,fill,stroke=ink,sw=.65)=>townLifeNode('path',{d,fill,stroke,'stroke-width':sw,'stroke-linejoin':'round','stroke-linecap':'round'});
+ const E=(cx,cy,rx,ry,fill,opacity=1)=>townLifeNode('ellipse',{cx,cy,rx,ry,fill,opacity});
+ const R=(x,y,w,h,fill,rx=1)=>townLifeNode('rect',{x,y,width:w,height:h,rx,fill,stroke:ink,'stroke-width':.6});
+ const shade=night?.72:1;
+ body.setAttribute('opacity',shade);
+ if(a.kind==='person'){
+  body.append(E(0,5,6,1.7,'#334b51',.25),P('M-3 -3 L-4 3 -5 4 -1 4 1 -2 3 4 6 4 4 -3Z','#6b7880'),P('M-3 -10Q0 -12 4 -9L5 -2Q0 0 -4 -2Z',a.color),P('M-4 -9L-7 -4M4 -9L7 -5','none',ink,1.5),E(0,-14,3.6,4.2,'#ebccaa'),P('M-3.5 -14Q-5 -20 1 -19Q5 -18 3.5 -14L2 -16 -3 -15Z','#75675a'),E(1.2,-13,.6,.5,ink));
+  if(a.umbrella)body.append(P('M-13 -20Q-10 -31 0 -33Q10 -31 13 -20Q8 -23 4 -20Q0 -23 -4 -20Q-8 -23 -13 -20Z',a.color),P('M0 -33V-6Q0 -3 3 -5','none',ink,1.15),P('M-10 -22Q-5 -30 0 -33','none',light,.7));
+ }else if(a.kind==='car'){
+  body.append(E(0,5,16,3,'#314951',.28),P('M-15 -4Q-15 -8 -8 -8L-3 -14 7 -14 12 -8Q17 -7 17 -3V2H-15Z',a.color),P('M-7 -8L-2 -12H3V-8Z','#abcbd0'),P('M5 -12H7L10 -8H5Z','#abcbd0'),P('M-13 -5Q0 -7 14 -5','none',light,1),R(-5,-7,1,6,ink,0),E(-9,3,3.3,3.3,'#44575d'),E(10,3,3.3,3.3,'#44575d'),E(-9,3,1.4,1.4,'#aab3ac'),E(10,3,1.4,1.4,'#aab3ac'),R(13,-3,3,2,night?'#ffe2a2':'#f7e9c8'),R(-15,-3,2,2,'#b67765'));
+ }else if(a.kind==='train'){
+  body.append(E(0,3,42,3,'#354a54',.3));
+  for(const x of [-40,2]){
+   body.append(P('M'+x+' -15Q'+(x+1)+' -20 '+(x+7)+' -20H'+(x+34)+'Q'+(x+39)+' -20 '+(x+39)+' -15V0H'+x+'Z',a.color),R(x+3,-17,33,2,light,1),R(x+3,-5,33,2,night?'#8ca6b1':'#c6d9cc',0));
+   for(let j=0;j<3;j++)body.append(R(x+4+j*11,-14,9,7,night?'#f5daa2':'#c7e0dd'));
+   for(const xx of [x+8,x+30])body.append(E(xx,1,2.9,2.9,'#42545c'),E(xx,1,1.1,1.1,'#aeb9b1'));
+  }
+  body.append(R(-2,-7,5,4,ink,0),R(38,-4,2,2,'#f4e3b4'));
+ }
 }
