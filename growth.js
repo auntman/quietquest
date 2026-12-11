@@ -16,7 +16,7 @@ function themeGrowth(key,world){
  switch(kind){
  case 'observation':if(key==='ice'||key==='insects'){const list=items(key);return '観察記録 '+list.filter(a=>found.has(a.id)).length+' / '+list.length+'枠'}score=key==='forest'?forestCount(world.seen):found.size;break;
  case 'habitat':score=total;break;
- case 'building':score=Math.floor(total/5);break;
+ case 'building':if(key==='town')return townProgress(world);score=Math.floor(total/5);break;
  case 'cultivation':score=Math.floor(total/4);break;
  case 'exploration':score=1+Math.floor(total/8);break;
  case 'companions':score=found.size;break;
@@ -28,3 +28,15 @@ function themeGrowth(key,world){
  }
  return config.label+' '+score+config.unit;
 }
+
+const TOWN_UNLOCKS=Object.freeze([0,0,0,5,5,12,12,12,24]);
+const TOWN_SLOTS=Object.freeze([[13,69],[34,69],[56,69],[78,69],[17,90],[38,90],[59,90],[80,90],[50,44]]);
+const TOWN_FILES=Object.freeze(['house','park','shop','school','hospital','office','station','museum','city']);
+const TOWN_FACTS=Object.freeze(['生活する場所。','遊びや休息、緑のある場所。','品物やサービスを提供する場所。','子どもたちが学ぶ場所。','診療や治療を受ける場所。','仕事や事業の拠点となる建物。','鉄道に乗り降りする場所。','資料を収集し、保存・展示する施設。','ゲーム内の街の発展を表す特別な景観。']);
+function townIndex(id){return /^town-[0-8]$/.test(id)?Number(id.slice(5)):-1}
+function townArt(id){const i=townIndex(id);return i<0?'':'assets/town/'+TOWN_FILES[i]+'.svg'}
+function townKind(id){const i=townIndex(id);return i<0?'':i===8?'街の発展景観（ゲーム表現）':'施設・街区（模式イラスト）'}
+function townCandidates(total){return TOWN_UNLOCKS.flatMap((n,i)=>total>=n?[i]:[])}
+function townDraw(w,weights,rng=Math.random){return habitatDraw({species:townCandidates(w.total)},items('town'),weights,rng,w.seen)}
+function townResidents(w){return items('town').flatMap((a,i)=>{if(!w.seen.includes(a.id))return [];const o=w.objects.findLast(x=>x.id===a.id);return [{...a,...o,serial:o?.serial||'town-resident-'+a.id,x:TOWN_SLOTS[i][0],y:TOWN_SLOTS[i][1]}]})}
+function townProgress(w){const count=items('town').filter(a=>w.seen.includes(a.id)).length;return '整備施設 '+count+' / 9枠 ／ 建設記録 '+w.total+'回'}
