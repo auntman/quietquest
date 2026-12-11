@@ -23,15 +23,15 @@ function renderTownTitles(){
  $('townCertificate').disabled=!p.worlds.town||!m.developed;
  $('townNextFarm').disabled=!!run||!writable;
 }
-function townViewState(w,{day='day',motion='natural',life='on',district='auto'}={}){
- return {theme:'town',townDistrict:townDistrictFocus(w,district)?.key||'auto',townLifeMode:life,title:'街づくり',activity:'',goal:'',tasks:'',off:false,remaining:null,status:'観賞',state:'ready',manual:false,objects:townResidents(w),total:w.total,seen:w.seen.length,participants:0,progress:0,discovery:null,layout:'theater',gauge:'off',motion,effect:'off',daylight:day,noticeMode:'none',showClock:false,showCount:false,showSound:false,showDiscovery:false,message:null}
+function townViewState(w,{day='day',motion='natural',life='on',district='auto',season='cycle',weather='auto',quality='standard'}={}){
+ return {theme:'town',townEnv:townClimate(w.total,season,weather,quality),townDistrict:townDistrictFocus(w,district)?.key||'auto',townLifeMode:life,title:'街づくり',activity:'',goal:'',tasks:'',off:false,remaining:null,status:'観賞',state:'ready',manual:false,objects:townResidents(w),total:w.total,seen:w.seen.length,participants:0,progress:0,discovery:null,layout:'theater',gauge:'off',motion,effect:'off',daylight:day,noticeMode:'none',showClock:false,showCount:false,showSound:false,showDiscovery:false,message:null}
 }
 let townImageBusy=false;
 function renderTownViewing(){
  if(!p)return;renderTownWorldList();renderTownWorldCatalog();const w=savedTown();townDistrictOptions($('townViewDistrict'),w);
  $('townViewNote').textContent=(run?'活動中：進行中の活動は停止しません。 ':'')+(p.worlds.town?townProgress(w)+' ／ '+townLongGoal(w):'継続活動で街を保存すると、ここに施設が表示されます。');
  $('townViewSave').disabled=townImageBusy||!p.worlds.town;
- renderProjection($('townViewPreview'),townViewState(w,{day:$('townViewDay').value,motion:$('townViewMotion').value,life:$('townViewLife').value,district:$('townViewDistrict').value}));
+ renderProjection($('townViewPreview'),townViewState(w,{day:$('townViewDay').value,motion:$('townViewMotion').value,life:$('townViewLife').value,district:$('townViewDistrict').value,season:$('townViewSeason').value,weather:$('townViewWeather').value,quality:$('townViewQuality').value}));
 }
 async function saveTownCertificate(){
  const w=structuredClone(savedTown()),name=p?.name+' ／ '+townIdentity(p).name;if(!p?.worlds?.town||!townMilestones(w).developed)return;
@@ -49,14 +49,15 @@ async function saveTownMemorial(){
  if(townImageBusy||!p?.worlds?.town)return;townImageBusy=true;const status=$('townViewImageStatus');$('townViewSave').disabled=true;
  status.textContent='記念画像を合成中…';let url=null;
  try{const w=structuredClone(savedTown()),name=p.name+' ／ '+townIdentity(p).name,day=$('townViewDay').value,showStats=$('townViewStats').checked,objects=townResidents(w),stamp=localDateStamp();
- const svg=illustratedScenery('town',w.total,day);svg.setAttribute('width','800');svg.setAttribute('height','350');svg.setAttribute('preserveAspectRatio','none');
+ const climate=townClimate(w.total,$('townViewSeason').value,$('townViewWeather').value,$('townViewQuality').value);const svg=illustratedScenery('town',w.total,day,climate);svg.setAttribute('width','800');svg.setAttribute('height','350');svg.setAttribute('preserveAspectRatio','none');
  url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml;charset=utf-8'}));
  const [bg,...imgs]=await Promise.all([loadLocalImage(url),...objects.map(o=>loadLocalImage(townArt(o.id,o.townLevel,day)))]);if(!bg||imgs.some(x=>!x))throw Error('必要な素材の読込に失敗しました');
  const canvas=el('canvas');canvas.width=1600;canvas.height=700;const c=canvas.getContext('2d');if(!c)throw Error('画像合成を利用できません');const W=canvas.width,H=canvas.height;c.drawImage(bg,0,0,W,H);
  for(const plan of townDistrictPlan(w.total,'auto',objects)){c.fillStyle=plan.color+'44';c.fillRect(W*plan.x/100-120,H*plan.y/100-34,240,38)}
  const list=objects.map((o,i)=>({o,im:imgs[i]})).sort((a,b)=>a.o.y-b.o.y);
  for(const {o,im} of list){const level=o.townLevel||1,city=o.id==='town-8',maxW=W*(city?.30:level===3?.22:level===2?.21:.20),maxH=H*(city?.30:level===3?.27:level===2?.25:.23),scale=Math.min(maxW/im.naturalWidth,(maxH-18)/im.naturalHeight),iw=im.naturalWidth*scale,ih=im.naturalHeight*scale,x=W*o.x/100,y=H*o.y/100;c.drawImage(im,x-iw/2,y-ih-18,iw,ih);if(townCanUpgrade(o.id)){c.fillStyle='#243f48e6';c.fillRect(x-26,y-18,52,20);c.fillStyle='#fff';c.font='16px sans-serif';c.textAlign='center';c.fillText('Lv.'+level,x,y-3)}}
- if(showStats){c.textAlign='left';c.fillStyle='#163f47dd';c.fillRect(24,20,1080,84);c.fillStyle='#fff';c.font='bold 30px sans-serif';c.fillText('QuietQuest ／ '+name+' ／ '+stageLabel('town',w.total),44,54,1040);c.font='23px sans-serif';c.fillText(townProgress(w)+' ／ '+stamp,44,88,1040)}
+ drawTownWeather(c,climate,W,H);
+ if(showStats){c.textAlign='left';c.fillStyle='#163f47dd';c.fillRect(24,20,1080,84);c.fillStyle='#fff';c.font='bold 30px sans-serif';c.fillText('QuietQuest ／ '+name+' ／ '+stageLabel('town',w.total),44,54,1040);c.font='23px sans-serif';c.fillText(townProgress(w)+' ／ '+townClimateText(climate)+' ／ '+stamp,44,88,1040)}
  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw Error('PNG変換に失敗しました');download('QuietQuest-街の記念画像-'+stamp+'.png',blob,'image/png');status.textContent='記念画像の保存を開始しました。';
  }catch(e){status.textContent='記念画像を作れませんでした：'+e.message}finally{if(url)URL.revokeObjectURL(url);townImageBusy=false;$('townViewSave').disabled=!p?.worlds?.town}
 }
@@ -65,6 +66,6 @@ function bindTownRecords(){
  $('townViewOpen').onclick=()=>selectTab('town-view');
  $('townViewFull').onclick=()=>$('townViewPreview').requestFullscreen?.().catch(()=>warn('全画面に切り替えられませんでした。'));
  $('townViewSave').onclick=saveTownMemorial;
- for(const id of ['townViewDay','townViewMotion','townViewLife','townViewDistrict'])$(id).onchange=renderTownViewing;
+ for(const id of ['townViewDay','townViewMotion','townViewLife','townViewDistrict','townViewSeason','townViewWeather','townViewQuality'])$(id).onchange=renderTownViewing;
  $('townNextFarm').onclick=()=>{if(run||!writable)return;if(!themeChoices().includes('farm'))$('themeStatus').value='all';$('theme').value='farm';$('theme').dispatchEvent(new Event('input'));selectTab('main')};
 }

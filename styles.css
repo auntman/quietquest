@@ -172,3 +172,12 @@ a.action{display:inline-flex;padding:.65rem .9rem;border:1px solid var(--line);b
 
 /* Dedicated town art uses the same footprint at each upgrade; artwork also changes. */
 .creature.town-building .town-picture{filter:drop-shadow(0 2px 2px #243f4930)}
+
+.town-weather{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:hidden}
+.town-weather[data-weather="rain"][data-moving="yes"]{animation:qqTownRain 1.8s linear infinite}
+.town-weather[data-weather="snow"][data-moving="yes"]{animation:qqTownSnow 7s ease-in-out infinite}
+@keyframes qqTownRain{0%,100%{opacity:.65;transform:translateY(0)}50%{opacity:1;transform:translate(-2px,4px)}}
+@keyframes qqTownSnow{0%,100%{transform:translate(0,0)}50%{transform:translate(3px,5px)}}
+.town-life[data-motion="on"] .town-life-shelter{animation:qqTownShelter 16s ease-in-out infinite}
+@keyframes qqTownShelter{0%,100%{transform:translateX(0)}50%{transform:translateX(25px)}}
+@media(prefers-reduced-motion:reduce){.town-weather{animation:none!important}}
