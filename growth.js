@@ -178,7 +178,7 @@ function validFarmLife(w){
  return Object.entries(v).every(([id,e])=>farmLiving(id)&&w.seen.includes(id)&&e&&typeof e==='object'&&!Array.isArray(e)&&Number.isSafeInteger(e.units)&&e.units>=0&&e.units<=farmLimit(id)&&Number.isSafeInteger(e.harvests)&&e.harvests>=0&&e.harvests<=w.total&&(!farmAnimal(id)||e.harvests===0));
 }
 function farmCandidates(total){return FARM_UNLOCKS.flatMap((n,i)=>total>=n?[i]:[])}
-function farmDraw(w,weights,rng=Math.random){return habitatDraw({species:farmCandidates(w.total)},items('farm'),weights,rng,w.seen)}
+function farmDraw(w,weights,rng=Math.random,focus='auto'){const pool=farmZonePool(w,weights,focus);const indices=pool.length&&rng()<.5?pool:farmCandidates(w.total);return habitatDraw({species:indices},items('farm'),weights,rng,w.seen)}
 function farmSpeed(value){return value==='slow'?1:value==='fast'?4:2}
 function farmAward(w,id,{fresh=false,manual=false,speed='normal'}={}){
  const state=w.farmLife??={},events=[],step=farmSpeed(speed);
@@ -201,21 +201,25 @@ function farmSummary(w){return items('farm').filter(a=>farmLiving(a.id)&&w.seen.
 function farmResidents(w){return items('farm').flatMap((a,i)=>{if(!w.seen.includes(a.id))return [];const stage=farmLiving(a.id)?farmStage(a.id,farmEntry(w,a.id).units):'base';return [{...a,serial:'farm-resident-'+a.id,x:FARM_SLOTS[i][0],y:FARM_SLOTS[i][1],lifeStage:stage,lifeLabel:FARM_STAGE_LABEL[stage]}]})}
 function farmArt(id,stage){const i=farmIndex(id);if(i<0)return '';const file=FARM_NAMES[i];if(farmCrop(id))return 'assets/farm/'+file+'-'+(['seed','sprout','growing','harvest'].includes(stage)?stage:'harvest')+'.svg';if(farmAnimal(id))return 'assets/farm/'+file+'-'+(stage==='young'?'young':'adult')+'.svg';return 'assets/farm/'+file+'.svg'}
 function farmKind(id){return farmCrop(id)?'作物（成長はゲーム表現）':farmAnimal(id)?'家畜（成長はゲーム表現）':farmIndex(id)>=0?'農場の環境・資材（ゲーム表現）':''}
-function farmBackdrop(total,day='day',levels={}){
+function farmBackdrop(total,day='day',levels={},environment={},focus='auto'){
+ const climate=farmClimate(total,environment.season,environment.weather,environment.quality);
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','scenery');svg.setAttribute('viewBox','0 0 800 350');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('aria-hidden','true');
  const N=(tag,attrs)=>{const e=document.createElementNS(svg.namespaceURI,tag);for(const[k,v]of Object.entries(attrs))e.setAttribute(k,String(v));svg.append(e)};
- const night=day==='night',sky=night?'#304762':day==='dusk'?'#dec2b0':day==='dawn'?'#cfdae0':'#c9e2e4',grass=night?'#536f62':'#a9c18b';
- N('rect',{width:800,height:350,fill:sky});N('circle',{cx:674,cy:54,r:24,fill:night?'#dce6e5':'#f7e9b9'});
- N('path',{d:'M0 153Q120 83 246 145T530 132T800 120V350H0Z',fill:night?'#405e65':'#89aa8f'});N('path',{d:'M0 184Q220 147 420 181T800 159V350H0Z',fill:grass});
+ const night=day==='night',clear=climate.weather==='sun',sky=clear?(night?'#304762':day==='dusk'?'#dec2b0':day==='dawn'?'#cfdae0':'#c9e2e4'):(night?'#43556a':'#b6c6cb'),palette={spring:['#a9c18b','#89aa8f','#b89573'],summer:['#91b678','#70977b','#b28e6c'],autumn:['#c8b27c','#aa9b77','#aa825e'],winter:['#dce4dc','#a9bdba','#b5aa9a']}[climate.season],grass=night?(climate.season==='winter'?'#7d9093':'#536f62'):palette[0];
+ N('rect',{width:800,height:350,fill:sky});if(clear)N('circle',{cx:674,cy:54,r:24,fill:night?'#dce6e5':'#f7e9b9'});else for(let i=0;i<5;i++){const x=75+i*160,y=40+i%2*22;N('ellipse',{cx:x,cy:y,rx:70,ry:16,fill:night?'#93a3ae':'#e5eae6',opacity:.55});N('ellipse',{cx:x-20,cy:y-9,rx:29,ry:16,fill:night?'#93a3ae':'#e5eae6',opacity:.55})}
+ N('path',{d:'M0 153Q120 83 246 145T530 132T800 120V350H0Z',fill:night?'#405e65':palette[1]});N('path',{d:'M0 184Q220 147 420 181T800 159V350H0Z',fill:grass});
  N('path',{d:'M0 244H800V262H0Z',fill:night?'#8a8275':'#dac6a4'});
- for(let i=0;i<4;i++){const x=45+i*164;N('path',{d:'M'+x+' 182h135l20 47h-166Z',fill:night?'#76685b':'#b89573',stroke:night?'#6f6e62':'#9b7c61','stroke-width':1.5});for(let j=0;j<3;j++)N('path',{d:'M'+(x+6)+' '+(193+j*12)+'h125',stroke:night?'#968577':'#d7b38b','stroke-width':2})}
+ for(let i=0;i<4;i++){const x=45+i*164;N('path',{d:'M'+x+' 182h135l20 47h-166Z',fill:night?'#76685b':palette[2],stroke:night?'#6f6e62':'#9b7c61','stroke-width':1.5});for(let j=0;j<3;j++)N('path',{d:'M'+(x+6)+' '+(193+j*12)+'h125',stroke:night?'#968577':'#d7b38b','stroke-width':2})}
  if(total>=4){N('rect',{x:32,y:276,width:540,height:63,rx:8,fill:night?'#59786c':'#98b67e'});for(const y of [275,339]){N('path',{d:'M24 '+y+'H580',stroke:'#b4a58b','stroke-width':3});for(let x=24;x<=580;x+=35)N('path',{d:'M'+x+' '+(y-10)+'v13',stroke:'#9a856a','stroke-width':3})}}
  if(total>=16){N('rect',{x:630,y:275,width:150,height:64,rx:5,fill:night?'#7a7a70':'#d1be9d'});N('path',{d:'M620 275L705 241L790 275Z',fill:night?'#6c7080':'#ad7860'})}
+ for(let i=0;i<12;i++){const x=18+i*68,y=168+i%3*4;N('path',{d:'M'+x+' '+y+'v-22',stroke:'#8d795d','stroke-width':3});if(climate.season==='winter')N('path',{d:'M'+x+' '+(y-15)+'l-8 -10m8 10l8 -12',stroke:'#8d795d','stroke-width':2,fill:'none'});else N('ellipse',{cx:x,cy:y-27,rx:11,ry:15,fill:night?'#4a6660':climate.season==='autumn'?'#c49b69':climate.season==='spring'?'#c3a7b6':'#6d9d71'})}
+ if(climate.weather==='rain'||climate.season==='winter')for(let i=0;i<12;i++)N('ellipse',{cx:25+i*66,cy:267+i%2*6,rx:12,ry:2.5,fill:climate.season==='winter'?'#f2f4ec':'#a6c1c9',opacity:.65});
  const level=k=>Math.max(0,Math.min(2,Number(levels[k])||0));
  if(level('field')){for(let i=0;i<level('field')*3;i++)N('path',{d:'M'+(55+i*101)+' 173h85',stroke:night?'#adb28a':'#e4d9a2','stroke-width':3});}
  if(level('pasture')){for(let i=0;i<level('pasture')*5;i++){const x=40+i*53;N('rect',{x,y:319,width:35,height:7,rx:3,fill:night?'#91a08c':'#d9ce9e'})}}
  if(level('barn')){const x=70;N('rect',{x,y:110,width:80+level('barn')*17,height:62,fill:night?'#747d82':'#cc9e82'});N('path',{d:'M60 110l60 -35 65 35Z',fill:night?'#59697a':'#9c735d'});N('rect',{x:100,y:135,width:25,height:37,fill:'#806e5e'});}
  if(level('store')){const x=675;N('rect',{x,y:105,width:65+level('store')*12,height:66,fill:night?'#7c8384':'#d1c5a3'});N('path',{d:'M665 105l48 -24 48 24Z',fill:night?'#626f7e':'#9d8268'});for(let i=0;i<level('store');i++)N('rect',{x:682+i*25,y:136,width:21,height:35,fill:'#a89473'})}
+ const zone=farmZone({total},focus);if(zone){const b=zone.id==='field'?[30,178,680,58]:zone.id==='pasture'?[22,272,565,70]:[615,240,177,102];N('rect',{x:b[0],y:b[1],width:b[2],height:b[3],rx:8,fill:'none',stroke:night?'#f1dca0':'#fff2b7','stroke-width':3,'stroke-dasharray':'8 5',opacity:.85})}
  return svg
 }
 
@@ -262,3 +266,30 @@ function validFarmEconomy(w){
  const expected={};for(const f of FARM_FACILITIES){const l=e.levels[f.id]||0;for(const [k,n] of Object.entries(f.cost))expected[k]=(expected[k]||0)+n*l*(l+1)/2}
  return FARM_RESOURCES.every(k=>(e.spent[k]||0)===(expected[k]||0))
 }
+
+
+const FARM_ZONES=Object.freeze([
+ {id:'field',name:'畑',unlock:0,indices:[0,1,2,3]},
+ {id:'pasture',name:'牧草地・畜舎',unlock:4,indices:[4,5,6]},
+ {id:'equipment',name:'農業設備・特別景観',unlock:16,indices:[7,8]}
+]);
+const FARM_SEASONS=Object.freeze({spring:'春',summer:'夏',autumn:'秋',winter:'冬'});
+const FARM_WEATHER=Object.freeze({sun:'晴れ',cloud:'曇り',rain:'雨',snow:'雪'});
+function farmClimate(total,season='cycle',weather='auto',quality='standard'){
+ const n=Number.isFinite(total)?Math.max(0,total):0,s=Object.hasOwn(FARM_SEASONS,season)?season:Object.keys(FARM_SEASONS)[Math.floor(n/12)%4];
+ const w=Object.hasOwn(FARM_WEATHER,weather)?weather:['sun','cloud','sun',s==='winter'?'snow':'rain'][Math.floor(n/4)%4];
+ return {season:s,weather:w,quality:quality==='light'?'light':'standard'}
+}
+function farmClimateText(e){return FARM_SEASONS[e.season]+'・'+FARM_WEATHER[e.weather]}
+function farmZone(w,key){return FARM_ZONES.find(z=>z.id===key&&w.total>=z.unlock)||null}
+function farmZoneOptions(select,w){for(const o of select.options){const z=FARM_ZONES.find(x=>x.id===o.value);o.disabled=!!z&&w.total<z.unlock}if(select.selectedOptions[0]?.disabled)select.value='auto'}
+function farmZonePool(w,weights,key){const z=farmZone(w,key);return z?farmCandidates(w.total).filter(i=>z.indices.includes(i)&&weights[items('farm')[i].rarity]>0):[]}
+function farmZoneText(w,weights,key){const z=farmZone(w,key);return z?(farmZonePool(w,weights,key).length?z.name+'を優先（50%は全体抽選、50%は区域内抽選）':z.name+'に正の重みの候補がないため全体抽選'):'全農場から抽選'}
+function farmActivity(id,day,weather,life='on'){
+ if(life==='off')return '';
+ if(farmAnimal(id))return day==='night'||['rain','snow'].includes(weather)?'rest':id==='farm-4'?'peck':'graze';
+ if(id==='farm-7')return day==='night'||['rain','snow'].includes(weather)?'park':'work';
+ return '';
+}
+const FARM_ACTIVITY_LABEL=Object.freeze({rest:'休息',peck:'ついばむ',graze:'採食',park:'待機',work:'農作業'});
+function farmMotionAllowed(s){return s.farmLifeMode!=='off'&&s.farmEnv?.quality!=='light'&&['natural','active'].includes(s.motion)&&!s.farmPaused&&!['準備中','一時停止','終了','デモ停止'].includes(s.status)}
