@@ -9,7 +9,7 @@ const PARK_ART=[
 ];
 const PARK_LIGHT={lake:'昼',sunset:'夕方',night:'夜'};
 function parkState(count,trial=null){
- return {time:$('parkTime').value,count:trial?trial.seen.length:Math.min(9,count),visitors:$('parkVisitors').checked,...(trial?{ids:trial.seen.slice(),trial:true}:{})};
+ return {time:$('parkTime').value,count:trial?trial.seen.length:Math.min(9,count),visitors:$('parkVisitors').checked,...(trial?{ids:trial.seen.slice(),trial:true,levels:parkTrialLevels(trial),amenities:{...trial.amenities},guestGroups:parkTrialGuests(trial)}:{})};
 }
 function parkPath(file,time){
  return 'assets/park/'+file+(time==='night'?'-night':'')+'.webp';
@@ -24,8 +24,12 @@ function parkPicture(scene){
  const {count,time,visitors}=scene,selected=Array.isArray(scene.ids)?PARK_ART.filter((_,i)=>scene.ids.includes('park-'+i)):PARK_ART.slice(0,count);
  const nightPath=time!=='lake';
  art(time,400,350,800,350,'sky');
- if(count>=2)art('bench',389,157,57,37,'prop');
- if(count>=4)art('icecream',598,153,49,56,'prop');
+ if(scene.trial?scene.amenities?.bench:count>=2)art('bench',389,157,57,37,'prop');
+ if(scene.trial?scene.amenities?.rest:count>=4)art('icecream',598,153,49,56,'prop');
+ if(scene.trial&&scene.amenities?.lights)for(const [x,y] of [[55,185],[360,185],[745,185],[55,305],[365,305],[745,305]]){
+  root.append(townLifeNode('path',{d:'M'+x+' '+y+'v-23',stroke:'#827e69','stroke-width':2,class:'park-lamp'}));
+  root.append(townLifeNode('circle',{cx:x,cy:y-25,r:4,fill:time==='night'?'#ffe4a2':'#dfd8bf',stroke:'#827e69','stroke-width':.6,class:'park-lamp-head'}))
+ }
  const people=[
   ['family',183,176,48,42],['lady',332,176,31,38],['worker',584,177,29,39],
   ['couple',195,307,53,48],['child',478,307,38,37],['rider',621,310,47,46]
@@ -38,13 +42,19 @@ function parkPicture(scene){
    }
   }
   if(visitors)for(const [i,item] of people.entries()){
-   if(i<Math.ceil(count*people.length/PARK_ART.length)&&Math.floor(i/3)===row){
+   if(i<(scene.trial?scene.guestGroups:Math.ceil(count*people.length/PARK_ART.length))&&Math.floor(i/3)===row){
     const [name,x,y,w,h]=item;
     art(name,x,y+(nightPath?(row?6:14):0),w,h,'guest');
    }
   }
  }
  if(time==='sunset')root.append(townLifeNode('rect',{width:800,height:350,fill:'#ee7323',opacity:.09}));
+ if(scene.trial)for(const [i,item] of PARK_ART.entries()){
+  const lv=scene.levels?.['park-'+i]||0;if(!lv)continue;
+  const [,x,y]=item,yy=y+(nightPath?(y>180?7:14):0)+5;
+  root.append(townLifeNode('rect',{class:'park-level-bg',x:x-19,y:yy-10,width:38,height:14,rx:4,fill:lv===3?'#a88048':'#355e56',opacity:.94}));
+  const label=townLifeNode('text',{class:'park-level',x,y:yy,'text-anchor':'middle','font-family':'sans-serif','font-weight':'bold','font-size':10,fill:'#fff','data-id':'park-'+i,'data-level':lv});label.textContent='Lv.'+lv;root.append(label);
+ }
  return root;
 }
 function bindParkPreview(render,show){
@@ -83,16 +93,19 @@ function bindParkPreview(render,show){
 // Provisional teacher-review model. Deliberately isolated from classroom
 // worlds, catalogs, profiles and all persistent storage.
 const PARK_TRIAL_UNLOCKS=Object.freeze([0,0,0,4,4,8,12,16,24]);
-function parkTrialWorld(){return {total:0,seen:[],counts:{}}}
+function parkTrialWorld(){return {total:0,seen:[],counts:{},amenities:{}}}
 function parkTrialCandidates(total){return PARK_TRIAL_UNLOCKS.flatMap((n,i)=>total>=n?[i]:[])}
 function parkTrialDraw(w,weights,rng=Math.random){
  return habitatDraw({species:parkTrialCandidates(w.total)},items('park'),weights,rng,w.seen)
 }
-function parkTrialAward(w,weights,rng=Math.random){
- const item=parkTrialDraw(w,weights,rng),fresh=!w.seen.includes(item.id);
+function parkTrialAward(w,weights,rng=Math.random,mode='auto'){
+ const item=parkTrialDraw(w,weights,rng),fresh=!w.seen.includes(item.id),before=parkTrialLevel(w,item.id);
  if(fresh)w.seen.push(item.id);
  w.total++;w.counts[item.id]=(w.counts[item.id]||0)+1;
- return {item,fresh}
+ const level=parkTrialLevel(w,item.id),improved=!fresh&&level>before;
+ const amenity=mode==='auto'?PARK_TRIAL_AMENITIES.find(a=>parkTrialCanImprove(w,a.id)):null;
+ const developed=amenity?parkTrialImprove(w,amenity.id):'';
+ return {item,fresh,level,improved,developed}
 }
 function parkTrialStatus(w){
  const next=PARK_TRIAL_UNLOCKS.find(n=>n>w.total);
@@ -100,5 +113,34 @@ function parkTrialStatus(w){
  return '建設試行：発見 '+w.seen.length+'/9枠 ／ 獲得 '+w.total+'回 ／ 解放 '+available+'/9枠'+(next===undefined?' ／ 全枠解放':' ／ 次の解放まで '+(next-w.total)+'回')
 }
 function parkTrialDetail(w){
- return items('park').map((a,i)=>a.name+'：'+(w.seen.includes(a.id)?'建設済（獲得 '+w.counts[a.id]+'回）':w.total>=PARK_TRIAL_UNLOCKS[i]?'解放済・未発見':'あと '+(PARK_TRIAL_UNLOCKS[i]-w.total)+'回')).join(' ／ ')
+ return items('park').map((a,i)=>a.name+'：'+(w.seen.includes(a.id)?'Lv.'+parkTrialLevel(w,a.id)+'（獲得 '+w.counts[a.id]+'回）':w.total>=PARK_TRIAL_UNLOCKS[i]?'解放済・未発見':'あと '+(PARK_TRIAL_UNLOCKS[i]-w.total)+'回')).join(' ／ ')
 }
+
+const PARK_TRIAL_AMENITIES=Object.freeze([
+ {id:'bench',name:'ベンチ・休憩所',unlock:4,cost:4},
+ {id:'rest',name:'アイス屋台',unlock:8,cost:6},
+ {id:'lights',name:'園内灯',unlock:12,cost:8}
+]);
+function parkTrialLevel(w,id){
+ if(!w.seen.includes(id))return 0;
+ const n=w.counts[id]||0;return n>=6?3:n>=3?2:1
+}
+function parkTrialLevels(w){return Object.fromEntries(items('park').map(a=>[a.id,parkTrialLevel(w,a.id)]))}
+function parkTrialPoints(w){return w.total-PARK_TRIAL_AMENITIES.reduce((sum,a)=>sum+(w.amenities?.[a.id]?a.cost:0),0)}
+function parkTrialCanImprove(w,id){
+ const a=PARK_TRIAL_AMENITIES.find(x=>x.id===id);return !!a&&!w.amenities?.[id]&&w.total>=a.unlock&&parkTrialPoints(w)>=a.cost
+}
+function parkTrialImprove(w,id){
+ if(!parkTrialCanImprove(w,id))return '';
+ const a=PARK_TRIAL_AMENITIES.find(x=>x.id===id);(w.amenities??={})[id]=true;return a.name+'を整備'
+}
+function parkTrialGuests(w){
+ if(!w.seen.length)return 0;
+ const levels=Object.values(parkTrialLevels(w)),upgrades=levels.reduce((n,l)=>n+Math.max(0,l-1),0),amenities=PARK_TRIAL_AMENITIES.filter(a=>w.amenities?.[a.id]).length;
+ return Math.min(6,Math.ceil((w.seen.length+upgrades*.5+amenities)/2))
+}
+function parkTrialEconomyText(w){
+ const upgraded=w.seen.filter(id=>parkTrialLevel(w,id)===3).length;
+ return '整備ポイント '+parkTrialPoints(w)+' ／ Lv.3 '+upgraded+'/9枠 ／ 来園者の見本 '+parkTrialGuests(w)+'/6組（人数ではありません）'
+}
+function parkTrialAmenityText(w){return PARK_TRIAL_AMENITIES.map(a=>a.name+'：'+(w.amenities?.[a.id]?'整備済':w.total<a.unlock?'あと '+(a.unlock-w.total)+'回で解放':'必要 '+a.cost+'ポイント')).join(' ／ ')}
