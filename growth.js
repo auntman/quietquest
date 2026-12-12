@@ -627,3 +627,24 @@ function flowerBalanceWarning(w,weights,p){
  else{if(missing.length)notes.push('0%設定で全解放後に未発見のまま残る枠：'+missing.map(a=>a.name).join('・'));if(blocked.length)notes.push('0%設定で全解放後の花色完成が困難：'+blocked.map(a=>a.name).join('・')+'（育成中の花は成長可能）')}
  return notes.join(' ／ ')
 }
+
+
+const FLOWER_GOALS=Object.freeze({collected:'全9枠を発見',bloomed:'7種類すべての開花',colors:'全21花色を収集',expanded:'全4施設をLv.2に整備'});
+const FLOWER_TITLES=Object.freeze({collected:'庭園の探検家',bloomed:'七つの花の育て手',colors:'花色の調べ',expanded:'庭園の設計士'});
+function flowerTitleIds(w){const m=flowerMilestones(w);return Object.keys(FLOWER_GOALS).filter(k=>m[k])}
+function flowerRecordTitles(w,prior,date=new Date().toISOString()){
+ const fresh=flowerTitleIds(w).filter(k=>!prior.includes(k));
+ if(!fresh.length)return [];
+ const dates=w.flowerTitleDates??={};for(const k of fresh)dates[k]??=date;
+ return fresh.map(k=>FLOWER_TITLES[k])
+}
+function validFlowerTitles(w){
+ if(w.flowerTitleDates===undefined)return true;
+ const dates=w.flowerTitleDates,earned=flowerTitleIds(w);
+ return !!dates&&typeof dates==='object'&&!Array.isArray(dates)&&Object.entries(dates).every(([k,v])=>earned.includes(k)&&typeof v==='string'&&Number.isFinite(Date.parse(v)))
+}
+function flowerLongGoal(w){
+ const base=flowerGoal(w);if(flowerTitleIds(w).length!==4)return base;
+ const n=flowerTotals(w).blooms,next=(Math.floor(n/10)+1)*10;
+ return base+' 次の長期目標：累計開花'+next+'回。';
+}
