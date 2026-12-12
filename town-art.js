@@ -45,12 +45,12 @@ function townWeatherMarks(env){
 }
 function renderTownWeather(world,s){
  let layer=world.querySelector('.town-weather');
- const e=s.theme==='farm'?s.farmEnv:s.townEnv;
- if(!['town','farm'].includes(s.theme)||s.off||!e||!['rain','snow'].includes(e.weather)){layer?.remove();return}
+ const e=s.theme==='flowers'?s.flowerEnv:s.theme==='farm'?s.farmEnv:s.townEnv;
+ if(!['town','farm','flowers'].includes(s.theme)||s.off||!e||!['rain','snow'].includes(e.weather)){layer?.remove();return}
  if(!layer){layer=townLifeNode('svg',{class:'town-weather',viewBox:'0 0 800 350',preserveAspectRatio:'none','aria-hidden':'true'});world.append(layer)}
  const key=e.weather+'|'+e.quality;
  layer.setAttribute('data-weather',e.weather);
- layer.setAttribute('data-moving',e.quality==='standard'&&(s.motion==='natural'||s.motion==='active')&&!(s.theme==='farm'?s.farmPaused:s.townPaused)&&!['準備中','一時停止','終了','デモ停止'].includes(s.status)?'yes':'no');
+ layer.setAttribute('data-moving',e.quality==='standard'&&(s.motion==='natural'||s.motion==='active')&&!(s.theme==='flowers'?s.flowerPaused:s.theme==='farm'?s.farmPaused:s.townPaused)&&!['準備中','一時停止','終了','デモ停止'].includes(s.status)?'yes':'no');
  if(layer.getAttribute('data-key')===key)return;
  layer.setAttribute('data-key',key);
  layer.replaceChildren(...townWeatherMarks(e).map(m=>m.r?townLifeNode('circle',{cx:m.x,cy:m.y,r:m.r,fill:'#f7fcff',opacity:.82}):townLifeNode('path',{d:'M'+m.x+' '+m.y+'l'+m.dx+' '+m.dy,stroke:'#d7edf8','stroke-width':1.2,'stroke-linecap':'round',opacity:.7})))

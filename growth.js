@@ -463,14 +463,15 @@ function flowerSummary(w){return items('flowers').filter(a=>flowerLiving(a.id)&&
 function flowerResidents(w){return items('flowers').flatMap((a,i)=>{if(!w.seen.includes(a.id))return [];const stage=flowerLiving(a.id)?flowerStage(flowerEntry(w,a.id).units):'base';return [{...a,serial:'flower-resident-'+a.id,x:FLOWER_SLOTS[i][0],y:FLOWER_SLOTS[i][1],lifeStage:stage,lifeLabel:FLOWER_LABELS[stage],flowerColor:flowerLiving(a.id)?flowerColor(w,a.id):0}]})}
 function flowerArt(id,stage='bloom',color=0){const i=flowerIndex(id);if(i<0)return '';const actual=FLOWER_STAGES.includes(stage)?stage:'bloom',variant=flowerLiving(id)&&['bloom','seedready'].includes(actual)&&[1,2].includes(color)?'-c'+color:'';return 'assets/flowers/'+FLOWER_FILES[i]+(flowerLiving(id)?'-'+actual:'')+variant+'.svg'}
 function flowerKind(id){return flowerLiving(id)?'花の育成（模式イラスト・ゲーム表現）':flowerIndex(id)>=0?'庭園の収集枠（ゲーム表現）':''}
-function flowerBackdrop(total,day='day',levels={}){
+function flowerBackdrop(total,day='day',levels={},environment={}){
+ const climate=flowerClimate(total,environment.season,environment.weather,environment.quality);
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','scenery');svg.setAttribute('viewBox','0 0 800 350');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('aria-hidden','true');
  const N=(tag,attrs)=>{const e=document.createElementNS(svg.namespaceURI,tag);for(const[k,v]of Object.entries(attrs))e.setAttribute(k,String(v));svg.append(e)};
- const night=day==='night',sky=night?'#354961':day==='dusk'?'#e1c2bc':day==='dawn'?'#d5e0e3':'#c9e3e5',grass=night?'#526f67':'#a8c49b',soil=night?'#766b62':'#b69a82';
- N('rect',{width:800,height:350,fill:sky});N('circle',{cx:680,cy:48,r:23,fill:night?'#d9e4e8':'#f9ebbd'});
- N('path',{d:'M0 146Q108 75 228 136T480 130T800 110V350H0Z',fill:night?'#425f63':'#88ab94'});
+ const night=day==='night',clear=['sun','off'].includes(climate.weather),palette={spring:['#a8c49b','#88ab94','#b69a82','#a9c29d'],summer:['#91b782','#759c83','#b69a82','#7ea77d'],autumn:['#c9b784','#ad9d80','#b18b70','#c3a078'],winter:['#dce5df','#adbfbd','#b9aca0','#b9c8c2']}[climate.season],sky=clear?(night?'#354961':day==='dusk'?'#e1c2bc':day==='dawn'?'#d5e0e3':'#c9e3e5'):(night?'#475a70':'#bacbd2'),grass=night?(climate.season==='winter'?'#83989b':'#526f67'):palette[0],soil=night?'#766b62':palette[2];
+ N('rect',{width:800,height:350,fill:sky});if(clear)N('circle',{cx:680,cy:48,r:23,fill:night?'#d9e4e8':'#f9ebbd'});else for(let i=0;i<5;i++){const x=70+i*165,y=37+i%2*17;N('ellipse',{cx:x,cy:y,rx:65,ry:15,fill:night?'#a0aebb':'#e8ede9',opacity:.6});N('ellipse',{cx:x-16,cy:y-11,rx:28,ry:15,fill:night?'#a0aebb':'#e8ede9',opacity:.6})}
+ N('path',{d:'M0 146Q108 75 228 136T480 130T800 110V350H0Z',fill:night?'#425f63':palette[1]});
  N('path',{d:'M0 175Q220 140 420 169T800 150V350H0Z',fill:grass});
- for(let i=0;i<12;i++){const x=18+i*70;N('ellipse',{cx:x,cy:165,rx:31,ry:24,fill:night?'#4c665e':i%2?'#8bab85':'#94b58e'});}
+ for(let i=0;i<12;i++){const x=18+i*70;N('ellipse',{cx:x,cy:165,rx:31,ry:24,fill:night?'#4c665e':palette[3]});}
  N('path',{d:'M0 235Q350 230 800 236V254Q350 247 0 255Z',fill:night?'#9a9283':'#e5d8b8'});
  for(const [x,y,rx,ry] of [[96,230,69,14],[240,230,67,14],[392,230,69,14],[560,230,70,14],[128,317,78,15],[288,317,75,15],[440,317,75,15]]){N('ellipse',{cx:x,cy:y,rx,ry,fill:night?'#8e887b':'#d8c4a4'});N('ellipse',{cx:x,cy:y-4,rx:rx-7,ry:ry-3,fill:soil})}
  N('ellipse',{cx:648,cy:316,rx:102,ry:29,fill:night?'#758f9b':'#b5d6d6',stroke:night?'#718781':'#92b1a2','stroke-width':5});
@@ -478,6 +479,8 @@ function flowerBackdrop(total,day='day',levels={}){
  if(total>=4){for(const x of [25,775]){N('rect',{x:x-3,y:175,width:6,height:51,fill:'#9a856e'});N('ellipse',{cx:x,cy:174,rx:19,ry:17,fill:night?'#708b78':'#a5b797'})}}
  if(total>=12){N('path',{d:'M334 143V80Q400 25 466 80V143M346 143V84Q400 40 454 84V143',fill:'none',stroke:night?'#8d9b95':'#b6ad91','stroke-width':5});}
  if(total>=24){N('ellipse',{cx:400,cy:142,rx:74,ry:12,fill:night?'#8d928d':'#d2c9b5'});N('ellipse',{cx:400,cy:137,rx:66,ry:9,fill:night?'#6a8794':'#a1c8cb'});}
+ for(let i=0;i<24;i++){const x=(i*103+20)%800,y=191+i%3*9;if(climate.season==='spring'||climate.season==='summer')N('circle',{cx:x,cy:y,r:2.5,fill:night?'#a4aaa0':i%2?'#f0dcb5':'#e6b8c3',opacity:.78});if(climate.season==='autumn')N('ellipse',{cx:x,cy:y,rx:4,ry:2,fill:'#c39968',opacity:.78});if(climate.season==='winter')N('ellipse',{cx:x,cy:y,rx:12,ry:3,fill:night?'#a5b7b8':'#f6f6ee',opacity:.78})}
+ if(climate.weather==='rain')for(let i=0;i<12;i++)N('ellipse',{cx:25+i*66,cy:259+i%2*5,rx:10,ry:2,fill:'#a6c7cd',opacity:.65});
  const level=id=>Math.max(0,Math.min(2,Number(levels[id])||0));
  if(level('bed'))for(const [x,y,rx] of [[96,230,69],[240,230,67],[392,230,69],[560,230,70],[128,317,78],[288,317,75],[440,317,75]]){N('ellipse',{cx:x,cy:y,rx,ry:15,fill:'none',stroke:night?'#c0b9a4':'#f0e5ca','stroke-width':level('bed')*2});if(level('bed')===2)for(let j=-2;j<=2;j++)N('circle',{cx:x+j*20,cy:y+12,r:2.5,fill:'#d8c8a9'})}
  if(level('path'))for(let i=0;i<20;i++)N('rect',{x:i*40+4,y:239,width:32,height:7,rx:2,fill:night?'#ada79a':'#f1e7d0',opacity:.8});
@@ -524,3 +527,53 @@ function flowerFacilityText(w){return FLOWER_FACILITIES.map(f=>f.name+' Lv.'+flo
 function flowerColorText(w){return items('flowers').filter(a=>flowerLiving(a.id)&&w.seen.includes(a.id)).map(a=>a.name+'：'+(FLOWER_COLORS[flowerIndex(a.id)].slice(0,Math.min(3,flowerColorCount(w,a.id))).join('・')||'新規花色記録なし')).join(' ／ ')||'新しい開花から花色を記録します。'}
 function flowerMilestones(w){return {collected:items('flowers').every(a=>w.seen.includes(a.id)),bloomed:items('flowers').filter(a=>flowerLiving(a.id)).every(a=>flowerEntry(w,a.id).blooms>0),colors:flowerColorTotal(w)===21,expanded:FLOWER_FACILITIES.every(f=>flowerFacilityLevel(w,f.id)===2),fullBloom:items('flowers').filter(a=>flowerLiving(a.id)).every(a=>w.seen.includes(a.id)&&flowerEntry(w,a.id).units>=8)}}
 function flowerGoal(w){const m=flowerMilestones(w);if(!m.bloomed)return '次の目標：7種類すべての開花を記録しよう。';if(!m.expanded)return '次の目標：4施設をLv.2に整備しよう。';if(!m.colors)return '次の目標：全21花色を集めよう。';if(!m.collected)return '次の目標：残りの収集枠を見つけよう。';return '全4継続目標達成！ '+(m.fullBloom?'満開・採種後の庭園です。':'再び全7種類を開花・採種後にしよう。')}
+
+
+const FLOWER_SEASONS=Object.freeze({spring:'春',summer:'夏',autumn:'秋',winter:'冬'});
+const FLOWER_WEATHERS=Object.freeze({sun:'晴れ',cloud:'曇り',rain:'雨',snow:'雪',off:'演出なし'});
+// Seasonal highlight is a fictional display rule, not a flowering calendar.
+const FLOWER_SEASON_HIGHLIGHTS=Object.freeze({spring:[1,2,5,6],summer:[3,4,7],autumn:[2,5],winter:[]});
+function flowerClimate(total,season='cycle',weather='auto',quality='standard'){
+ const n=Number.isFinite(total)?Math.max(0,total):0,s=Object.hasOwn(FLOWER_SEASONS,season)?season:Object.keys(FLOWER_SEASONS)[Math.floor(n/12)%4];
+ const w=Object.hasOwn(FLOWER_WEATHERS,weather)?weather:['sun','cloud','sun',s==='winter'?'snow':'rain'][Math.floor(n/4)%4];
+ return {season:s,weather:w,quality:quality==='light'?'light':'standard'}
+}
+function flowerClimateText(e){return FLOWER_SEASONS[e.season]+'・'+FLOWER_WEATHERS[e.weather]}
+function flowerHighlight(o,e){return o.lifeStage==='bloom'&&(FLOWER_SEASON_HIGHLIGHTS[e?.season]||[]).includes(flowerIndex(o.id))}
+function flowerVisitorPlan(objects,day,env={},mode='on'){
+ if(mode==='off'||!['day','dawn','dusk'].includes(day)||env.season==='winter'||['rain','snow'].includes(env.weather))return [];
+ const blooms=objects.filter(o=>flowerLiving(o.id)&&o.lifeStage==='bloom').sort((a,b)=>flowerIndex(a.id)-flowerIndex(b.id));
+ const limit=env.quality==='light'?1:3,visitors=[];
+ for(const [i,o] of blooms.slice(0,limit).entries()){
+  const bee=i%2===1;
+  visitors.push({id:o.id,kind:bee?'bee':'butterfly',x:Math.min(760,Math.max(40,o.x*8+18)),y:Math.max(24,o.y*3.5-69),phase:i});
+ }
+ return visitors
+}
+function flowerMotionAllowed(s){return s.theme==='flowers'&&!s.off&&s.flowerEnv?.quality!=='light'&&['natural','active'].includes(s.motion)&&!s.flowerPaused&&!['準備中','一時停止','終了','デモ停止'].includes(s.status)}
+function flowerEnvironmentStatus(w,day,e,mode){
+ const objects=flowerResidents(w),plan=flowerVisitorPlan(objects,day,e,mode),highlight=objects.filter(o=>flowerHighlight(o,e));
+ return flowerClimateText(e)+' ／ '+(highlight.length?'季節の見頃演出：'+highlight.map(o=>o.name).join('・'):'見頃演出なし')+' ／ '+(mode==='off'?'訪花OFF':plan.length?'訪花：'+plan.map(o=>o.kind==='bee'?'ハチ':'チョウ').join('・'):'訪花なし')
+}
+// One bounded overlay, reused until the list of visitors or fountain changes.
+function renderFlowerLife(world,s,day){
+ let layer=world.querySelector('.flower-life');
+ if(s.theme!=='flowers'||s.off){layer?.remove();return}
+ const plan=flowerVisitorPlan(s.objects||[],day,s.flowerEnv||{},s.flowerLifeMode),fountain=Math.min(2,Math.max(0,Number(s.flowerLevels?.fountain)||0));
+ if(!plan.length&&!fountain){layer?.remove();return}
+ if(!layer){layer=townLifeNode('svg',{class:'flower-life',viewBox:'0 0 800 350',preserveAspectRatio:'none','aria-hidden':'true'});world.append(layer)}
+ layer.setAttribute('data-moving',flowerMotionAllowed(s)?'yes':'no');
+ const key=JSON.stringify([plan,fountain]);if(layer.getAttribute('data-key')===key)return;layer.setAttribute('data-key',key);
+ const N=(tag,attrs)=>townLifeNode(tag,attrs),children=[];
+ for(const a of plan){
+  const g=N('g',{transform:'translate('+a.x+' '+a.y+')'}),body=N('g',{class:'flower-visitor '+a.kind,'data-phase':a.phase});
+  if(a.kind==='bee'){
+   body.append(N('ellipse',{cx:-3,cy:-5,rx:5,ry:4,fill:'#e8f3f0',opacity:.88}),N('ellipse',{cx:3,cy:-5,rx:5,ry:4,fill:'#e8f3f0',opacity:.88}),N('ellipse',{cx:0,cy:0,rx:7,ry:4,fill:'#dfb85c',stroke:'#766c4b','stroke-width':.8}),N('path',{d:'M-3 -3v6M1 -4v8',stroke:'#6c624b','stroke-width':1.8}),N('circle',{cx:7,cy:0,r:2.6,fill:'#625d4b'}))
+  }else{
+   body.append(N('path',{d:'M0 0Q-13 -17 -16 -4Q-15 6 -4 5Q-11 13 -3 12L0 4L3 12Q11 13 4 5Q15 6 16 -4Q13 -17 0 0Z',fill:a.phase?'#c3abd4':'#e4b9a0',stroke:'#8b777f','stroke-width':.9}),N('path',{d:'M0 -5V7M0 -5l-3 -5M0 -5l3 -5',stroke:'#675f64','stroke-width':1.1,fill:'none'}))
+  }
+  g.append(body);children.push(g)
+ }
+ if(fountain){const g=N('g',{class:'flower-water'});for(let i=0;i<fountain*3;i++)g.append(N('circle',{cx:378+i*9,cy:111+i%2*7,r:1.6,fill:'#e9f8f6',opacity:.9}));children.push(g)}
+ layer.replaceChildren(...children)
+}
