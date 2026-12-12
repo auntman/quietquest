@@ -42,6 +42,17 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         page.goto(url+'?view=demo&theme=flowers&season=spring')
         root = page.locator('#demoPreview')
         assert root.locator('.flower-picture').count()==9
+        assert page.locator('#sampleSpecies option').count()==7
+        for i in range(1,8):
+            page.select_option('#sampleSpecies','flowers-'+str(i))
+            for j in range(3):
+                page.select_option('#sampleColor',str(j))
+                assert page.evaluate("""async()=>{const pics=[...document.querySelectorAll('#sampleStrip img')];
+                  await Promise.all(pics.map(p=>p.decode()));
+                  return pics.length===5 && pics.every((p,k)=>p.src.endsWith(flowerArt($('sampleSpecies').value,FLOWER_STAGES[k],Number($('sampleColor').value))));
+                }""")
+        page.select_option('#demoFlowerStage','mixed')
+        assert page.evaluate("""FLOWER_STAGES.every(stage=>document.querySelector('#demoPreview [data-life="'+stage+'"]'))""")
         for season in ['summer','autumn','winter','spring']:
             page.select_option('#demoFlowerSeason',season)
             assert root.locator('.scenery image').first.get_attribute('href').endswith('/'+season+'.webp')
@@ -50,7 +61,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
             assert root.locator(f'.scenery image[href$="bed{level}.webp"]').count()==7
         for stage in ['0','2','4','12','8']:
             page.select_option('#demoFlowerStage',stage)
-            assert page.evaluate("""async()=>{const pics=[...document.querySelectorAll('#demoPreview .flower-picture')];await Promise.all(pics.map(p=>p.decode()));return pics.every(p=>p.src.endsWith('.webp'))}""")
+            assert page.evaluate("""async()=>{const pics=[...document.querySelectorAll('#demoPreview .flower-picture')];if(new Set(pics.map(p=>p.src)).size!==9)return false;await Promise.all(pics.map(p=>p.decode()));return pics.every(p=>p.src.endsWith('.webp'))}""")
         for color in ['0','1','2']:
             page.select_option('#demoFlowerColor',color)
             assert root.locator(f'.flower-picture[src$="-{color}.webp"]').count()==7

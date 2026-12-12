@@ -462,14 +462,13 @@ function flowerProgress(w){const totals=flowerTotals(w),found=items('flowers').f
 function flowerSummary(w){return items('flowers').filter(a=>flowerLiving(a.id)&&w.seen.includes(a.id)).map(a=>{const e=flowerEntry(w,a.id);return a.name+'：'+FLOWER_LABELS[flowerStage(e.units)]+'（採種 '+e.seeds+'回）'}).join(' ／ ')||'花を発見すると育成が始まります。'}
 function flowerResidents(w){return items('flowers').flatMap((a,i)=>{if(!w.seen.includes(a.id))return [];const stage=flowerLiving(a.id)?flowerStage(flowerEntry(w,a.id).units):'base';return [{...a,serial:'flower-resident-'+a.id,x:FLOWER_SLOTS[i][0],y:FLOWER_SLOTS[i][1],lifeStage:stage,lifeLabel:FLOWER_LABELS[stage],flowerColor:flowerLiving(a.id)?flowerColor(w,a.id):0}]})}
 function flowerFallback(id,stage='bloom',color=0){const i=flowerIndex(id);if(i<0)return '';const actual=FLOWER_STAGES.includes(stage)?stage:'bloom',variant=flowerLiving(id)&&['bloom','seedready'].includes(actual)&&[1,2].includes(color)?'-c'+color:'';return 'assets/flowers/'+FLOWER_FILES[i]+(flowerLiving(id)?'-'+actual:'')+variant+'.svg'}
-function flowerKind(id){return flowerLiving(id)?'花の育成（模式イラスト・ゲーム表現）':flowerIndex(id)>=0?'庭園の収集枠（ゲーム表現）':''}
+function flowerKind(id){return flowerLiving(id)?'花の育成（水彩イラスト・ゲーム表現）':flowerIndex(id)>=0?'庭園の収集枠（ゲーム表現）':''}
 function gardenImage(name){return 'assets/flowers/painted/'+name+'.webp'}
 function flowerArt(id,stage='bloom',color=0){
  const i=flowerIndex(id);
  if(i<0)return '';
  if(i===0||i===8)return gardenImage(i?'bouquet':'shoots');
- if(stage==='seed'||stage==='sprout')return gardenImage(stage);
- if(stage==='seedready')return gardenImage('packet');
+ if(['seed','sprout','seedready'].includes(stage))return gardenImage(FLOWER_FILES[i]+'-'+stage);
  return gardenImage(FLOWER_FILES[i]+'-'+(stage==='bud'?'bud':[1,2].includes(color)?color:0));
 }
 function flowerBackdrop(total,day='day',levels={},environment={}){

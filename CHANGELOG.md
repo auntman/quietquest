@@ -1,3 +1,8 @@
+# v0.8.43 β — 花ごとの絵札・若葉・種袋
+
+- 7種類それぞれに3枚の水彩イラストを追加。投影、観賞、成長図鑑、記念PNGで使います。絵札と種袋は花の種類を示す目印です。開花した色は文字でも表示します。
+- [成長の見比べ](https://auntman.github.io/quietquest/?view=demo&theme=flowers&season=summer&stage=mixed)では複数段階を同時に表示。下の比較欄はデモの育成を進めずに種類と開花色を選べます。抽選、育成、保存形式は変更なし。
+
 # v0.8.42 β — フラワーガーデンの水彩イラスト
 
 - [春の庭園](https://auntman.github.io/quietquest/?view=demo&theme=flowers&season=spring)で花色と設備段階を比較。四季、7種類×3色、つぼみ、花壇、温室、噴水、池、訪花などを水彩化。投影・観賞・図鑑・記念PNGに対応。

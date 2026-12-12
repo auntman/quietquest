@@ -80,3 +80,29 @@ function bindFlowerViewing(){
  $('flowerViewSave').onclick=()=>saveFlowerImage(false);$('flowerCertificate').onclick=()=>saveFlowerImage(true);
  $('flowerViewFull').onclick=()=>$('flowerViewPreview').requestFullscreen?.().catch(()=>warn('全画面に切り替えられませんでした。'));
 }
+
+// Demo-only comparison. This does not create a world or record discoveries.
+function initFlowerSampler(){
+ const species=$('sampleSpecies'),color=$('sampleColor');
+ for(const item of items('flowers').filter(item=>flowerLiving(item.id))){
+  species.add(new Option(item.name,item.id));
+ }
+ const show=()=>{
+  const id=species.value;
+  const cards=FLOWER_STAGES.map(stage=>{
+   const card=el('figure'),image=el('img');
+   image.src=flowerArt(id,stage,Number(color.value));
+   image.alt=species.selectedOptions[0].text+'・'+FLOWER_LABELS[stage];
+   card.append(image,el('figcaption','',FLOWER_LABELS[stage]));
+   return card;
+  });
+  $('sampleStrip').replaceChildren(...cards);
+ };
+ species.onchange=()=>{
+  const labels=FLOWER_COLORS[flowerIndex(species.value)];
+  color.replaceChildren(...labels.map((label,i)=>new Option(label,String(i))));
+  show();
+ };
+ color.onchange=show;
+ species.onchange();
+}
