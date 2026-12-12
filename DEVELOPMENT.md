@@ -308,3 +308,10 @@ v0.8.4では森の全キャラクターWebPを一覧にして背景透過を確�
 - 既存水彩見本・建設試行に晴曇雨雪/OFF/獲得4回周期の自動天候、雨雪で表示来園者半数切上げ、花火/イルミネーション/旗によるパレードのベクター演出を追加。開催条件は4枠以上昼夕晴曇等でパレード、4枠以上夜（試行では園内灯整備）でイルミネーション、6枠以上かつ城・夜・雨雪以外で花火。自動優先花火→照明→パレード、初期晴/イベントOFF。実際の花火やパレードの専用水彩素材は未制作。雨雪やイベントで獲得/資源/改良に変化なし。停止・静止・OS減動対応、静止PNGに合成予定（実出力未確認）。直接デモ weather/event 指定対応。既存29素材と授業版・保存形式は維持。個別仕様未承認。
 - node tests/park-environment.cjs 307256チェック、38400景観条件。JS構文・モックDOMのみ。実ブラウザ・視覚配置・PNG実出力・Pages再配信・学校実機未確認。復旧基準 5116e6ba844ebe21e6c81e709fa2a7dabae84b45。次：収集・改良救済とバランス。
 
+
+
+# v0.8.59 β — 遊園地の収集・改良救済（教師確認用）
+
+- 建設試行限定。未発見とLv.3未満の建設済み施設の救済カウンターを独立管理。解放済・正の通常実効確率とレア重みの候補のみ、未発見優先、初期OFF/確定/漸増・基準5〜100初期20。確定は基準回数の不発後の次回から（優先救済の影響あり）。追加獲得・ポイントなし。実効確率・進捗・全9枠/3設備/全Lv.3の3目標、達成後25回刻み。既存の費用、改良、抽選OFF、絵、授業版、保存は維持。教師確認前。
+- node tests/park-balance.cjs 5889チェック。固定乱数、各200試行（標準3方式）＋最高レア0重み100試行、最大2000獲得、自動整備、基準20。中央値/p90は達成試行内：[{"mode":"off","rare":1,"trials":200,"built":{"complete":200,"median":105,"p90":247},"upgraded":{"complete":200,"median":574,"p90":932},"amenities":{"complete":200,"median":18,"p90":18},"all":{"complete":200,"median":574,"p90":932}},{"mode":"fixed","rare":1,"trials":200,"built":{"complete":200,"median":49,"p90":62},"upgraded":{"complete":200,"median":205,"p90":239},"amenities":{"complete":200,"median":18,"p90":18},"all":{"complete":200,"median":205,"p90":239}},{"mode":"ramp","rare":1,"trials":200,"built":{"complete":200,"median":30,"p90":34},"upgraded":{"complete":200,"median":115,"p90":128},"amenities":{"complete":200,"median":18,"p90":18},"all":{"complete":200,"median":115,"p90":128}},{"mode":"ramp","rare":0,"trials":100,"built":{"complete":0,"median":null,"p90":null},"upgraded":{"complete":0,"median":null,"p90":null},"amenities":{"complete":100,"median":18,"p90":18},"all":{"complete":0,"median":null,"p90":null}}]。実授業日数ではない。実ブラウザ・学校実機・Pages再配信未確認。復旧基準 184ad6728fb5d23f139140d6803d14fd27835618。次：称号・図鑑・観賞。
+

@@ -104,8 +104,9 @@ function parkTrialCandidates(total){return PARK_TRIAL_UNLOCKS.flatMap((n,i)=>tot
 function parkTrialDraw(w,weights,rng=Math.random){
  return habitatDraw({species:parkTrialCandidates(w.total)},items('park'),weights,rng,w.seen)
 }
-function parkTrialAward(w,weights,rng=Math.random,mode='auto'){
- const item=parkTrialDraw(w,weights,rng),fresh=!w.seen.includes(item.id),before=parkTrialLevel(w,item.id);
+function parkTrialAward(w,weights,rng=Math.random,mode='auto',rescue='off',threshold=20){
+ const plan=parkTrialRescuePlan(w,weights,rescue,threshold),item=parkTrialRescueDraw(w,weights,rng,plan),fresh=!w.seen.includes(item.id),before=parkTrialLevel(w,item.id);
+ parkTrialRescueRecord(w,plan,item.id);
  if(fresh)w.seen.push(item.id);
  w.total++;w.counts[item.id]=(w.counts[item.id]||0)+1;
  const level=parkTrialLevel(w,item.id),improved=!fresh&&level>before;
@@ -257,3 +258,39 @@ function parkEventShape(event,time){
  }
  return g
 }
+
+// Optional, independent discovery and improvement rescue. No bonus rewards.
+function parkTrialDistribution(w,weights){
+ const pool=parkTrialCandidates(w.total).map(i=>items('park')[i]),kinds=[...new Set(pool.map(a=>a.rarity))],sum=kinds.reduce((n,k)=>n+weights[k],0),out=Object.fromEntries(pool.map(a=>[a.id,0]));
+ function spread(list,p){const fresh=list.filter(a=>!w.seen.includes(a.id)),eligible=fresh.length?fresh:list;for(const a of eligible)out[a.id]=p/eligible.length}
+ if(!sum)spread(pool,1);else for(const k of kinds)spread(pool.filter(a=>a.rarity===k),weights[k]/sum);
+ return pool.map(a=>({...a,prob:out[a.id]}))
+}
+function parkTrialRescuePlan(w,weights,mode='off',threshold=20){
+ const m=['off','fixed','ramp'].includes(mode)?mode:'off',raw=String(threshold??'').trim(),n=raw&&Number.isFinite(Number(raw))?Math.min(100,Math.max(5,Math.round(Number(raw)))):20;
+ const base=parkTrialDistribution(w,weights),eligible=base.filter(a=>a.prob>0&&weights[a.rarity]>0),discovery=eligible.filter(a=>!w.seen.includes(a.id)),upgrade=eligible.filter(a=>w.seen.includes(a.id)&&parkTrialLevel(w,a.id)<3),counts=w.rescue||{discovery:0,upgrade:0};
+ const chance=(pool,key)=>!pool.length||m==='off'?0:m==='fixed'?Number(counts[key]>=n):Math.min(1,counts[key]/n);
+ const d=chance(discovery,'discovery'),u=chance(upgrade,'upgrade');
+ const current=base.map(a=>({...a,prob:d*(discovery.some(x=>x.id===a.id)?1/discovery.length:0)+(1-d)*u*(upgrade.some(x=>x.id===a.id)?1/upgrade.length:0)+(1-d)*(1-u)*a.prob}));
+ return {mode:m,threshold:n,counts,discovery,upgrade,d,u,current}
+}
+function parkTrialRescueDraw(w,weights,rng,plan){
+ if(plan.mode!=='off')for(const [chance,pool] of [[plan.d,plan.discovery],[plan.u,plan.upgrade]])if(chance>0&&(chance===1||rng()<chance))return pool[Math.floor(rng()*pool.length)];
+ return parkTrialDraw(w,weights,rng)
+}
+function parkTrialRescueRecord(w,plan,id){
+ if(plan.mode==='off'){if(w.rescue)w.rescue={discovery:0,upgrade:0};return}
+ w.rescue={discovery:!plan.discovery.length||plan.discovery.some(a=>a.id===id)?0:Math.min(100,plan.counts.discovery+1),upgrade:!plan.upgrade.length||plan.upgrade.some(a=>a.id===id)?0:Math.min(100,plan.counts.upgrade+1)}
+}
+function parkTrialMilestones(w){return {built:items('park').every(a=>w.seen.includes(a.id)),upgraded:items('park').every(a=>parkTrialLevel(w,a.id)===3),amenities:PARK_TRIAL_AMENITIES.every(a=>w.amenities?.[a.id])}}
+function parkTrialGoal(w){
+ const m=parkTrialMilestones(w);
+ if(!m.built)return '次の目標：全9枠を建設しよう。';
+ if(!m.amenities)return '次の目標：3設備を整備しよう。';
+ if(!m.upgraded)return '次の目標：全9枠をLv.3にしよう。';
+ return '全3目標達成！ 次の長期目標：累計獲得 '+((Math.floor(w.total/25)+1)*25)+'回。'
+}
+function parkTrialRescueText(plan){
+ return plan.mode==='off'?'救済OFF（従来の抽選）':'未発見救済：'+plan.counts.discovery+'回／次回 '+Math.round(plan.d*100)+'%　改良救済：'+plan.counts.upgrade+'回／未発見救済が出なかった場合 '+Math.round(plan.u*100)+'%'
+}
+function parkTrialProbabilityText(plan){return '次回の実効抽選確率：'+plan.current.map(a=>a.name+' '+(a.prob*100).toFixed(2)+'%').join(' ／ ')}
