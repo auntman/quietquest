@@ -17,7 +17,7 @@ function setFarmPicture(pic,object,style){
   if(pic.getAttribute('src')!==fallback)pic.src=fallback;
   else pic.replaceWith(el('span','symbol',object.emoji));
  };
- pic.src=farmArt(id,lifeStage,style);
+ pic.src=object.picture||farmArt(id,lifeStage,style);
 }
 
 function farmGuideRow(object,style){
@@ -99,7 +99,7 @@ function renderFarmViewing(){
   card.append(el('b','',FARM_TITLES[key]),el('small','',label),el('small','',goals[key]?earned:'挑戦中'));
   return card;
  }));
- $('farmViewResources').textContent=farmResourceText(world);
+ $('farmViewResources').textContent=[farmResourceText(world),farmProductionText(world)].filter(Boolean).join(' ／ ');
  $('farmViewFacilities').textContent=farmFacilityText(world);
  const living=state.objects.filter(o=>farmLiving(o.id));
  $('farmGuide').replaceChildren(...(living.length?living.map(o=>farmGuideRow(o,state.farmArtStyle)):[el('p','muted','作物や家畜を発見すると、成長の様子を見比べられます。')]));
@@ -136,15 +136,24 @@ async function saveFarmMemorial(){
  farmImageBusy=true;$('farmViewSave').disabled=true;
  status.textContent='記念画像を作成中…';
  try{
-  const [background,...images]=await Promise.all([farmBackgroundImage(state),...state.objects.map(o=>loadLocalImage(farmArt(o.id,o.lifeStage,state.farmArtStyle)))]);
+  const props=farmSceneProps(state,state.daylight);
+  const residents=state.objects.map(o=>farmSceneObject(o,state,state.daylight));
+  const layers=[...props,...residents];
+  const [background,...images]=await Promise.all([farmBackgroundImage(state),...layers.map(o=>loadLocalImage(o.picture))]);
   if(!background||images.some(im=>!im))throw Error('農場の素材を読み込めませんでした');
   const canvas=el('canvas');
   canvas.width=1600;canvas.height=700;
   const ctx=canvas.getContext('2d');
   ctx.drawImage(background,0,0);
-  state.objects.forEach((object,index)=>{
+  layers.forEach((object,index)=>{
    const im=images[index],x=object.x*16,y=object.y*7;
-   const scale=Math.min(270/im.naturalWidth,142/im.naturalHeight);
+   if(object.name==='shelter'){
+    ctx.drawImage(im,x-object.width*8,y-object.height*7,object.width*16,object.height*7);
+    return;
+   }
+   const maxWidth=object.width?object.width*16:object.parked?168:270;
+   const maxHeight=object.height?object.height*7:object.sheltered||object.parked?105:142;
+   const scale=Math.min(maxWidth/im.naturalWidth,maxHeight/im.naturalHeight);
    const width=im.naturalWidth*scale,height=im.naturalHeight*scale;
    ctx.drawImage(im,x-width/2,y-height,width,height);
   });

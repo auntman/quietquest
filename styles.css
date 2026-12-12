@@ -218,3 +218,9 @@ a.action{display:inline-flex;padding:.65rem .9rem;border:1px solid var(--line);b
 #farmActivities{max-height:22rem;overflow:auto}
 .farm-log-row{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 #farmDiscoveries .tile{display:grid;gap:6px}
+
+.farm-prop{position:absolute;transform:translate(-50%,-100%);object-fit:contain;object-position:center bottom;pointer-events:none}
+.farm-prop[data-prop="shelter"]{object-fit:fill}
+.creature.farm-object[data-sheltered="true"]{height:20%;width:16%}
+.creature.farm-object[data-parked="true"]{height:20%;width:11%}
+#demoFarmProduction:empty{display:none}

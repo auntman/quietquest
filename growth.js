@@ -198,7 +198,7 @@ function farmAward(w,id,{fresh=false,manual=false,speed='normal'}={}){
 function farmHarvests(w){return items('farm').filter(a=>farmCrop(a.id)).reduce((n,a)=>n+(w.farmLife?.[a.id]?.harvests||0),0)}
 function farmProgress(w){return '発見 '+items('farm').filter(a=>w.seen.includes(a.id)).length+'/9枠 ／ 収穫 '+farmHarvests(w)+'回 ／ 農場記録 '+w.total+'回'}
 function farmSummary(w){return items('farm').filter(a=>farmLiving(a.id)&&w.seen.includes(a.id)).map(a=>{const e=farmEntry(w,a.id);return a.name+'：'+FARM_STAGE_LABEL[farmStage(a.id,e.units)]+(farmCrop(a.id)?'（収穫 '+e.harvests+'回）':'')}).join(' ／ ')||'作物や家畜が登場すると育成が始まります。'}
-function farmResidents(w){return items('farm').flatMap((a,i)=>{if(!w.seen.includes(a.id))return [];const stage=farmLiving(a.id)?farmStage(a.id,farmEntry(w,a.id).units):'base';return [{...a,serial:'farm-resident-'+a.id,x:FARM_SLOTS[i][0],y:FARM_SLOTS[i][1],lifeStage:stage,lifeLabel:FARM_STAGE_LABEL[stage]}]})}
+function farmResidents(w){return items('farm').flatMap((a,i)=>{if(!w.seen.includes(a.id))return [];const stage=farmLiving(a.id)?farmStage(a.id,farmEntry(w,a.id).units):'base';return [{...a,serial:'farm-resident-'+a.id,x:FARM_SLOTS[i][0],y:FARM_SLOTS[i][1],lifeStage:stage,lifeLabel:FARM_STAGE_LABEL[stage],inStock:farmAnimal(a.id)&&farmStock(w,FARM_ANIMAL_PRODUCTS[a.id])>0}]})}
 function farmArt(id,stage,style='classic'){
  const i=farmIndex(id);
  if(i<0)return '';
@@ -208,18 +208,22 @@ function farmArt(id,stage,style='classic'){
  return style==='painted'?'assets/farm/painted/'+file+'.webp':'assets/farm/'+file+'.svg';
 }
 const FARM_HILLS='assets/farm/painted/hills.webp';
+const FARM_LANDSCAPES=Object.freeze({
+ spring:'assets/farm/painted/hills-spring.webp',
+ summer:FARM_HILLS,
+ autumn:'assets/farm/painted/hills-autumn.webp',
+ winter:'assets/farm/painted/hills-winter.webp'
+});
 function farmKind(id){return farmCrop(id)?'作物（成長はゲーム表現）':farmAnimal(id)?'家畜（成長はゲーム表現）':farmIndex(id)>=0?'農場の環境・資材（ゲーム表現）':''}
 function farmBackdrop(total,day='day',levels={},environment={},focus='auto',style='classic'){
  const climate=farmClimate(total,environment.season,environment.weather,environment.quality);
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','scenery');svg.setAttribute('viewBox','0 0 800 350');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('aria-hidden','true');
  const N=(tag,attrs)=>{const e=document.createElementNS(svg.namespaceURI,tag);for(const[k,v]of Object.entries(attrs))e.setAttribute(k,String(v));svg.append(e)};
- const night=day==='night',clear=climate.weather==='sun',sky=clear?(night?'#304762':day==='dusk'?'#dec2b0':day==='dawn'?'#cfdae0':'#c9e2e4'):(night?'#43556a':'#b6c6cb'),palette={spring:['#a9c18b','#89aa8f','#b89573'],summer:['#91b678','#70977b','#b28e6c'],autumn:['#c8b27c','#aa9b77','#aa825e'],winter:['#dce4dc','#a9bdba','#b5aa9a']}[climate.season],grass=night?(climate.season==='winter'?'#7d9093':'#536f62'):palette[0];
- N('rect',{width:800,height:350,fill:sky});if(clear)N('circle',{cx:674,cy:54,r:24,fill:night?'#dce6e5':'#f7e9b9'});else for(let i=0;i<5;i++){const x=75+i*160,y=40+i%2*22;N('ellipse',{cx:x,cy:y,rx:70,ry:16,fill:night?'#93a3ae':'#e5eae6',opacity:.55});N('ellipse',{cx:x-20,cy:y-9,rx:29,ry:16,fill:night?'#93a3ae':'#e5eae6',opacity:.55})}
+ const night=day==='night',clear=['sun','off'].includes(climate.weather),sky=clear?(night?'#304762':day==='dusk'?'#dec2b0':day==='dawn'?'#cfdae0':'#c9e2e4'):(night?'#43556a':'#b6c6cb'),palette={spring:['#a9c18b','#89aa8f','#b89573'],summer:['#91b678','#70977b','#b28e6c'],autumn:['#c8b27c','#aa9b77','#aa825e'],winter:['#dce4dc','#a9bdba','#b5aa9a']}[climate.season],grass=night?(climate.season==='winter'?'#7d9093':'#536f62'):palette[0];
+ N('rect',{width:800,height:350,fill:sky});if(clear)N('circle',{opacity:climate.weather==='off'?0:1,cx:674,cy:54,r:24,fill:night?'#dce6e5':'#f7e9b9'});else for(let i=0;i<5;i++){const x=75+i*160,y=40+i%2*22;N('ellipse',{cx:x,cy:y,rx:70,ry:16,fill:night?'#93a3ae':'#e5eae6',opacity:.55});N('ellipse',{cx:x-20,cy:y-9,rx:29,ry:16,fill:night?'#93a3ae':'#e5eae6',opacity:.55})}
  N('path',{d:'M0 153Q120 83 246 145T530 132T800 120V350H0Z',fill:night?'#405e65':palette[1]});N('path',{d:'M0 184Q220 147 420 181T800 159V350H0Z',fill:grass});
  if(style==='painted'){
-  N('image',{href:FARM_HILLS,width:800,height:350,preserveAspectRatio:'none'});
-  const tint={spring:'#efbba2',summer:'#dfde8a',autumn:'#ed9e43',winter:'#e6f2ff'}[climate.season];
-  N('rect',{width:800,height:350,fill:tint,opacity:{spring:.12,summer:.03,autumn:.25,winter:.62}[climate.season]});
+  N('image',{href:FARM_LANDSCAPES[climate.season],width:800,height:350,preserveAspectRatio:'none'});
   if(!clear)N('rect',{width:800,height:350,fill:'#597187',opacity:.32});
   if(day!=='day')N('rect',{width:800,height:350,fill:night?'#102441':day==='dusk'?'#cb6838':'#ffdeb4',opacity:night ? .75 : .32});
  }
@@ -230,7 +234,11 @@ function farmBackdrop(total,day='day',levels={},environment={},focus='auto',styl
    preserveAspectRatio:'xMidYMax meet',opacity:night ? .8 : 1
   });
   if(level('barn'))building('barn-'+level('barn'),68,51,116,93);
-  if(level('store'))building('store-'+level('store'),631,51,116,93);
+  if(level('store')){
+   N('path',{d:'M494 133H641L650 146H488Z',fill:night?'#63503e':'#b58154'});
+   N('path',{d:'M488 146H650V151H488Z',fill:'#785338'});
+   building('store-'+level('store'),631,51,116,93);
+  }
   N('path',{d:'M0 245 Q220 230 425 245 T800 241 V257 Q560 268 395 256 T0 260Z',fill:night?'#756c5b':'#edd29f',opacity:.83});
   for(let i=0;i<4;i++){
    const x=120+i*162;
@@ -271,6 +279,7 @@ const FARM_FACILITIES=Object.freeze([
  {id:'barn',name:'畜舎',unlock:12,cost:{tomato:2,egg:2}},
  {id:'store',name:'倉庫',unlock:16,cost:{carrot:1,tomato:1,milk:2}}
 ]);
+const FARM_PRODUCT_INTERVAL=4;
 const FARM_ANIMAL_PRODUCTS=Object.freeze({'farm-4':'egg','farm-5':'wool','farm-6':'milk'});
 function farmEmptyEconomy(){return {produced:{},spent:{},cycles:{},levels:{}}}
 function farmEconomy(w){return w.farmEconomy||farmEmptyEconomy()}
@@ -287,7 +296,7 @@ function farmEconomyRecord(w,before,{manual=false,mode='auto'}={}){
  for(let i=1;i<=3;i++){const id='farm-'+i,delta=(w.farmLife?.[id]?.harvests||0)-(before.harvests[id]||0);produce(FARM_NAMES[i],delta)}
  for(const [id,key] of Object.entries(FARM_ANIMAL_PRODUCTS)){
   if(!before.adult.includes(id)||!w.seen.includes(id))continue;
-  const n=(e.cycles[id]||0)+1;if(n>=4){e.cycles[id]=0;produce(key,1)}else e.cycles[id]=n
+  const n=(e.cycles[id]||0)+1;if(n>=FARM_PRODUCT_INTERVAL){e.cycles[id]=0;produce(key,1)}else e.cycles[id]=n
  }
  if(mode==='auto'){const f=FARM_FACILITIES.find(x=>farmCanExpand(w,x));if(f)events.push(farmExpand(w,f.id))}
  return events
@@ -301,7 +310,7 @@ function validFarmEconomy(w){
  if(!obj(e)||!['produced','spent','cycles','levels'].every(k=>obj(e[k])))return false;
  if(!Object.entries(e.produced).every(([k,n])=>FARM_RESOURCES.includes(k)&&integer(n)&&n<=w.total))return false;
  if(!Object.entries(e.spent).every(([k,n])=>FARM_RESOURCES.includes(k)&&integer(n)&&n<=(e.produced[k]||0)))return false;
- if(!Object.entries(e.cycles).every(([id,n])=>Object.hasOwn(FARM_ANIMAL_PRODUCTS,id)&&w.seen.includes(id)&&integer(n)&&n<4))return false;
+ if(!Object.entries(e.cycles).every(([id,n])=>Object.hasOwn(FARM_ANIMAL_PRODUCTS,id)&&w.seen.includes(id)&&integer(n)&&n<FARM_PRODUCT_INTERVAL))return false;
  if(!Object.entries(e.levels).every(([id,n])=>FARM_FACILITIES.some(f=>f.id===id&&w.total>=f.unlock)&&integer(n)&&n<=2))return false;
  const expected={};for(const f of FARM_FACILITIES){const l=e.levels[f.id]||0;for(const [k,n] of Object.entries(f.cost))expected[k]=(expected[k]||0)+n*l*(l+1)/2}
  return FARM_RESOURCES.every(k=>(e.spent[k]||0)===(expected[k]||0))
@@ -314,7 +323,7 @@ const FARM_ZONES=Object.freeze([
  {id:'equipment',name:'農業設備・特別景観',unlock:16,indices:[7,8]}
 ]);
 const FARM_SEASONS=Object.freeze({spring:'春',summer:'夏',autumn:'秋',winter:'冬'});
-const FARM_WEATHER=Object.freeze({sun:'晴れ',cloud:'曇り',rain:'雨',snow:'雪'});
+const FARM_WEATHER=Object.freeze({off:'天候演出なし',sun:'晴れ',cloud:'曇り',rain:'雨',snow:'雪'});
 function farmClimate(total,season='cycle',weather='auto',quality='standard'){
  const n=Number.isFinite(total)?Math.max(0,total):0,s=Object.hasOwn(FARM_SEASONS,season)?season:Object.keys(FARM_SEASONS)[Math.floor(n/12)%4];
  const w=Object.hasOwn(FARM_WEATHER,weather)?weather:['sun','cloud','sun',s==='winter'?'snow':'rain'][Math.floor(n/4)%4];

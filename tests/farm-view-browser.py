@@ -75,6 +75,15 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         wait_until(page,'ready')
         assert page.input_value('#farmArtStyle') == 'painted'
         assert page.evaluate("publicState().farmArtStyle==='painted'")
+        page.locator("#farmDayMode").evaluate("node=>node.closest('details').open=true")
+        page.select_option('#farmDayMode','game')
+        page.fill('#farmDayMinutes','4')
+        assert page.evaluate('[0,60,120,180,240].map(elapsed=>farmSessionDay({elapsed}))') == ['dawn','day','dusk','night','dawn']
+        page.select_option('#farmDayMode','random')
+        page.select_option('#farmSeason','random')
+        assert page.evaluate("farmSessionDay({forestRandomDay:'night'})==='night' && farmSessionClimate({total:0},{forestRandomSeason:'winter'}).season==='winter'")
+        page.select_option('#farmSeason','real')
+        assert page.evaluate("farmSessionClimate({total:0}).season===forestSeasonValue('real')")
         page.click('button[data-tab="farm-view"]')
         page.select_option('#farmViewArtStyle','painted')
         page.select_option('#farmViewWeather','sun')
@@ -98,6 +107,10 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         page.select_option('#farmViewWeather','snow')
         assert page.locator('#farmViewPreview .town-weather').get_attribute('data-moving') == 'no'
         assert page.locator('#farmViewPreview [data-farm-activity="rest"]').count() == 3
+        page.select_option('#farmViewSeason','winter')
+        with page.expect_download() as snowy:
+            page.click('#farmViewSave')
+        assert Path(snowy.value.path()).read_bytes().startswith(b'\x89PNG')
         assert page.evaluate(snapshot) == before
         page.evaluate("p.worlds.farm.seen = p.worlds.farm.seen.filter(id=>id!=='farm-8');renderFarmViewing()")
         assert page.is_enabled('#farmCertificate')
@@ -119,6 +132,26 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
             assert page.evaluate('validFarmEconomy(farmDemoWorld(12,'+level+'))')
         if os.getenv('FARM_PREVIEW'):
             page.locator('#demoPreview .world').screenshot(path=os.environ['FARM_PREVIEW']+'.demo.png')
+        page.select_option('#demoFarmWeather','sun')
+        for season in ['spring','summer','autumn','winter']:
+            page.select_option('#demoFarmSeason',season)
+            image = page.locator('#demoPreview .scenery image').first
+            assert image.get_attribute('href') == page.evaluate('FARM_LANDSCAPES.'+season)
+        assert page.locator('#demoPreview img[src$="-feed.webp"]').count() == 3
+        page.click('#demoFarmCycle')
+        for product in ['egg','milk','wool']:
+            assert page.locator('#demoPreview [data-prop="'+product+'"]').count() == 1
+        for weather in ['rain','snow']:
+            page.select_option('#demoFarmWeather',weather)
+            assert page.locator('#demoPreview img[src$="-rest.webp"]').count() == 3
+            assert page.locator('#demoPreview [data-prop="shelter"]').count() == 1
+            assert page.locator('#demoPreview [data-parked="true"]').count() == 1
+        page.select_option('#demoFarmQuality','light')
+        assert page.locator('#demoPreview .objects').get_attribute('data-farm-motion') == 'off'
+        page.select_option('#demoFarmLifeMode','off')
+        assert not page.locator('#demoPreview .farm-prop, #demoPreview img[src$="-rest.webp"]').count()
+        page.select_option('#demoFarmWeather','off')
+        assert not page.locator('#demoPreview .town-weather').count()
         assert page.evaluate("""() => {
           const root = document.querySelector('#demoPreview');
           const world = {total:24,seen:items('farm').map(a=>a.id),objects:[]};
