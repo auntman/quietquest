@@ -260,3 +260,13 @@ a.action{display:inline-flex;padding:.65rem .9rem;border:1px solid var(--line);b
 #demoPreview .world:has(.park-scenery) .stageLabel{left:50%;transform:translateX(-50%);white-space:nowrap;font-size:clamp(10px,1vw,14px)}
 .flower-note{display:grid;gap:.35rem;border-left:4px solid #70a47c;padding:.6rem 1rem;margin:12px 0;background:var(--paper);border-radius:0 10px 10px 0}
 .flower-note a{font-size:.86rem;color:var(--ink);text-decoration:underline}
+.creature.safari-animal .safari-young{object-position:center bottom;object-fit:contain;border-radius:0;background:none;width:85%;height:80%}
+.creature.safari-animal[data-family=young] .safari-picture{display:none}
+.creature.safari-animal[data-family=pair] .safari-picture{width:85%;margin-right:19%}
+.creature.safari-animal[data-family=pair] .safari-young{position:absolute;right:-12%;bottom:-5%;width:53%;height:53%}
+.safari-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.safari-compare figure{margin:0;background:#f8f1de;color:#473627;text-align:center;border-radius:14px;padding:12px;font-weight:bold}
+.safari-compare img{width:100%;height:clamp(100px,18vw,236px);object-fit:contain}
+#safariPanel a,#demoSafariPanel a{color:var(--ink);display:inline-block;margin-bottom:12px}
+.creature.safari-animal .safari-picture,.creature.aquarium-animal .aquarium-picture{background:none;border-radius:0}
+.creature.safari-animal[data-family=pair]{width:clamp(42px,17%,230px)}

@@ -1,3 +1,8 @@
+# v0.8.47 β — サファリの見比べ
+
+- [草原のデモ](https://auntman.github.io/quietquest/?view=demo&theme=safari)と教師画面で「大人」「大人と子ども」「子ども」を切替。初期設定は従来どおり大人。発見済みの実在8種類に見比べ欄を追加。[見本カード8種](docs/safari-review/QuietQuest-safari-cards.pdf)。
+- サファリとアクアリウムの動物に残っていた白い楕円と画像の縁の切れを修正。
+
 # v0.8.46 β — 花の観察カード
 
 - 「庭園の観賞」で発見済みの花を選び、観察の問い、実在植物の話、ゲームの育成見本をA4横で印刷。1種類ごとのPNGと[デモ用7種類セット](docs/flower-review/QuietQuest-flower-cards.pdf)も用意しました。
