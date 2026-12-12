@@ -256,3 +256,5 @@ a.action{display:inline-flex;padding:.65rem .9rem;border:1px solid var(--line);b
 #sampleStrip figure{background:#f4f7ee;color:#244937;border:1px solid #d7e1cf;border-radius:14px;padding:10px 6px;font-weight:bold}
 #sampleStrip img{height:clamp(74px,10vw,134px);margin-bottom:6px}
 .flower-object[data-life="seed"] .flower-picture,.flower-object[data-life="seedready"] .flower-picture{width:74%}
+#demoPreview .projection[data-layout=theater]:has(.park-scenery){aspect-ratio:16/7;min-height:0}
+#demoPreview .world:has(.park-scenery) .stageLabel{left:50%;transform:translateX(-50%);white-space:nowrap;font-size:clamp(10px,1vw,14px)}

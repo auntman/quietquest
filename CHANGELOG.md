@@ -1,3 +1,8 @@
+# v0.8.45 β — 遊園地のイラスト見本
+
+- [昼](https://auntman.github.io/quietquest/?view=demo&theme=park)・[夕方](https://auntman.github.io/quietquest/?view=demo&theme=park&time=sunset)・[夜](https://auntman.github.io/quietquest/?view=demo&theme=park&time=night)の水彩見本。9枠、来園者、施設拡大とPNG保存。デモで従来の簡易版にも戻せます。
+- 授業用の遊園地と保存データは変更なし。施設数や来園者は配置の確認用です。
+
 # v0.8.44 β — 庭園を保管して次の周回へ
 
 - 「庭園の観賞」に名前変更、新規作成、複製、保管して周回、個別JSONの保存・復元を追加。選んだ庭園が継続育成の対象になります。
