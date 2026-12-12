@@ -270,3 +270,6 @@ a.action{display:inline-flex;padding:.65rem .9rem;border:1px solid var(--line);b
 #safariPanel a,#demoSafariPanel a{color:var(--ink);display:inline-block;margin-bottom:12px}
 .creature.safari-animal .safari-picture,.creature.aquarium-animal .aquarium-picture{background:none;border-radius:0}
 .creature.safari-animal[data-family=pair]{width:clamp(42px,17%,230px)}
+.forest-scene[data-aquarium=true][data-day=night]>img,.forest-scene[data-aquarium=true][data-day=dusk]>img{filter:none}
+.aquarium-closeup{display:block;box-sizing:border-box;width:100%;height:clamp(130px,20vw,260px);padding:12px;object-fit:contain;background:#ddf1f3;border-radius:16px;margin:12px 0}
+#demoTankPanel a,#aquariumPanel a{color:var(--ink);display:inline-block;margin-bottom:12px}

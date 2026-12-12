@@ -1,3 +1,8 @@
+# v0.8.48 β — 海の光と観察カード
+
+- [夕方の沿岸](https://auntman.github.io/quietquest/?view=demo&theme=aquarium&area=coast&time=dusk)・[夜の沖合](https://auntman.github.io/quietquest/?view=demo&theme=aquarium&area=offshore&time=night)など背景4点を追加。泳ぐ生き物と海底の仲間の間隔を調整。
+- 先生画面から発見済みの項目をPNGで保存。デモには[全11枚の見本PDF](docs/aquarium-review/QuietQuest-aquarium-cards.pdf)も収録。
+
 # v0.8.47 β — サファリの見比べ
 
 - [草原のデモ](https://auntman.github.io/quietquest/?view=demo&theme=safari)と教師画面で「大人」「大人と子ども」「子ども」を切替。初期設定は従来どおり大人。発見済みの実在8種類に見比べ欄を追加。[見本カード8種](docs/safari-review/QuietQuest-safari-cards.pdf)。

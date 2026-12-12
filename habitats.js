@@ -30,7 +30,7 @@ function habitatResidents(key,w,area,discoverySerial){if(!area)return [];const a
  for(const o of insectLifeRepresentatives(w,key,area))add(o);
  for(const a of habitatCandidates(key,area)){if(!seen.has(a.id)||species.has(a.id))continue;add(recent.findLast(o=>o.id===a.id)||{...a,img:'',serial:'resident-'+key+'-'+a.id})}
  for(const o of recent.slice().reverse())add(o);
- if(key==='aquarium'){const swimmers=out.filter(o=>!aquariumBottom(o.id)).sort((a,b)=>a.id.localeCompare(b.id)),bed=out.filter(o=>aquariumBottom(o.id));return [...swimmers.map((o,i)=>({...o,x:12+i%5*18,y:30+Math.floor(i/5)*16+i%2*5})),...bed.map((o,i)=>({...o,x:9+i*82/Math.max(1,bed.length-1),y:83+i%2*4}))]}
+ if(key==='aquarium')return aquariumLayout(out);
  if(key==='ice')return icePairResidents(iceResidents(out.map(o=>iceLifeMark(w,o))),w);
  if(key==='safari')return out.sort((a,b)=>a.id.localeCompare(b.id)).map((o,i)=>({...o,x:12+i%4*23+Math.floor(i/4)*4,y:59+Math.floor(i/4)*22+i%2*3}));
  return key==='insects'?out.map((o,i)=>insectPosition(insectLifeMark(w,o),i)):out.map((o,i)=>({...o,x:12+i%6*15,y:63+Math.floor(i/6)*13+i%2*4,airborne:false}));
