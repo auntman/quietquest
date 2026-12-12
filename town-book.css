@@ -1,0 +1,40 @@
+*{box-sizing:border-box}
+body{background:#f1f6f4;color:#183836;margin:0;font-family:system-ui,sans-serif}
+main{max-width:1040px;margin:auto;padding:20px}
+header,nav,footer{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+header{justify-content:space-between}
+a{color:#146758;font-weight:bold;text-underline-offset:4px}
+h1{margin:18px 0 12px;font-size:1.7rem}
+nav a,button{background:white;padding:9px 14px;border:1px solid #c7ddd9;border-radius:20px;text-decoration:none;cursor:pointer;font:inherit;font-weight:600;color:#164d46}
+nav a[aria-current=true],#saveOne{background:#135d54;color:white}
+article{margin:16px auto;padding:20px 28px;background:white;border-radius:18px}
+h2,h3,p,figure{margin:0}
+h2{font-size:1.65rem}
+p,small{color:#4d6764}
+article>div{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px auto}
+h3{text-align:center;font-size:1rem}
+figure{position:relative;border-radius:12px;margin-top:6px;padding:8px 24px}
+figure.day{background:#e4f3f3}
+figure.night{background:#162a48;color:white}
+figcaption{position:absolute;top:8px;left:10px;font-weight:bold}
+img{display:block;width:100%;height:clamp(132px,22vh,250px);object-fit:contain}
+.city{display:block}
+.city section{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.city img{height:clamp(210px,43vh,450px)}
+aside{font-weight:bold;font-size:1.16rem;margin-bottom:8px}
+footer p{font-size:.9rem}
+@media screen and (max-width:620px){
+ main{padding:12px}article{padding:14px}
+ article>div{display:block}article section{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+ h3{grid-column:1/-1;margin-top:10px}figure{padding:20px 5px 4px}figcaption{font-size:.8rem;top:3px}
+ img,.city img{height:32vw}
+}
+@page{size:A4 landscape;margin:10mm}
+@media print{
+ body,main,article{padding:0;margin:0;max-width:none;background:white}
+ header,nav,h1,footer{display:none}
+ article{break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ article:not([hidden])~article{break-before:page}
+ img{height:54mm}.city img{height:110mm}
+ figure{border:1px solid #a0baba}figcaption{background:white;color:#173839;border-radius:8px;padding:0 4px}
+}

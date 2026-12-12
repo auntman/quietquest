@@ -50,6 +50,10 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         from urllib.parse import parse_qs
         for card in links:
             for href in card:
+                if href.endswith("town-book.html"):
+                    page.goto(href)
+                    assert page.locator("nav a").count()==9
+                    continue
                 if href.endswith('.pdf'):
                     assert page.request.get(href).body().startswith(b'%PDF')
                     continue
@@ -67,4 +71,4 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         assert not errors,errors
         browser.close()
     server.shutdown()
-print('PASS 9 worlds, 18 routes, 3 PDFs, narrow and desktop widths')
+print('PASS 9 worlds, 18 routes, 4 PDFs, narrow and desktop widths')

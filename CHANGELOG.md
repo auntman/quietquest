@@ -1,3 +1,8 @@
+# v0.8.51 β — 街の昼と夜を見比べる
+
+- [施設の見本帳](https://auntman.github.io/quietquest/town-book.html#station)で建設から改良までの変化と明かりを比較。デモ・一覧から開けます。各施設に観察の問いを追加。
+- 施設を選んで1枚ずつ印刷、または[全9枚のPDF](docs/town-review/QuietQuest-town-cards.pdf)を利用できます。学級の図鑑や保存データは参照しません。
+
 # v0.8.50 β — 街の明かり
 
 - [水彩の夜景](https://auntman.github.io/quietquest/?view=demo&theme=town&level=3&time=night)で住宅、公園、商店、学校、病院、オフィス、駅、博物館の3段階と街の中心部に夜専用イラストを使用。標準画風も引き続き選べます。
