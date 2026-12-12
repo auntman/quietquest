@@ -5,17 +5,17 @@ function townLifePlan(objects,day='day',mode='on',weather='sun'){
  if(mode==='off')return [];
  const ids=new Set(objects.map(o=>o.id)), has=i=>ids.has('town-'+i),night=day==='night',wet=['rain','snow'].includes(weather),out=[];
  if(has(0)){
-  out.push({id:'resident',kind:'person',x:104,y:246,color:'#cf9168',motion:night?'still':'walk'});
-  if(has(2))out.push({id:'shopper',kind:'person',x:448,y:246,color:'#739ba5',motion:night?'still':'shop'});
-  if(has(3)&&!night)out.push({id:'school',kind:'person',x:136,y:303,color:'#d7af65',motion:'school'});
+  out.push({id:'resident',kind:'person',x:150,y:246,color:'#cf9168',motion:night?'still':'walk'});
+  if(has(2))out.push({id:'shopper',kind:'person',x:505,y:246,color:'#739ba5',motion:night?'still':'shop'});
+  if(has(3)&&!night)out.push({id:'school',kind:'person',x:183,y:303,color:'#d7af65',motion:'school'});
  }
  if(has(1)&&!night&&!wet){
   out.push({id:'park-a',kind:'person',x:256,y:241,color:'#e2b96f',motion:'park'});
   out.push({id:'park-b',kind:'person',x:288,y:243,color:'#83a9a0',motion:'still'});
  }
  if(has(2)||has(4)||has(5))out.push({id:'car-a',kind:'car',x:140,y:260,color:'#e5c17d',motion:'drive'});
- if(has(4)&&!night)out.push({id:'car-b',kind:'car',x:660,y:318,color:'#9cbbc4',motion:'return'});
- if(has(6))out.push({id:'rail',kind:'train',x:472,y:342,color:'#6b9ca4',motion:'train'});
+ if(has(4)&&!night)out.push({id:'car-b',kind:'car',x:720,y:318,color:'#9cbbc4',motion:'return'});
+ if(has(6))out.push({id:'rail',kind:'train',x:640,y:342,color:'#6b9ca4',motion:'train'});
  return out.map(a=>a.kind==='person'&&wet?{...a,umbrella:true,motion:a.motion==='still'?'still':'shelter'}:a);
 }
 function townLifeKey(plan){return JSON.stringify(plan)}
@@ -24,7 +24,7 @@ function townLifeNode(tag,attrs={}){const e=document.createElementNS('http://www
 function townLifeShape(a,style='classic',day='day'){
  const g=townLifeNode('g',{class:'town-life-actor town-life-'+a.motion});
  const body=townLifeNode('g',{transform:'translate('+a.x+' '+a.y+')'});g.append(body);
- if(style==='painted'){townPaintedActor(body,a,day);return g}
+ if(style==='painted'){if(a.umbrella&&a.id==='shopper')body.setAttribute('class','town-wet-shopper');townWatercolorActor(body,a,day);return g}
  const R=(x,y,w,h,fill,rx=2)=>townLifeNode('rect',{x,y,width:w,height:h,fill,rx,stroke:'#354d59','stroke-width':.7});
  const C=(cx,cy,r,fill)=>townLifeNode('circle',{cx,cy,r,fill,stroke:'#354d59','stroke-width':.6});
  const P=(d,fill)=>townLifeNode('path',{d,fill,stroke:'#354d59','stroke-width':.7,'stroke-linejoin':'round'});
@@ -79,4 +79,20 @@ function townPaintedActor(body,a,day){
   }
   body.append(R(-2,-7,5,4,ink,0),R(38,-4,2,2,'#f4e3b4'));
  }
+}
+// Keep the same anchors and movement rules as the standard vector layer.
+function townWatercolorActor(body,a,day){
+ const train=a.kind==='train',car=a.kind==='car',person=a.kind==='person';
+ const night=day==='night'&&!person&&a.id!=='car-b';
+ const suffix=a.umbrella?'-wet':night?'-night':'';
+ const height=train?23:car?19:a.umbrella?30:a.id==='school'||a.id.startsWith('park-')?20:24;
+ const width=train?115:car?34:a.umbrella?22:15;
+ const bottom=train?3:car?6:5;
+ const image=townLifeNode('image',{
+  class:'town-illustration',href:'assets/town/life/'+a.id+suffix+'.webp',
+  width,height,x:-width/2,y:bottom-height,preserveAspectRatio:'xMidYMax meet',
+  opacity:person&&day==='night'?.82:1
+ });
+ image.onerror=()=>{image.remove();townPaintedActor(body,a,day)};
+ body.append(image);
 }

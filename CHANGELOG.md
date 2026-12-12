@@ -1,3 +1,8 @@
+# v0.8.53 β — 街に暮らす人と乗り物
+
+- 水彩版に住民と傘の差分8点、車と電車5点を追加。[雨の街](https://auntman.github.io/quietquest/?view=demo&theme=town&level=3&weather=rain)と[夜の駅前](https://auntman.github.io/quietquest/?view=demo&theme=town&level=3&time=night)を直接開けます。
+- 生活演出が有効なら、停止中の初期画面にも車と電車が見えます。デモを開始すると車が走り、電車が駅前に停車します。
+
 # v0.8.52 β — 発見タイマーの精度
 
 - 更新間隔のわずかなずれが積み重なって発見数が減る問題を修正。授業終了後に当たる時間は成長や発見に加算しません。

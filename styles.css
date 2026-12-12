@@ -158,8 +158,8 @@ a.action{display:inline-flex;padding:.65rem .9rem;border:1px solid var(--line);b
 @keyframes qqTownSchool{0%,100%{transform:translateX(0)}50%{transform:translateX(-110px)}}
 @keyframes qqTownPark{0%,100%{transform:translateX(0)}50%{transform:translateX(20px)}}
 @keyframes qqTownDrive{from{transform:translateX(-170px)}to{transform:translateX(690px)}}
-@keyframes qqTownReturn{from{transform:translateX(180px)}to{transform:translateX(-690px)}}
-@keyframes qqTownTrain{0%{transform:translateX(-530px)}35%,60%{transform:translateX(0)}100%{transform:translateX(390px)}}
+@keyframes qqTownReturn{from{transform:translateX(120px)}to{transform:translateX(-750px)}}
+@keyframes qqTownTrain{0%{transform:translateX(-708px)}50%,67%{transform:translateX(0)}100%{transform:translateX(237px)}}
 @media(prefers-reduced-motion:reduce){.town-life .town-life-actor{animation:none!important}}
 
 /* Plot colors indicate district, without concealing existing buildings. */
@@ -276,3 +276,21 @@ a.action{display:inline-flex;padding:.65rem .9rem;border:1px solid var(--line);b
 /* Buildings in front sit 21% below the previous row. Leave room for level labels. */
 .creature.town-building:not([data-id="town-8"]){max-height:24%}
 .creature.town-building:is([data-id="town-3"],[data-id="town-4"],[data-id="town-6"],[data-id="town-7"]){max-height:20%}
+/* Reverse walking direction when a resident turns around. */
+@keyframes qqTownFace{0%,100%{transform:scaleX(1)}50%{transform:scaleX(-1)}}
+@media (prefers-reduced-motion:no-preference){
+ .town-life-walk{--stride:18s}.town-life-shop,.town-life-shelter{--stride:16s}
+ .town-life-school{--stride:20s}.town-life-park{--stride:9s}
+ .town-life[data-motion="on"] :is(.town-life-walk,.town-life-shop,.town-life-school,.town-life-park,.town-life-shelter) .town-illustration{
+  transform-box:fill-box;transform-origin:center;animation:qqTownFace var(--stride) steps(1,end) infinite
+ }
+ .town-life[data-motion="on"][data-paused="yes"] .town-illustration{animation-play-state:paused}
+}
+/* Start with the vehicles inside the viewport, including in a paused preview. */
+.town-life[data-motion="on"] .town-life-drive{animation-delay:-8s}
+.town-life[data-motion="on"] .town-life-return{animation-delay:-4s}
+.town-life[data-motion="on"] .town-life-train{animation-delay:-21s}
+@media (prefers-reduced-motion:no-preference){
+ .town-life[data-motion="on"] .town-life-shelter .town-wet-shopper .town-illustration{animation-name:qqTownFaceLeft}
+}
+@keyframes qqTownFaceLeft{0%,100%{transform:scaleX(-1)}50%{transform:scaleX(1)}}
