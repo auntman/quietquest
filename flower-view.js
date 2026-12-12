@@ -40,14 +40,9 @@ function renderFlowerViewing(){
  }));
  $('flowerGuide').replaceChildren(...state.objects.filter(o=>flowerLiving(o.id)).map(o=>flowerGuideRow(o,w)));
 }
-async function flowerSvgImage(svg){
- svg.setAttribute('width','1600');svg.setAttribute('height','700');
- const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml;charset=utf-8'}));
- try{return await loadLocalImage(url)}finally{URL.revokeObjectURL(url)}
-}
 async function flowerMemorialCanvas(state){
  const canvas=el('canvas');canvas.width=1600;canvas.height=700;
- const ctx=canvas.getContext('2d'),background=await flowerSvgImage(flowerBackdrop(state.total,state.daylight,state.flowerLevels,state.flowerEnv));
+ const ctx=canvas.getContext('2d'),background=await gardenSvgImage(flowerBackdrop(state.total,state.daylight,state.flowerLevels,state.flowerEnv));
  if(!background)throw Error('庭園背景を読み込めませんでした');ctx.drawImage(background,0,0,1600,700);
  const images=await Promise.all(state.objects.map(o=>loadLocalImage(flowerArt(o.id,o.lifeStage,o.flowerColor))));
  for(const [i,o] of state.objects.entries()){
@@ -56,7 +51,7 @@ async function flowerMemorialCanvas(state){
   ctx.drawImage(im,o.x*16-width/2,o.y*7-height,width,height);
  }
  const holder=el('div');renderFlowerLife(holder,{...state,motion:'off'},state.daylight);
- const layer=holder.querySelector('.flower-life');if(layer){const image=await flowerSvgImage(layer);if(!image)throw Error('訪花演出を読み込めませんでした');ctx.drawImage(image,0,0,1600,700)}
+ const layer=holder.querySelector('.flower-life');if(layer){const image=await gardenSvgImage(layer);if(!image)throw Error('訪花演出を読み込めませんでした');ctx.drawImage(image,0,0,1600,700)}
  drawTownWeather(ctx,state.flowerEnv,1600,700);
  return canvas
 }

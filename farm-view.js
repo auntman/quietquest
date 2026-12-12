@@ -115,6 +115,9 @@ function renderFarmViewing(){
 async function farmBackgroundImage(state){
  // A standalone SVG image cannot load its own external image dependencies.
  const svg=farmBackdrop(state.total,state.daylight,state.farmLevels,state.farmEnv,state.farmZone,state.farmArtStyle);
+ return gardenSvgImage(svg);
+}
+async function gardenSvgImage(svg){
  const sources=new Map();
  for(const node of svg.querySelectorAll('image')){
   const path=node.getAttribute('href');
