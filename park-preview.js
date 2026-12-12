@@ -109,6 +109,8 @@ function parkTrialAward(w,weights,rng=Math.random,mode='auto',rescue='off',thres
  parkTrialRescueRecord(w,plan,item.id);
  if(fresh)w.seen.push(item.id);
  w.total++;w.counts[item.id]=(w.counts[item.id]||0)+1;
+ const visits=w.visits??={},stamp=new Date().toLocaleString("ja-JP");
+ visits[item.id]={first:visits[item.id]?.first||stamp,last:stamp};
  const level=parkTrialLevel(w,item.id),improved=!fresh&&level>before;
  const amenity=mode==='auto'?PARK_TRIAL_AMENITIES.find(a=>parkTrialCanImprove(w,a.id)):null;
  const developed=amenity?parkTrialImprove(w,amenity.id):'';

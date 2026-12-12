@@ -324,3 +324,14 @@ a.action{display:inline-flex;padding:.65rem .9rem;border:1px solid var(--line);b
 @keyframes qqParkGlow{0%,100%{opacity:.6}50%{opacity:1}}
 @keyframes qqParkParade{0%,100%{transform:translateX(-12px)}50%{transform:translateX(12px)}}
 @media(prefers-reduced-motion:reduce){.park-scenery .park-weather-marks,.park-scenery .park-firework,.park-scenery .park-event-glow,.park-scenery .park-parade{animation:none!important}}
+#parkBook{margin:12px 0}
+.park-grid,.park-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,146px),1fr));gap:10px;margin:12px 0}
+.park-grid>*{display:grid;place-items:center;text-align:center;align-content:center;gap:5px;min-height:104px;border:1px solid var(--line);border-radius:14px;padding:8px}
+.park-grid img{height:84px;width:100%;object-fit:contain}
+.park-grid [data-earned=false] img{filter:grayscale(100%);opacity:.42}
+.park-grid [aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--accent)}
+.park-pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+.park-pair figure{margin:0;background:#dfefed;color:#1b4848;text-align:center;padding:12px;border-radius:16px}
+.park-pair figure+figure{background:#192c4d;color:white}
+.park-pair img{width:100%;height:clamp(118px,24vw,280px);object-fit:contain}
+#parkPair h4{margin:10px 0;font-size:1.2rem}
