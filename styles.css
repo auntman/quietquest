@@ -294,3 +294,22 @@ a.action{display:inline-flex;padding:.65rem .9rem;border:1px solid var(--line);b
  .town-life[data-motion="on"] .town-life-shelter .town-wet-shopper .town-illustration{animation-name:qqTownFaceLeft}
 }
 @keyframes qqTownFaceLeft{0%,100%{transform:scaleX(-1)}50%{transform:scaleX(1)}}
+
+/* Park motion is purely decorative; no timers or reward changes. */
+.park-scenery .park-effect-spin{transform-box:view-box;transform-origin:0 0}
+.park-scenery[data-moving="yes"] .park-effect-spin{animation:qqParkSpin 5s linear infinite}
+.park-scenery[data-moving="yes"] .park-effect-chase{animation:qqParkChase 2.5s ease-in-out infinite}
+.park-scenery .park-effect-chase[data-phase="1"]{animation-delay:-.4s}
+.park-scenery .park-effect-chase[data-phase="2"]{animation-delay:-.8s}
+.park-scenery .park-effect-chase[data-phase="3"]{animation-delay:-1.2s}
+.park-scenery .park-effect-chase[data-phase="4"]{animation-delay:-1.6s}
+.park-scenery .park-effect-chase[data-phase="5"]{animation-delay:-2s}
+.park-scenery[data-moving="yes"] .park-effect-water{animation:qqParkWater 2.1s ease-in-out infinite}
+.park-scenery[data-moving="yes"] .park-guest[data-park-route]{animation:qqParkWalk 12s ease-in-out infinite}
+.park-scenery .park-guest[data-park-route="1"],.park-scenery .park-guest[data-park-route="4"]{animation-delay:-4s}
+.park-scenery .park-guest[data-park-route="2"],.park-scenery .park-guest[data-park-route="5"]{animation-delay:-8s}
+@keyframes qqParkSpin{to{transform:rotate(360deg)}}
+@keyframes qqParkChase{0%,100%{opacity:.5}50%{opacity:1}}
+@keyframes qqParkWater{0%,100%{transform:translateY(0);opacity:.75}50%{transform:translateY(-5px);opacity:1}}
+@keyframes qqParkWalk{0%,100%{transform:translate(0,0)}50%{transform:translate(7px,-1px)}}
+@media(prefers-reduced-motion:reduce){.park-scenery .park-effect-spin,.park-scenery .park-effect-chase,.park-scenery .park-effect-water,.park-scenery .park-guest{animation:none!important}}
