@@ -1,3 +1,8 @@
+# v0.8.50 β — 街の明かり
+
+- [水彩の夜景](https://auntman.github.io/quietquest/?view=demo&theme=town&level=3&time=night)で住宅、公園、商店、学校、病院、オフィス、駅、博物館の3段階と街の中心部に夜専用イラストを使用。標準画風も引き続き選べます。
+- 手前の建物が奥の改良レベルを隠す問題を修正。記念画像の建物の高さも調整。
+
 # v0.8.49 β — 世界のイラスト一覧と街の遠景
 
 - [イラスト一覧](https://auntman.github.io/quietquest/gallery.html)から9テーマ各2場面と観察カード3冊を開けます。利用案内・デモからも移動できます。

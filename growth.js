@@ -38,7 +38,7 @@ function townArt(id,level=1,day='day',style='classic'){
  const i=townIndex(id);if(i<0)return '';
  const lv=i<8&&[2,3].includes(Number(level))?Number(level):1;
  const file=TOWN_FILES[i]+(lv===1?'':'-lv'+lv);
- if(style==='painted'&&day!=='night')return 'assets/town/painted/'+file+'.webp';
+ if(style==='painted')return 'assets/town/painted/'+file+(day==='night'?'-night':'')+'.webp';
  return 'assets/town/'+file+(day==='night'?'-night':'')+'.svg';
 }
 function townKind(id){const i=townIndex(id);return i<0?'':i===8?'街の発展景観（ゲーム表現）':'施設・街区（模式イラスト）'}

@@ -114,6 +114,24 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
             return pictures.length===9 && pictures.every(pic=>pic.isConnected);
         }""")
         page.select_option('#demoTownDay', 'night')
+        paths=set()
+        for level in ('1','2','3'):
+            page.select_option('#demoTownLevel', level)
+            page.click('#demoTownShow')
+            wait_until(page, """() => {
+              const pics=[...document.querySelectorAll('#demoPreview .town-picture')];
+              return pics.length===9 && pics.every(i=>i.src.endsWith('-night.webp') && i.complete && i.naturalWidth);
+            }""")
+            paths.update(page.locator('#demoPreview .town-picture').evaluate_all('list=>list.map(i=>i.src)'))
+            assert page.evaluate("""() => [...document.querySelectorAll('#demoPreview .town-level')].every(label=>{
+              const r=label.getBoundingClientRect();
+              return [...document.querySelectorAll('#demoPreview .town-picture')].every(pic=>{
+                const b=pic.getBoundingClientRect();
+                return b.bottom<=r.top+1||b.top>=r.bottom-1||b.left>=r.right||b.right<=r.left;
+              });
+            })""")
+        assert len(paths)==25
+        page.select_option('#demoTownArtStyle', 'classic')
         wait_until(page, """() => [...document.querySelectorAll('.town-picture')].every(i=>i.src.endsWith('-night.svg') && i.complete && i.naturalWidth)""")
         assert not errors, errors
         browser.close()

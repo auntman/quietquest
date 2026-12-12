@@ -273,3 +273,6 @@ a.action{display:inline-flex;padding:.65rem .9rem;border:1px solid var(--line);b
 .forest-scene[data-aquarium=true][data-day=night]>img,.forest-scene[data-aquarium=true][data-day=dusk]>img{filter:none}
 .aquarium-closeup{display:block;box-sizing:border-box;width:100%;height:clamp(130px,20vw,260px);padding:12px;object-fit:contain;background:#ddf1f3;border-radius:16px;margin:12px 0}
 #demoTankPanel a,#aquariumPanel a{color:var(--ink);display:inline-block;margin-bottom:12px}
+/* Buildings in front sit 21% below the previous row. Leave room for level labels. */
+.creature.town-building:not([data-id="town-8"]){max-height:24%}
+.creature.town-building:is([data-id="town-3"],[data-id="town-4"],[data-id="town-6"],[data-id="town-7"]){max-height:20%}
