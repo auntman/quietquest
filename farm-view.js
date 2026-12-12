@@ -59,16 +59,23 @@ const FARM_GOALS={collected:'全9枠を発見',harvested:'3種類の作物を収
 let farmCertificateBusy=false;
 let farmImageBusy=false;
 function farmNextGoal(world){
- const goals=farmMilestones(world);
+ const goals=farmMilestones(world),all=items('farm'),economy=farmEconomy(world);
  if(!goals.harvested){
-  const crops=items('farm').filter(a=>farmCrop(a.id)&&!farmEntry(world,a.id).harvests);
+  const crops=all.filter(a=>farmCrop(a.id)&&!farmEntry(world,a.id).harvests);
   const known=crops.filter(a=>world.seen.includes(a.id));
   return known.length?'次の目標　'+known.map(a=>a.name).join('・')+'を収穫しよう。':'次の目標　畑で新しい作物を見つけよう。';
  }
- if(!goals.produced)return '次の目標　家畜を育て、卵・羊毛・牛乳をそろえよう。';
+ if(!goals.produced){
+  const pending=FARM_RESOURCES.filter(k=>!(economy.produced[k]>0));
+  return '次の目標　'+pending.map(k=>FARM_RESOURCE_NAMES[k]).join('・')+'を生産しよう。';
+ }
  if(!goals.expanded)return '次の目標　'+FARM_FACILITIES.filter(f=>farmFacilityLevel(world,f.id)<2).map(f=>f.name).join('・')+'をLv.2にしよう。';
+ if(!goals.collected){
+  const missing=all.filter(a=>!world.seen.includes(a.id));
+  return '全施設の拡張を達成！ 次の目標　未発見の'+missing.length+'枠を見つけよう。';
+ }
  const count=farmHarvests(world);
- return '全施設の拡張を達成！ 次の目標は収穫'+(Math.floor(count/10)+1)*10+'回。今の農場を保管して周回することもできます。';
+ return '全4実績達成！ 次の目標は収穫'+(Math.floor(count/10)+1)*10+'回。今の農場を保管して周回することもできます。';
 }
 function renderFarmViewing(){
  if(!p)return;

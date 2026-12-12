@@ -392,9 +392,32 @@ function farmRescueRecord(w,plan,id,{manual=false,fresh=false}={}){
 function farmBalanceText(plan){
  return plan.mode==='off'?'救済OFF（従来の抽選）':'未発見救済：'+plan.counts.discovery+'回・次回 '+Math.round(plan.d*100)+'% ／ 再栽培救済：'+plan.counts.replant+'回・未発見救済が出なかった場合 '+Math.round(plan.p*100)+'%';
 }
+
+// Diagnose persistent restrictions at full unlock, not transient zero probabilities
+// caused by the within-rarity discovery priority. No saved state is modified.
+function farmBalanceBlockers(w,weights,plan){
+ const all=items('farm'),positive=all.some(a=>weights[a.rarity]>0);
+ if(!positive)return {missing:[],resources:[],fallback:true};
+ const missing=all.filter(a=>!w.seen.includes(a.id)&&weights[a.rarity]===0).map(a=>a.name);
+ const resources=[];
+ for(const a of all.filter(a=>farmLiving(a.id)&&weights[a.rarity]===0)){
+  const known=w.seen.includes(a.id),key=farmCrop(a.id)?FARM_NAMES[farmIndex(a.id)]:FARM_ANIMAL_PRODUCTS[a.id];
+  const need=plan.needs[key]||0,first=(farmEconomy(w).produced[key]||0)===0;
+  // A known animal grows and produces on ANY automatic award. A known
+  // growing crop can still yield one harvest without drawing its own rarity.
+  if(known&&farmAnimal(a.id))continue;
+  const pending=known&&farmCrop(a.id)&&farmEntry(w,a.id).units<farmLimit(a.id)?1:0;
+  const gap=Math.max(0,need-pending);
+  if(gap>0||(first&&!pending))resources.push({key,gap,first:first&&!pending,known});
+ }
+ return {missing,resources,fallback:false}
+}
 function farmBalanceWarning(w,weights,plan){
- const blocked=items('farm').filter(a=>!w.seen.includes(a.id)&&weights[a.rarity]===0),need=FARM_RESOURCES.filter(k=>plan.needs[k]>0).map(k=>FARM_RESOURCE_NAMES[k]+' '+plan.needs[k]);
- const extra=blocked.length&&weights.some(n=>n>0)?' ／ 0%設定の未発見枠：'+blocked.map(a=>a.name).join('・')+'（全解放後の自動抽選では到達不能）':'';
- return '全施設拡張までの不足資源：'+(need.join('・')||'なし')+extra
+ const b=farmBalanceBlockers(w,weights,plan),need=FARM_RESOURCES.filter(k=>plan.needs[k]>0).map(k=>FARM_RESOURCE_NAMES[k]+' '+plan.needs[k]);
+ const notes=['全施設拡張までの不足資源：'+(need.join('・')||'なし')];
+ if(b.fallback)notes.push('候補の全レア重みが0のため代替抽選。救済対象はありません。');
+ if(b.missing.length)notes.push('0%設定の未発見枠：'+b.missing.join('・')+'（全解放後の通常自動抽選では到達不能）');
+ if(b.resources.length)notes.push('0%設定で発展が止まる資源：'+b.resources.map(e=>FARM_RESOURCE_NAMES[e.key]+(e.gap?' 不足'+e.gap:'')+(e.first?'・初生産未達':'' )+(e.known?'（再栽培不可）':'（未発見）')).join(' ／ ')+'。レア設定の変更を確認してください。');
+ return notes.join(' ／ ')
 }
 function farmMilestones(w){return {collected:items('farm').every(a=>w.seen.includes(a.id)),harvested:items('farm').filter(a=>farmCrop(a.id)).every(a=>(w.farmLife?.[a.id]?.harvests||0)>0),produced:FARM_RESOURCES.every(k=>(farmEconomy(w).produced[k]||0)>0),expanded:FARM_FACILITIES.every(f=>farmFacilityLevel(w,f.id)===2)}}
