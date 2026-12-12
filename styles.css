@@ -349,3 +349,5 @@ a.action{display:inline-flex;padding:.65rem .9rem;border:1px solid var(--line);b
 #parkPanorama{width:min(100%,max(320px,calc((100dvh - 212px)*16/7)));aspect-ratio:16/7;position:relative;margin:auto;overflow:hidden;border-radius:10px}
 #parkPanorama .park-scenery{position:absolute;inset:0;width:100%;height:100%}
 #parkLookNote{font-size:.9rem;text-align:center}
+.park-scenery .park-car{transform-origin:0 0;transform-box:view-box;animation-duration:19s;animation-timing-function:linear;animation-iteration-count:infinite;animation-play-state:paused}
+.park-scenery[data-moving="yes"] .park-car{animation-play-state:running}

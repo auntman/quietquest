@@ -71,4 +71,4 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         assert not errors,errors
         browser.close()
     server.shutdown()
-print('PASS 9 worlds, 21 routes, 4 PDFs, narrow and desktop widths')
+print('PASS 9 worlds, 22 routes, 4 PDFs, narrow and desktop widths')

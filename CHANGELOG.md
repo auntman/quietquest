@@ -1,3 +1,8 @@
+# v0.8.63 β — 遊園地のコースターと拡大観賞
+
+- [コースター側](https://auntman.github.io/quietquest/?view=demo&theme=park&look=1&focus=train)で「動かす」を選ぶと、昼夜別の水彩車両3両が駅と坂を巡ります。建設試行では建設済みのときだけ表示。演出OFFと全施設見本には元の静止画を残しています。
+- 観賞画面の「場所」から全体・観覧車側・コースター側・中央広場を切替。表示範囲と乗り物の停止位置をPNGに反映。
+
 # v0.8.62 β — 水彩の観覧車
 
 - [遊園地の観賞画面](https://auntman.github.io/quietquest/?view=demo&theme=park&time=night&look=1)で「動かす」を選ぶと、支柱を固定して車輪が回ります。ゴンドラ12台は水平を保ちます。停止中の角度でPNG保存できます。

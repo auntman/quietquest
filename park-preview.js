@@ -46,7 +46,7 @@ function parkPicture(scene){
     const level=scene.trial?scene.levels?.['park-'+index]:scene.grade;
     const ride=art(name,x,bottom,w,h,'ride');
     const effect=effects.find(e=>e.name===name);
-    if(effect?.kind==='wheel')ride.setAttribute('visibility','hidden');
+    if(effect?.kind==='wheel'||effect?.kind==='coaster')ride.setAttribute('visibility','hidden');
     if(effect)root.append(parkEffectShape(effect,time));
     if(level>=2)art('decor/bed'+index%3,x-35,bottom+4,31,19,'bed');
     if(level>=3)art('decor/'+index,x+35,bottom+4,29,36,'ornament');
@@ -201,6 +201,99 @@ function parkWheel(group,night){
  assembly.append(defs,rotor,texture(x,y,'-stand'),texture(x,y,'-center'));
  group.append(assembly);
 }
+// Project a closed track into the local SVG coordinates. The rail and cars
+// use the same sampled curve. Space car centers by distance along the track.
+function parkRailGeometry(){
+ const N=360,points=[];
+ let length=0;
+ const sample=t=>{
+  const z=Math.sin(t),hill=Math.max(0,-z);
+  const h=hill*hill*(30+22*Math.sin(t*3+2.4))+5*Math.pow(Math.max(0,z),2)*Math.sin(4*t);
+  return {x:-63*Math.cos(t),y:-32+15*z-h,z,h};
+ };
+ for(let i=0;i<=N;i++){
+  const p=sample(2*Math.PI*i/N),a=points[i-1];
+  if(a)length+=Math.hypot(p.x-a.x,38*(p.z-a.z),p.h-a.h);
+  points.push({...p,s:length});
+ }
+ const at=distance=>{
+  const d=(distance%length+length)%length;
+  let lo=0,hi=N;
+  while(hi-lo>1){const mid=(lo+hi)>>1;if(points[mid].s<=d)lo=mid;else hi=mid}
+  const a=points[lo],b=points[hi],f=(d-a.s)/(b.s-a.s);
+  return sample(2*Math.PI*(lo+f)/N);
+ };
+ const round=v=>Number(v.toFixed(3));
+ const pose=d=>{
+  const p=at(d),a=at(d-2),b=at(d+2),dx=b.x-a.x;
+  const slope=(b.y-a.y)/4,tilt=Math.atan2(slope,Math.abs(dx/4));
+  const size=1.04+.04*p.z,side=dx<0?-1:1;
+  const angle=round(tilt*side*180/Math.PI);
+  const sx=round(size*side*Math.max(.55,Math.hypot(dx/4,slope)));
+  return [round(p.x),round(p.y),angle,sx,round(size)];
+ };
+ let rail='',legs='',braces='',bases='';
+ for(let i=0;i<=N;i+=3){
+  const {x,y,z}=points[i],base=-8+6*z;
+  rail+=(i?'L':'M')+round(x)+' '+round(y);
+  if(i%24===0&&i<N){
+   legs+='M'+round(x)+' '+round(y)+'V'+round(base);
+   bases+='M'+round(x-2.6)+' '+round(base)+'h5.2';
+   const next=points[(i+24)%N];
+   braces+='M'+round(x)+' '+round(base)+'L'+round(next.x)+' '+round(next.y);
+  }
+ }
+ // Slower lift on the return climb, faster descent, gentle pass at the station.
+ const start=points[251].s,frames=[];
+ let clock=0;
+ for(let i=0;i<=180;i++){
+  const d=start+length*i/180;
+  if(i)clock+=1/(1.24-.012*at(d).h-.29*Math.max(0,at(d).z));
+  frames.push({d,clock});
+ }
+ const poses=[],rules=[];
+ for(let car=0;car<3;car++){
+  const name='qqRail'+car;
+  let lastSide=0,lastTransform='';
+  const keys=frames.map(({d,clock:t},i)=>{
+   const [x,y,angle,sx,sy]=pose(d-car*17);
+   if(i===0)poses.push('translate('+x+' '+y+') rotate('+angle+') scale('+sx+' '+sy+')');
+   // At a turn, swap sides without interpolating through a zero-width car.
+   const pct=round(t/clock*100),side=Math.sign(sx);
+   const hold=lastSide&&side!==lastSide?round(pct-.001)+'%'+lastTransform:'';
+   lastSide=side;
+   lastTransform='{transform:translate('+x+'px,'+y+'px) rotate('+angle+'deg) scale('+sx+','+sy+')}';
+   return hold+pct+'%'+lastTransform;
+  });
+  rules.push('@keyframes '+name+'{'+keys.join('')+'}.park-scenery .park-car-'+car+'{animation-name:'+name+'}');
+ }
+ return {rail,legs,braces,bases,poses,css:'@media (prefers-reduced-motion:no-preference){'+rules.join('')+'}'};
+}
+let parkTrackCache;
+function parkTrain(group,night){
+ const node=townLifeNode,track=parkTrackCache??=parkRailGeometry();
+ if(typeof document!=='undefined'&&document.head&&!document.getElementById('parkRailKeys')){
+  const style=document.createElement('style');
+  style.id='parkRailKeys';style.textContent=track.css;document.head.append(style);
+ }
+ const stroke=(d,color,width,dash='none')=>group.append(node('path',{d,fill:'none',stroke:color,'stroke-width':width,'stroke-dasharray':dash,'stroke-linecap':'round','stroke-linejoin':'round'}));
+ stroke(track.braces,night?'#274558':'#38736b',1.6);
+ stroke(track.legs,night?'#132e43':'#265d58',4);
+ stroke(track.legs,night?'#5ab0a3':'#7ec7a7',1.5);
+ stroke(track.bases,'#b98f50',3);
+ stroke(track.rail,night?'#682239':'#892d24',6);
+ stroke(track.rail,'#ec5031',4);
+ stroke(track.rail,night?'#fff7a4':'#ffd785',1.9,'1 3');
+ const file=name=>parkPath('train/'+name,night?'night':'lake');
+ group.append(node('image',{href:file('station'),x:-23,y:-57,width:46,height:39}));
+ for(const i of [2,1,0]){
+  const car=node('g',{class:'park-car park-car-'+i,transform:track.poses[i]});
+  car.append(node('path',{d:'M'+(i===2?-6:-10)+' -4H'+(i===0?6:10),stroke:'#774827','stroke-width':1.6,'stroke-linecap':'round'}));
+  car.append(node('image',{href:file(i?'car':'engine'),x:-8,y:-15.5,width:16,height:14,preserveAspectRatio:'xMidYMax meet'}));
+  group.append(car);
+ }
+}
+
 function parkStill(scene){
  const still=scene.cloneNode(true);
  still.setAttribute('data-moving','no');
@@ -213,6 +306,11 @@ function parkStill(scene){
    for(const cabin of still.querySelectorAll('.park-cabin'))cabin.setAttribute('transform',inverse);
   }
  }
+ const cars=still.querySelectorAll('.park-car');
+ scene.querySelectorAll('.park-car').forEach((car,i)=>{
+  const pose=getComputedStyle(car).transform;
+  if(pose!=='none')cars[i].setAttribute('transform',pose);
+ });
  return still;
 }
 
@@ -222,12 +320,13 @@ function parkEffectShape(e,time){
  const N=(tag,attrs)=>townLifeNode(tag,attrs);
  if(e.kind==='wheel'){
   parkWheel(g,night)
- }else if(e.kind==='carousel'||e.kind==='coaster'){
-  // Small light chases follow a short decorative arc at the base.
-  const arc=e.kind==='carousel'?'M-20 -9Q0 -18 20 -9':'M-29 -8Q-10 -18 0 -10T29 -8';
+ }else if(e.kind==='coaster'){
+  parkTrain(g,night)
+ }else if(e.kind==='carousel'){
+  const arc='M-20 -9Q0 -18 20 -9';
   g.append(N('path',{d:arc,fill:'none',stroke:shade,'stroke-width':1,opacity:.65}));
-  const count=e.kind==='carousel'?5:6;
-  for(let i=0;i<count;i++){const x=(i-(count-1)/2)*(e.kind==='carousel'?8:10),y=e.kind==='carousel'?-13+Math.abs(x)*.2:-9-3*Math.sin(i*Math.PI/2);
+  const count=5;
+  for(let i=0;i<count;i++){const x=(i-(count-1)/2)*8,y=-13+Math.abs(x)*.2;
    g.append(N('circle',{class:'park-effect-chase','data-phase':i,cx:x,cy:y,r:1.8,fill:light,stroke:shade,'stroke-width':.4}))}
  }else if(e.kind==='fountain'){
   const anchor=N('g',{transform:'translate(0 -16)'}),water=N('g',{class:'park-effect-water'});
@@ -245,7 +344,7 @@ function updateParkMotion(world,s){
 }
 function parkEffectStatus(scene){
  if(!scene.effects)return '稼働演出：OFF';
- const labels={wheel:'観覧車と12台のゴンドラ',carousel:'メリーゴーラウンドの光',coaster:'コースターの走行灯',fountain:'噴水の水滴'};
+ const labels={wheel:'観覧車と12台のゴンドラ',carousel:'メリーゴーラウンドの光',coaster:'3両のコースター',fountain:'噴水の水滴'};
  const names=parkEffectPlan(scene).map(e=>labels[e.kind]);
  return '稼働演出：'+(names.join('・')||'対象施設が建設されると表示')+(scene.visitors?' ／ 来園者の回遊':' ／ 来園者非表示')
 }
@@ -364,17 +463,22 @@ async function saveParkScene(scene,button,status){
  }
 function bindParkTheater(snapshot){
  const dialog=$('parkTheater'),root=$('parkPanorama');
+ const views={all:'0 0 800 350',wheel:'0 0 432 189',train:'338 0 432 189',plaza:'175 152 432 189'};
+ const focus=()=>root.firstChild.setAttribute('viewBox',views[$('parkFocus').value]);
+ $('parkFocus').onchange=focus;
  let scene;
  const paint=()=>{
   scene.time=$('parkLookTime').value;
   if(!scene.trial)scene.grade=Number($('parkLookGrade').value);
   const svg=parkPicture(scene);
   svg.setAttribute('data-moving',$('parkLookMotion').checked?'yes':'no');
-  root.replaceChildren(svg);
+  root.replaceChildren(svg);focus();
   $('parkLookNote').textContent=parkEnvironmentText(scene)+'　／　観賞中は獲得が止まります。変更はこの画面だけに反映されます。';
  };
  $('parkLook').onclick=()=>{
   scene=snapshot();
+  const requested=new URLSearchParams(location.search).get('focus');
+  $('parkFocus').value=Object.hasOwn(views,requested)?requested:'all';
   $('parkLookTime').value=scene.time;
   $('parkLookGradeWrap').hidden=!!scene.trial;
   $('parkLookGrade').value=String(scene.grade||1);
