@@ -24,6 +24,7 @@ function flowerGuideRow(o,w){
 }
 function renderFlowerViewing(){
  if(!p)return;
+ renderFlowerWorldList();renderFlowerRecords();
  const w=p.worlds.flowers,available=!!w?.seen.length;
  $('flowerViewNote').textContent=p.name+' ／ '+(available?flowerProgress(w)+(run?' ／ 保存済みの状態を表示しています。':' ／ 観賞で育成や記録は変わりません。'):'「継続育成」で庭園を保存すると観賞できます。');
  $('flowerViewPreview').hidden=$('flowerViewLedger').hidden=!available;
@@ -58,7 +59,7 @@ async function flowerMemorialCanvas(state){
 async function saveFlowerImage(certificate=false){
  const w=p?.worlds.flowers;if(flowerExportBusy||!w?.seen.length)return;
  const earned=flowerTitleIds(w);if(certificate&&!earned.length)return;
- const state=flowerViewingState(w),name=p.name,stamp=localDateStamp(),progress=flowerProgress(w),status=$('flowerImageStatus');
+ const state=flowerViewingState(w),name=p.name+' ／ '+worldIdentity(p,'flowers').name,stamp=localDateStamp(),progress=flowerProgress(w),status=$('flowerImageStatus');
  flowerExportBusy=true;$('flowerViewSave').disabled=$('flowerCertificate').disabled=true;status.textContent='画像を作成中…';
  try{
   const scene=await flowerMemorialCanvas(state);let canvas=scene,ctx=canvas.getContext('2d');
@@ -76,6 +77,7 @@ async function saveFlowerImage(certificate=false){
  finally{flowerExportBusy=false;const current=p?.worlds.flowers;$('flowerViewSave').disabled=!current?.seen.length;$('flowerCertificate').disabled=!current?.seen.length||!flowerTitleIds(current).length}
 }
 function bindFlowerViewing(){
+ bindFlowerWorlds();
  for(const id of ['flowerViewDay','flowerViewSeason','flowerViewWeather','flowerViewMotion','flowerViewLife'])$(id).onchange=renderFlowerViewing;
  $('flowerViewSave').onclick=()=>saveFlowerImage(false);$('flowerCertificate').onclick=()=>saveFlowerImage(true);
  $('flowerViewFull').onclick=()=>$('flowerViewPreview').requestFullscreen?.().catch(()=>warn('全画面に切り替えられませんでした。'));

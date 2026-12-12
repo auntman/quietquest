@@ -6,7 +6,7 @@ function validWorldName(value){
  return typeof value==='string' && !!value.trim() && value.length<=80;
 }
 function worldIdentity(profile,theme){
- return profile[theme+'Identity'] || {id:'original',name:theme==='farm'?'最初の農場':'最初の街'};
+ return profile[theme+'Identity'] || {id:'original',name:theme==='flowers'?'最初の庭園':theme==='farm'?'最初の農場':'最初の街'};
 }
 function validWorldArchives(profile,theme){
  const list=profile[theme+'Archives'];
@@ -26,7 +26,7 @@ function worldTransition(profile,theme,action,{id,name,world}={}){
  const active=worldIdentity(profile,theme);
  const list=profile[theme+'Archives']||[];
  const current=profile.worlds[theme]||makeWorld();
- const label=theme==='farm'?'農場':'街';
+ const label=theme==='flowers'?'庭園':theme==='farm'?'農場':'街';
  if(action==='rename'){
   if(!validWorldName(name))throw Error(label+'の名前が不正です');
   return {identity:{...active,name},archives:list,world:current};
