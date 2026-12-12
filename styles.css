@@ -258,3 +258,5 @@ a.action{display:inline-flex;padding:.65rem .9rem;border:1px solid var(--line);b
 .flower-object[data-life="seed"] .flower-picture,.flower-object[data-life="seedready"] .flower-picture{width:74%}
 #demoPreview .projection[data-layout=theater]:has(.park-scenery){aspect-ratio:16/7;min-height:0}
 #demoPreview .world:has(.park-scenery) .stageLabel{left:50%;transform:translateX(-50%);white-space:nowrap;font-size:clamp(10px,1vw,14px)}
+.flower-note{display:grid;gap:.35rem;border-left:4px solid #70a47c;padding:.6rem 1rem;margin:12px 0;background:var(--paper);border-radius:0 10px 10px 0}
+.flower-note a{font-size:.86rem;color:var(--ink);text-decoration:underline}

@@ -39,7 +39,18 @@ function renderFlowerViewing(){
   const card=el('div','titlecard'),has=earned.includes(key),date=w.flowerTitleDates?.[key];card.dataset.earned=String(has);
   card.append(el('b','',FLOWER_TITLES[key]),el('small','',label),el('small','',has?(date?'獲得 '+new Date(date).toLocaleString('ja-JP'):'獲得済み（日時不明）'):'挑戦中'));return card
  }));
- $('flowerGuide').replaceChildren(...state.objects.filter(o=>flowerLiving(o.id)).map(o=>flowerGuideRow(o,w)));
+ const picks=new Map([...$('flowerGuide').querySelectorAll('.flower-pick')].map(node=>[node.value,node.checked]));
+ const scope=JSON.stringify([p.id,worldIdentity(p,'flowers').id]);
+ const same=$('flowerGuide').dataset.scope===scope;
+ $('flowerGuide').dataset.scope=scope;
+ $('flowerGuide').replaceChildren(...state.objects.filter(o=>flowerLiving(o.id)).map(o=>{
+  const row=flowerGuideRow(o,w);
+  flowerPrintControls(row,o);
+  if(same&&picks.has(o.id))row.querySelector('.flower-pick').checked=picks.get(o.id);
+  return row;
+ }));
+ $('flowerPrint').disabled=!$('flowerGuide').childElementCount;
+ $('flowerPrintStatus').textContent='';
 }
 async function flowerMemorialCanvas(state){
  const canvas=el('canvas');canvas.width=1600;canvas.height=700;
@@ -77,7 +88,7 @@ async function saveFlowerImage(certificate=false){
  finally{flowerExportBusy=false;const current=p?.worlds.flowers;$('flowerViewSave').disabled=!current?.seen.length;$('flowerCertificate').disabled=!current?.seen.length||!flowerTitleIds(current).length}
 }
 function bindFlowerViewing(){
- bindFlowerWorlds();
+ bindFlowerWorlds();bindFlowerPrint();
  for(const id of ['flowerViewDay','flowerViewSeason','flowerViewWeather','flowerViewMotion','flowerViewLife'])$(id).onchange=renderFlowerViewing;
  $('flowerViewSave').onclick=()=>saveFlowerImage(false);$('flowerCertificate').onclick=()=>saveFlowerImage(true);
  $('flowerViewFull').onclick=()=>$('flowerViewPreview').requestFullscreen?.().catch(()=>warn('全画面に切り替えられませんでした。'));
@@ -99,11 +110,19 @@ function initFlowerSampler(){
    return card;
   });
   $('sampleStrip').replaceChildren(...cards);
+  $('sampleNote').replaceChildren(flowerNote(id));
+  $('sampleStatus').textContent='';
  };
  species.onchange=()=>{
   const labels=FLOWER_COLORS[flowerIndex(species.value)];
   color.replaceChildren(...labels.map((label,i)=>new Option(label,String(i))));
   show();
+ };
+ $('sampleSave').onclick=async()=>{
+  const item=items('flowers').find(o=>o.id===species.value);
+  $('sampleSave').disabled=true;
+  try{await exportFlowerCards([{...item,flowerColor:Number(color.value)}],$('sampleStatus'),false)}
+  finally{$('sampleSave').disabled=false}
  };
  color.onchange=show;
  species.onchange();

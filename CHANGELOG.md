@@ -1,3 +1,8 @@
+# v0.8.46 β — 花の観察カード
+
+- 「庭園の観賞」で発見済みの花を選び、観察の問い、実在植物の話、ゲームの育成見本をA4横で印刷。1種類ごとのPNGと[デモ用7種類セット](docs/flower-review/QuietQuest-flower-cards.pdf)も用意しました。
+- 実在6種類の説明に出典を表示。「小花」はゲームの呼び名。学級名や活動名をカードに含めません。
+
 # v0.8.45 β — 遊園地のイラスト見本
 
 - [昼](https://auntman.github.io/quietquest/?view=demo&theme=park)・[夕方](https://auntman.github.io/quietquest/?view=demo&theme=park&time=sunset)・[夜](https://auntman.github.io/quietquest/?view=demo&theme=park&time=night)の水彩見本。9枠、来園者、施設拡大とPNG保存。デモで従来の簡易版にも戻せます。
