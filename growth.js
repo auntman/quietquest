@@ -577,3 +577,53 @@ function renderFlowerLife(world,s,day){
  if(fountain){const g=N('g',{class:'flower-water'});for(let i=0;i<fountain*3;i++)g.append(N('circle',{cx:378+i*9,cy:111+i%2*7,r:1.6,fill:'#e9f8f6',opacity:.9}));children.push(g)}
  layer.replaceChildren(...children)
 }
+
+
+/* Garden rescue: preserve the original draw when OFF; never award extra seeds. */
+function flowerDrawDistribution(w,weights){
+ const pool=flowerCandidates(w.total).map(i=>items('flowers')[i]),kinds=[...new Set(pool.map(a=>a.rarity))],sum=kinds.reduce((n,k)=>n+weights[k],0),out=Object.fromEntries(pool.map(a=>[a.id,0]));
+ function spread(list,p){const fresh=list.filter(a=>!w.seen.includes(a.id)),valid=fresh.length?fresh:list;for(const a of valid)out[a.id]=p/valid.length}
+ if(!sum)spread(pool,1);else for(const k of kinds)spread(pool.filter(a=>a.rarity===k),weights[k]/sum);
+ return pool.map(a=>({...a,prob:out[a.id]}))
+}
+function flowerRemainingSeeds(w){
+ const cost=FLOWER_FACILITIES.reduce((sum,f)=>{const l=flowerFacilityLevel(w,f.id);return sum+f.cost*(3-l*(l+1)/2)},0);
+ return Math.max(0,cost-flowerSeedStock(w))
+}
+function validFlowerRescue(w){
+ const v=w.flowerRescue;if(v===undefined)return true;
+ return !!v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===2&&['discovery','replant'].every(k=>Number.isSafeInteger(v[k])&&v[k]>=0&&v[k]<=100&&v[k]<=w.total)
+}
+function flowerRescuePlan(w,weights,mode='off',threshold=20){
+ const settings=townRescueSettings(mode,String(threshold??'').trim()===''?20:threshold),base=flowerDrawDistribution(w,weights),need=flowerRemainingSeeds(w);
+ const eligible=base.filter(a=>a.prob>0&&weights[a.rarity]>0),discovery=eligible.filter(a=>!w.seen.includes(a.id));
+ const ready=eligible.filter(a=>flowerLiving(a.id)&&w.seen.includes(a.id)&&flowerEntry(w,a.id).units===12);
+ const colors=ready.filter(a=>flowerColorCount(w,a.id)<3);
+ const replant=colors.length?colors:need>0?ready:[];
+ const counts=w.flowerRescue||{discovery:0,replant:0};
+ const chance=(pool,k)=>!pool.length||settings.mode==='off'?0:settings.mode==='fixed'?Number(counts[k]>=settings.threshold):Math.min(1,counts[k]/settings.threshold);
+ const d=chance(discovery,'discovery'),p=chance(replant,'replant');
+ const current=base.map(a=>({...a,prob:d*(discovery.some(x=>x.id===a.id)?1/discovery.length:0)+(1-d)*p*(replant.some(x=>x.id===a.id)?1/replant.length:0)+(1-d)*(1-p)*a.prob}));
+ return {...settings,discovery,replant,counts,d,p,current,need}
+}
+function flowerRescueDraw(w,weights,rng=Math.random,mode='off',threshold=20){
+ if(mode==='off')return flowerDraw(w,weights,rng);
+ const p=flowerRescuePlan(w,weights,mode,threshold);
+ for(const [chance,pool] of [[p.d,p.discovery],[p.p,p.replant]])if(chance>0&&(chance===1||rng()<chance))return pool[Math.floor(rng()*pool.length)];
+ return flowerDraw(w,weights,rng)
+}
+function flowerRescueRecord(w,p,id,{manual=false,fresh=false}={}){
+ if(manual)return;
+ if(p.mode==='off'){if(w.flowerRescue)w.flowerRescue={discovery:0,replant:0};return}
+ w.flowerRescue={discovery:fresh||!p.discovery.length?0:Math.min(100,p.counts.discovery+1),replant:p.replant.some(a=>a.id===id)||!p.replant.length?0:Math.min(100,p.counts.replant+1)}
+}
+function flowerBalanceText(p){
+ return p.mode==='off'?'救済OFF（従来の抽選）':'未発見救済：'+p.counts.discovery+'回・次回 '+Math.round(p.d*100)+'% ／ 再栽培救済：'+p.counts.replant+'回・未発見救済が出なかった場合 '+Math.round(p.p*100)+'%'
+}
+function flowerBalanceWarning(w,weights,p){
+ const all=items('flowers'),positive=all.some(a=>weights[a.rarity]>0),missing=all.filter(a=>!w.seen.includes(a.id)&&weights[a.rarity]===0),blocked=all.filter(a=>flowerLiving(a.id)&&weights[a.rarity]===0&&flowerColorCount(w,a.id)+(w.seen.includes(a.id)&&flowerEntry(w,a.id).units<8?1:0)<3);
+ const notes=['全施設整備までの不足種：'+p.need+'個','未収集花色：'+(21-flowerColorTotal(w))+'色'];
+ if(!positive)notes.push('全候補のレア重みが0：代替抽選。救済対象なし。');
+ else{if(missing.length)notes.push('0%設定で全解放後に未発見のまま残る枠：'+missing.map(a=>a.name).join('・'));if(blocked.length)notes.push('0%設定で全解放後の花色完成が困難：'+blocked.map(a=>a.name).join('・')+'（育成中の花は成長可能）')}
+ return notes.join(' ／ ')
+}
