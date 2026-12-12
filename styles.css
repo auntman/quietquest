@@ -313,3 +313,14 @@ a.action{display:inline-flex;padding:.65rem .9rem;border:1px solid var(--line);b
 @keyframes qqParkWater{0%,100%{transform:translateY(0);opacity:.75}50%{transform:translateY(-5px);opacity:1}}
 @keyframes qqParkWalk{0%,100%{transform:translate(0,0)}50%{transform:translate(7px,-1px)}}
 @media(prefers-reduced-motion:reduce){.park-scenery .park-effect-spin,.park-scenery .park-effect-chase,.park-scenery .park-effect-water,.park-scenery .park-guest{animation:none!important}}
+
+/* Quiet, slow decorative effects. Static when paused or reduced motion. */
+.park-scenery[data-moving="yes"] .park-weather-marks{animation:qqParkWeather 4s linear infinite}
+.park-scenery[data-moving="yes"] .park-firework,.park-scenery[data-moving="yes"] .park-event-glow{animation:qqParkGlow 7s ease-in-out infinite}
+.park-scenery [data-phase="1"].park-firework,.park-scenery [data-phase="1"].park-event-glow{animation-delay:-2s}
+.park-scenery [data-phase="2"].park-firework,.park-scenery [data-phase="2"].park-event-glow{animation-delay:-4s}
+.park-scenery[data-moving="yes"] .park-parade{animation:qqParkParade 18s ease-in-out infinite}
+@keyframes qqParkWeather{from{transform:translateY(-8px)}to{transform:translateY(8px)}}
+@keyframes qqParkGlow{0%,100%{opacity:.6}50%{opacity:1}}
+@keyframes qqParkParade{0%,100%{transform:translateX(-12px)}50%{transform:translateX(12px)}}
+@media(prefers-reduced-motion:reduce){.park-scenery .park-weather-marks,.park-scenery .park-firework,.park-scenery .park-event-glow,.park-scenery .park-parade{animation:none!important}}
