@@ -38,6 +38,17 @@ function parkCompare(w,id){
   if($(key).getAttribute('src')!==path)$(key).src=path;
   $(key).alt=name+'の'+PARK_LIGHT[time];
  }
+ const changes=$('parkChanges');
+ if(changes.dataset.key!==id+'-'+lv){
+  changes.dataset.key=id+'-'+lv;
+  changes.replaceChildren();
+  const add=(file,label)=>{
+   const image=el('img');image.src=parkPath('decor/'+file,'lake');image.alt='';
+   changes.append(image,el('span','',label));
+  };
+  if(lv>=2)add('bed'+index%3,'Lv.2 花壇');
+  if(lv===3)add(index,'Lv.3 '+['風船の花飾り','白い木馬','サーカスの旗','ポップコーン','太陽の観覧車','市松模様の旗','仮面','イルカ','王冠'][index]);
+ }
  $('parkPrompt').textContent=PARK_QUESTIONS[index];
  const log=w.visits[id];
  $('parkRecord').textContent='獲得 '+n+'回 ／ 初建設 '+log.first+' ／ 最終獲得 '+log.last+' ／ '+(lv===3?'改良完了':'次の改良まであと '+((lv===1?3:6)-n)+'回');

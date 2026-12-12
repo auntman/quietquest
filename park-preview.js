@@ -9,7 +9,7 @@ const PARK_ART=[
 ];
 const PARK_LIGHT={lake:'昼',sunset:'夕方',night:'夜'};
 function parkState(count,trial=null){
- return {time:$('parkTime').value,count:trial?trial.seen.length:Math.min(9,count),visitors:$('parkVisitors').checked,effects:$('parkMotion').value!=='off',weather:parkWeather(count,$('parkWeather').value),eventMode:$('parkEvent').value,...(trial?{ids:trial.seen.slice(),trial:true,levels:parkTrialLevels(trial),amenities:{...trial.amenities},guestGroups:parkTrialGuests(trial)}:{})};
+ return {grade:trial?0:Number($('parkGrade').value),time:$('parkTime').value,count:trial?trial.seen.length:Math.min(9,count),visitors:$('parkVisitors').checked,effects:$('parkMotion').value!=='off',weather:parkWeather(count,$('parkWeather').value),eventMode:$('parkEvent').value,...(trial?{ids:trial.seen.slice(),trial:true,levels:parkTrialLevels(trial),amenities:{...trial.amenities},guestGroups:parkTrialGuests(trial)}:{})};
 }
 function parkPath(file,time){
  return 'assets/park/'+file+(time==='night'?'-night':'')+'.webp';
@@ -28,10 +28,12 @@ function parkPicture(scene){
  const effects=scene.effects?parkEffectPlan(scene):[];
  if(scene.trial?scene.amenities?.bench:count>=2)art('bench',389,157,57,37,'prop');
  if(scene.trial?scene.amenities?.rest:count>=4)art('icecream',598,153,49,56,'prop');
- if(scene.trial&&scene.amenities?.lights)for(const [x,y] of [[55,185],[360,185],[745,185],[55,305],[365,305],[745,305]]){
-  root.append(townLifeNode('path',{d:'M'+x+' '+y+'v-23',stroke:'#827e69','stroke-width':2,class:'park-lamp'}));
-  root.append(townLifeNode('circle',{cx:x,cy:y-25,r:4,fill:time==='night'?'#ffe4a2':'#dfd8bf',stroke:'#827e69','stroke-width':.6,class:'park-lamp-head'}))
+ if(scene.trial?scene.amenities?.lights:scene.grade===3&&count>=6){
+  for(const [x,y] of [[52,185],[360,185],[745,185],[55,305],[365,305],[745,305]])
+   art(time==='night'?'decor/lamp-night':'decor/lamp',x,y,16,43,'lamp');
  }
+ if(scene.trial?scene.amenities?.bench:scene.grade>=2&&count>=2)
+  art('decor/sign',438,157,22,34,'sign');
  const people=[
   ['family',183,176,48,42],['lady',332,176,31,38],['worker',584,177,29,39],
   ['couple',195,307,53,48],['child',478,307,38,37],['rider',621,310,47,46]
@@ -40,7 +42,11 @@ function parkPicture(scene){
   for(const item of selected){
    if(Number(item[2]>180)===row){
     const [name,x,y,w,h]=item;
-    art(name,x,y+(nightPath?(row?7:14):0),w,h,'ride');
+    const bottom=y+(nightPath?(row?7:14):0),index=PARK_ART.indexOf(item);
+    const level=scene.trial?scene.levels?.['park-'+index]:scene.grade;
+    art(name,x,bottom,w,h,'ride');
+    if(level>=2)art('decor/bed'+index%3,x-35,bottom+4,31,19,'bed');
+    if(level>=3)art('decor/'+index,x+35,bottom+4,29,36,'ornament');
     const effect=effects.find(e=>e.name===name);if(effect)root.append(parkEffectShape(effect,time));
    }
   }
@@ -63,27 +69,10 @@ function parkPicture(scene){
  return root;
 }
 function bindParkPreview(render,show){
- for(const id of ['parkVisitors','parkStyle','parkMotion','parkWeather','parkEvent'])$(id).onchange=render;
+ for(const id of ['parkVisitors','parkGrade','parkStyle','parkMotion','parkWeather','parkEvent'])$(id).onchange=render;
  $('parkShow').onclick=()=>show(Number($('parkCount').value));
  $('parkCount').onchange=$('parkShow').onclick;
- $('parkSave').onclick=async()=>{
-  const scene=$('demoPreview').querySelector('.park-scenery');
-  if(!scene)return;
-  const status=$('parkSaveStatus');
-  $('parkSave').disabled=true;status.textContent='画像を準備中…';
-  try{
-   const still=scene.cloneNode(true);still.setAttribute('data-moving','no');
-   const image=await gardenSvgImage(still);
-   if(!image)throw Error('画像を読み込めませんでした。');
-   const canvas=el('canvas');canvas.width=1600;canvas.height=700;
-   canvas.getContext('2d').drawImage(image,0,0,1600,700);
-   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
-   if(!blob)throw Error('PNGを作成できませんでした。');
-   download('QuietQuest-park-preview.png',blob,'image/png');
-   status.textContent='見本をPNGにしました。';
-  }catch(e){status.textContent=e.message}
-  finally{$('parkSave').disabled=false}
- };
+ $('parkSave').onclick=()=>saveParkScene($('demoPreview').querySelector('.park-scenery'),$('parkSave'),$('parkSaveStatus'));
  const select=$('parkDetail');
  for(const item of items('park'))select.add(new Option(item.name,item.id));
  select.onchange=()=>{
@@ -296,3 +285,48 @@ function parkTrialRescueText(plan){
  return plan.mode==='off'?'救済OFF（従来の抽選）':'未発見救済：'+plan.counts.discovery+'回／次回 '+Math.round(plan.d*100)+'%　改良救済：'+plan.counts.upgrade+'回／未発見救済が出なかった場合 '+Math.round(plan.u*100)+'%'
 }
 function parkTrialProbabilityText(plan){return '次回の実効抽選確率：'+plan.current.map(a=>a.name+' '+(a.prob*100).toFixed(2)+'%').join(' ／ ')}
+
+async function saveParkScene(scene,button,status){
+  if(!scene)return;
+
+  button.disabled=true;status.textContent='画像を準備中…';
+  try{
+   const still=scene.cloneNode(true);still.setAttribute('data-moving','no');
+   const image=await gardenSvgImage(still);
+   if(!image)throw Error('画像を読み込めませんでした。');
+   const canvas=el('canvas');canvas.width=1600;canvas.height=700;
+   canvas.getContext('2d').drawImage(image,0,0,1600,700);
+   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+   if(!blob)throw Error('PNGを作成できませんでした。');
+   download('QuietQuest-park-preview.png',blob,'image/png');
+   status.textContent='見本をPNGにしました。';
+  }catch(e){status.textContent=e.message}
+  finally{button.disabled=false}
+ }
+function bindParkTheater(snapshot){
+ const dialog=$('parkTheater'),root=$('parkPanorama');
+ let scene;
+ const paint=()=>{
+  scene.time=$('parkLookTime').value;
+  if(!scene.trial)scene.grade=Number($('parkLookGrade').value);
+  const svg=parkPicture(scene);
+  svg.setAttribute('data-moving',$('parkLookMotion').checked?'yes':'no');
+  root.replaceChildren(svg);
+  $('parkLookNote').textContent=parkEnvironmentText(scene)+'　／　観賞中は獲得が止まります。変更はこの画面だけに反映されます。';
+ };
+ $('parkLook').onclick=()=>{
+  scene=snapshot();
+  $('parkLookTime').value=scene.time;
+  $('parkLookGradeWrap').hidden=!!scene.trial;
+  $('parkLookGrade').value=String(scene.grade||1);
+  $('parkLookMotion').disabled=$('parkMotion').value!=='natural'||matchMedia('(prefers-reduced-motion: reduce)').matches;
+  $('parkLookMotion').checked=false;
+  $('parkLookStatus').textContent='';
+  paint();dialog.showModal();
+ };
+ $('parkLookTime').onchange=$('parkLookGrade').onchange=paint;
+ $('parkLookMotion').onchange=()=>root.firstChild.setAttribute('data-moving',$('parkLookMotion').checked?'yes':'no');
+ $('parkLookSave').onclick=()=>saveParkScene(root.firstChild,$('parkLookSave'),$('parkLookStatus'));
+ $('parkLookClose').onclick=()=>dialog.close();
+ dialog.onclose=()=>{root.replaceChildren();scene=null};
+}

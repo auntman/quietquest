@@ -1,6 +1,6 @@
 
 'use strict';
-const SCOPE='quietquest-v1:'+location.pathname.replace(/index\.html$/,'').replace(/\/$/,'')+'/', VERSION='0.8.60-beta', $=id=>document.getElementById(id), el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), num=(id,min,max,def)=>{const raw=$(id).value;return raw!==''&&Number.isFinite(+raw)?clamp(+raw,min,max):def}, uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2), fmt=s=>s===Infinity?'∞':`${String(Math.floor(Math.ceil(Math.max(0,s))/60)).padStart(2,'0')}:${String(Math.ceil(Math.max(0,s))%60).padStart(2,'0')}`, today=()=>new Date().toLocaleDateString('ja-JP');
+const SCOPE='quietquest-v1:'+location.pathname.replace(/index\.html$/,'').replace(/\/$/,'')+'/', VERSION='0.8.61-beta', $=id=>document.getElementById(id), el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), num=(id,min,max,def)=>{const raw=$(id).value;return raw!==''&&Number.isFinite(+raw)?clamp(+raw,min,max):def}, uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2), fmt=s=>s===Infinity?'∞':`${String(Math.floor(Math.ceil(Math.max(0,s))/60)).padStart(2,'0')}:${String(Math.ceil(Math.max(0,s))%60).padStart(2,'0')}`, today=()=>new Date().toLocaleDateString('ja-JP');
 const R=['ノーマル','アンコモン','レア','激レア','伝説'], RC=['#8e9999','#48a575','#4a8bda','#a36cce','#d6a337'], DEFAULT_R=[55,25,14,5,1];
 const configIds=['activity','theme','mode','minutes','interval','first','variation','gameOff','timerLink','levels','quiet','loud','grace','penalty','midRate','slowRate','decayRate','layout','gauge','motion','effect','daylight','noticeMode','showClock','showCount','showSound','showDiscovery','goal','tasks','avatarLabels','avatarRepeat','messageStyle','messageTime','messagePause','forestVisit','forestRescue','forestDay','forestDayLength','forestSeason','forestWeather','forestReaction','forestLimit','forestFact','forestCamera','forestPriority','forestQuality','forestOpen','growRate','specialDifficulty','noticeSeconds','noticeFilter','themeStatus','eventMode','habitatVisit','safariStyle','insectGrowRate','iceDayMode','iceFact','iceSeasonMode','townLifeMode','townDistrict','townSeason','townWeather','townQuality','townArtStyle','townRescueMode','townRescueThreshold','farmArtStyle','farmGrowRate','farmManageMode','farmDayMode','farmDayMinutes','farmSeason','farmWeather','farmQuality','farmZone','farmLifeMode','farmRescueMode','farmRescueThreshold','flowerGrowRate','flowerManageMode','flowerSeason','flowerWeather','flowerQuality','flowerLifeMode','flowerRescueMode','flowerRescueThreshold',...AUDIO_CHANNELS.map(key=>'audio-'+key)];
 const defaultProfile=name=>({id:uid(),name,catalog:{},worlds:{},avatars:[],history:[],config:{},favorites:[]});
@@ -590,7 +590,7 @@ function demo(){
  const render=()=>{const key=select.value,value=+$('demoVolume').value,state=value<=30?'quiet':value<=60?'mid':'loud';$('demoAreaWrap').hidden=key!=='forest';const areas=habitatAreas(key),hab=areas.find(a=>a.background===demoHabitatKey)||routeHabitat(key,Math.max(0,discovery?count-1:count)),ds=$('demoHabitat');$('demoHabitatWrap').hidden=!areas.length;$('demoInsectLifeWrap').hidden=key!=='insects';$('demoTankWrap').hidden=$('demoTankBook').hidden=key!=='aquarium';if(key==='aquarium'&&!$('demoTankAnimal').options.length)aquariumCompare('demoTank');
  $('demoSafariWrap').hidden=$('demoSafariBook').hidden=key!=='safari';if(key==='safari'&&!$('demoSafariAnimal').options.length)safariCompare('demoSafari');
  $('demoIceDayWrap').hidden=key!=='ice';$('demoIceSeasonWrap').hidden=key!=='ice';$('demoIceFamilyWrap').hidden=key!=='ice';$('demoTownWrap').hidden=key!=='town';
- const trial=key==='park'&&$('parkStyle').value==='trial',park=key==='park'&&$('parkStyle').value!=='classic';if(trial&&!demoParkTrial)demoParkTrial=parkTrialWorld();$('parkTrialControls').hidden=!trial;$('parkCount').disabled=$('parkShow').disabled=trial;updateParkBook(trial?demoParkTrial:null);if(trial){$('parkTrialStatus').textContent=parkTrialStatus(demoParkTrial);$('parkTrialDetail').textContent=parkTrialDetail(demoParkTrial);$('parkTrialEconomy').textContent=parkTrialEconomyText(demoParkTrial);$('parkTrialGoal').textContent=parkTrialGoal(demoParkTrial);if($('parkTrialBalance').open){const plan=parkTrialRescuePlan(demoParkTrial,DEFAULT_R,$('parkTrialRescue').value,$('parkTrialThreshold').value);$('parkTrialRescueStatus').textContent=parkTrialRescueText(plan);$('parkTrialProbability').textContent=parkTrialProbabilityText(plan)}$('parkTrialAmenities').textContent=parkTrialAmenityText(demoParkTrial);$('parkTrialImprove').disabled=$('parkTrialManage').value!=='choose'||!parkTrialCanImprove(demoParkTrial,$('parkTrialAmenity').value)}
+ const trial=key==='park'&&$('parkStyle').value==='trial',park=key==='park'&&$('parkStyle').value!=='classic';if(trial&&!demoParkTrial)demoParkTrial=parkTrialWorld();$('parkTrialControls').hidden=!trial;$('parkGradeWrap').hidden=trial||!park;$('parkLook').hidden=!park;$('parkCount').disabled=$('parkShow').disabled=trial;updateParkBook(trial?demoParkTrial:null);if(trial){$('parkTrialStatus').textContent=parkTrialStatus(demoParkTrial);$('parkTrialDetail').textContent=parkTrialDetail(demoParkTrial);$('parkTrialEconomy').textContent=parkTrialEconomyText(demoParkTrial);$('parkTrialGoal').textContent=parkTrialGoal(demoParkTrial);if($('parkTrialBalance').open){const plan=parkTrialRescuePlan(demoParkTrial,DEFAULT_R,$('parkTrialRescue').value,$('parkTrialThreshold').value);$('parkTrialRescueStatus').textContent=parkTrialRescueText(plan);$('parkTrialProbability').textContent=parkTrialProbabilityText(plan)}$('parkTrialAmenities').textContent=parkTrialAmenityText(demoParkTrial);$('parkTrialImprove').disabled=$('parkTrialManage').value!=='choose'||!parkTrialCanImprove(demoParkTrial,$('parkTrialAmenity').value)}
  $('parkControls').hidden=key!=='park';
  $('parkSave').hidden=!park;
  $('parkTime').disabled=$('parkVisitors').disabled=$('parkMotion').disabled=$('parkWeather').disabled=$('parkEvent').disabled=!park;
@@ -629,6 +629,10 @@ function demo(){
  };
  bindParkPreview(render,showPark);
  bindParkBook(()=>demoParkTrial);
+ bindParkTheater(()=>{
+  if(running)$('demoStart').click();
+  return parkState(count,$('parkStyle').value==='trial'?demoParkTrial:null);
+ });
  $('parkStyle').onchange=()=>{if(select.value==='park'&&($('parkStyle').value==='trial'||demoParkTrial))reset();else render()};
  $('parkTrialManage').onchange=$('parkTrialAmenity').onchange=$('parkTrialRescue').onchange=$('parkTrialThreshold').onchange=render;$('parkTrialBalance').ontoggle=render;
  $('parkTrialImprove').onclick=()=>{if(select.value!=='park'||$('parkStyle').value!=='trial'||$('parkTrialManage').value!=='choose'||!demoParkTrial)return;const result=parkTrialImprove(demoParkTrial,$('parkTrialAmenity').value);if(result){discovery={text:result,serial:'',until:performance.now()+3500};render()}};
@@ -667,12 +671,14 @@ function demo(){
  }else if(demoTheme==='park'){
   select.value='park';$('demoLayout').value='theater';
   const time=demoParams.get('time');
+  $('parkGrade').value=['2','3'].includes(demoParams.get('level'))?demoParams.get('level'):'1';
   $('parkTime').value=Object.hasOwn(PARK_LIGHT,time)?time:'lake';
   const weather=demoParams.get('weather'),event=demoParams.get('event');
   $('parkWeather').value=weather==='auto'||Object.hasOwn(PARK_WEATHERS,weather)?weather:'sun';
   $('parkEvent').value=event==='auto'||Object.hasOwn(PARK_EVENTS,event)?event:'off';
   const rescue=demoParams.get('rescue');$('parkTrialRescue').value=['fixed','ramp'].includes(rescue)?rescue:'off';
   if(demoParams.get('mode')==='trial'){$('parkStyle').value='trial';$('parkBook').open=demoParams.get('album')==='1';reset()}else showPark(9);
+  if(demoParams.get('look')==='1')$('parkLook').click();
  }else if(demoTheme==='flowers'){
   select.value='flowers';$('demoLayout').value='theater';
   const season=demoParams.get('season');

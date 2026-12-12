@@ -1,3 +1,8 @@
+# v0.8.61 β — 遊園地の改良イラストと観賞画面
+
+- [改良後の花火](https://auntman.github.io/quietquest/?view=demo&theme=park&level=3&time=night&event=fireworks&look=1)で景色を広く表示。昼・夕・夜を比べ、表示中の景色をPNG保存できます。観賞中に抽選は進みません。
+- 建設試行ではLv.2で花壇、Lv.3で施設ごとの飾りが追加されます。園内灯も水彩化。[達成証の例](docs/park-review/v0861-certificate.webp)。教師確認用。授業用の簡易版は維持しています。
+
 # v0.8.60 β — 遊園地の施設図鑑と称号（建設試行）
 
 - [建設と図鑑](https://auntman.github.io/quietquest/?view=demo&theme=park&mode=trial&album=1)で発見済みの施設を昼夜で比較。試行内の初回・最終日時、回数、改良までの回数を表示。

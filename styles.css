@@ -335,3 +335,13 @@ a.action{display:inline-flex;padding:.65rem .9rem;border:1px solid var(--line);b
 .park-pair figure+figure{background:#192c4d;color:white}
 .park-pair img{width:100%;height:clamp(118px,24vw,280px);object-fit:contain}
 #parkPair h4{margin:10px 0;font-size:1.2rem}
+#parkChanges{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#parkChanges img{width:68px;height:66px;object-fit:contain}
+#parkTheater{width:98vw;max-width:none;max-height:98dvh;border:0;border-radius:16px;padding:14px;background:#102938;color:#f8f4e7}
+#parkTheater::backdrop{background:#06151dec}
+#parkTheater .row{justify-content:center;margin-bottom:12px}
+#parkTheater label{display:flex;align-items:center}
+#parkTheater label[hidden]{display:none}
+#parkPanorama{width:min(100%,max(320px,calc((100dvh - 212px)*16/7)));aspect-ratio:16/7;position:relative;margin:auto;overflow:hidden;border-radius:10px}
+#parkPanorama .park-scenery{position:absolute;inset:0;width:100%;height:100%}
+#parkLookNote{font-size:.9rem;text-align:center}
