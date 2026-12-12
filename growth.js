@@ -17,7 +17,7 @@ function themeGrowth(key,world){
  case 'observation':if(key==='ice'||key==='insects'){const list=items(key);return '観察記録 '+list.filter(a=>found.has(a.id)).length+' / '+list.length+'枠'}score=key==='forest'?forestCount(world.seen):found.size;break;
  case 'habitat':score=total;break;
  case 'building':if(key==='town')return townProgress(world);score=Math.floor(total/5);break;
- case 'cultivation':if(key==='farm')return farmProgress(world);score=Math.floor(total/4);break;
+ case 'cultivation':if(key==='flowers')return flowerProgress(world);if(key==='farm')return farmProgress(world);score=Math.floor(total/4);break;
  case 'exploration':score=1+Math.floor(total/8);break;
  case 'companions':score=found.size;break;
  case 'collection':{
@@ -421,3 +421,62 @@ function farmBalanceWarning(w,weights,plan){
  return notes.join(' ／ ')
 }
 function farmMilestones(w){return {collected:items('farm').every(a=>w.seen.includes(a.id)),harvested:items('farm').filter(a=>farmCrop(a.id)).every(a=>(w.farmLife?.[a.id]?.harvests||0)>0),produced:FARM_RESOURCES.every(k=>(farmEconomy(w).produced[k]||0)>0),expanded:FARM_FACILITIES.every(f=>farmFacilityLevel(w,f.id)===2)}}
+
+
+const FLOWER_UNLOCKS=Object.freeze([0,0,0,4,4,8,12,16,24]);
+const FLOWER_FILES=Object.freeze(['sprout','tulip','small','sunflower','hibiscus','rose','hyacinth','lotus','bouquet']);
+const FLOWER_SLOTS=Object.freeze([[12,66],[30,66],[49,66],[70,66],[16,90],[36,90],[55,90],[81,90],[50,40]]);
+const FLOWER_STAGES=Object.freeze(['seed','sprout','bud','bloom','seedready']);
+const FLOWER_LABELS=Object.freeze({seed:'種まき',sprout:'発芽',bud:'つぼみ',bloom:'開花',seedready:'採種済み',base:''});
+function flowerIndex(id){return /^flowers-[0-8]$/.test(id)?Number(id.slice(8)):-1}
+function flowerLiving(id){const i=flowerIndex(id);return i>=1&&i<=7}
+function flowerCandidates(total){return FLOWER_UNLOCKS.flatMap((n,i)=>total>=n?[i]:[])}
+function flowerDraw(w,weights,rng=Math.random){return habitatDraw({species:flowerCandidates(w.total)},items('flowers'),weights,rng,w.seen)}
+function flowerStage(units){return units>=12?'seedready':units>=8?'bloom':units>=4?'bud':units>=2?'sprout':'seed'}
+function flowerEntry(w,id){return w.flowerLife?.[id]||{units:8,blooms:0,seeds:0}}
+function flowerEnsure(w){const state=w.flowerLife??={};for(const a of items('flowers'))if(flowerLiving(a.id)&&w.seen.includes(a.id)&&!Object.hasOwn(state,a.id))state[a.id]={units:8,blooms:0,seeds:0};return state}
+function validFlowerLife(w){
+ if(w.flowerLife===undefined)return true;
+ const v=w.flowerLife;
+ if(!v||typeof v!=='object'||Array.isArray(v))return false;
+ const integer=n=>Number.isSafeInteger(n)&&n>=0;
+ return Object.entries(v).every(([id,e])=>flowerLiving(id)&&w.seen.includes(id)&&e&&typeof e==='object'&&!Array.isArray(e)&&integer(e.units)&&e.units<=12&&integer(e.blooms)&&e.blooms<=w.total&&integer(e.seeds)&&e.seeds<=w.total&&e.seeds<=e.blooms+1)
+}
+function flowerAward(w,id,{fresh=false,manual=false,speed='normal'}={}){
+ const state=w.flowerLife??={},events=[],step=farmSpeed(speed),replant=!fresh&&!manual&&flowerLiving(id)&&state[id]?.units===12;
+ if(!manual)for(const [key,e] of Object.entries(state)){
+  if(e.units>=12)continue;
+  const before=e.units;e.units=Math.min(12,e.units+step);
+  const old=flowerStage(before),stage=flowerStage(e.units),name=items('flowers')[flowerIndex(key)].name;
+  if(before<8&&e.units>=8){e.blooms++;events.push(name+'：開花！')}
+  if(before<12&&e.units>=12){e.seeds++;events.push(name+'：種を採取')}
+  else if(stage!==old&&e.units<8)events.push(name+'：'+FLOWER_LABELS[stage])
+ }
+ if(flowerLiving(id)&&(fresh||!Object.hasOwn(state,id)||replant)){
+  const old=state[id];state[id]={units:0,blooms:old?.blooms||0,seeds:old?.seeds||0};events.push(items('flowers')[flowerIndex(id)].name+'：種まき')
+ }
+ return events
+}
+function flowerTotals(w){return Object.values(w.flowerLife||{}).reduce((a,e)=>({blooms:a.blooms+e.blooms,seeds:a.seeds+e.seeds}),{blooms:0,seeds:0})}
+function flowerProgress(w){const totals=flowerTotals(w),found=items('flowers').filter(a=>w.seen.includes(a.id)).length,bloom=items('flowers').filter(a=>flowerLiving(a.id)&&w.seen.includes(a.id)&&flowerEntry(w,a.id).units>=8).length;return '発見 '+found+'/9枠 ／ 開花中・採種後 '+bloom+'/7種 ／ 開花記録 '+totals.blooms+'回 ／ 採種 '+totals.seeds+'回'}
+function flowerSummary(w){return items('flowers').filter(a=>flowerLiving(a.id)&&w.seen.includes(a.id)).map(a=>{const e=flowerEntry(w,a.id);return a.name+'：'+FLOWER_LABELS[flowerStage(e.units)]+'（採種 '+e.seeds+'回）'}).join(' ／ ')||'花を発見すると育成が始まります。'}
+function flowerResidents(w){return items('flowers').flatMap((a,i)=>{if(!w.seen.includes(a.id))return [];const stage=flowerLiving(a.id)?flowerStage(flowerEntry(w,a.id).units):'base';return [{...a,serial:'flower-resident-'+a.id,x:FLOWER_SLOTS[i][0],y:FLOWER_SLOTS[i][1],lifeStage:stage,lifeLabel:FLOWER_LABELS[stage]}]})}
+function flowerArt(id,stage='bloom'){const i=flowerIndex(id);if(i<0)return '';return 'assets/flowers/'+FLOWER_FILES[i]+(flowerLiving(id)?'-'+(FLOWER_STAGES.includes(stage)?stage:'bloom'):'')+'.svg'}
+function flowerKind(id){return flowerLiving(id)?'花の育成（模式イラスト・ゲーム表現）':flowerIndex(id)>=0?'庭園の収集枠（ゲーム表現）':''}
+function flowerBackdrop(total,day='day'){
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','scenery');svg.setAttribute('viewBox','0 0 800 350');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('aria-hidden','true');
+ const N=(tag,attrs)=>{const e=document.createElementNS(svg.namespaceURI,tag);for(const[k,v]of Object.entries(attrs))e.setAttribute(k,String(v));svg.append(e)};
+ const night=day==='night',sky=night?'#354961':day==='dusk'?'#e1c2bc':day==='dawn'?'#d5e0e3':'#c9e3e5',grass=night?'#526f67':'#a8c49b',soil=night?'#766b62':'#b69a82';
+ N('rect',{width:800,height:350,fill:sky});N('circle',{cx:680,cy:48,r:23,fill:night?'#d9e4e8':'#f9ebbd'});
+ N('path',{d:'M0 146Q108 75 228 136T480 130T800 110V350H0Z',fill:night?'#425f63':'#88ab94'});
+ N('path',{d:'M0 175Q220 140 420 169T800 150V350H0Z',fill:grass});
+ for(let i=0;i<12;i++){const x=18+i*70;N('ellipse',{cx:x,cy:165,rx:31,ry:24,fill:night?'#4c665e':i%2?'#8bab85':'#94b58e'});}
+ N('path',{d:'M0 235Q350 230 800 236V254Q350 247 0 255Z',fill:night?'#9a9283':'#e5d8b8'});
+ for(const [x,y,rx,ry] of [[96,230,69,14],[240,230,67,14],[392,230,69,14],[560,230,70,14],[128,317,78,15],[288,317,75,15],[440,317,75,15]]){N('ellipse',{cx:x,cy:y,rx,ry,fill:night?'#8e887b':'#d8c4a4'});N('ellipse',{cx:x,cy:y-4,rx:rx-7,ry:ry-3,fill:soil})}
+ N('ellipse',{cx:648,cy:316,rx:102,ry:29,fill:night?'#758f9b':'#b5d6d6',stroke:night?'#718781':'#92b1a2','stroke-width':5});
+ for(let i=0;i<4;i++)N('path',{d:'M'+(575+i*39)+' '+(310+i%2*7)+'q12 -4 24 0',fill:'none',stroke:night?'#9ab4b6':'#e3f0e8','stroke-width':1.5});
+ if(total>=4){for(const x of [25,775]){N('rect',{x:x-3,y:175,width:6,height:51,fill:'#9a856e'});N('ellipse',{cx:x,cy:174,rx:19,ry:17,fill:night?'#708b78':'#a5b797'})}}
+ if(total>=12){N('path',{d:'M334 143V80Q400 25 466 80V143M346 143V84Q400 40 454 84V143',fill:'none',stroke:night?'#8d9b95':'#b6ad91','stroke-width':5});}
+ if(total>=24){N('ellipse',{cx:400,cy:142,rx:74,ry:12,fill:night?'#8d928d':'#d2c9b5'});N('ellipse',{cx:400,cy:137,rx:66,ry:9,fill:night?'#6a8794':'#a1c8cb'});}
+ return svg
+}
