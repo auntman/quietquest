@@ -58,11 +58,26 @@ function farmViewingState(world){
 const FARM_GOALS={collected:'全9枠を発見',harvested:'3種類の作物を収穫',produced:'6種類の資源を生産',expanded:'4施設をすべてLv.2に拡張'};
 let farmCertificateBusy=false;
 let farmImageBusy=false;
+function farmNextGoal(world){
+ const goals=farmMilestones(world);
+ if(!goals.harvested){
+  const crops=items('farm').filter(a=>farmCrop(a.id)&&!farmEntry(world,a.id).harvests);
+  const known=crops.filter(a=>world.seen.includes(a.id));
+  return known.length?'次の目標　'+known.map(a=>a.name).join('・')+'を収穫しよう。':'次の目標　畑で新しい作物を見つけよう。';
+ }
+ if(!goals.produced)return '次の目標　家畜を育て、卵・羊毛・牛乳をそろえよう。';
+ if(!goals.expanded)return '次の目標　'+FARM_FACILITIES.filter(f=>farmFacilityLevel(world,f.id)<2).map(f=>f.name).join('・')+'をLv.2にしよう。';
+ const count=farmHarvests(world);
+ return '全施設の拡張を達成！ 次の目標は収穫'+(Math.floor(count/10)+1)*10+'回。今の農場を保管して周回することもできます。';
+}
 function renderFarmViewing(){
  if(!p)return;
+ renderFarmWorldList();
+ renderFarmRecords();
  const world=p.worlds.farm;
+ $('farmNextGoal').textContent=world?farmNextGoal(world):'';
  const available=!!world?.seen.length;
- $('farmViewNote').textContent=p.name+' ／ '+(available?farmProgress(world)+'　観賞中の育成・生産は進みません。':'「継続育成」で農場の活動を保存すると、ここで観賞できます。');
+ $('farmViewNote').textContent=p.name+' ／ '+worldIdentity(p,'farm').name+' ／ '+(available?farmProgress(world)+(run?'　活動は別画面で継続中です。':'　観賞中の育成・生産は進みません。'):'「継続育成」で農場の活動を保存すると、ここで観賞できます。');
  $('farmViewSave').disabled=farmImageBusy||!available;
  $('farmViewFull').disabled=!available;
  $('farmCertificate').disabled=farmCertificateBusy||!available||!Object.values(farmMilestones(world)).some(Boolean);
@@ -79,7 +94,9 @@ function renderFarmViewing(){
  $('farmAchievements').replaceChildren(...Object.entries(FARM_GOALS).map(([key,label])=>{
   const card=el('div','titlecard');
   card.dataset.earned=String(goals[key]);
-  card.append(el('b','',label),el('small','',goals[key]?'達成':'挑戦中'));
+  const date=world.farmTitleDates?.[key];
+  const earned=date?'獲得 '+new Date(date).toLocaleString('ja-JP'):'獲得済み（日時不明）';
+  card.append(el('b','',FARM_TITLES[key]),el('small','',label),el('small','',goals[key]?earned:'挑戦中'));
   return card;
  }));
  $('farmViewResources').textContent=farmResourceText(world);
@@ -144,6 +161,7 @@ async function saveFarmMemorial(){
 }
 
 function bindFarmViewing(){
+ bindFarmWorlds();
  for(const id of ['farmViewDay','farmViewSeason','farmViewWeather','farmViewArtStyle','farmViewMotion']){
   $(id).onchange=renderFarmViewing;
  }
@@ -181,7 +199,7 @@ async function saveFarmCertificate(){
  const earned=Object.keys(FARM_GOALS).filter(key=>goals[key]);
  if(!earned.length)return;
  const status=$('farmImageStatus');
- const name=p.name,stamp=localDateStamp(),progress=farmProgress(world);
+ const name=p.name+' ／ '+worldIdentity(p,'farm').name,stamp=localDateStamp(),progress=farmProgress(world);
  farmCertificateBusy=true;$('farmCertificate').disabled=true;
  try{
   const canvas=el('canvas');
@@ -196,7 +214,7 @@ async function saveFarmCertificate(){
   ctx.font='bold 68px serif';ctx.fillText('農場の達成証',720,353);
   ctx.font='bold 46px serif';ctx.fillText(name,720,449,1200);
   ctx.font='34px sans-serif';
-  earned.forEach((key,i)=>ctx.fillText(FARM_GOALS[key],720,548+i*54));
+  earned.forEach((key,i)=>ctx.fillText(FARM_TITLES[key]+'　'+FARM_GOALS[key],720,548+i*54,1200));
   ctx.font='28px sans-serif';ctx.fillText(progress,720,795);
   ctx.font='24px sans-serif';ctx.fillText('QuietQuest　発行日 '+stamp,720,878);
   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));

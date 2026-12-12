@@ -1,16 +1,9 @@
 'use strict';
-const TOWN_ARCHIVE_LIMIT=49,TOWN_ACTIVITY_LIMIT=500;
+const TOWN_ACTIVITY_LIMIT=500;
 function townPlain(x){return !!x&&typeof x==='object'&&!Array.isArray(x)}
 function townInt(n){return Number.isSafeInteger(n)&&n>=0}
 function townDate(s){return typeof s==='string'&&Number.isFinite(Date.parse(s))}
-function townName(s){return typeof s==='string'&&!!s.trim()&&s.length<=80}
-function townIdentity(q){return q.townIdentity||{id:'original',name:'最初の街'}}
-function validTownArchives(q){
- const list=q.townArchives===undefined?[]:q.townArchives,active=q.townIdentity===undefined?townIdentity(q):q.townIdentity;
- if(!Array.isArray(list)||list.length>TOWN_ARCHIVE_LIMIT||!townPlain(active)||typeof active.id!=='string'||!active.id||!townName(active.name))return false;
- const ids=new Set([active.id]);for(const e of list){if(!townPlain(e)||typeof e.id!=='string'||!e.id||ids.has(e.id)||!townName(e.name)||!townPlain(e.world))return false;ids.add(e.id)}
- return true
-}
+function townIdentity(q){return worldIdentity(q,'town')}
 function validTownRecords(w){
  const rec=w.townRecords,log=w.townActivities;
  if(rec!==undefined){
@@ -32,20 +25,6 @@ function townLogAward(w,id,{fresh=false,manual=false,improved=false,level=0,date
  e.count++;e[manual?'manual':'auto']++;e.last=date;if(improved)e.improvements++;if(level)e.levels.push({level,date});
 }
 function townLogActivity(w,entry){const log=w.townActivities??=[];log.unshift(entry);if(log.length>TOWN_ACTIVITY_LIMIT)log.length=TOWN_ACTIVITY_LIMIT}
-function townWorldTransition(q,action,{id,name,world}={}){
- const active=townIdentity(q),list=q.townArchives||[],current=q.worlds.town||makeWorld();
- if(action==='rename'){if(!townName(name))throw Error('街の名前が不正です');return {identity:{...active,name},archives:list,world:current}}
- if(action==='select'){
-  const index=list.findIndex(e=>e.id===id);if(index<0)throw Error('街が見つかりません');
-  const next=list[index],archives=list.slice();archives[index]={...active,world:current};
-  return {identity:{id:next.id,name:next.name},archives,world:next.world};
- }
- if(!['new','copy','reset','import'].includes(action)||!townName(name)||typeof id!=='string'||!id||id===active.id||list.some(e=>e.id===id))throw Error('街の追加情報が不正です');
- const retain=!!q.worlds.town||!!q.townIdentity;
- if(retain&&list.length>=TOWN_ARCHIVE_LIMIT)throw Error('街は最大50件まで保存できます。');
- const next=action==='copy'?structuredClone(current):action==='import'?structuredClone(world):makeWorld();
- return {identity:{id,name},archives:retain?[...list,{...active,world:current}]:list.slice(),world:next};
-}
 function applyTownTransition(q,next){q.townIdentity=next.identity;q.townArchives=next.archives;q.worlds.town=next.world}
 function townWorldRecordText(w,id){
  const e=w.townRecords?.entries[id],parts=townCanUpgrade(id)?['Lv.'+townLevel(w,id),'改良 '+townUpgradeCount(w,id)+'/5']:['景観枠'];
@@ -58,7 +37,7 @@ function townWorldRecordText(w,id){
 function renderTownWorldList(){
  if(!p)return;const active=townIdentity(p),list=p.townArchives||[],sel=$('townWorldList');
  sel.replaceChildren(...[active,...list].map(e=>new Option(e.name,e.id)));sel.value=active.id;
- const locked=!!run||!writable,full=list.length>=TOWN_ARCHIVE_LIMIT;
+ const locked=!!run||!writable,full=list.length>=WORLD_ARCHIVE_LIMIT;
  for(const id of ['townWorldList','townWorldRename'])$(id).disabled=locked;
  for(const id of ['townWorldNew','townWorldReset','townWorldCopy','townWorldImport'])$(id).disabled=locked||full;
  $('townWorldReset').disabled||=!p.worlds.town;$('townWorldCopy').disabled||=!p.worlds.town;$('townWorldExport').disabled=locked||!p.worlds.town;
@@ -82,7 +61,7 @@ async function changeTownWorld(action){
    const fallback=action==='rename'?active.name:action==='copy'?active.name+'のコピー':action==='reset'?active.name+'・次の周回':'新しい街';
    const name=prompt('街の名前',fallback)?.trim().slice(0,80);if(!name)return;args={id:uid(),name};
   }
-  applyTownTransition(p,townWorldTransition(p,action,args));lastFinal=null;refreshAll();await persist(true);
+  applyTownTransition(p,worldTransition(p,'town',action,args));lastFinal=null;refreshAll();await persist(true);
  }catch(e){warn('街を変更できません：'+e.message)}
 }
 function exportTownWorld(){if(!p?.worlds.town||run)return;download('QuietQuest-town-'+localDateStamp()+'.json',JSON.stringify({format:'QuietQuest-town',schema:1,name:townIdentity(p).name,world:p.worlds.town}),'application/json')}
@@ -90,11 +69,11 @@ async function importTownWorld(event){
  const file=event.target.files?.[0];event.target.value='';if(!file||run||!writable)return;const profile=p;
  try{
   if(file.size>20*1024*1024)throw Error('20MBまで読み込めます');
-  const item=JSON.parse(await file.text());if(item?.format!=='QuietQuest-town'||item.schema!==1||!townName(item.name))throw Error('街のバックアップ形式を確認してください');
+  const item=JSON.parse(await file.text());if(item?.format!=='QuietQuest-town'||item.schema!==1||!validWorldName(item.name))throw Error('街のバックアップ形式を確認してください');
   const probe=defaultProfile('読込確認');probe.worlds.town=item.world;validate({schema:1,profiles:[probe],active:probe.id,rarity:[...DEFAULT_R]});
   if(run||p!==profile||!writable)return;
   if(!confirm('「'+item.name+'」を別の街として追加しますか？ 現在の街と学級図鑑は保持します。'))return;
-  applyTownTransition(p,townWorldTransition(p,'import',{id:uid(),name:item.name.trim(),world:item.world}));lastFinal=null;refreshAll();await persist(true)
+  applyTownTransition(p,worldTransition(p,'town','import',{id:uid(),name:item.name.trim(),world:item.world}));lastFinal=null;refreshAll();await persist(true)
  }catch(e){warn('街を読み込めませんでした：'+e.message)}
 }
 function bindTownWorlds(){
