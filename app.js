@@ -1,6 +1,6 @@
 
 'use strict';
-const SCOPE='quietquest-v1:'+location.pathname.replace(/index\.html$/,'').replace(/\/$/,'')+'/', VERSION='0.8.48-beta', $=id=>document.getElementById(id), el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), num=(id,min,max,def)=>{const raw=$(id).value;return raw!==''&&Number.isFinite(+raw)?clamp(+raw,min,max):def}, uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2), fmt=s=>s===Infinity?'∞':`${String(Math.floor(Math.ceil(Math.max(0,s))/60)).padStart(2,'0')}:${String(Math.ceil(Math.max(0,s))%60).padStart(2,'0')}`, today=()=>new Date().toLocaleDateString('ja-JP');
+const SCOPE='quietquest-v1:'+location.pathname.replace(/index\.html$/,'').replace(/\/$/,'')+'/', VERSION='0.8.49-beta', $=id=>document.getElementById(id), el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), num=(id,min,max,def)=>{const raw=$(id).value;return raw!==''&&Number.isFinite(+raw)?clamp(+raw,min,max):def}, uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2), fmt=s=>s===Infinity?'∞':`${String(Math.floor(Math.ceil(Math.max(0,s))/60)).padStart(2,'0')}:${String(Math.ceil(Math.max(0,s))%60).padStart(2,'0')}`, today=()=>new Date().toLocaleDateString('ja-JP');
 const R=['ノーマル','アンコモン','レア','激レア','伝説'], RC=['#8e9999','#48a575','#4a8bda','#a36cce','#d6a337'], DEFAULT_R=[55,25,14,5,1];
 const configIds=['activity','theme','mode','minutes','interval','first','variation','gameOff','timerLink','levels','quiet','loud','grace','penalty','midRate','slowRate','decayRate','layout','gauge','motion','effect','daylight','noticeMode','showClock','showCount','showSound','showDiscovery','goal','tasks','avatarLabels','avatarRepeat','messageStyle','messageTime','messagePause','forestVisit','forestRescue','forestDay','forestDayLength','forestSeason','forestWeather','forestReaction','forestLimit','forestFact','forestCamera','forestPriority','forestQuality','forestOpen','growRate','specialDifficulty','noticeSeconds','noticeFilter','themeStatus','eventMode','habitatVisit','safariStyle','insectGrowRate','iceDayMode','iceFact','iceSeasonMode','townLifeMode','townDistrict','townSeason','townWeather','townQuality','townArtStyle','townRescueMode','townRescueThreshold','farmArtStyle','farmGrowRate','farmManageMode','farmDayMode','farmDayMinutes','farmSeason','farmWeather','farmQuality','farmZone','farmLifeMode','farmRescueMode','farmRescueThreshold','flowerGrowRate','flowerManageMode','flowerSeason','flowerWeather','flowerQuality','flowerLifeMode','flowerRescueMode','flowerRescueThreshold',...AUDIO_CHANNELS.map(key=>'audio-'+key)];
 const defaultProfile=name=>({id:uid(),name,catalog:{},worlds:{},avatars:[],history:[],config:{},favorites:[]});
@@ -621,7 +621,25 @@ function demo(){
   render();
  };
  bindParkPreview(render,showPark);
- if(demoTheme==='aquarium'){
+ if(demoTheme==='forest'){
+  select.value='forest';$('demoLayout').value='theater';
+  const area=demoParams.get('area');
+  $('demoArea').value=FOREST_AREAS.some(a=>a.key===area)?area:'beginning';
+  $('demoAreaShow').click();
+ }else if(demoTheme==='insects'||demoTheme==='ice'){
+  select.value=demoTheme;$('demoLayout').value='theater';reset();
+  const areas=habitatAreas(demoTheme);
+  const choice=(id,key,fallback)=>{
+   const value=demoParams.get(key);
+   $(id).value=Array.from($(id).options).some(o=>o.value===value)?value:fallback;
+  };
+  if(demoTheme==='ice'){
+   choice('demoIceDay','time','day');
+   choice('demoIceFamily','family','adult');
+  }else choice('demoInsectLife','stage','adult');
+  $('demoHabitat').value=(areas.find(a=>a.background===demoParams.get('area'))||areas[0]).background;
+  $('demoHabitatShow').click();
+ }else if(demoTheme==='aquarium'){
   select.value='aquarium';$('demoLayout').value='theater';reset();
   const time=demoParams.get('time');
   $('demoTankDay').value=['dusk','night'].includes(time)?time:'day';
@@ -658,7 +676,7 @@ function demo(){
   }
   $('demoFarmShow').click();
  }else if(demoTheme==='town'){
-  select.value='town';$('demoTownArtStyle').value='painted';$('demoTownDay').value='day';$('demoTownShow').click();
+  select.value='town';$('demoLayout').value='theater';if(demoParams.get('level')==='3')$('demoTownLevel').value='3';$('demoTownArtStyle').value='painted';$('demoTownDay').value=demoParams.get('time')==='night'?'night':'day';$('demoTownShow').click();
  }else render()}
 const VIEW=new URLSearchParams(location.search).get('view');if(VIEW==='project')project();else if(VIEW==='guide'){$('app').hidden=true;$('guideRoot').hidden=false}else if(VIEW==='demo')demo();else teacher();
 

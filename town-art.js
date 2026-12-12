@@ -19,6 +19,16 @@ function townBackdrop(total,day='day',env={},style='classic'){
  P('M0 170Q90 90 202 144T410 117T610 139T800 115V350H0Z',p[2]);
  P('M0 185Q130 130 258 170T505 146T800 172V350H0Z',p[3]);
  P('M0 198Q210 180 420 197T800 191V350H0Z',p[4]);
+ if(painted){
+  const night=day==='night';
+  N('image',{class:'town-valley',href:'assets/town/painted/valley-'+(night?'night':'day')+'.webp',x:0,y:0,width:800,height:229,preserveAspectRatio:'none'});
+  if(day==='dusk'||day==='dawn')R(0,0,800,229,day==='dusk'?'#df763a54':'#f9c99840');
+  if(climate.weather!=='sun')R(0,0,800,229,night?'#17233660':'#70899d60');
+  if(climate.season==='winter')R(0,0,800,229,'#e3f3ff45');
+  const fade=N('linearGradient',{id:skyId+'-edge',x2:'0%',y2:'100%'},defs);
+  for(const [offset,opacity] of [['0%',0],['98%',1],['100%',1]])N('stop',{offset,'stop-color':p[4],'stop-opacity':opacity},fade);
+  R(0,154,800,76,'url(#'+skyId+'-edge)');
+ }
  const stage=total>=24?3:total>=12?2:total>=5?1:0;
  if(painted)townLandWash(N,p,day,climate,stage);
  for(const y of [252,310]){R(0,y-5,800,25,p[7]);R(0,y,800,15,p[6]);for(let x=0;x<800;x+=45)R(x,y+7,22,1.4,p[7]);R(0,y-1,800,1,'#ffffff36')}

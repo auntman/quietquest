@@ -1,3 +1,8 @@
+# v0.8.49 β — 世界のイラスト一覧と街の遠景
+
+- [イラスト一覧](https://auntman.github.io/quietquest/gallery.html)から9テーマ各2場面と観察カード3冊を開けます。利用案内・デモからも移動できます。
+- 街づくりの水彩版は、山あいを流れる川と鉄橋を昼と夜で描き分けました。記念画像にも反映。街の直接デモをシアター表示に変更。
+
 # v0.8.48 β — 海の光と観察カード
 
 - [夕方の沿岸](https://auntman.github.io/quietquest/?view=demo&theme=aquarium&area=coast&time=dusk)・[夜の沖合](https://auntman.github.io/quietquest/?view=demo&theme=aquarium&area=offshore&time=night)など背景4点を追加。泳ぐ生き物と海底の仲間の間隔を調整。
