@@ -1,3 +1,8 @@
+# v0.8.54 β — 街の暮らしを記念画像へ
+
+- Workのv0.8.53を基準に、保存街のPNGに水彩・標準の住民、傘、車、電車と線路を追加。生活演出OFFは従来の施設主体。晴曇雨雪・昼夜の既存表示条件と定位置・素材サイズを共用。画像の読込失敗はベクターに代替し、SVGの外部依存をPNGデータに埋め込む。保存開始時の画風・生活設定を保持。アニメーションの瞬間撮影ではない。世界・抽選・成長・保存形式、既存水彩素材は変更しない。遊園地の本実装は教師確認待ち。
+- node tests/town-life-export.cjs 2081チェック、400条件のモックDOM、既存13素材パス照合。JS構文確認。今回の実ブラウザ・PNG実出力・Pages再配信・実機は未確認。復旧基準 6da4d8295d4435bf2d82e2eceaf3f1151e876b68。次：学校用投影・保存/観賞の品質点検、未完テーマは承認条件に従う。
+
 # v0.8.53 β — 街に暮らす人と乗り物
 
 - 水彩版に住民と傘の差分8点、車と電車5点を追加。[雨の街](https://auntman.github.io/quietquest/?view=demo&theme=town&level=3&weather=rain)と[夜の駅前](https://auntman.github.io/quietquest/?view=demo&theme=town&level=3&time=night)を直接開けます。

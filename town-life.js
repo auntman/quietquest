@@ -21,10 +21,10 @@ function townLifePlan(objects,day='day',mode='on',weather='sun'){
 function townLifeKey(plan){return JSON.stringify(plan)}
 function townLifeStatus(objects,day,mode,weather){if(mode==='off')return '生活演出：OFF';const p=townLifePlan(objects,day,mode,weather);if(!p.length)return '施設が建つと、街の生活が始まります。';const counts=k=>p.filter(a=>a.kind===k).length;return '生活演出：住民 '+counts('person')+'人 ／ 自動車 '+counts('car')+'台 ／ 電車 '+counts('train')+'編成（ゲーム上の演出）'}
 function townLifeNode(tag,attrs={}){const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));return e}
-function townLifeShape(a,style='classic',day='day'){
+function townLifeShape(a,style='classic',day='day',embedded){
  const g=townLifeNode('g',{class:'town-life-actor town-life-'+a.motion});
  const body=townLifeNode('g',{transform:'translate('+a.x+' '+a.y+')'});g.append(body);
- if(style==='painted'){if(a.umbrella&&a.id==='shopper')body.setAttribute('class','town-wet-shopper');townWatercolorActor(body,a,day);return g}
+ if(style==='painted'){if(a.umbrella&&a.id==='shopper')body.setAttribute('class','town-wet-shopper');townWatercolorActor(body,a,day,embedded);return g}
  const R=(x,y,w,h,fill,rx=2)=>townLifeNode('rect',{x,y,width:w,height:h,fill,rx,stroke:'#354d59','stroke-width':.7});
  const C=(cx,cy,r,fill)=>townLifeNode('circle',{cx,cy,r,fill,stroke:'#354d59','stroke-width':.6});
  const P=(d,fill)=>townLifeNode('path',{d,fill,stroke:'#354d59','stroke-width':.7,'stroke-linejoin':'round'});
@@ -43,7 +43,7 @@ function renderTownLife(world,s,day){
  layer.setAttribute('data-paused',s.status==='一時停止'||s.status==='終了'||s.status==='デモ停止'||s.townPaused||s.message?.pause?'yes':'no');
  if(layer.getAttribute('data-key')===key)return;
  layer.setAttribute('data-key',key);layer.replaceChildren();
- if(plan.some(a=>a.kind==='train')){const track=townLifeNode('g',{class:'town-track',stroke:'#52666b','stroke-width':1.3});for(let x=0;x<800;x+=12)track.append(townLifeNode('path',{d:'M'+x+' 334 v12',stroke:'#887963','stroke-width':2}));track.append(townLifeNode('path',{d:'M0 337 H800 M0 344 H800',fill:'none'}));layer.append(track)}
+ if(plan.some(a=>a.kind==='train'))layer.append(townLifeTrack());
  for(const a of plan)layer.append(townLifeShape(a,s.townArtStyle,day))
 }
 
@@ -81,18 +81,48 @@ function townPaintedActor(body,a,day){
  }
 }
 // Keep the same anchors and movement rules as the standard vector layer.
-function townWatercolorActor(body,a,day){
+function townWatercolorSpec(a,day){
  const train=a.kind==='train',car=a.kind==='car',person=a.kind==='person';
  const night=day==='night'&&!person&&a.id!=='car-b';
  const suffix=a.umbrella?'-wet':night?'-night':'';
  const height=train?23:car?19:a.umbrella?30:a.id==='school'||a.id.startsWith('park-')?20:24;
  const width=train?115:car?34:a.umbrella?22:15;
  const bottom=train?3:car?6:5;
- const image=townLifeNode('image',{
-  class:'town-illustration',href:'assets/town/life/'+a.id+suffix+'.webp',
-  width,height,x:-width/2,y:bottom-height,preserveAspectRatio:'xMidYMax meet',
-  opacity:person&&day==='night'?.82:1
- });
+ return {class:'town-illustration',href:'assets/town/life/'+a.id+suffix+'.webp',width,height,x:-width/2,y:bottom-height,preserveAspectRatio:'xMidYMax meet',opacity:person&&day==='night'?.82:1};
+}
+function townWatercolorActor(body,a,day,embedded){
+ if(embedded===null){townPaintedActor(body,a,day);return}
+ const spec=townWatercolorSpec(a,day);
+ const image=townLifeNode('image',{...spec,href:embedded===undefined?spec.href:embedded});
  image.onerror=()=>{image.remove();townPaintedActor(body,a,day)};
  body.append(image);
+}
+
+function townLifeTrack(){
+ const track=townLifeNode('g',{class:'town-track',stroke:'#52666b','stroke-width':1.3});
+ for(let x=0;x<800;x+=12)track.append(townLifeNode('path',{d:'M'+x+' 334 v12',stroke:'#887963','stroke-width':2}));
+ track.append(townLifeNode('path',{d:'M0 337 H800 M0 344 H800',fill:'none'}));return track
+}
+// Export uses the same stationary anchors and sprite sizes as the projection.
+// All external image dependencies are embedded before serializing the SVG.
+async function townLifeStillSvg(objects,day,mode,weather,style,embed){
+ const plan=townLifePlan(objects,day,mode,weather);
+ if(!plan.length)return null;
+ const layer=townLifeNode('svg',{viewBox:'0 0 800 350',width:1600,height:700,preserveAspectRatio:'none','aria-hidden':'true'});
+ if(plan.some(a=>a.kind==='train'))layer.append(townLifeTrack());
+ const sources=style==='painted'?await Promise.all(plan.map(async a=>{
+  try{const data=await embed(townWatercolorSpec(a,day).href);return typeof data==='string'&&data.startsWith('data:image/png;base64,')?data:null}catch{return null}
+ })):plan.map(()=>undefined);
+ for(const [i,a] of plan.entries())layer.append(townLifeShape(a,style,day,sources[i]));
+ return layer
+}
+async function townLifeStillImage(objects,day,mode,weather,style){
+ const svg=await townLifeStillSvg(objects,day,mode,weather,style,async path=>{
+  const im=await loadLocalImage(path);if(!im)return null;
+  const canvas=el('canvas');canvas.width=im.naturalWidth;canvas.height=im.naturalHeight;
+  canvas.getContext('2d').drawImage(im,0,0);return canvas.toDataURL('image/png')
+ });
+ if(!svg)return null;
+ const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml;charset=utf-8'}));
+ try{const im=await loadLocalImage(url);if(!im)throw Error('生活演出の合成に失敗しました');return im}finally{URL.revokeObjectURL(url)}
 }
