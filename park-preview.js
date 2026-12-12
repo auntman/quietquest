@@ -44,10 +44,13 @@ function parkPicture(scene){
     const [name,x,y,w,h]=item;
     const bottom=y+(nightPath?(row?7:14):0),index=PARK_ART.indexOf(item);
     const level=scene.trial?scene.levels?.['park-'+index]:scene.grade;
-    art(name,x,bottom,w,h,'ride');
+    const ride=art(name,x,bottom,w,h,'ride');
+    const effect=effects.find(e=>e.name===name);
+    if(effect?.kind==='wheel')ride.setAttribute('visibility','hidden');
+    if(effect)root.append(parkEffectShape(effect,time));
     if(level>=2)art('decor/bed'+index%3,x-35,bottom+4,31,19,'bed');
     if(level>=3)art('decor/'+index,x+35,bottom+4,29,36,'ornament');
-    const effect=effects.find(e=>e.name===name);if(effect)root.append(parkEffectShape(effect,time));
+
    }
   }
   if(visitors)for(const [i,item] of people.entries()){
@@ -143,8 +146,7 @@ function parkTrialEconomyText(w){
 }
 function parkTrialAmenityText(w){return PARK_TRIAL_AMENITIES.map(a=>a.name+'：'+(w.amenities?.[a.id]?'整備済':w.total<a.unlock?'あと '+(a.unlock-w.total)+'回で解放':'必要 '+a.cost+'ポイント')).join(' ／ ')}
 
-// The watercolor artwork is static. These small local overlays indicate
-// activity without rotating an entire ride image or changing any reward.
+// Appearance and motion never affect the trial or classroom draw.
 function parkEffectPlan(scene){
  const indices=Array.isArray(scene.ids)?PARK_ART.flatMap((_,i)=>scene.ids.includes('park-'+i)?[i]:[]):PARK_ART.slice(0,Math.max(0,Math.min(9,scene.count))).map((_,i)=>i);
  const types={1:'carousel',4:'wheel',5:'coaster',7:'fountain'};
@@ -153,16 +155,73 @@ function parkEffectPlan(scene){
   return {id:'park-'+i,name,kind:types[i],x,y:bottom,w,h};
  })
 }
+// Fixed supports and twelve hinged cabins share the same watercolor texture.
+// Coordinates below refer to the original daytime and nighttime sprite sheets.
+let parkWheelSerial=0;
+function parkWheel(group,night){
+ const node=townLifeNode,key='park-wheel-'+(++parkWheelSerial);
+ const [width,height,x,y,r,hub]=night?[319,335,160,137,137,30]:[363,383,184,159,150,34];
+ const cabins=night?[[160,6],[96,24],[223,24]]:[[185,6],[109,27],[260,27]];
+ const scale=141/height;
+ const assembly=node('g',{transform:'translate(0 '+((y-height)*scale)+') scale('+scale+')'});
+ const defs=node('defs',{});
+ defs.append(node('image',{id:key,href:parkPath('wheel',night?'night':'lake'),width,height}));
+ const clip=(id,d)=>{
+  const mask=node('clipPath',{id:key+id});
+  mask.append(node('path',{d}));defs.append(mask);
+ };
+ const stand=night?'M139 152L75 307L70 309L70 319L61 320L61 333H125V316L116 310L157 158H164L203 307L196 318L197 332H262V320L251 315L246 306L181 150Z':
+  'M164 177L88 353L78 355L78 366L63 373V382H135V369L124 364L123 354L180 185H189L240 352L230 367V380H299V365L289 357L279 352L204 174Z';
+ clip('-stand',stand);
+ const center=node('clipPath',{id:key+'-center'});center.append(node('circle',{cx:x,cy:y,r:hub}));defs.append(center);
+ const body='M-5 0Q0 -9 5 0L5 5Q20 9 25 17L23 20V37Q21 54 0 55Q-21 54 -23 37V20L-25 17Q-20 9 -5 5Z';
+ cabins.forEach(([cx,cy],i)=>{
+  const mask=node('clipPath',{id:key+'-pod'+i});
+  mask.append(node('path',{d:body,transform:'translate('+cx+' '+cy+')'}));
+  defs.append(mask);
+ });
+ const texture=(a,b,id)=>node('use',{href:'#'+key,x:-a,y:-b,'clip-path':'url(#'+key+id+')'});
+ const rotor=node('g',{class:'park-rotor'});
+ const stroke=night?'#d86b13':'#cc8847',gold=night?'#ffbd39':'#f9d18a';
+ let lines='';
+ for(let i=0;i<12;i++){
+  const angle=i*Math.PI/6;
+  lines+='M0 0L'+r*Math.sin(angle)+' '+(-r*Math.cos(angle));
+ }
+ for(const radius of [r,r*.66])lines+='M'+radius+' 0a'+radius+' '+radius+' 0 1 1 -'+(2*radius)+' 0a'+radius+' '+radius+' 0 1 1 '+(2*radius)+' 0';
+ for(const [color,size] of [[stroke,9],[gold,6],[night?'#fff8ad':'#fff4de',3]]){
+  rotor.append(node('path',{d:lines,fill:'none',stroke:color,'stroke-width':size,'stroke-dasharray':size===3?'3 7':'none','stroke-linecap':'round'}));
+ }
+ for(let i=0;i<12;i++){
+  const angle=i*Math.PI/6,[a,b]=cabins[i%3];
+  const hinge=node('g',{transform:'translate('+(r*Math.sin(angle))+' '+(-r*Math.cos(angle))+')'});
+  const pod=node('g',{class:'park-cabin'});
+  pod.append(texture(a,b,'-pod'+(i%3)));hinge.append(pod);rotor.append(hinge);
+ }
+ assembly.append(defs,rotor,texture(x,y,'-stand'),texture(x,y,'-center'));
+ group.append(assembly);
+}
+function parkStill(scene){
+ const still=scene.cloneNode(true);
+ still.setAttribute('data-moving','no');
+ const live=scene.querySelector('.park-rotor');
+ if(live){
+  const matrix=getComputedStyle(live).transform;
+  if(matrix!=='none'){
+   still.querySelector('.park-rotor').setAttribute('transform',matrix);
+   const inverse=new DOMMatrix(matrix).inverse().toString();
+   for(const cabin of still.querySelectorAll('.park-cabin'))cabin.setAttribute('transform',inverse);
+  }
+ }
+ return still;
+}
+
 function parkEffectShape(e,time){
  const night=time==='night',light=night?'#ffe1a0':'#fff1c3',shade=night?'#f4bd72':'#c7a571';
  const g=townLifeNode('g',{class:'park-effect','data-kind':e.kind,transform:'translate('+e.x+' '+e.y+')','aria-hidden':'true'});
  const N=(tag,attrs)=>townLifeNode(tag,attrs);
  if(e.kind==='wheel'){
-  // Decorative rotating lights at the attraction's base, not the wheel itself.
-  const anchor=N('g',{transform:'translate(0 -12)'}),ring=N('g',{class:'park-effect-spin'});
-  ring.append(N('circle',{r:9,fill:'none',stroke:shade,'stroke-width':.7,opacity:.75}));
-  for(let i=0;i<6;i++){const t=i*Math.PI/3;ring.append(N('circle',{cx:Math.cos(t)*9,cy:Math.sin(t)*9,r:1.8,fill:light,stroke:shade,'stroke-width':.45,opacity:i===0?1:.65}))}
-  anchor.append(ring);g.append(anchor)
+  parkWheel(g,night)
  }else if(e.kind==='carousel'||e.kind==='coaster'){
   // Small light chases follow a short decorative arc at the base.
   const arc=e.kind==='carousel'?'M-20 -9Q0 -18 20 -9':'M-29 -8Q-10 -18 0 -10T29 -8';
@@ -186,7 +245,7 @@ function updateParkMotion(world,s){
 }
 function parkEffectStatus(scene){
  if(!scene.effects)return '稼働演出：OFF';
- const labels={wheel:'観覧車の回転灯',carousel:'メリーゴーラウンドの光',coaster:'コースターの走行灯',fountain:'噴水の水滴'};
+ const labels={wheel:'観覧車と12台のゴンドラ',carousel:'メリーゴーラウンドの光',coaster:'コースターの走行灯',fountain:'噴水の水滴'};
  const names=parkEffectPlan(scene).map(e=>labels[e.kind]);
  return '稼働演出：'+(names.join('・')||'対象施設が建設されると表示')+(scene.visitors?' ／ 来園者の回遊':' ／ 来園者非表示')
 }
@@ -291,7 +350,7 @@ async function saveParkScene(scene,button,status){
 
   button.disabled=true;status.textContent='画像を準備中…';
   try{
-   const still=scene.cloneNode(true);still.setAttribute('data-moving','no');
+   const still=parkStill(scene);
    const image=await gardenSvgImage(still);
    if(!image)throw Error('画像を読み込めませんでした。');
    const canvas=el('canvas');canvas.width=1600;canvas.height=700;

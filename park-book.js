@@ -103,7 +103,7 @@ function bindParkBook(current){
   const subtitle='建設 '+w.seen.length+'/9種類　　累計 '+w.total+'回　　称号 '+honors.filter(a=>a.earned).length+'/6';
   parkCardBusy=true;$('parkCard').disabled=true;$('parkCardStatus').textContent='準備中…';
   try{
-   const still=svg.cloneNode(true);still.setAttribute('data-moving','no');
+   const still=parkStill(svg);
    const [picture,...badges]=await Promise.all([gardenSvgImage(still),...honors.map(a=>loadLocalImage(a.image))]);
    if(!picture||badges.some(b=>!b))throw Error('画像を読み込めませんでした。');
    const canvas=el('canvas');canvas.width=1800;canvas.height=1280;

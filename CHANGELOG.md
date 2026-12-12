@@ -1,3 +1,7 @@
+# v0.8.62 β — 水彩の観覧車
+
+- [遊園地の観賞画面](https://auntman.github.io/quietquest/?view=demo&theme=park&time=night&look=1)で「動かす」を選ぶと、支柱を固定して車輪が回ります。ゴンドラ12台は水平を保ちます。停止中の角度でPNG保存できます。
+
 # v0.8.61 β — 遊園地の改良イラストと観賞画面
 
 - [改良後の花火](https://auntman.github.io/quietquest/?view=demo&theme=park&level=3&time=night&event=fireworks&look=1)で景色を広く表示。昼・夕・夜を比べ、表示中の景色をPNG保存できます。観賞中に抽選は進みません。
