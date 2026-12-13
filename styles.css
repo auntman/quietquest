@@ -419,3 +419,35 @@ a.action{display:inline-flex;padding:.65rem .9rem;border:1px solid var(--line);b
  97%{opacity:1;transform:translate(0,0)}
  98%,100%{opacity:0;transform:translate(0,0)}
 }
+/* 12 seconds of travel and a six-second stop. Both lanes share the same phase. */
+@property --pony-turn{syntax:"<number>";inherits:false;initial-value:0}
+@media(prefers-reduced-motion:no-preference){
+ .park-scenery [data-pony-stop] .park-pony{
+  --slot:0;--depth:3px;
+  --arc:calc(mod(var(--pony-turn) + var(--slot) + .16,1)*180deg);
+  transform:translate(calc(-39px*cos(var(--arc))),calc(var(--depth)*sin(var(--arc)))) scaleX(calc(.45 + .55*sin(var(--arc))));
+  animation:qqPonyTurn 18s linear infinite paused
+ }
+ .park-scenery [data-pony-stop] [data-slot="1"]{--slot:.333333}
+ .park-scenery [data-pony-stop] [data-slot="2"]{--slot:.666667}
+ .park-scenery [data-pony-stop] [data-lane="back"]{--depth:-4px}
+ .park-scenery .park-mounted{animation:qqPonySeat 18s linear infinite paused}
+ .park-scenery .park-empty{animation:qqPonyEmpty 18s linear infinite paused}
+ .park-scenery .park-pony-walk{animation:qqPonyWalk 18s linear infinite paused}
+ .park-scenery[data-moving="yes"] [data-pony-stop] :is(.park-pony,.park-mounted,.park-empty,.park-pony-walk){animation-play-state:running}
+}
+@keyframes qqPonyTurn{0%{--pony-turn:0}66.6667%,100%{--pony-turn:1}}
+@keyframes qqPonySeat{0%,68%,96%,100%{opacity:1}70%,94%{opacity:0}}
+@keyframes qqPonyEmpty{0%,68%,96%,100%{opacity:0}70%,94%{opacity:1}}
+@keyframes qqPonyWalk{
+ 0%,68%{opacity:0;transform:translateY(-16px)}
+ 70%{opacity:1;transform:translateY(-9px)}
+ 74%{opacity:1;transform:translateY(5px)}
+ 80%{opacity:1;transform:translate(24px,11px)}
+ 81%{opacity:0;transform:translate(28px,11px)}
+ 83%{opacity:0;transform:translate(-28px,11px)}
+ 84%{opacity:1;transform:translate(-24px,11px)}
+ 90%{opacity:1;transform:translateY(5px)}
+ 94%{opacity:1;transform:translateY(-9px)}
+ 96%,100%{opacity:0;transform:translateY(-16px)}
+}
