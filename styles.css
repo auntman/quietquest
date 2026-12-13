@@ -304,10 +304,14 @@ a.action{display:inline-flex;padding:.65rem .9rem;border:1px solid var(--line);b
 
 .park-scenery[data-moving="yes"] .park-effect-water{animation:qqParkWater 2.1s ease-in-out infinite}
 .park-scenery .park-guest[data-park-route]{animation:qqParkWalk 12s ease-in-out infinite paused}
-.park-scenery .park-guest[data-stop]{animation-name:qqParkVisit;animation-duration:22s;--visit:32px}
-.park-scenery .park-guest:is([data-stop=wheel],[data-stop=tent],[data-stop=fountain]){--visit:-29px}
+.park-scenery .park-guest[data-stop]{animation-name:qqParkVisit;animation-duration:var(--pace);transform-box:view-box;transform-origin:0 0}
 .park-scenery[data-moving="yes"] .park-guest[data-park-route]{animation-play-state:running}
-@keyframes qqParkVisit{0%,100%{transform:translate(0,0)}38%,62%{transform:translate(var(--visit),-4px)}}
+@keyframes qqParkVisit{
+ 0%,6%,100%{transform:translate(var(--left),0) scaleX(1)}
+ 43%,49.99%{transform:translate(var(--right),-2px) scaleX(1)}
+ 50%,56%{transform:translate(calc(var(--mirror) + var(--right)),-2px) scaleX(-1)}
+ 93%,99.99%{transform:translate(calc(var(--mirror) + var(--left)),0) scaleX(-1)}
+}
 .park-scenery .park-guest[data-park-route="1"],.park-scenery .park-guest[data-park-route="4"]{animation-delay:-4s}
 .park-scenery .park-guest[data-park-route="2"],.park-scenery .park-guest[data-park-route="5"]{animation-delay:-8s}
 @keyframes qqParkSpin{to{transform:rotate(360deg)}}

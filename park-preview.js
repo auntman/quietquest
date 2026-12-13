@@ -39,6 +39,23 @@ function parkGarden(root,scene){
  }
  if(stage>=3)for(const x of [178,616])place('arch',x,186,57,53)
 }
+// Each group has its own stretch of path. Offsets leave room at shared stops.
+const PARK_WALKS=[
+ ['wheel',134,'tent',252],['tent',308,'coaster',479],['coaster',547,'theatre',678],
+ ['balloons',123,'carousel',247],['fountain',402,'castle',509],['castle',572,'popcorn',678]
+];
+function parkVisit(guest,i,x,selected){
+ const [from,left,to,right]=PARK_WALKS[i];
+ const built=name=>selected.some(item=>item[0]===name);
+ const start=built(from),end=built(to);
+ guest.setAttribute('data-park-route',i);
+ if(!start&&!end)return;
+ const a=start?left:right-34,b=end?right:left+34;
+ guest.setAttribute('data-stop',end&&i>=2&&i!==4?to:start?from:to);
+ if(start&&end)guest.setAttribute('data-trip',from+'-'+to);
+ // Use viewport coordinates so the same matrix works in standalone PNG exports.
+ guest.setAttribute('style','--left:'+(a-x)+'px;--right:'+(b-x)+'px;--mirror:'+2*x+'px;--pace:'+Math.max(16,Math.round((b-a)/4))+'s');
+}
 function parkPicture(scene){
  const root=townLifeNode('svg',{class:'scenery park-scenery',viewBox:'0 0 800 350',preserveAspectRatio:'none','aria-hidden':'true'});
  const art=(file,x,y,width,height,kind)=>{
@@ -96,9 +113,7 @@ function parkPicture(scene){
     const [name,x,y,w,h]=item;
     const guest=art(name,x,y+(nightPath?(row?6:14):0),w,h,'guest');
     if(scene.effects){
-     guest.setAttribute('data-park-route',String(i));
-     const stop=['wheel','tent','theatre','carousel','fountain','popcorn'][i];
-     if(selected.some(([ride])=>ride===stop))guest.setAttribute('data-stop',stop);
+     parkVisit(guest,i,x,selected);
     }
    }
   }
@@ -570,7 +585,7 @@ async function saveParkScene(scene,button,status){
  }
 function bindParkTheater(snapshot){
  const dialog=$('parkTheater'),root=$('parkPanorama');
- const views={station:'369 55 288 126',garden:'26 152 320 140',castle:'324 145 464 203',shops:'479 161 320 140',stage:'158 0 432 189',carousel:'107 170 320 140',all:'0 0 800 350',wheel:'0 0 432 189',train:'338 0 432 189',plaza:'175 152 432 189'};
+ const views={walk:'47 150 448 196',station:'369 55 288 126',garden:'26 152 320 140',castle:'324 145 464 203',shops:'479 161 320 140',stage:'158 0 432 189',carousel:'107 170 320 140',all:'0 0 800 350',wheel:'0 0 432 189',train:'338 0 432 189',plaza:'175 152 432 189'};
  const moment=$('parkMoment'),wheelMoment=$('parkWheelMoment'),wheelBoarding=$('parkLookBoarding');
  const ponyMoment=$('parkPonyMoment'),ponyBoarding=$('parkPonyBoarding');
  const focus=()=>{

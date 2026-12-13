@@ -55,6 +55,27 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
                     d.value.save_as('/tmp/pony-'+t+'.png')
         page.uncheck('#parkLookVisitors')
         assert not pane.locator('.park-mounted,.park-pony-walk').count()
+        page.check('#parkLookVisitors')
+        page.select_option('#parkFocus','all')
+        assert pane.locator('[data-trip]').count()==6
+        for fraction in [.06,.28,.45,.57,.77,.95]:
+            guests=page.evaluate("""f=>[...$('parkPanorama').querySelectorAll('.park-guest')].map(p=>{
+             const a=p.getAnimations()[0],timing=a.effect.getTiming();
+             a.currentTime=timing.delay+f*timing.duration;
+             const m=new DOMMatrix(getComputedStyle(p).transform);
+             return [m.a,m.a*(+p.getAttribute('x')+p.getAttribute('width')/2)+m.e];
+            })""",fraction)
+            for i,(direction,x) in enumerate(guests):
+                assert direction==(-1 if fraction>.5 else 1)
+                assert 100<x<700 and (i%3==0 or x-guests[i-1][1]>42),guests
+        with page.expect_download() as d:page.click('#parkLookSave')
+        d.value.save_as('/tmp/route.png')
+        page.click('#parkLookClose')
+        wait_until(page,"!$('parkPanorama').children.length")
+        page.select_option('#parkCount','2')
+        assert not page.locator('#demoPreview [data-trip]').count()
+        page.select_option('#parkCount','5')
+        assert page.locator('#demoPreview [data-trip]').count()==2
         assert not errors,errors
         browser.close()
     server.shutdown()
