@@ -302,7 +302,7 @@ a.action{display:inline-flex;padding:.65rem .9rem;border:1px solid var(--line);b
  .park-scenery[data-moving="yes"] :is(.park-rotor,.park-cabin){animation-play-state:running}
 }
 
-.park-scenery[data-moving="yes"] .park-effect-water{animation:qqParkWater 2.1s ease-in-out infinite}
+.park-scenery .park-effect-water{animation:qqParkWater 2.1s ease-in-out infinite paused}
 .park-scenery .park-guest[data-park-route]{animation:qqParkWalk 12s ease-in-out infinite paused}
 .park-scenery .park-guest[data-stop]{animation-name:qqParkVisit;animation-duration:var(--pace);transform-box:view-box;transform-origin:0 0}
 .park-scenery[data-moving="yes"] .park-guest[data-park-route]{animation-play-state:running}
@@ -320,7 +320,8 @@ a.action{display:inline-flex;padding:.65rem .9rem;border:1px solid var(--line);b
 @media(prefers-reduced-motion:reduce){.park-scenery .park-effect-water,.park-scenery .park-guest{animation:none!important}}
 
 /* Quiet, slow decorative effects. Static when paused or reduced motion. */
-.park-scenery[data-moving="yes"] .park-weather-marks{animation:qqParkWeather 4s linear infinite}
+.park-scenery .park-weather-marks{animation:qqParkWeather 4s linear infinite paused}
+.park-scenery[data-moving="yes"] :is(.park-weather-marks,.park-effect-water){animation-play-state:running}
 .park-scenery .park-firework{animation:qqParkBurst 12s ease-in-out infinite paused;transform-origin:0 0;transform-box:view-box}
 .park-scenery .park-event-glow{animation:qqParkGlow 7s ease-in-out infinite paused}
 .park-scenery [data-phase="1"]:is(.park-firework,.park-event-glow){animation-delay:-4s}
@@ -457,4 +458,17 @@ a.action{display:inline-flex;padding:.65rem .9rem;border:1px solid var(--line);b
  90%{opacity:1;transform:translateY(5px)}
  94%{opacity:1;transform:translateY(-9px)}
  96%,100%{opacity:0;transform:translateY(-16px)}
+}
+
+#parkTheater[data-landscape=yes]{padding:0;max-width:none;max-height:none;width:100vw;height:100dvh;background:#071622;border-radius:0}
+#parkTheater[open][data-landscape=yes]{display:grid;place-items:center}
+#parkTheater[data-landscape=yes] :is(.row,#parkLookNote,#parkLookStatus){display:none}
+#parkTheater[data-landscape=yes] #parkPanorama{width:min(100vw,calc(100dvh * 16 / 7));border-radius:0}
+#parkRestore{position:absolute;right:10px;bottom:10px;padding:7px 14px;background:#102938dc;color:white;border:1px solid #fff9;font-size:14px}
+#parkRestore:focus-visible{outline:3px solid #ffdb78}
+#parkTheater .row{flex-wrap:wrap;gap:8px}
+@media(max-width:680px){
+ #parkTheater{padding:8px}
+ #parkTheater .row :is(button,select){padding:5px;font-size:14px}
+ #parkTheater .row{gap:5px;font-size:14px}
 }

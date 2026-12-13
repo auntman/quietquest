@@ -56,6 +56,23 @@ function parkVisit(guest,i,x,selected){
  // Use viewport coordinates so the same matrix works in standalone PNG exports.
  guest.setAttribute('style','--left:'+(a-x)+'px;--right:'+(b-x)+'px;--mirror:'+2*x+'px;--pace:'+Math.max(16,Math.round((b-a)/4))+'s');
 }
+// A shared pair of paths keeps contact shadows inexpensive on school displays.
+function parkGround(root,selected,time,lights){
+ const night=time==='night',sunset=time==='sunset';
+ const ellipse=(x,y,rx,ry)=>'M'+(x-rx)+' '+y+'a'+rx+' '+ry+' 0 1 0 '+2*rx+' 0a'+rx+' '+ry+' 0 1 0 '+(-2*rx)+' 0Z';
+ const layer=(d,fill,opacity)=>root.append(townLifeNode('path',{class:'park-ground',d,fill,opacity}));
+ if(selected.length)for(const soft of [true,false]){
+  const d=selected.map(([name,x,y,w])=>{
+   const bottom=y+(time==='lake'?0:y>180?7:14);
+   const width=Math.round(w*(soft?.46:.35));
+   return ellipse(x+(soft?(sunset?9:3):0),bottom-2,width,soft?8:4);
+  }).join('');
+  layer(d,night?'#061f37':'#244219',soft?.14:.21);
+ }
+ if(night&&lights){
+  for(const r of [16,10,5])layer(lights.map(([x,y])=>ellipse(x,y-33,r,r)).join(''),'#ffe294',r===5?.26:.095);
+ }
+}
 function parkPicture(scene){
  const root=townLifeNode('svg',{class:'scenery park-scenery',viewBox:'0 0 800 350',preserveAspectRatio:'none','aria-hidden':'true'});
  const art=(file,x,y,width,height,kind)=>{
@@ -68,10 +85,14 @@ function parkPicture(scene){
  art(time,400,350,800,350,'sky');
  const event=parkEventFor(scene);if(event==='fireworks')root.append(parkEventShape(event,time));
  const effects=scene.effects?parkEffectPlan(scene):[];
+ const lights=(scene.trial?scene.amenities?.lights:scene.grade===3&&count>=6)?
+  [[52,185],[360,185],[745,185],[55,305],[340,305],[745,305]]:null;
+ parkGarden(root,scene);
+ parkGround(root,selected,time,lights);
  if(scene.trial?scene.amenities?.bench:count>=2)art('bench',389,157,57,37,'prop');
  if(scene.trial?scene.amenities?.rest:count>=4)art('icecream',598,153,49,56,'prop');
- if(scene.trial?scene.amenities?.lights:scene.grade===3&&count>=6){
-  for(const [x,y] of [[52,185],[360,185],[745,185],[55,305],[340,305],[745,305]])
+ if(lights){
+  for(const [x,y] of lights)
    art(time==='night'?'decor/lamp-night':'decor/lamp',x,y,16,43,'lamp');
  }
  if(scene.trial?scene.amenities?.bench:scene.grade>=2&&count>=2)
@@ -80,7 +101,6 @@ function parkPicture(scene){
   ['family',183,176,48,42],['lady',332,176,31,38],['worker',584,177,29,39],
   ['couple',195,307,53,48],['child',478,307,38,37],['rider',621,310,47,46]
  ];
- parkGarden(root,scene);
  for(const row of [0,1]){
   for(const item of selected){
    if(Number(item[2]>180)===row){
@@ -385,13 +405,15 @@ function parkStill(scene){
    for(const cabin of still.querySelectorAll('.park-cabin'))cabin.setAttribute('transform',inverse);
   }
  }
- const moving='.park-car,.park-pony,.park-guest,.park-platform,.park-passenger,.park-wheel-platform,.park-wheel-seat,.park-pony-walk,.park-mounted,.park-empty,.park-parade,.park-event-glow,.park-firework';
+ const moving='.park-car,.park-pony,.park-guest,.park-platform,.park-passenger,.park-wheel-platform,.park-wheel-seat,.park-pony-walk,.park-mounted,.park-empty,.park-parade,.park-event-glow,.park-firework,.park-weather-marks,.park-effect-water';
  const frozen=still.querySelectorAll(moving);
  scene.querySelectorAll(moving).forEach((item,i)=>{
   const style=getComputedStyle(item),pose=style.transform;
-  if(item.matches('.park-platform,.park-passenger,.park-wheel-platform,.park-wheel-seat,.park-pony-walk,.park-mounted,.park-empty,.park-firework,.park-event-glow'))frozen[i].setAttribute('opacity',style.opacity);
+  if(item.matches('.park-platform,.park-passenger,.park-wheel-platform,.park-wheel-seat,.park-pony-walk,.park-mounted,.park-empty,.park-firework,.park-event-glow,.park-effect-water'))frozen[i].setAttribute('opacity',style.opacity);
   if(pose!=='none')frozen[i].setAttribute('transform',pose);
  });
+ // Skip hidden reference art when encoding the moving versions.
+ for(const image of still.querySelectorAll('image[visibility="hidden"]'))image.remove();
  return still;
 }
 
@@ -669,5 +691,18 @@ function bindParkTheater(snapshot){
  };
  $('parkLookSave').onclick=()=>saveParkScene(root.firstChild,$('parkLookSave'),$('parkLookStatus'));
  $('parkLookClose').onclick=()=>dialog.close();
- dialog.onclose=()=>{root.replaceChildren();scene=null};
+ const project=active=>{
+  dialog.dataset.landscape=active?'yes':'no';
+  $('parkRestore').hidden=!active;
+  if(dialog.open)$(active?'parkRestore':'parkProject').focus({preventScroll:true});
+ };
+ $('parkProject').onclick=()=>project(true);
+ $('parkRestore').onclick=()=>project(false);
+ dialog.onkeydown=e=>{
+  if(e.key==="Escape"&&dialog.dataset.landscape==="yes"){e.preventDefault();project(false)}
+ };
+ dialog.oncancel=e=>{
+  if(dialog.dataset.landscape==='yes'){e.preventDefault();project(false)}
+ };
+ dialog.onclose=()=>{project(false);root.replaceChildren();scene=null};
 }

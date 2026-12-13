@@ -1,3 +1,7 @@
+# v0.8.71 β — 景色だけ表示と園内の光と影
+
+「景色だけ表示」で観賞中の画面を拡大し、操作に戻るかEscで復帰します。施設に接地影、夜間の街灯に光を追加。雨・雪と噴水は停止位置を保存。PNG生成時に非表示の原画を除外。
+
 # v0.8.70 β — 湖上の花火と楽隊のパレード
 
 [花火](https://auntman.github.io/quietquest/?view=demo&theme=park&look=1&time=night&event=fireworks&focus=sky)3種、[パレード](https://auntman.github.io/quietquest/?view=demo&theme=park&look=1&event=parade&focus=festival)の山車3台と楽隊3人を新規制作。月の山車を夜のイルミネーションにも使用。観賞中のイベント選択・開催条件表示・静止位置でのPNG保存に対応。既存の開催条件は維持。Node環境試験38400通り、Chromiumで3演出の切替・停止・PNG出力を確認。学校実機は未検証。

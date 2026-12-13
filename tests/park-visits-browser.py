@@ -95,6 +95,29 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         page.select_option('#parkLookEvent','fireworks')
         assert not pane.locator('.park-event').count()
         assert 'お城' in page.inner_text('#parkLookNote')
+        page.select_option('#parkLookTime','night')
+        page.select_option('#parkFocus','all')
+        page.check('#parkLookMotion')
+        for w,h in [(1366,768),(1920,1080),(1024,600),(390,844)]:
+            page.set_viewport_size({'width':w,'height':h})
+            page.click('#parkProject')
+            assert page.is_visible('#parkRestore')
+            assert not page.is_visible('#parkLookTime')
+            box=pane.bounding_box()
+            assert abs(box['width']-w)<2 and abs(box['width']/box['height']-16/7)<.01,box
+            if w==1366:
+                page.screenshot(path='/tmp/projection71.png')
+            if w==390:page.click('#parkRestore')
+            else:page.keyboard.press('Escape')
+            assert page.evaluate("$('parkTheater').open && $('parkTheater').dataset.landscape==='no'"),w
+            page.wait_for_selector('#parkLookTime',timeout=2000)
+            assert page.is_visible('#parkLookTime') and page.is_checked('#parkLookMotion')
+        page.set_viewport_size({'width':1366,'height':768})
+        page.uncheck('#parkLookMotion')
+        assert pane.locator('.park-ground').count()==5
+        with page.expect_download() as d:page.click('#parkLookSave')
+        d.value.save_as('/tmp/night71.png')
+        assert page.evaluate('!localStorage.length')
         assert not errors,errors
         browser.close()
     server.shutdown()
