@@ -375,3 +375,5 @@ a.action{display:inline-flex;padding:.65rem .9rem;border:1px solid var(--line);b
  87.5%{transform:translate(36px,-1px) scaleX(.56)}
  100%{transform:translate(39px,0) scaleX(.45)}
 }
+#parkSamples figure{background:#dfefed;color:#1b4848}
+#parkSamples[data-night=true] figure{background:#192c4d;color:white}

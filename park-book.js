@@ -34,7 +34,7 @@ function parkCompare(w,id){
  $('parkPair').hidden=false;
  $('parkPairName').textContent=name+'　Lv.'+lv;
  for(const [key,time] of [['parkPairDay','lake'],['parkPairNight','night']]){
-  const path=parkPath(PARK_ART[index][0],time);
+  const path=parkPath(parkBuilding(PARK_ART[index][0],lv),time);
   if($(key).getAttribute('src')!==path)$(key).src=path;
   $(key).alt=name+'の'+PARK_LIGHT[time];
  }
@@ -47,6 +47,16 @@ function parkCompare(w,id){
    changes.append(image,el('span','',label));
   };
   if(lv>=2)add('bed'+index%3,'Lv.2 花壇');
+  if(lv===3){
+   const ride=PARK_ART[index][0];
+   if(PARK_ADDITIONS[ride]){
+    for(const time of ['lake','night']){
+     const part=el('img');part.src=parkPath(parkGrand(ride),time);part.alt=PARK_GRAND_NAMES[index]+'の'+PARK_LIGHT[time];
+     changes.append(part);
+    }
+   }
+   changes.append(el('strong','','Lv.3 '+PARK_GRAND_NAMES[index]));
+  }
   if(lv===3)add(index,'Lv.3 '+['風船の花飾り','白い木馬','サーカスの旗','ポップコーン','太陽の観覧車','市松模様の旗','仮面','イルカ','王冠'][index]);
  }
  $('parkPrompt').textContent=PARK_QUESTIONS[index];
@@ -77,7 +87,7 @@ function updateParkBook(w){
   if(b.dataset.level===String(lv))return;
   b.dataset.level=lv;b.disabled=!lv;b.replaceChildren();
   if(lv){
-   const im=el('img');im.src=parkPath(PARK_ART[i][0],'lake');im.alt='';
+   const im=el('img');im.src=parkPath(parkBuilding(PARK_ART[i][0],lv),'lake');im.alt='';
    b.append(im,el('span','',item.name+' Lv.'+lv));
   }else b.append(el('span','','未建設'),el('small','',w.total>=PARK_TRIAL_UNLOCKS[i]?'抽選対象':'累計'+PARK_TRIAL_UNLOCKS[i]+'回で解放'));
  });

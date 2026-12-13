@@ -14,10 +14,15 @@ function parkState(count,trial=null){
 function parkPath(file,time){
  return 'assets/park/'+file+(time==='night'?'-night':'')+'.webp';
 }
+// Six facilities change silhouette. Moving rides keep their articulated layers.
+const PARK_ADDITIONS={wheel:'hub',carousel:'ticket',coaster:'station'};
+const PARK_GRAND_NAMES=['星とハートの風船屋','白馬の切符売り場','星の大テント','ポップコーンの大売店','太陽の飾り','翼の駅舎','竪琴の大劇場','イルカの噴水','時計塔のあるお城'];
+function parkGrand(name){return 'grand/'+(PARK_ADDITIONS[name]||name)}
+function parkBuilding(name,level){return level===3&&!PARK_ADDITIONS[name]?parkGrand(name):name}
 function parkPicture(scene){
  const root=townLifeNode('svg',{class:'scenery park-scenery',viewBox:'0 0 800 350',preserveAspectRatio:'none','aria-hidden':'true'});
  const art=(file,x,y,width,height,kind)=>{
-  const image=townLifeNode('image',{href:parkPath(file,kind==='ride'?scene.time:'lake'),x:x-width/2,y:y-height,width,height,
+  const image=townLifeNode('image',{href:parkPath(file,(kind==='ride'||kind==='addition')?scene.time:'lake'),x:x-width/2,y:y-height,width,height,
    preserveAspectRatio:kind==='sky'?'none':'xMidYMax meet',class:'park-'+kind});
   root.append(image);return image;
  };
@@ -29,7 +34,7 @@ function parkPicture(scene){
  if(scene.trial?scene.amenities?.bench:count>=2)art('bench',389,157,57,37,'prop');
  if(scene.trial?scene.amenities?.rest:count>=4)art('icecream',598,153,49,56,'prop');
  if(scene.trial?scene.amenities?.lights:scene.grade===3&&count>=6){
-  for(const [x,y] of [[52,185],[360,185],[745,185],[55,305],[365,305],[745,305]])
+  for(const [x,y] of [[52,185],[360,185],[745,185],[55,305],[340,305],[745,305]])
    art(time==='night'?'decor/lamp-night':'decor/lamp',x,y,16,43,'lamp');
  }
  if(scene.trial?scene.amenities?.bench:scene.grade>=2&&count>=2)
@@ -44,12 +49,22 @@ function parkPicture(scene){
     const [name,x,y,w,h]=item;
     const bottom=y+(nightPath?(row?7:14):0),index=PARK_ART.indexOf(item);
     const level=scene.trial?scene.levels?.['park-'+index]:scene.grade;
-    const ride=art(name,x,bottom,w,h,'ride');
+    const file=parkBuilding(name,level);
+    const ride=art(file,x,bottom,w,name==='castle'&&level===3?116:h,'ride');
     const effect=effects.find(e=>e.name===name);
     if(['wheel','coaster','carousel'].includes(effect?.kind))ride.setAttribute('visibility','hidden');
     if(effect)root.append(parkEffectShape(effect,time,level,visitors?Math.min(3,parkVisibleGuests(scene)):0));
+    if(level===3&&PARK_ADDITIONS[name]){
+     // In the static illustration the original coaster has a different track.
+     if(name==='carousel'||(!effect&&name==='coaster')){
+      const ticket=name==='carousel';
+      art(parkGrand(name),x+(ticket?-57:-45),bottom-4,ticket?25:46,ticket?44:30,'addition');
+     }else if(name==='wheel'){
+      art(parkGrand(name),x,bottom-(time==='night'?83:82)+14,28,28,'addition');
+     }
+    }
     if(level>=2)art('decor/bed'+index%3,x-35,bottom+4,31,19,'bed');
-    if(level>=3)art('decor/'+index,x+35,bottom+4,29,36,'ornament');
+    if(level>=3)art('decor/'+index,x+(name==='coaster'?55:35),bottom+4,29,36,'ornament');
 
    }
   }
@@ -88,6 +103,11 @@ function bindParkPreview(render,show){
   const pic=$('parkDetailImage');
   pic.src=parkPath(PARK_ART[index][0],$('parkTime').value);
   pic.alt=select.selectedOptions[0].text;
+  const name=PARK_ART[index][0],upgrade=$('parkGrandImage');
+  upgrade.src=parkPath(parkGrand(name),$('parkTime').value);
+  upgrade.alt=PARK_GRAND_NAMES[index];
+  $('parkGrandCaption').textContent=(PARK_ADDITIONS[name]?'Lv.3 の追加部分　':'Lv.3　')+upgrade.alt;
+  $('parkSamples').dataset.night=String($('parkTime').value==='night');
  };
  $('parkTime').onchange=()=>{if($('parkInspect').open)select.onchange();render()};
  $('parkInspect').ontoggle=()=>{if($('parkInspect').open)select.onchange()};
@@ -275,7 +295,7 @@ function parkRailGeometry(){
  return {rail,legs,braces,bases,poses,css:'@media (prefers-reduced-motion:no-preference){'+rules.join('')+'}'};
 }
 let parkTrackCache;
-function parkTrain(group,night){
+function parkTrain(group,night,level){
  const node=townLifeNode,track=parkTrackCache??=parkRailGeometry();
  if(typeof document!=='undefined'&&document.head&&!document.getElementById('parkRailKeys')){
   const style=document.createElement('style');
@@ -290,7 +310,9 @@ function parkTrain(group,night){
  stroke(track.rail,'#ec5031',4);
  stroke(track.rail,night?'#fff7a4':'#ffd785',1.9,'1 3');
  const file=name=>parkPath('train/'+name,night?'night':'lake');
- group.append(node('image',{href:file('station'),x:-23,y:-57,width:46,height:39}));
+ group.append(node('image',level===3?
+  {href:parkPath(parkGrand('coaster'),night?'night':'lake'),x:-30,y:-56,width:60,height:38,class:'park-addition'}:
+  {href:file('station'),x:-23,y:-57,width:46,height:39}));
  for(const i of [2,1,0]){
   const car=node('g',{class:'park-car park-car-'+i,transform:track.poses[i]});
   car.append(node('path',{d:'M'+(i===2?-6:-10)+' -4H'+(i===0?6:10),stroke:'#774827','stroke-width':1.6,'stroke-linecap':'round'}));
@@ -365,7 +387,7 @@ function parkEffectShape(e,time,level,riders){
  if(e.kind==='wheel'){
   parkWheel(g,night)
  }else if(e.kind==='coaster'){
-  parkTrain(g,night)
+  parkTrain(g,night,level)
  }else if(e.kind==='carousel'){
   parkCarousel(g,night,level,riders);
  }else if(e.kind==='fountain'){
@@ -503,7 +525,7 @@ async function saveParkScene(scene,button,status){
  }
 function bindParkTheater(snapshot){
  const dialog=$('parkTheater'),root=$('parkPanorama');
- const views={carousel:'107 170 320 140',all:'0 0 800 350',wheel:'0 0 432 189',train:'338 0 432 189',plaza:'175 152 432 189'};
+ const views={castle:'324 145 464 203',shops:'479 161 320 140',stage:'158 0 432 189',carousel:'107 170 320 140',all:'0 0 800 350',wheel:'0 0 432 189',train:'338 0 432 189',plaza:'175 152 432 189'};
  const focus=()=>root.firstChild.setAttribute('viewBox',views[$('parkFocus').value]);
  $('parkFocus').onchange=focus;
  let scene;

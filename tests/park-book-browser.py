@@ -63,6 +63,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         for i in range(9):
             page.locator('#parkCollection button').nth(i).click()
             assert '改良完了' in page.inner_text('#parkRecord')
+            assert page.locator('#parkPair img[src*="/grand/"]').count()==2
             assert page.evaluate("""async()=>{
               const imgs=[$('parkPairDay'),$('parkPairNight')];
               await Promise.all(imgs.map(i=>i.decode()));
