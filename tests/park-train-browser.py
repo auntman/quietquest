@@ -75,6 +75,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
                 assert before==page.evaluate(pose)
                 assert page.evaluate("""()=>[...$('parkPanorama').querySelectorAll('.park-cabin')].every(p=>Math.abs(p.getCTM().b)<.001)""")
         page.click('#parkLookClose')
+        wait_until(page,"!$('parkPanorama').children.length")
         page.select_option('#parkCount','5')
         assert page.locator('.park-car').count()==0
         page.select_option('#parkCount','6')

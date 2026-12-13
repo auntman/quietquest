@@ -302,21 +302,18 @@ a.action{display:inline-flex;padding:.65rem .9rem;border:1px solid var(--line);b
  .park-scenery[data-moving="yes"] :is(.park-rotor,.park-cabin){animation-play-state:running}
 }
 
-.park-scenery[data-moving="yes"] .park-effect-chase{animation:qqParkChase 2.5s ease-in-out infinite}
-.park-scenery .park-effect-chase[data-phase="1"]{animation-delay:-.4s}
-.park-scenery .park-effect-chase[data-phase="2"]{animation-delay:-.8s}
-.park-scenery .park-effect-chase[data-phase="3"]{animation-delay:-1.2s}
-.park-scenery .park-effect-chase[data-phase="4"]{animation-delay:-1.6s}
-.park-scenery .park-effect-chase[data-phase="5"]{animation-delay:-2s}
 .park-scenery[data-moving="yes"] .park-effect-water{animation:qqParkWater 2.1s ease-in-out infinite}
-.park-scenery[data-moving="yes"] .park-guest[data-park-route]{animation:qqParkWalk 12s ease-in-out infinite}
+.park-scenery .park-guest[data-park-route]{animation:qqParkWalk 12s ease-in-out infinite paused}
+.park-scenery .park-guest[data-stop]{animation-name:qqParkVisit;animation-duration:22s;--visit:32px}
+.park-scenery .park-guest:is([data-stop=wheel],[data-stop=tent],[data-stop=fountain]){--visit:-29px}
+.park-scenery[data-moving="yes"] .park-guest[data-park-route]{animation-play-state:running}
+@keyframes qqParkVisit{0%,100%{transform:translate(0,0)}38%,62%{transform:translate(var(--visit),-4px)}}
 .park-scenery .park-guest[data-park-route="1"],.park-scenery .park-guest[data-park-route="4"]{animation-delay:-4s}
 .park-scenery .park-guest[data-park-route="2"],.park-scenery .park-guest[data-park-route="5"]{animation-delay:-8s}
 @keyframes qqParkSpin{to{transform:rotate(360deg)}}
-@keyframes qqParkChase{0%,100%{opacity:.5}50%{opacity:1}}
 @keyframes qqParkWater{0%,100%{transform:translateY(0);opacity:.75}50%{transform:translateY(-5px);opacity:1}}
 @keyframes qqParkWalk{0%,100%{transform:translate(0,0)}50%{transform:translate(7px,-1px)}}
-@media(prefers-reduced-motion:reduce){.park-scenery .park-effect-chase,.park-scenery .park-effect-water,.park-scenery .park-guest{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.park-scenery .park-effect-water,.park-scenery .park-guest{animation:none!important}}
 
 /* Quiet, slow decorative effects. Static when paused or reduced motion. */
 .park-scenery[data-moving="yes"] .park-weather-marks{animation:qqParkWeather 4s linear infinite}
@@ -351,3 +348,30 @@ a.action{display:inline-flex;padding:.65rem .9rem;border:1px solid var(--line);b
 #parkLookNote{font-size:.9rem;text-align:center}
 .park-scenery .park-car{transform-origin:0 0;transform-box:view-box;animation-duration:19s;animation-timing-function:linear;animation-iteration-count:infinite;animation-play-state:paused}
 .park-scenery[data-moving="yes"] .park-car{animation-play-state:running}
+.park-scenery .park-pony{transform-origin:0 0;transform-box:view-box;animation:qqPonyFront 12s linear infinite paused;animation-delay:-1s}
+.park-scenery .park-pony[data-lane="back"]{animation-name:qqPonyBack}
+.park-scenery .park-pony[data-slot="1"]{animation-delay:-5s}
+.park-scenery .park-pony[data-slot="2"]{animation-delay:-9s}
+.park-scenery[data-moving="yes"] .park-pony{animation-play-state:running}
+@keyframes qqPonyFront{
+ 0%{transform:translate(-39px,0) scaleX(.45)}
+ 12.5%{transform:translate(-36px,1px) scaleX(.56)}
+ 25%{transform:translate(-28px,3px) scaleX(.8)}
+ 37.5%{transform:translate(-15px,2px) scaleX(.96)}
+ 50%{transform:translate(0,0) scaleX(1)}
+ 62.5%{transform:translate(15px,2px) scaleX(.96)}
+ 75%{transform:translate(28px,3px) scaleX(.8)}
+ 87.5%{transform:translate(36px,1px) scaleX(.56)}
+ 100%{transform:translate(39px,0) scaleX(.45)}
+}
+@keyframes qqPonyBack{
+ 0%{transform:translate(-39px,0) scaleX(.45)}
+ 12.5%{transform:translate(-36px,-1px) scaleX(.56)}
+ 25%{transform:translate(-28px,-2px) scaleX(.8)}
+ 37.5%{transform:translate(-15px,-3px) scaleX(.96)}
+ 50%{transform:translate(0,-4px) scaleX(1)}
+ 62.5%{transform:translate(15px,-3px) scaleX(.96)}
+ 75%{transform:translate(28px,-2px) scaleX(.8)}
+ 87.5%{transform:translate(36px,-1px) scaleX(.56)}
+ 100%{transform:translate(39px,0) scaleX(.45)}
+}

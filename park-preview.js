@@ -46,8 +46,8 @@ function parkPicture(scene){
     const level=scene.trial?scene.levels?.['park-'+index]:scene.grade;
     const ride=art(name,x,bottom,w,h,'ride');
     const effect=effects.find(e=>e.name===name);
-    if(effect?.kind==='wheel'||effect?.kind==='coaster')ride.setAttribute('visibility','hidden');
-    if(effect)root.append(parkEffectShape(effect,time));
+    if(['wheel','coaster','carousel'].includes(effect?.kind))ride.setAttribute('visibility','hidden');
+    if(effect)root.append(parkEffectShape(effect,time,level,visitors?Math.min(3,parkVisibleGuests(scene)):0));
     if(level>=2)art('decor/bed'+index%3,x-35,bottom+4,31,19,'bed');
     if(level>=3)art('decor/'+index,x+35,bottom+4,29,36,'ornament');
 
@@ -56,7 +56,12 @@ function parkPicture(scene){
   if(visitors)for(const [i,item] of people.entries()){
    if(i<parkVisibleGuests(scene)&&Math.floor(i/3)===row){
     const [name,x,y,w,h]=item;
-    const guest=art(name,x,y+(nightPath?(row?6:14):0),w,h,'guest');if(scene.effects)guest.setAttribute('data-park-route',String(i));
+    const guest=art(name,x,y+(nightPath?(row?6:14):0),w,h,'guest');
+    if(scene.effects){
+     guest.setAttribute('data-park-route',String(i));
+     const stop=['wheel','tent','theatre','carousel','fountain','popcorn'][i];
+     if(selected.some(([ride])=>ride===stop))guest.setAttribute('data-stop',stop);
+    }
    }
   }
  }
@@ -306,16 +311,55 @@ function parkStill(scene){
    for(const cabin of still.querySelectorAll('.park-cabin'))cabin.setAttribute('transform',inverse);
   }
  }
- const cars=still.querySelectorAll('.park-car');
- scene.querySelectorAll('.park-car').forEach((car,i)=>{
-  const pose=getComputedStyle(car).transform;
-  if(pose!=='none')cars[i].setAttribute('transform',pose);
+ const moving='.park-car,.park-pony,.park-guest';
+ const frozen=still.querySelectorAll(moving);
+ scene.querySelectorAll(moving).forEach((item,i)=>{
+  const pose=getComputedStyle(item).transform;
+  if(pose!=='none')frozen[i].setAttribute('transform',pose);
  });
  return still;
 }
 
-function parkEffectShape(e,time){
- const night=time==='night',light=night?'#ffe1a0':'#fff1c3',shade=night?'#f4bd72':'#c7a571';
+// Each lane takes half a turn. Matching pairs meet at the ends of the deck.
+function parkCarousel(group,night,level,riders){
+ const node=townLifeNode;
+ const slice=(x,y,width,height)=>{
+  const frame=node('svg',{x,y,width,height,viewBox:[x,y,width,height].join(' '),overflow:'hidden'});
+  frame.append(node('image',{href:parkPath('carousel',night?'night':'lake'),x:-54,y:-108,width:108,height:108}));
+  group.append(frame);
+ };
+ const lane=rear=>{
+  const row=node('g',{transform:rear?'scale(-1 1)':'scale(1)',opacity:rear ? .74 : 1});
+  for(let i=0;i<3;i++){
+   const mounted=i<riders;
+   const pony=node('g',{transform:'translate('+([-37,-10,28][i])+' '+(rear?-2:1)+') scale('+(i===1?1:.68)+' 1)',class:'park-pony','data-lane':rear?'back':'front','data-slot':i});
+   pony.append(node('path',{d:'M0 -56V-15',stroke:night?'#e19339':'#b57030','stroke-width':1.6}));
+   pony.append(node('image',{href:parkPath('pony/'+(i+(mounted?3:0)),'lake'),x:-14,y:mounted?-48:-44,width:28,height:mounted?28:24,preserveAspectRatio:'xMidYMax meet'}));
+   row.append(pony);
+  }
+  group.append(row);
+ };
+ slice(-54,-18,108,18);
+ lane(true);
+ slice(-10,-56,20,41);
+ lane(false);
+ slice(-54,-108,108,53);
+ if(level>=2){
+  group.append(node('path',{d:'M-45 -56Q-23 -47 0 -56Q23 -47 45 -56',stroke:'#b56123','stroke-width':2,fill:'none'}));
+  group.append(node('path',{d:'M-45 -56Q-23 -47 0 -56Q23 -47 45 -56',stroke:'#fff6ae','stroke-width':2,'stroke-dasharray':'.5 4','stroke-linecap':'round',fill:'none'}));
+ }
+ if(level>=3){
+  for(const side of [-1,1]){
+   const flag=node('g',{transform:'scale('+side+' 1)'});
+   flag.append(node('path',{d:'M34 -72V-94',stroke:'#aa6b25','stroke-width':1.5}));
+   flag.append(node('path',{d:'M34 -93Q40 -97 51 -92L46 -89L51 -85Q43 -88 34 -85Z',fill:side===1?'#bc2946':'#117e83',stroke:'#ffcc60','stroke-width':1}));
+   group.append(flag);
+  }
+ }
+}
+
+function parkEffectShape(e,time,level,riders){
+ const night=time==='night';
  const g=townLifeNode('g',{class:'park-effect','data-kind':e.kind,transform:'translate('+e.x+' '+e.y+')','aria-hidden':'true'});
  const N=(tag,attrs)=>townLifeNode(tag,attrs);
  if(e.kind==='wheel'){
@@ -323,11 +367,7 @@ function parkEffectShape(e,time){
  }else if(e.kind==='coaster'){
   parkTrain(g,night)
  }else if(e.kind==='carousel'){
-  const arc='M-20 -9Q0 -18 20 -9';
-  g.append(N('path',{d:arc,fill:'none',stroke:shade,'stroke-width':1,opacity:.65}));
-  const count=5;
-  for(let i=0;i<count;i++){const x=(i-(count-1)/2)*8,y=-13+Math.abs(x)*.2;
-   g.append(N('circle',{class:'park-effect-chase','data-phase':i,cx:x,cy:y,r:1.8,fill:light,stroke:shade,'stroke-width':.4}))}
+  parkCarousel(g,night,level,riders);
  }else if(e.kind==='fountain'){
   const anchor=N('g',{transform:'translate(0 -16)'}),water=N('g',{class:'park-effect-water'});
   for(let i=0;i<5;i++)water.append(N('ellipse',{cx:(i-2)*5,cy:-6-Math.max(0,2-Math.abs(i-2))*3,rx:1.6,ry:2.3,fill:night?'#c8e8ed':'#e9f8f5',stroke:'#9bbfc0','stroke-width':.35}));
@@ -344,7 +384,7 @@ function updateParkMotion(world,s){
 }
 function parkEffectStatus(scene){
  if(!scene.effects)return '稼働演出：OFF';
- const labels={wheel:'観覧車と12台のゴンドラ',carousel:'メリーゴーラウンドの光',coaster:'3両のコースター',fountain:'噴水の水滴'};
+ const labels={wheel:'観覧車と12台のゴンドラ',carousel:'木馬6頭のメリーゴーラウンド',coaster:'3両のコースター',fountain:'噴水の水滴'};
  const names=parkEffectPlan(scene).map(e=>labels[e.kind]);
  return '稼働演出：'+(names.join('・')||'対象施設が建設されると表示')+(scene.visitors?' ／ 来園者の回遊':' ／ 来園者非表示')
 }
@@ -463,12 +503,14 @@ async function saveParkScene(scene,button,status){
  }
 function bindParkTheater(snapshot){
  const dialog=$('parkTheater'),root=$('parkPanorama');
- const views={all:'0 0 800 350',wheel:'0 0 432 189',train:'338 0 432 189',plaza:'175 152 432 189'};
+ const views={carousel:'107 170 320 140',all:'0 0 800 350',wheel:'0 0 432 189',train:'338 0 432 189',plaza:'175 152 432 189'};
  const focus=()=>root.firstChild.setAttribute('viewBox',views[$('parkFocus').value]);
  $('parkFocus').onchange=focus;
  let scene;
  const paint=()=>{
   scene.time=$('parkLookTime').value;
+  views.carousel=scene.time==='lake'?'107 170 320 140':'107 177 320 140';
+  scene.visitors=$('parkLookVisitors').checked;
   if(!scene.trial)scene.grade=Number($('parkLookGrade').value);
   const svg=parkPicture(scene);
   svg.setAttribute('data-moving',$('parkLookMotion').checked?'yes':'no');
@@ -480,6 +522,7 @@ function bindParkTheater(snapshot){
   const requested=new URLSearchParams(location.search).get('focus');
   $('parkFocus').value=Object.hasOwn(views,requested)?requested:'all';
   $('parkLookTime').value=scene.time;
+  $('parkLookVisitors').checked=scene.visitors;
   $('parkLookGradeWrap').hidden=!!scene.trial;
   $('parkLookGrade').value=String(scene.grade||1);
   $('parkLookMotion').disabled=$('parkMotion').value!=='natural'||matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -487,7 +530,7 @@ function bindParkTheater(snapshot){
   $('parkLookStatus').textContent='';
   paint();dialog.showModal();
  };
- $('parkLookTime').onchange=$('parkLookGrade').onchange=paint;
+ $('parkLookTime').onchange=$('parkLookGrade').onchange=$('parkLookVisitors').onchange=paint;
  $('parkLookMotion').onchange=()=>root.firstChild.setAttribute('data-moving',$('parkLookMotion').checked?'yes':'no');
  $('parkLookSave').onclick=()=>saveParkScene(root.firstChild,$('parkLookSave'),$('parkLookStatus'));
  $('parkLookClose').onclick=()=>dialog.close();
