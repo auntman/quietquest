@@ -377,3 +377,22 @@ a.action{display:inline-flex;padding:.65rem .9rem;border:1px solid var(--line);b
 }
 #parkSamples figure{background:#dfefed;color:#1b4848}
 #parkSamples[data-night=true] figure{background:#192c4d;color:white}
+/* One timeline for vehicles and passengers. The train rests from 78% to 100%. */
+@media(prefers-reduced-motion:no-preference){
+ .park-scenery .park-passenger{animation:qqParkSeat 19s linear infinite paused}
+ .park-scenery .park-platform{animation:qqParkBoard 19s linear infinite paused}
+ .park-scenery[data-moving="yes"] :is(.park-passenger,.park-platform){animation-play-state:running}
+}
+@keyframes qqParkSeat{0%,79%,98%,100%{opacity:1}80%,97%{opacity:0}}
+@keyframes qqParkBoard{
+ 0%,79%{opacity:0;transform:translate(0,-5px)}
+ 80%{opacity:1;transform:translate(0,0)}
+ 82%{opacity:1;transform:translate(1px,10px)}
+ 87%{opacity:1;transform:translate(25px,17px)}
+ 88%{opacity:0;transform:translate(31px,17px)}
+ 89%{opacity:0;transform:translate(-31px,17px)}
+ 90%{opacity:1;transform:translate(-25px,17px)}
+ 95%{opacity:1;transform:translate(-1px,10px)}
+ 97%{opacity:1;transform:translate(0,0)}
+ 98%,100%{opacity:0;transform:translate(0,-5px)}
+}

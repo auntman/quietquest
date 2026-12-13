@@ -1,3 +1,8 @@
+# v0.8.66 β — コースター駅と花の小道
+
+- [駅の乗り降り](https://auntman.github.io/quietquest/?view=demo&theme=park&look=1&level=3&focus=station)で「動かす」を選ぶと、駅に停車して子どもたちが降り、次の乗客が乗って出発します。「場面」で降りる・乗る・出発前・走行中を選ぶとその場面で止まります。来園者を隠すと空車で走ります。
+- 建設した施設の種類が3・5・8に達すると、石畳、花の生け垣、バラのアーチが順に現れます。[夜の小道](https://auntman.github.io/quietquest/?view=demo&theme=park&look=1&level=3&time=night&focus=garden)には明かりが灯ります。確認用デモだけの仮設定です。
+
 # v0.8.65 β — 遊園地の改装
 
 - [改良後の夜景](https://auntman.github.io/quietquest/?view=demo&theme=park&look=1&level=3&time=night&focus=castle)で「改良見本」を切り替えると、建設直後、花壇、改装の順に景色が変わります。「場所」にお城と噴水、お城と売店、テントと湖畔を追加しました。
