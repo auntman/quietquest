@@ -76,6 +76,25 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         assert not page.locator('#demoPreview [data-trip]').count()
         page.select_option('#parkCount','5')
         assert page.locator('#demoPreview [data-trip]').count()==2
+        page.goto(url+'?view=demo&theme=park&look=1&event=parade&focus=festival&level=3')
+        for event,light,area,cls,count in [('parade','lake','festival','park-band',3),('fireworks','night','sky','park-firework',3),('illumination','night','all','park-event-glow',21)]:
+            page.select_option('#parkLookTime',light)
+            page.select_option('#parkFocus',area)
+            page.select_option('#parkLookEvent',event)
+            assert pane.locator('.'+cls).count()==count
+            page.check('#parkLookMotion')
+            page.wait_for_timeout(320)
+            page.uncheck('#parkLookMotion')
+            page.wait_for_timeout(120)
+            check="""()=>[...$('parkPanorama').querySelectorAll('.park-parade,.park-firework,.park-event-glow')].map(p=>[getComputedStyle(p).transform,getComputedStyle(p).opacity])"""
+            before=page.evaluate(check)
+            with page.expect_download() as d:page.click('#parkLookSave')
+            d.value.save_as('/tmp/event-'+event+'.png')
+            assert page.evaluate(check)==before
+        page.select_option('#parkLookTime','lake')
+        page.select_option('#parkLookEvent','fireworks')
+        assert not pane.locator('.park-event').count()
+        assert 'お城' in page.inner_text('#parkLookNote')
         assert not errors,errors
         browser.close()
     server.shutdown()

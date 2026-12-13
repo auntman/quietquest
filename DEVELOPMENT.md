@@ -383,3 +383,9 @@ v0.8.4では森の全キャラクターWebPを一覧にして背景透過を確�
 
 来園者が上下の通路で6区間を往復。建設済みの施設だけを訪れます。片側しかない場合は短い散歩に変更。向き・滞在をPNGにも反映。
 Nodeの動作計画、Chromiumで往復6区間の方向・間隔・未建設時・PNG、木馬回帰と時刻操作2時間分を確認。実時間の負荷は未検証。
+
+## v0.8.70 β　湖上の花火と楽隊のパレード（2026-12-14）
+
+復旧基準 recovery/v0.8.69-beta。教師確認用デモに限定。授業版・保存形式・獲得条件は維持。
+
+[花火](https://auntman.github.io/quietquest/?view=demo&theme=park&look=1&time=night&event=fireworks&focus=sky)3種、[パレード](https://auntman.github.io/quietquest/?view=demo&theme=park&look=1&event=parade&focus=festival)の山車3台と楽隊3人を新規制作。月の山車を夜のイルミネーションにも使用。観賞中のイベント選択・開催条件表示・静止位置でのPNG保存に対応。既存の開催条件は維持。Node環境試験38400通り、Chromiumで3演出の切替・停止・PNG出力を確認。学校実機は未検証。

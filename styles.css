@@ -321,13 +321,16 @@ a.action{display:inline-flex;padding:.65rem .9rem;border:1px solid var(--line);b
 
 /* Quiet, slow decorative effects. Static when paused or reduced motion. */
 .park-scenery[data-moving="yes"] .park-weather-marks{animation:qqParkWeather 4s linear infinite}
-.park-scenery[data-moving="yes"] .park-firework,.park-scenery[data-moving="yes"] .park-event-glow{animation:qqParkGlow 7s ease-in-out infinite}
-.park-scenery [data-phase="1"].park-firework,.park-scenery [data-phase="1"].park-event-glow{animation-delay:-2s}
-.park-scenery [data-phase="2"].park-firework,.park-scenery [data-phase="2"].park-event-glow{animation-delay:-4s}
-.park-scenery[data-moving="yes"] .park-parade{animation:qqParkParade 18s ease-in-out infinite}
+.park-scenery .park-firework{animation:qqParkBurst 12s ease-in-out infinite paused;transform-origin:0 0;transform-box:view-box}
+.park-scenery .park-event-glow{animation:qqParkGlow 7s ease-in-out infinite paused}
+.park-scenery [data-phase="1"]:is(.park-firework,.park-event-glow){animation-delay:-4s}
+.park-scenery [data-phase="2"]:is(.park-firework,.park-event-glow){animation-delay:-8s}
+.park-scenery .park-parade{animation:qqParkParade 48s linear -24s infinite paused}
+.park-scenery[data-moving="yes"] :is(.park-parade,.park-firework,.park-event-glow){animation-play-state:running}
+@keyframes qqParkBurst{0%,100%{opacity:.84;transform:translateY(0)}25%{opacity:1;transform:translateY(-2px)}60%{opacity:.45;transform:translateY(6px)}}
 @keyframes qqParkWeather{from{transform:translateY(-8px)}to{transform:translateY(8px)}}
 @keyframes qqParkGlow{0%,100%{opacity:.6}50%{opacity:1}}
-@keyframes qqParkParade{0%,100%{transform:translateX(-12px)}50%{transform:translateX(12px)}}
+@keyframes qqParkParade{from{transform:translateX(-600px)}to{transform:translateX(600px)}}
 @media(prefers-reduced-motion:reduce){.park-scenery .park-weather-marks,.park-scenery .park-firework,.park-scenery .park-event-glow,.park-scenery .park-parade{animation:none!important}}
 #parkBook{margin:12px 0}
 .park-grid,.park-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,146px),1fr));gap:10px;margin:12px 0}

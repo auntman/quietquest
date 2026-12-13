@@ -385,11 +385,11 @@ function parkStill(scene){
    for(const cabin of still.querySelectorAll('.park-cabin'))cabin.setAttribute('transform',inverse);
   }
  }
- const moving='.park-car,.park-pony,.park-guest,.park-platform,.park-passenger,.park-wheel-platform,.park-wheel-seat,.park-pony-walk,.park-mounted,.park-empty';
+ const moving='.park-car,.park-pony,.park-guest,.park-platform,.park-passenger,.park-wheel-platform,.park-wheel-seat,.park-pony-walk,.park-mounted,.park-empty,.park-parade,.park-event-glow,.park-firework';
  const frozen=still.querySelectorAll(moving);
  scene.querySelectorAll(moving).forEach((item,i)=>{
   const style=getComputedStyle(item),pose=style.transform;
-  if(item.matches('.park-platform,.park-passenger,.park-wheel-platform,.park-wheel-seat,.park-pony-walk,.park-mounted,.park-empty'))frozen[i].setAttribute('opacity',style.opacity);
+  if(item.matches('.park-platform,.park-passenger,.park-wheel-platform,.park-wheel-seat,.park-pony-walk,.park-mounted,.park-empty,.park-firework,.park-event-glow'))frozen[i].setAttribute('opacity',style.opacity);
   if(pose!=='none')frozen[i].setAttribute('transform',pose);
  });
  return still;
@@ -492,10 +492,14 @@ function parkEventFor(scene){
  if(mode==='auto')return ['fireworks','illumination','parade'].find(k=>valid[k])||'off';
  return Object.hasOwn(valid,mode)&&valid[mode]?mode:'off'
 }
+function parkEventHint(scene){
+ const hints={fireworks:'晴れか曇りの夜・お城を含む6施設以上',parade:'晴れか曇りの昼か夕方・4施設以上',illumination:'夜・4施設以上'+(scene.trial?'・園内灯を整備':'')};
+ return hints[scene.eventMode]?'（'+hints[scene.eventMode]+'）':'（開催条件未達）';
+}
 function parkEnvironmentText(scene){
  const event=parkEventFor(scene),eligible=parkEventEligibility(scene);
  const available=Object.keys(eligible).filter(k=>eligible[k]).map(k=>PARK_EVENTS[k]);
- return (PARK_WEATHERS[scene.weather]||'晴れ')+' ／ イベント：'+PARK_EVENTS[event]+(scene.eventMode&&scene.eventMode!=='off'&&event==='off'?'（開催条件未達）':'')+' ／ 開催可能：'+(available.join('・')||'なし')+' ／ 来園者表示 '+(scene.visitors?parkVisibleGuests(scene):0)+'組';
+ return (PARK_WEATHERS[scene.weather]||'晴れ')+' ／ イベント：'+PARK_EVENTS[event]+(scene.eventMode&&scene.eventMode!=='off'&&event==='off'?parkEventHint(scene):'')+' ／ 開催可能：'+(available.join('・')||'なし')+' ／ 来園者表示 '+(scene.visitors?parkVisibleGuests(scene):0)+'組';
 }
 // Deterministic, bounded vector layers. No reward or save changes.
 function parkWeatherShape(weather,time){
@@ -513,18 +517,27 @@ function parkWeatherShape(weather,time){
 }
 function parkEventShape(event,time){
  const N=townLifeNode,g=N('g',{class:'park-event','data-event':event,'aria-hidden':'true'});
+ const sprite=(file,x,y,size,cls,phase)=>N('image',{
+  href:parkPath('events/'+file,'lake'),x:x-size/2,y:y-size/2,width:size,height:size,
+  class:cls,'data-phase':phase,preserveAspectRatio:'xMidYMid meet'
+ });
  if(event==='fireworks'){
-  for(const [j,x,y,r] of [[0,220,39,25],[1,400,28,24],[2,588,39,26]]){
-   const burst=N('g',{class:'park-firework','data-phase':j,transform:'translate('+x+' '+y+')'});
-   const colors=['#f8d5a0','#e7badb','#bde0ef'];
-   for(let i=0;i<14;i++){const a=i*Math.PI/7,c=Math.cos(a),s=Math.sin(a);burst.append(N('path',{d:'M'+(c*r*.35)+' '+(s*r*.35)+'L'+(c*r)+' '+(s*r),stroke:colors[j],'stroke-width':1.6,'stroke-linecap':'round',opacity:.9}));burst.append(N('circle',{cx:c*r*1.13,cy:s*r*1.13,r:1.35,fill:colors[j]}))}
-   g.append(burst)
+  for(const [i,x,y,size] of [[0,215,40,66],[1,386,43,80],[2,562,39,68]]){
+   g.append(sprite('burst'+i,x,y,size,'park-firework',i));
   }
  }else if(event==='illumination'){
-  for(let i=0;i<21;i++){const x=25+i*37,y=321+Math.sin(i*.7)*3;g.append(N('circle',{class:'park-event-glow','data-phase':i%3,cx:x,cy:y,r:2.5,fill:['#ffe5aa','#f2c0cb','#c5e6e4'][i%3],opacity:.9}))}
+  for(let i=0;i<21;i++){
+   const x=25+i*37,y=325+Math.sin(i*.7)*3;
+   if(i%5===0)g.append(sprite('float0',x,y,34,'park-event-glow',i%3));
+   else g.append(N('circle',{class:'park-event-glow','data-phase':i%3,cx:x,cy:y,r:2.5,fill:['#ffe5aa','#f2c0cb','#c5e6e4'][i%3],opacity:.9}));
+  }
  }else if(event==='parade'){
   const group=N('g',{class:'park-parade'});
-  for(let i=0;i<7;i++){const x=268+i*39,y=335;group.append(N('path',{d:'M'+x+' '+y+'v-17l13 5-13 5',stroke:'#8b7966','stroke-width':.8,fill:['#e2b2ba','#d9c08c','#acc9b6'][i%3]}));group.append(N('circle',{cx:x,cy:y,r:2,fill:'#8b7966'}))}
+  for(let i=0;i<3;i++){
+   const x=249+i*129;
+   group.append(sprite('float'+i,x,322,49,'park-float',i));
+   group.append(sprite('march'+[2,1,0][i],x+60,325,39,'park-band',i));
+  }
   g.append(group)
  }
  return g
@@ -585,7 +598,7 @@ async function saveParkScene(scene,button,status){
  }
 function bindParkTheater(snapshot){
  const dialog=$('parkTheater'),root=$('parkPanorama');
- const views={walk:'47 150 448 196',station:'369 55 288 126',garden:'26 152 320 140',castle:'324 145 464 203',shops:'479 161 320 140',stage:'158 0 432 189',carousel:'107 170 320 140',all:'0 0 800 350',wheel:'0 0 432 189',train:'338 0 432 189',plaza:'175 152 432 189'};
+ const views={sky:'150 0 496 217',festival:'152 133 496 217',walk:'47 150 448 196',station:'369 55 288 126',garden:'26 152 320 140',castle:'324 145 464 203',shops:'479 161 320 140',stage:'158 0 432 189',carousel:'107 170 320 140',all:'0 0 800 350',wheel:'0 0 432 189',train:'338 0 432 189',plaza:'175 152 432 189'};
  const moment=$('parkMoment'),wheelMoment=$('parkWheelMoment'),wheelBoarding=$('parkLookBoarding');
  const ponyMoment=$('parkPonyMoment'),ponyBoarding=$('parkPonyBoarding');
  const focus=()=>{
@@ -622,6 +635,7 @@ function bindParkTheater(snapshot){
  let scene;
  const paint=()=>{
   scene.time=$('parkLookTime').value;
+  scene.eventMode=$('parkLookEvent').value;
   views.station=scene.time==='lake'?'369 55 288 126':'369 67 288 126';
   views.garden=scene.time==='lake'?'26 162 320 140':'26 174 320 140';
   views.carousel=scene.time==='lake'?'107 170 320 140':'107 177 320 140';
@@ -637,6 +651,7 @@ function bindParkTheater(snapshot){
   const requested=new URLSearchParams(location.search).get('focus');
   $('parkFocus').value=Object.hasOwn(views,requested)?requested:'all';
   $('parkLookTime').value=scene.time;
+  $('parkLookEvent').value=scene.eventMode||'off';
   $('parkLookVisitors').checked=scene.visitors;
   ponyBoarding.checked=new URLSearchParams(location.search).get('boarding')==='carousel';
   wheelBoarding.checked=new URLSearchParams(location.search).get('boarding')==='wheel';
@@ -647,7 +662,7 @@ function bindParkTheater(snapshot){
   $('parkLookStatus').textContent='';
   paint();dialog.showModal();
  };
- $('parkLookTime').onchange=$('parkLookGrade').onchange=$('parkLookVisitors').onchange=ponyBoarding.onchange=wheelBoarding.onchange=paint;
+ $('parkLookEvent').onchange=$('parkLookTime').onchange=$('parkLookGrade').onchange=$('parkLookVisitors').onchange=ponyBoarding.onchange=wheelBoarding.onchange=paint;
  $('parkLookMotion').onchange=()=>{
   moment.value=ponyMoment.value=wheelMoment.value='';
   root.firstChild.setAttribute('data-moving',$('parkLookMotion').checked?'yes':'no');
