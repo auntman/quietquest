@@ -396,3 +396,26 @@ a.action{display:inline-flex;padding:.65rem .9rem;border:1px solid var(--line);b
  97%{opacity:1;transform:translate(0,0)}
  98%,100%{opacity:0;transform:translate(0,-5px)}
 }
+
+/* Optional observation-only boarding cycle. Explicit inverse rotation uses
+   matching dwell intervals, rather than reversing the entire timeline. */
+@media(prefers-reduced-motion:no-preference){
+ .park-scenery [data-wheel-boarding="yes"] .park-rotor{animation:qqWheelBoardTurn 60s linear infinite paused}
+ .park-scenery [data-wheel-boarding="yes"] .park-cabin{animation:qqWheelBoardCounter 60s linear infinite paused}
+ .park-scenery .park-wheel-seat{animation:qqWheelBoardSeat 60s linear infinite paused}
+ .park-scenery .park-wheel-platform{animation:qqWheelBoardWalk 60s linear infinite paused}
+ .park-scenery[data-moving="yes"] [data-wheel-boarding="yes"] :is(.park-rotor,.park-cabin,.park-wheel-seat,.park-wheel-platform){animation-play-state:running}
+}
+@keyframes qqWheelBoardTurn{0%{transform:rotate(0deg)}80%,100%{transform:rotate(360deg)}}
+@keyframes qqWheelBoardCounter{0%{transform:rotate(0deg)}80%,100%{transform:rotate(-360deg)}}
+@keyframes qqWheelBoardSeat{0%,81%,98%,100%{opacity:1}82%,97%{opacity:0}}
+@keyframes qqWheelBoardWalk{
+ 0%,81%{opacity:0;transform:translate(0,0)}
+ 82%{opacity:1;transform:translate(0,0)}
+ 87%{opacity:1;transform:translate(29px,4px)}
+ 88%{opacity:0;transform:translate(32px,4px)}
+ 89%{opacity:0;transform:translate(-30px,4px)}
+ 90%{opacity:1;transform:translate(-28px,4px)}
+ 97%{opacity:1;transform:translate(0,0)}
+ 98%,100%{opacity:0;transform:translate(0,0)}
+}

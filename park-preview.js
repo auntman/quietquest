@@ -74,7 +74,7 @@ function parkPicture(scene){
     const ride=art(file,x,bottom,w,name==='castle'&&level===3?116:h,'ride');
     const effect=effects.find(e=>e.name===name);
     if(['wheel','coaster','carousel'].includes(effect?.kind))ride.setAttribute('visibility','hidden');
-    const motion=effect&&parkEffectShape(effect,time,level,visitors?Math.min(3,parkVisibleGuests(scene)):0);
+    const motion=effect&&parkEffectShape(effect,time,level,visitors?Math.min(3,parkVisibleGuests(scene)):0,!!scene.wheelBoarding);
     if(motion&&name!=='coaster')root.append(motion);
     if(level===3&&PARK_ADDITIONS[name]){
      // In the static illustration the original coaster has a different track.
@@ -206,7 +206,8 @@ function parkEffectPlan(scene){
 // Fixed supports and twelve hinged cabins share the same watercolor texture.
 // Coordinates below refer to the original daytime and nighttime sprite sheets.
 let parkWheelSerial=0;
-function parkWheel(group,night){
+function parkWheel(group,night,boarding=false,riders=0){
+ const ride=boarding&&riders>0;if(ride)group.setAttribute('data-wheel-boarding','yes');
  const node=townLifeNode,key='park-wheel-'+(++parkWheelSerial);
  const [width,height,x,y,r,hub]=night?[319,335,160,137,137,30]:[363,383,184,159,150,34];
  const cabins=night?[[160,6],[96,24],[223,24]]:[[185,6],[109,27],[260,27]];
@@ -244,10 +245,13 @@ function parkWheel(group,night){
   const angle=i*Math.PI/6,[a,b]=cabins[i%3];
   const hinge=node('g',{transform:'translate('+(r*Math.sin(angle))+' '+(-r*Math.cos(angle))+')'});
   const pod=node('g',{class:'park-cabin'});
-  pod.append(texture(a,b,'-pod'+(i%3)));hinge.append(pod);rotor.append(hinge);
+  pod.append(texture(a,b,'-pod'+(i%3)));
+  if(ride&&i===6)pod.append(node('image',{class:'park-wheel-seat',href:parkPath('life/seat0','lake'),x:-11,y:19,width:22,height:26,preserveAspectRatio:'xMidYMax meet',opacity:1}));
+  hinge.append(pod);rotor.append(hinge);
  }
  assembly.append(defs,rotor,texture(x,y,'-stand'),texture(x,y,'-center'));
  group.append(assembly);
+ if(ride)group.append(node('image',{class:'park-wheel-platform',href:parkPath('life/walk0','lake'),x:-6,y:-23,width:12,height:16,preserveAspectRatio:'xMidYMax meet',opacity:0}));
 }
 // Project a closed track into the local SVG coordinates. The rail and cars
 // use the same sampled curve. Space car centers by distance along the track.
@@ -366,11 +370,11 @@ function parkStill(scene){
    for(const cabin of still.querySelectorAll('.park-cabin'))cabin.setAttribute('transform',inverse);
   }
  }
- const moving='.park-car,.park-pony,.park-guest,.park-platform,.park-passenger';
+ const moving='.park-car,.park-pony,.park-guest,.park-platform,.park-passenger,.park-wheel-platform,.park-wheel-seat';
  const frozen=still.querySelectorAll(moving);
  scene.querySelectorAll(moving).forEach((item,i)=>{
   const style=getComputedStyle(item),pose=style.transform;
-  if(item.matches('.park-platform,.park-passenger'))frozen[i].setAttribute('opacity',style.opacity);
+  if(item.matches('.park-platform,.park-passenger,.park-wheel-platform,.park-wheel-seat'))frozen[i].setAttribute('opacity',style.opacity);
   if(pose!=='none')frozen[i].setAttribute('transform',pose);
  });
  return still;
@@ -414,12 +418,12 @@ function parkCarousel(group,night,level,riders){
  }
 }
 
-function parkEffectShape(e,time,level,riders){
+function parkEffectShape(e,time,level,riders,wheelBoarding=false){
  const night=time==='night';
  const g=townLifeNode('g',{class:'park-effect','data-kind':e.kind,transform:'translate('+e.x+' '+e.y+')','aria-hidden':'true'});
  const N=(tag,attrs)=>townLifeNode(tag,attrs);
  if(e.kind==='wheel'){
-  parkWheel(g,night)
+  parkWheel(g,night,wheelBoarding,riders)
  }else if(e.kind==='coaster'){
   parkTrain(g,night,level,riders)
  }else if(e.kind==='carousel'){
@@ -560,11 +564,14 @@ async function saveParkScene(scene,button,status){
 function bindParkTheater(snapshot){
  const dialog=$('parkTheater'),root=$('parkPanorama');
  const views={station:'369 55 288 126',garden:'26 152 320 140',castle:'324 145 464 203',shops:'479 161 320 140',stage:'158 0 432 189',carousel:'107 170 320 140',all:'0 0 800 350',wheel:'0 0 432 189',train:'338 0 432 189',plaza:'175 152 432 189'};
- const moment=$('parkMoment');
+ const moment=$('parkMoment'),wheelMoment=$('parkWheelMoment'),wheelBoarding=$('parkLookBoarding');
  const focus=()=>{
   const place=$('parkFocus').value;
   root.firstChild.setAttribute('viewBox',views[place]);
-  $('parkMomentWrap').hidden=place!=='station'||!root.querySelector('.park-passenger')||matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  $('parkMomentWrap').hidden=place!=='station'||!root.querySelector('.park-passenger')||reduced;
+  $('parkWheelBoardingWrap').hidden=place!=='wheel'||!root.querySelector('.park-rotor')||reduced;
+  $('parkWheelMomentWrap').hidden=place!=='wheel'||!root.querySelector('.park-wheel-seat')||reduced;
  };
  moment.onchange=()=>{
   if(!moment.value)return;
@@ -574,6 +581,13 @@ function bindParkTheater(snapshot){
    for(const animation of node.getAnimations())animation.currentTime=Number(moment.value);
   });
  };
+ wheelMoment.onchange=()=>{
+  if(!wheelMoment.value||!root.querySelector('.park-wheel-seat'))return;
+  $('parkLookMotion').checked=false;root.firstChild.setAttribute('data-moving','no');
+  root.querySelectorAll('.park-rotor,.park-cabin,.park-wheel-platform,.park-wheel-seat').forEach(node=>{
+   for(const animation of node.getAnimations())animation.currentTime=Number(wheelMoment.value);
+  });
+ };
  $('parkFocus').onchange=focus;
  let scene;
  const paint=()=>{
@@ -581,11 +595,11 @@ function bindParkTheater(snapshot){
   views.station=scene.time==='lake'?'369 55 288 126':'369 67 288 126';
   views.garden=scene.time==='lake'?'26 162 320 140':'26 174 320 140';
   views.carousel=scene.time==='lake'?'107 170 320 140':'107 177 320 140';
-  scene.visitors=$('parkLookVisitors').checked;
+  scene.visitors=$('parkLookVisitors').checked;scene.wheelBoarding=wheelBoarding.checked;
   if(!scene.trial)scene.grade=Number($('parkLookGrade').value);
   const svg=parkPicture(scene);
   svg.setAttribute('data-moving',$('parkLookMotion').checked?'yes':'no');
-  moment.value='';root.replaceChildren(svg);focus();
+  moment.value=wheelMoment.value='';root.replaceChildren(svg);focus();
   $('parkLookNote').textContent=parkEnvironmentText(scene)+' ／ '+['草原','石畳の小道','花の生け垣','バラのアーチ'][parkGardenStage(scene)]+'　／　観賞中は獲得が止まります。変更はこの画面だけに反映されます。';
  };
  $('parkLook').onclick=()=>{
@@ -594,6 +608,7 @@ function bindParkTheater(snapshot){
   $('parkFocus').value=Object.hasOwn(views,requested)?requested:'all';
   $('parkLookTime').value=scene.time;
   $('parkLookVisitors').checked=scene.visitors;
+  wheelBoarding.checked=new URLSearchParams(location.search).get('boarding')==='wheel';
   $('parkLookGradeWrap').hidden=!!scene.trial;
   $('parkLookGrade').value=String(scene.grade||1);
   $('parkLookMotion').disabled=$('parkMotion').value!=='natural'||matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -601,9 +616,9 @@ function bindParkTheater(snapshot){
   $('parkLookStatus').textContent='';
   paint();dialog.showModal();
  };
- $('parkLookTime').onchange=$('parkLookGrade').onchange=$('parkLookVisitors').onchange=paint;
+ $('parkLookTime').onchange=$('parkLookGrade').onchange=$('parkLookVisitors').onchange=wheelBoarding.onchange=paint;
  $('parkLookMotion').onchange=()=>{
-  moment.value='';
+  moment.value=wheelMoment.value='';
   root.firstChild.setAttribute('data-moving',$('parkLookMotion').checked?'yes':'no');
  };
  $('parkLookSave').onclick=()=>saveParkScene(root.firstChild,$('parkLookSave'),$('parkLookStatus'));
