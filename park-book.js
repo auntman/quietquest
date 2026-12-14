@@ -61,7 +61,7 @@ function parkCompare(w,id){
  }
  $('parkPrompt').textContent=PARK_QUESTIONS[index];
  const log=w.visits[id];
- $('parkRecord').textContent='獲得 '+n+'回 ／ 初建設 '+log.first+' ／ 最終獲得 '+log.last+' ／ '+(lv===3?'改良完了':'次の改良まであと '+((lv===1?3:6)-n)+'回');
+ $('parkRecord').textContent='獲得 '+n+'回 ／ 初建設 '+(w.titles?new Date(log.first).toLocaleString('ja-JP'):log.first)+' ／ 最終獲得 '+(w.titles?new Date(log.last).toLocaleString('ja-JP')+' ／ 自動 '+log.auto+' 手動 '+log.manual:log.last)+' ／ '+(lv===3?'改良完了':'次の改良まであと '+((lv===1?3:6)-n)+'回');
 }
 function updateParkBook(w){
  if(parkBookWorld!==w){
@@ -70,7 +70,7 @@ function updateParkBook(w){
   $('parkPair').hidden=true;$('parkCardStatus').textContent='';
   $('parkCard').disabled=true;
  }
- if(!w)return;
+ if(!w){$('parkAlbumCount').textContent='';return}
  const stamp=[w.total,Object.keys(w.amenities).length,$('parkBook').open].join('/');
  if(parkBookStamp===stamp)return;
  parkBookStamp=stamp;
@@ -101,19 +101,27 @@ function updateParkBook(w){
   tile.dataset.earned=String(a.earned);
   const im=el('img');im.src=a.image;im.alt='';
   tile.replaceChildren(im,el('strong','',a.name),el('small','',(a.earned?'獲得済み　':'未達成　')+a.goal));
+  if(w.titles?.[i])tile.append(el('small','',new Date(w.titles[i]).toLocaleString('ja-JP')));
   if(!tile.parentNode)$('parkBadges').append(tile);
  });
 }
-function bindParkBook(current){
+function bindParkBook(current,picture=()=>$('demoPreview').querySelector('.park-scenery'),label=null){
  $('parkBook').ontoggle=()=>updateParkBook(current());
  $('parkCard').onclick=async()=>{
-  const w=current(),svg=$('demoPreview').querySelector('.park-scenery');
+  const w=current(),svg=picture(),name=label?.();
   if(!w?.total||parkCardBusy||!svg)return;
   const honors=parkHonors(w),complete=honors.every(a=>a.earned);
   const subtitle='建設 '+w.seen.length+'/9種類　　累計 '+w.total+'回　　称号 '+honors.filter(a=>a.earned).length+'/6';
   parkCardBusy=true;$('parkCard').disabled=true;$('parkCardStatus').textContent='準備中…';
   try{
-   const still=parkStill(svg);
+   let still;
+   if(svg.isConnected)still=parkStill(svg);
+   else{
+    const host=el('div');
+    host.style.cssText='position:fixed;left:-9000px;width:800px;pointer-events:none';
+    document.body.append(host);host.append(svg);
+    try{still=parkStill(svg)}finally{host.remove()}
+   }
    const [picture,...badges]=await Promise.all([gardenSvgImage(still),...honors.map(a=>loadLocalImage(a.image))]);
    if(!picture||badges.some(b=>!b))throw Error('画像を読み込めませんでした。');
    const canvas=el('canvas');canvas.width=1800;canvas.height=1280;
@@ -130,7 +138,7 @@ function bindParkBook(current){
     c.font='bold 26px sans-serif';c.fillText(a.name,x,1123,255);
     c.font='23px sans-serif';c.fillText(a.earned?'獲得済み':'未達成',x,1164);
    });
-   c.font='24px sans-serif';c.fillText('QuietQuest　／　建設試行の見本　・　授業の記録には残りません',900,1225);
+   c.font='24px sans-serif';c.fillText(name?'QuietQuest　／　'+name+'　・　開発版':'QuietQuest　／　建設試行の見本　・　授業の記録には残りません',900,1225,1630);
    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
    if(!blob)throw Error('画像を保存できませんでした。');
    if(w===current()){

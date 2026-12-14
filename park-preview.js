@@ -179,13 +179,19 @@ function parkTrialCandidates(total){return PARK_TRIAL_UNLOCKS.flatMap((n,i)=>tot
 function parkTrialDraw(w,weights,rng=Math.random){
  return habitatDraw({species:parkTrialCandidates(w.total)},items('park'),weights,rng,w.seen)
 }
-function parkTrialAward(w,weights,rng=Math.random,mode='auto',rescue='off',threshold=20){
- const plan=parkTrialRescuePlan(w,weights,rescue,threshold),item=parkTrialRescueDraw(w,weights,rng,plan),fresh=!w.seen.includes(item.id),before=parkTrialLevel(w,item.id);
- parkTrialRescueRecord(w,plan,item.id);
+function parkTrialAward(w,weights,rng=Math.random,mode='auto',rescue='off',threshold=20,manual=false,chosen=null){
+ const plan=parkTrialRescuePlan(w,weights,rescue,threshold),item=chosen?items('park').find(a=>a.id===chosen):manual?parkTrialDraw(w,weights,rng):parkTrialRescueDraw(w,weights,rng,plan),fresh=!w.seen.includes(item.id),before=parkTrialLevel(w,item.id);
+ if(!manual)parkTrialRescueRecord(w,plan,item.id);
  if(fresh)w.seen.push(item.id);
  w.total++;w.counts[item.id]=(w.counts[item.id]||0)+1;
- const visits=w.visits??={},stamp=new Date().toLocaleString("ja-JP");
+ const visits=w.visits??={},stamp=w.titles?new Date().toISOString():new Date().toLocaleString("ja-JP");
+ const previous=visits[item.id];
  visits[item.id]={first:visits[item.id]?.first||stamp,last:stamp};
+ if(w.titles){
+  const visit=visits[item.id];
+  visit.auto=(previous?.auto||0)+Number(!manual);
+  visit.manual=(previous?.manual||0)+Number(manual);
+ }
  const level=parkTrialLevel(w,item.id),improved=!fresh&&level>before;
  const amenity=mode==='auto'?PARK_TRIAL_AMENITIES.find(a=>parkTrialCanImprove(w,a.id)):null;
  const developed=amenity?parkTrialImprove(w,amenity.id):'';
@@ -662,6 +668,7 @@ function bindParkTheater(snapshot){
   views.garden=scene.time==='lake'?'26 162 320 140':'26 174 320 140';
   views.carousel=scene.time==='lake'?'107 170 320 140':'107 177 320 140';
   scene.visitors=$('parkLookVisitors').checked;scene.wheelBoarding=wheelBoarding.checked;scene.ponyBoarding=ponyBoarding.checked;
+  if(scene.lesson&&['light','off'].includes($('plQuality').value))scene.eventMode='off';
   if(!scene.trial)scene.grade=Number($('parkLookGrade').value);
   const svg=parkPicture(scene);
   svg.setAttribute('data-moving',$('parkLookMotion').checked?'yes':'no');
@@ -675,11 +682,11 @@ function bindParkTheater(snapshot){
   $('parkLookTime').value=scene.time;
   $('parkLookEvent').value=scene.eventMode||'off';
   $('parkLookVisitors').checked=scene.visitors;
-  ponyBoarding.checked=new URLSearchParams(location.search).get('boarding')==='carousel';
-  wheelBoarding.checked=new URLSearchParams(location.search).get('boarding')==='wheel';
+  ponyBoarding.checked=scene.lesson?scene.ponyBoarding:new URLSearchParams(location.search).get('boarding')==='carousel';
+  wheelBoarding.checked=scene.lesson?scene.wheelBoarding:new URLSearchParams(location.search).get('boarding')==='wheel';
   $('parkLookGradeWrap').hidden=!!scene.trial;
   $('parkLookGrade').value=String(scene.grade||1);
-  $('parkLookMotion').disabled=$('parkMotion').value!=='natural'||matchMedia('(prefers-reduced-motion: reduce)').matches;
+  $('parkLookMotion').disabled=(scene.lesson?$('plQuality').value:$('parkMotion').value)!=='natural'||matchMedia('(prefers-reduced-motion: reduce)').matches;
   $('parkLookMotion').checked=false;
   $('parkLookStatus').textContent='';
   paint();dialog.showModal();
