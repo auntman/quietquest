@@ -1,3 +1,9 @@
+# v0.8.75 β — 森の枝と水面を観察する
+
+- [ニホンリスの木登り](https://auntman.github.io/quietquest/?view=demo&theme=forest&focus=squirrel) ／ [フクロウの翼](https://auntman.github.io/quietquest/?view=demo&theme=forest&focus=owl) ／ [カワセミの飛び込み](https://auntman.github.io/quietquest/?view=demo&theme=forest&focus=kingfisher)。各見本で「デモを開始」を押すと、自動発見を止めたまま動きを観察できます。
+- 発見後の図鑑に見比べるポイントを追加。授業・投影・観賞・デモに共通の配置調整を導入。記念PNGには止まった姿を使用します。軽量・静止表示では追加の動作画像を読み込みません。
+- [実装範囲・観察見本・残課題](docs/forest-review/review-0875.md)
+
 # v0.8.74 β — 森の親子・成長手帳と観察カード
 
 - 深緑の森でニホンザルの子どもが育ちます。せせらぎの森ではサワガニが昼間に苔岩へ隠れます。[親子の見本](https://auntman.github.io/quietquest/?view=demo&theme=forest&focus=family) ／ [水辺の見本](https://auntman.github.io/quietquest/?view=demo&theme=forest&focus=stone)
