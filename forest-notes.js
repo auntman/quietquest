@@ -1,0 +1,123 @@
+'use strict';
+
+// A question about the picture, not an extra claim about the species.
+const FOREST_QUESTIONS=Object.freeze({
+ 0:'長い耳と後ろあし。子どもにも見つかるかな？',
+ 1:'木の実を持つ前あしは、どんな形かな？',
+ 2:'子どもとおとなの耳やしっぽを比べよう。',
+ 3:'体のどこに白い模様が見えるかな？',
+ 4:'顔をふちどる羽の並びを目でたどろう。',
+ 6:'胸の模様を見つけたら、形を言葉で伝えよう。',
+ 9:'目のまわりと鼻の色を見比べよう。',
+ 10:'尾と体の長さを比べてみよう。',
+ 11:'草むらにいるとき、どの色が目立ちにくいかな？',
+ 12:'くちばしの先はどちらに曲がっているかな？',
+ 13:'目の上と下の模様を見比べよう。',
+ 14:'頭から尾の先まで、太さはどう変わるかな？',
+ 15:'背中のはねは、成長するとどう変わるかな？',
+ 16:'座る姿と歩く姿。前あしの使い方を比べよう。',
+ 17:'耳と角はどこにあるかな？　形を比べよう。',
+ 18:'鼻から目のまわりにかけての模様をたどろう。',
+ 19:'木から木へ移るとき、体のどこが広がるかな？',
+ 20:'顔の大きさに対して、目はどれくらいかな？',
+ 21:'頭、背中、おなか。どんな色を見つけた？',
+ 22:'背中とおなかで色が変わるところを探そう。',
+ 23:'あしが出るころ、尾はどうなっているかな？',
+ 24:'卵を包む泡と、その後の姿を比べてみよう。',
+ 25:'背中とおなかで、見える色はどう違うかな？',
+ 26:'横に歩くとき、あしはどう動くと思う？',
+ 27:'水に飛び込むとき、どこから入ると思う？',
+ 28:'おなかの色と尾の長さに注目しよう。',
+ 29:'頭の羽と翼の模様を言葉で伝えよう。',
+ 30:'水の中と外で、どんな動きができそうかな？',
+ 31:'小さな光を見つけやすいのは、どんな場所かな？',
+ 32:'ヤゴと成虫。あしのつき方や、はねを比べよう。',
+ 33:'尾の模様を付け根から先までたどろう。',
+ 34:'顔から体にかけて、毛の色はどう変わるかな？',
+ 35:'毛の色が変わっても、変わらない部分はどこ？',
+ 36:'前あしと後ろあしの間を見てみよう。',
+ 37:'白い模様が多いのは体のどの部分かな？',
+ 38:'木の幹を移動するとき、どこで体を支えるかな？',
+ 39:'くちばしの先と足先に似ているところはある？',
+ 40:'翼と尾の縞模様を見比べよう。',
+ 41:'体の横と尾にどんな色が見えるかな？',
+ 42:'頭のてっぺんとほおの色を比べよう。'
+});
+function forestPanels(id){
+ if(id==='forest-35')return [['夏毛の例',forestArt(id,'summer')],['冬毛の例',forestArt(id,'winter')]];
+ return FOREST_LIFECYCLES[id]?.steps.map(s=>[s.label,forestLifeImage(id,'summer',s.key)])||[['',forestArt(id,'summer')]];
+}
+async function forestNote(id){
+ if(!Object.hasOwn(FOREST_ART,id))throw Error('対象外の記録です');
+ const [name,fact,url]=FOREST_FIELD_GUIDE[id],area=forestAreaOf(id),panels=forestPanels(id);
+ const pictures=await Promise.all([loadLocalImage('assets/forest/backgrounds/'+area.background+'.webp'),...panels.map(a=>loadLocalImage(a[1]))]);
+ if(pictures.some(pic=>!pic))throw Error('画像を読み込めませんでした');
+ const canvas=el('canvas');canvas.width=1440;canvas.height=960;
+ const ctx=canvas.getContext('2d');
+ const rect=(color,x,y,w,h)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h)};
+ const ink='#153d35',gold='#ffdc91';
+ function type(text,x,y,size,max,color=ink,align='left',weight=600){
+  ctx.font=weight+' '+size+'px sans-serif';ctx.fillStyle=color;ctx.textAlign=align;ctx.fillText(text,x,y,max);
+ }
+ rect('#faf6e9',0,0,1440,960);
+ const bg=pictures.shift();
+ ctx.drawImage(bg,0,bg.height*.3,bg.width,bg.height*.27,0,0,1440,190);
+ rect('#062f29bd',0,0,1440,190);
+ type('森の観察カード    /    実在の生き物',62,58,29,700,gold);
+ type(name,58,143,66,870,'white');
+ type('QuietQuest',1380,60,33,400,'white','right');
+ type('ゲーム内の場所　'+area.name,1380,141,28,530,gold,'right');
+ const width=1320/panels.length;
+ pictures.forEach((pic,i)=>{
+  const center=60+width*(i+.5),height=panels.length===1?372:318;
+  const scale=Math.min((width-70)/pic.width,height/pic.height),w=pic.width*scale,h=pic.height*scale;
+  ctx.drawImage(pic,center-w/2,213+(height-h)/2,w,h);
+  type(panels[i][0],center,580,30,width-40,ink,'center');
+  if(i)type('→',60+width*i,389,51,60,'#8f6a3b','center');
+ });
+ rect('#dce8d7',60,615,1320,2);
+ type('くらしのヒント',64,670,29,320,'#486952');
+ type(fact,64,724,34,1310);
+ rect(ink,0,765,1440,110);
+ type('観察しよう',64,834,32,210,gold);
+ type(FOREST_QUESTIONS[id.slice(7)],286,835,39,1090,'white');
+ type('資料　'+url,64,909,21,1305,ink,'left',400);
+ type('絵は観察用のイメージです。大きさの比率やゲームでの成長時間は実際とは異なります。',64,944,21,1305,ink,'left',400);
+ return canvas;
+}
+function forestNoteButton(tile,id){
+ if(!Object.hasOwn(FOREST_ART,id))return;
+ const button=el('button','','観察カードを保存（PNG）'),status=el('small','muted');
+ button.dataset.note=id;button.type='button';status.setAttribute('role','status');
+ button.onclick=async()=>{
+  if(button.disabled)return;
+  button.disabled=true;status.textContent='作成中…';
+  try{
+   const canvas=await forestNote(id);
+   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+   if(!blob)throw Error('PNG変換に失敗しました');
+   if(button.isConnected){download('QuietQuest-'+id+'.png',blob,'image/png');status.textContent='保存を開始しました。'}
+  }catch(e){status.textContent=e.message}
+  finally{button.disabled=false}
+ };
+ tile.append(button,status);
+}
+
+// Match the existing lottery conditions, with no extra draws or saves.
+function forestWatchHint(w,area,env){
+ const [id,record]=Object.entries(SEASON_RECORDS).find(([,r])=>r.season===env.season);
+ const destination=FOREST_AREAS.find(a=>a.key===record.area);
+ const season=FOREST_SEASON_LABEL[env.season]+'の特別観察';
+ let tip;
+ if(w.seen.includes(id))tip='記録済み';
+ else if(!env.open&&!forestUnlocked(w,destination))tip=destination.name+'の解放を目指そう';
+ else if(area.key!==record.area)tip=destination.name+'を訪ねよう';
+ else if(!w.seen.includes(record.base))tip='この場所で、手がかりになる生き物を探そう';
+ else if(!seasonalEligible(w,area,env).length)tip='夕方か夜に観察しよう';
+ else tip='条件がそろいました。次の自動発見で抽選の機会があります';
+ if(area.key!=='secret')return season+'　'+tip;
+ const candidates=fantasyEligible(w,env).filter(a=>!w.seen.includes(a.id));
+ const clue=candidates.length?'未発見の幻想生物に出会える条件です':fantasyCount(w.seen)===4?'4種を発見済み':
+  !w.seen.includes('forest-44')?'晴れた夜に訪ねよう':!w.seen.includes('forest-45')?'夜に訪ねよう':'通常4エリアをLv.3にしよう';
+ return '神秘の森　'+clue+' ／ '+season+'　'+tip;
+}

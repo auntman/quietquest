@@ -1,6 +1,6 @@
 # 動物の森の生物別実装表
 
-実在40種について、v0.8.9 βの図鑑IDと実装を照合した。成長欄の「成体表示」は今回の採用範囲。幼体を一律に追加せず、生活史や観察目標が画面で読み取れる種に専用素材を割り当てる。動きはゲーム内の表現。全種の姿勢・種の識別点の生態監修、学校での投影サイズの最終確認は継続。
+実在40種について、v0.8.9 βの図鑑IDと実装を照合し、v0.8.74 βでニホンザルとサワガニの項目を更新した。成長欄の「成体表示」は今回の採用範囲。幼体を一律に追加せず、生活史や観察目標が画面で読み取れる種に専用素材を割り当てる。動きはゲーム内の表現。全種の姿勢・種の識別点の生態監修、学校での投影サイズの最終確認は継続。
 
 | エリア | 種名 | 成長素材 | 主な動作・相互作用 | 図鑑資料 |
 |---|---|---|---|---|
@@ -15,7 +15,7 @@
 | はじまりの森 | ニホンカナヘビ | 成体表示 | 地表移動 | [参照](https://www.kensetsu.metro.tokyo.lg.jp/river/kankyo/ikimono/ikimono/ryou/501277) |
 | はじまりの森 | トノサマバッタ | バッタの幼虫 → 成虫 | 幼虫の短い跳躍、植えた草に定位 | [参照](https://www.city.sapporo.jp/kankyo/biodiversity/chosa/documents/minizukan03konchu.pdf#page=11) |
 | 深緑の森 | ニホンジカ | 子ジカ → 成長したシカ | 採餌、子は成体の近くに表示。夏毛・冬毛 | [参照](https://www.nies.go.jp/biodiversity/invasive/DB/detail/10340.html) |
-| 深緑の森 | ニホンザル | 成体表示 | 登る | [参照](https://www.knsk-osaka.jp/zukan/zukan_database/mammal/f0de16a243c8957/f8f6bc271403de9.html) |
+| 深緑の森 | ニホンザル | 座る子ザル → 歩く子ザル → 成長後 | 親の近くで体を傾ける・歩く、成体は登る | [成長の出典](https://jigokudani-yaenkoen.co.jp/knowledge/lifetime/)・ [参照](https://www.knsk-osaka.jp/zukan/zukan_database/mammal/f0de16a243c8957/f8f6bc271403de9.html) |
 | 深緑の森 | フクロウ | 成体表示 | 休息 | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1483.html) |
 | 深緑の森 | ムササビ | 成体表示 | 滑空 | [参照](https://www.ffpri.go.jp/tmk/introduction/documents/musasabi_panfu.pdf#page=2) |
 | 深緑の森 | ニホンカモシカ | 成体表示 | 歩行 | [参照](https://www.knsk-osaka.jp/zukan/zukan_database/mammal/f0de16a243c8957/ddc9e3b4850a172.html) |
@@ -27,7 +27,7 @@
 | せせらぎの森 | ニホンアマガエル | オタマジャクシ → 尾の残る子ガエル → 尾のなくなったカエル | 跳躍 | [参照](https://www.cgr.mlit.go.jp/yasaka/ikimono/organism2018/e0003.htm) |
 | せせらぎの森 | モリアオガエル | 枝の泡巣 → 水に落ちたオタマジャクシ → カエル | 成体2匹と環境条件で産卵、枝から水中へ | [参照](https://www.nies.go.jp/biodiversity/invasive/DB/detail/40110.html) |
 | せせらぎの森 | アカハライモリ | 成体表示 | 水中移動 | [参照](https://www.city.himeji.lg.jp/shisei/0000032167.html) |
-| せせらぎの森 | サワガニ | 成体表示 | 横歩き | [参照](https://www.qsr.mlit.go.jp/chikugo/siryo/02-kawa/01_chikugo/teisei/sawagani.html) |
+| せせらぎの森 | サワガニ | 成体表示＋独立した苔岩 | 昼は岩の後ろに隠れ、夕方・夜・朝は横歩き | [参照](https://www.qsr.mlit.go.jp/chikugo/siryo/02-kawa/01_chikugo/teisei/sawagani.html) |
 | せせらぎの森 | カワセミ | 成体表示 | 飛び込み | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1408.html) |
 | せせらぎの森 | キセキレイ | 成体表示 | 跳躍 | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1412.html) |
 | せせらぎの森 | ヤマセミ | 成体表示 | 飛び込み | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1503.html) |

@@ -4,7 +4,7 @@ const ctx=vm.createContext({location:{pathname:'/'},performance,crypto:require('
 vm.runInContext(fs.readFileSync(path.join(root,'themes.js'),'utf8')+'\n'+fs.readFileSync(path.join(root,'events.js'),'utf8')+'\n'+fs.readFileSync(path.join(root,'audio.js'),'utf8')+'\n'+fs.readFileSync(path.join(root,'world-records.js'),'utf8')+'\n'+fs.readFileSync(path.join(root,'app.js'),'utf8').split('const VIEW=')[0],ctx);
 const api=vm.runInContext('({makeWorld,forestEnsure,forestActiveArea,forestDraw,forestFinishMiss,forestNextMisses,fantasyEligible,forestAwardLife,seasonalBonus,forestAll48,forestCount,forestComplete,FOREST_ART,FANTASY_ART,FOREST_SEASONS,DEFAULT_R})',ctx);
 for(const difficulty of ['standard','easy','hard']){
- const results={forest220:0,normal220:0,seasons220:0,fantasy220:0,all1000:0};
+ const results={forest110:0,forest220:0,normal220:0,seasons220:0,fantasy220:0,all1000:0};
  for(let trial=0;trial<60;trial++){
   let seed=trial+1,w=api.makeWorld();api.forestEnsure(w);
   const rng=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
@@ -16,6 +16,7 @@ for(const difficulty of ['standard','easy','hard']){
    else{w.forestMisses=api.forestNextMisses(w.forestMisses,a,'guarantee');if(area.key==='secret'&&api.fantasyEligible(w,env).some(x=>!w.seen.includes(x.id)))w.fantasyMisses=(w.fantasyMisses||0)+1}
    api.forestAwardLife(w,a);if(!w.seen.includes(a.id))w.seen.push(a.id);w.total++;
    if(api.FOREST_ART[a.id])api.seasonalBonus(w,area,env,rng);
+   if(i===109)results.forest110+=Number(api.forestComplete(w));
    if(i===219){results.forest220+=Number(api.forestComplete(w));results.normal220+=Number(api.forestCount(w.seen)===40);results.fantasy220+=Number(w.seen.filter(id=>api.FANTASY_ART[id]).length===4);results.seasons220+=Number(['47','48','49','50'].every(n=>w.seen.includes('forest-'+n)))}
    if(i>=219&&api.forestAll48(w)){results.all1000++;break}
   }

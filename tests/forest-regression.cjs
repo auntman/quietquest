@@ -49,3 +49,41 @@ assert.equal(api.validate(save),save);
 p.forestArchives[0].world.forestGarden={stream:{plants:{99:'fern'},goal:'',done:false}};
 assert.throws(()=>api.validate(save));
 console.log('Forest regression checks passed.');
+
+// Family formation and stage boundaries use effective seconds, never wall time.
+const forest=vm.runInContext('({forestJuvenileArrival,forestGrowthJournal,forestGrowthChanges,forestDisplayObjects,forestViewObjects,forestLifeImage})',app);
+const troop=api.makeWorld(),area=api.FOREST_AREAS[1],id='forest-16',spring={area:area.key,season:'spring'};
+api.forestPopulationEnsure(troop);
+troop.seen=[id];troop.total=16;
+api.forestPopulationAdd(troop,{id,serial:'mother'},{...spring,fresh:true});
+const members=troop.forestPopulation;
+assert.equal(forest.forestGrowthJournal(members).size,0);
+for(const skip of [{manual:true},{fresh:true},{area:'sky'},{season:'winter'}]){
+ assert.equal(forest.forestJuvenileArrival(members,id,{...spring,...skip}),false);
+}
+assert.ok(api.forestPopulationAdd(troop,{id,serial:'baby'},spring));
+assert.equal(members.entries[1].parent,'mother');
+assert.equal(forest.forestJuvenileArrival(members,id,spring),false);
+assert.equal(forest.forestGrowthJournal(members).get(id).left,15);
+for(const [seconds,stage] of [[899,'infant'],[1,'junior'],[2699,'junior'],[1,'grown']]){
+ const from=members.clock;
+ api.forestPopulationAdvance(troop,seconds,1);
+ assert.equal(api.forestLifeStage(members,members.entries[1]).key,stage);
+ assert.equal(forest.forestGrowthChanges(members,from).length,Number(seconds===1));
+ assert.ok(fs.existsSync(path.join(root,forest.forestLifeImage(id,'summer',stage))));
+ if(stage!=='grown'){
+  const pair=forest.forestDisplayObjects(troop,area,4,null,'');
+  assert.deepEqual(Array.from(pair,o=>o.serial),['mother','baby']);
+  assert.equal(forest.forestViewObjects(troop,area).length,2);
+ }
+}
+assert.equal(forest.forestGrowthJournal(members).get(id).done,1);
+assert.equal(troop.total,16);
+vm.runInContext(fs.readFileSync(path.join(root,'forest-notes.js'),'utf8'),app);
+const hint=vm.runInContext('forestWatchHint',app);
+const summer={season:'summer',day:'day'};
+const river={seen:['forest-31'],total:35};
+assert.match(hint(river,stream,summer),/夕方/);
+assert.match(hint(river,stream,{...summer,day:'night'}),/抽選/);
+assert.deepEqual(river.seen,['forest-31']);
+console.log('Forest family and hints OK');
