@@ -446,3 +446,7 @@ main・development の更新前の復旧基準は recovery/v0.8.74-beta（5df73e
 ## v0.8.79 β（2026-12-15）
 
 ①動物の森。基点 main / development 642b96059be80c494218f138244cb2c0424e8b76、復旧用 recovery/v0.8.78-beta。[アマガエルの成長・葉との相互作用・重なりの軽減](docs/forest-review/review-0879.md)。JS構文29本、Node 26本、ChromiumのPython試験33本を通過。追加した授業・記念画像の試験も個別に通過。実機・全種の正式承認は保留。
+
+## v0.8.80 β（2026-12-15）
+
+①動物の森の④収集調整・⑤48枠点検。[記録と残件](docs/forest-review/review-0880.md)。基点4ce215b9fc1c87255063fe4cd0b603b39076e16d、復旧用 recovery/v0.8.79-beta。JS構文29、Node 26、Chromium 143のPython試験35が通過。大型個体の間隔調整後に関連JS構文と森のブラウザ試験7本を再確認。v0.8.79の第1期5テーマを同一オリジンで更新し、世界・図鑑・履歴の一致、OFF引継ぎと漸増保存を確認。学校実機と正式承認は未確認。

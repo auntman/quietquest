@@ -132,3 +132,19 @@ for(const [clock,expected] of [[299,'tadpole'],[300,'hindlegs'],[599,'hindlegs']
  assert.equal(api.forestLifeStage({clock},frog).key,expected);
  assert.equal(api.forestLifeStage({clock},{...frog,lifeStart:false}).key,'grown');
 }
+
+const chance=vm.runInContext('specialChance',app);
+for(const [difficulty,level] of Object.entries(special.SPECIAL_LEVELS)){
+ const env={difficulty,ramp:true,season:'summer',day:'night',weather:'sun'};
+ for(const limit of [level.fantasyMiss,level.seasonMiss]){
+  assert.equal(chance(env,0,limit),level.chance);
+  for(let i=1;i<=limit;i++)assert.ok(chance(env,i,limit)>chance(env,i-1,limit));
+  assert.equal(chance(env,limit,limit),1);
+  assert.equal(chance(env,limit,limit,false),level.chance);
+  assert.equal(chance({...env,assist:false},limit,limit),level.chance);
+ }
+ const w={seen:['forest-31'],seasonMisses:{'forest-48':1},fantasyMisses:1,total:100};
+ assert.ok(special.fantasyDraw(w,env,()=>level.chance));
+ assert.equal(special.fantasyDraw(w,{...env,ramp:false},()=>level.chance),null);
+ assert.equal(special.seasonalBonus(w,stream,env,()=>level.chance),'forest-48');
+}

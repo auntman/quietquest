@@ -142,13 +142,17 @@ function forestWatchHint(w,area,env){
 function forestChecklist(w,area,env){
  const levels=specialLevel(env),rows=[];
  const visit=a=>!env.open&&!forestUnlocked(w,a)?a.name+'を解放':a.key!==area.key?a.name+'へ移動':'';
- const help=(n,max)=>env.assist===false?'救済OFF':n>=max?'次の対象抽選で確定':'あと最大'+(max+1-n)+'回';
+ const help=(n,max)=>{
+  const pct=Number((specialChance(env,n,max)*100).toFixed(1))+'%';
+  if(env.assist===false)return pct+'（救済OFF）';
+  return n>=max?'次の対象抽選で確定':pct+' ・ あと最大'+(max+1-n)+'回';
+ };
  for(const [id,r] of Object.entries(SEASON_RECORDS)){
   const a=FOREST_AREAS.find(a=>a.key===r.area),done=w.seen.includes(id);
   const todo=[visit(a),env.season!==r.season?FOREST_SEASON_LABEL[r.season]+'に観察':'',
    !w.seen.includes(r.base)?'手がかりの生き物を発見':'',
    r.season==='summer'&&!['dusk','night'].includes(env.day)?'夕方か夜':''].filter(Boolean);
-  rows.push([FOREST_SEASON_LABEL[r.season],done?r.name+'　記録済み':todo.join(' ・ ')||'対象　'+help(forestMissCount(w.seasonMisses?.[id]),levels.seasonMiss),done]);
+  rows.push([FOREST_SEASON_LABEL[r.season],done?r.name+'　記録済み':(todo.join(' ・ ')||'対象')+' ／ '+help(forestMissCount(w.seasonMisses?.[id]),levels.seasonMiss),done]);
  }
  const secret=FOREST_AREAS.find(a=>a.key==='secret');
  const conditions=['','晴れの夜','夜','通常4区域をLv.3にする'];
@@ -171,4 +175,58 @@ function renderForestChecklist(w,area,env){
   row.append(el('dt','',label),el('dd','',note));list.append(row);
  }
  box.replaceChildren(list,el('p','muted','回数は未発見の候補があるときの自動抽選だけを数えます。現在の難易度での目安です。幻想の救済は4種で共通です。'));
+}
+
+// Only discovered entries in the current catalog and filter are browsable.
+function forestZoomButton(tile,a){
+ const button=el('button','forest-zoom-button','拡大して見る');
+ button.dataset.forestZoom=a.id;
+ button.setAttribute('aria-label',a.name+'を拡大して見る');
+ button.onclick=()=>{
+  const visible=new Set([...$('catGrid').querySelectorAll('[data-forest-zoom]')].map(b=>b.dataset.forestZoom));
+  const list=items('forest').filter(x=>visible.has(x.id));
+  const dlg=el('dialog','forest-zoom'),header=el('div','row spread'),title=el('h2'),
+   close=el('button','','閉じる'),pic=el('img'),note=el('p'),choices=el('div','row'),
+   controls=el('div','row spread'),prev=el('button','','前の記録'),next=el('button','','次の記録'),count=el('span');
+  dlg.setAttribute('aria-label','森の発見図鑑');
+  title.setAttribute('aria-live','polite');
+  header.append(title,close);controls.append(prev,count,next);
+  dlg.append(header,pic,choices,note,controls);
+  let i=list.findIndex(x=>x.id===a.id);
+  if(i<0)return;
+  function show(delta){
+   i=(i+delta+list.length)%list.length;
+   const {id,name}=list[i],season=SEASON_RECORDS[id],fantasy=FANTASY_ART[id];
+   title.textContent=name;
+   count.textContent=(i+1)+' / '+list.length;
+   note.textContent=season?'季節の特別観察（別種ではありません）　'+season.fact:
+     fantasy?'幻想生物（架空）　星降る神秘の森':'実在の生き物　'+FOREST_QUESTIONS[id.split('-')[1]];
+   const frames=forestPanels(id);
+   if(id==='forest-3')frames.push(['冬毛',forestArt(id,'winter')]);
+   for(const [label,file] of FOREST_POSE_NOTES[id]?.[0]||[]){
+    const path=file?forestActionSrc(file):forestArt(id);
+    if(!frames.some(f=>f[1]===path))frames.push([label,path]);
+   }
+   choices.replaceChildren();
+   function select(index){
+    const [label,path]=frames[index];
+    pic.alt=name+(label?'　'+label:'');pic.src=path;
+    [...choices.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(index===j)));
+   }
+   if(frames.length>1)frames.forEach(([label],j)=>{
+    const b=el('button','',label||'基本の姿');b.onclick=()=>select(j);choices.append(b);
+   });
+   select(Math.max(0,frames.findIndex(f=>f[1]===forestArt(id))));
+   dlg.scrollTop=0;
+  }
+  prev.disabled=next.disabled=list.length===1;
+  prev.onclick=()=>show(-1);next.onclick=()=>show(1);
+  dlg.onkeydown=e=>{
+   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();if(choices.contains(e.target))close.focus();show(e.key==='ArrowLeft'?-1:1)}
+  };
+  close.onclick=()=>dlg.close();
+  dlg.onclose=()=>dlg.remove();
+  document.body.append(dlg);show(0);dlg.showModal();
+ };
+ tile.append(button);
 }

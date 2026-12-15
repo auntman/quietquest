@@ -236,7 +236,7 @@ function forestSpacing(objects,poses,river,env){
  const layout=forestActionLayout(objects,poses).slice();
  const occupied=[],fixed=new Set();
  const zoom=env?.camera==='zoom',left=zoom?22:env?.camera==='near'?15:9,right=100-left;
- const radius=o=>o.id==='forest-23'?7:o.id==='forest-15'?3:
+ const radius=o=>o.id==='forest-46'?13.5:['forest-39','forest-40','forest-44'].includes(o.id)?9:o.id==='forest-23'?7:o.id==='forest-15'?3:
    ['forest-3','forest-6','forest-17','forest-26'].includes(o.id)?8:5.5;
  function reserve(i,x,y,r){occupied.push({x,y,r});fixed.add(i)}
  for(const [i,o] of layout.entries()){
@@ -258,7 +258,8 @@ function forestSpacing(objects,poses,river,env){
   const o=layout[i],r=radius(o),y=forestHeight(o);
   const swim=['tadpole','hindlegs','nymph'].includes(o.lifeStage);
   const leaf=o.id==='forest-23'&&!swim;
-  const lo=swim?30:left,hi=swim?70:right;
+  const margin=Math.max(0,r-8);
+  const lo=swim?30:left+margin,hi=swim?70:right-margin;
   const home=leaf?(frogs++%2?right-3:left+6):clamp(o.x,lo,hi);
   const base=leaf?(frogs%2?82:73):y;
   let best=Infinity,x=home,h=base;

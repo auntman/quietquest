@@ -637,3 +637,13 @@ a.action{display:inline-flex;padding:.65rem .9rem;border:1px solid var(--line);b
  .objects .forest-art[data-frog=bank][data-move=true][data-reply=true] img{animation-delay:-11s}
  .objects:is([data-alert=watch],[data-alert=hide],[data-forest-paused=true]) .forest-art[data-frog] img{animation-play-state:paused!important}
 }
+
+.tile.season-record .forest-thumb{max-width:100%;height:auto;aspect-ratio:auto}
+.forest-zoom-button{display:block;margin:.4rem auto;font-size:.85rem}
+dialog.forest-zoom{width:min(94vw,840px);max-height:94dvh;box-sizing:border-box;border:1px solid #b6c7b5;border-radius:18px;padding:clamp(10px,2vw,22px);background:#fffdf5;color:#173c30}
+.forest-zoom::backdrop{background:#081d1dcc}
+.forest-zoom img{display:block;width:100%;height:min(49dvh,490px);object-fit:contain;margin:.6rem 0;background:radial-gradient(ellipse,#fcf9eb,#e7efdd);border-radius:12px}
+.forest-zoom button[aria-pressed=true]{background:#174d3b;color:white}
+.forest-zoom h2,.forest-zoom p{margin:.35em 0}
+.forest-zoom p{line-height:1.5}
+.forest-zoom .row{flex-wrap:wrap;gap:.4rem}
