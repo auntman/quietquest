@@ -49,6 +49,8 @@ function forestPanels(id){
 }
 // These panels compare poses, not ages. Keep life-cycle cards available.
 const FOREST_POSE_NOTES={
+ 'forest-28':[[['尾を下げる'],['尾を上げる','wag']],'尾の先と、地面についた足の高さを比べよう。'],
+ 'forest-38':[[['幹につかまる'],['頭を下にして進む','descend']],'頭の向きと、幹をつかむ足の位置を見よう。'],
  'forest-19':[[['木にとまる'],['滑空する','glide']],'前あしと後ろあしの間の膜と、尾の向きを比べよう。'],
  'forest-31':[[['昼の休息','firefly-day'],['夜の飛翔','firefly-flight']],'光っているのは体のどのあたり？　羽の開き方も比べよう。'],
  'forest-3':[[['夏毛で草を食べる','doe'],['冬毛で草を食べる','doe-winter']],'毛の色と白い斑点がどう変わるか比べよう。'],

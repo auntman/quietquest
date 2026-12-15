@@ -692,3 +692,40 @@ dialog.forest-zoom{width:min(94vw,840px);max-height:94dvh;box-sizing:border-box;
 }
 @keyframes wood-light{0%,50%,100%{opacity:0}20%{opacity:.94}50%{transform:translateY(-85%)}}
 @keyframes root-light{0%,55%,100%{opacity:0;transform:scale(.4)}20%{opacity:.7}54%{opacity:0;transform:scale(1.35)}}
+
+/* The tail pivots at the rump; the toes stay on the stone. */
+.objects .forest-action .wag-tail{visibility:hidden}
+@media(prefers-reduced-motion:no-preference){
+ .objects [data-play=yes][data-encounter=wag-rest] .home img:first-child{clip-path:inset(0 0 0 36%)}
+ .objects .forest-action[data-play=yes] .wag-tail{visibility:visible;clip-path:inset(0 61% 0 0);transform-origin:38% 56%;animation:tail-lift var(--cycle) ease-in-out infinite!important}
+ .objects:is([data-forest-paused=true],[data-alert=watch],[data-alert=hide]) .forest-action[data-play=yes] .wag-tail{animation-play-state:paused!important}
+ .objects [data-id=forest-43] .forest-aura{animation-name:gold-gather}
+ .objects [data-id=forest-43] .forest-aura::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 9px #fff790;background:#ffed99;animation:gold-second 13s ease-in-out infinite}
+ .objects [data-id=forest-45][data-arrive=yes]{animation:moon-arrival 3s ease-out both!important}
+ .objects:is([data-forest-paused=true],[data-alert=watch],[data-alert=hide]) [data-arrive=yes]{animation-play-state:paused!important}
+ .objects:is([data-forest-paused=true],[data-alert=watch],[data-alert=hide]) .forest-aura::after{animation-play-state:paused}
+}
+@keyframes wag-rest{from,to{opacity:1}}
+@keyframes tail-lift{
+ 0%,11%,17%,23%,34%,41%,55%,61%,67%,88%,94%,100%{transform:translateX(-50%) rotate(-13deg)}
+ 14%,20%,37%,58%,64%,91%{transform:translateX(-50%) rotate(17deg)}
+}
+@keyframes splash-hop{
+ 0%,33%,38%,100%{transform:none}
+ 35%{transform:translate(-1%,-4%)}
+ 37%{transform:translate(-.4%,-1%)}
+}
+@keyframes bark-step{
+ 0%,13%{transform:none;opacity:1}
+ 16%,25%{transform:translate(.25%,6%)}
+ 28%,34%{transform:translate(0,11%)}
+ 37%,55%{transform:translate(.3%,15%)}
+ 58%,62%{transform:translate(0,21%)}
+ 65%,80%{transform:translate(.35%,26%);opacity:1}
+ 85%{transform:translate(.35%,26%);opacity:0}
+ 89%{transform:none;opacity:0}
+ 96%,100%{transform:none;opacity:1}
+}
+@keyframes gold-gather{0%,58%,100%{opacity:0;transform:translate(-470%,-350%)}22%{opacity:.85}48%,57%{opacity:0;transform:translate(450%,70%)}}
+@keyframes gold-second{0%{transform:translate(1250%,-480%)}48%,100%{transform:none}}
+@keyframes moon-arrival{from{translate:-12% -45%;opacity:.65}to{translate:0 0;opacity:1}}

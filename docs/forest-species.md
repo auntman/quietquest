@@ -1,5 +1,7 @@
 # 動物の森の生物別実装表
 
+[v0.8.83 βの鳥と景観の点検](forest-review/review-0883.md)
+
 [v0.8.82 βの48枠点検と未確認事項](forest-review/review-0882.md)
 
 [v0.8.77 βの更新](forest-review/review-0877.md)ではノウサギ・キツネ・シカと動き比べカード6種を追加・更新。
@@ -33,7 +35,7 @@
 | せせらぎの森 | アカハライモリ | 成体表示 | 水中移動 | [参照](https://www.city.himeji.lg.jp/shisei/0000032167.html) |
 | せせらぎの森 | サワガニ | 成体表示＋独立した苔岩 | 昼は岩の後ろに隠れ、夕方・夜・朝は横歩き | [参照](https://www.qsr.mlit.go.jp/chikugo/siryo/02-kawa/01_chikugo/teisei/sawagani.html) |
 | せせらぎの森 | カワセミ | 成体表示 | 枝から飛び込み・波紋・帰還 | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1408.html) |
-| せせらぎの森 | キセキレイ | 成体表示 | 跳躍 | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1412.html) |
+| せせらぎの森 | キセキレイ | 成体表示 | 岩で尾振り・潜水への反応（演出） | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1412.html) |
 | せせらぎの森 | ヤマセミ | 成体表示 | 飛び込み | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1503.html) |
 | せせらぎの森 | カワガラス | 成体表示 | 岩から潜る・波紋 | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1407.html) |
 | せせらぎの森 | ゲンジボタル | 成虫の休息・飛翔 | 岸の草と発光、夏の特別観察を別枠で記録 | [参照](https://www.city.yokosuka.kanagawa.jp/0880/g_info/l100050815.html) |
@@ -43,7 +45,7 @@
 | 天空の森 | オコジョ | 成体表示 | 夏毛・冬毛 | [参照](https://oze-fnd.or.jp/ozb/learning/d65/) |
 | 天空の森 | ニホンモモンガ | 成体表示 | 休息 | [参照](https://www.rinya.maff.go.jp/j/kokuyu_rinya/kakusyu_siryo/pdf/00527_2_h8_006.pdf#page=3) |
 | 天空の森 | ホシガラス | 成体表示 | 跳躍 | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1489.html?transfer=mobile_to_pc) |
-| 天空の森 | ゴジュウカラ | 成体表示 | 登る | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1522.html) |
+| 天空の森 | ゴジュウカラ | 成体表示 | 頭からの幹下りと休止 | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1522.html) |
 | 天空の森 | イヌワシ | 成体表示 | 滑空 | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1383.html) |
 | 天空の森 | クマタカ | 成体表示 | 飛翔 | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1417.html) |
 | 天空の森 | ルリビタキ | 成体表示 | 跳躍 | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1360.html) |

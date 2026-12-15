@@ -1,11 +1,15 @@
 // Display-only anchors in percentages of the unzoomed scene. Never edit resident data.
 const FOREST_ACTIONS = {
+ wagtail:{id:'forest-28',area:'stream',prop:'stone',support:[37,86,15,9],home:[38,79,11],
+   sprite:'wag',motion:'wag-rest',reserve:[38,79,9],hint:'岩に立つ足と、上下する尾を見比べよう。水しぶきに反応して跳ねるのはゲーム内の演出です。'},
+ nuthatch:{id:'forest-38',area:'sky',prop:'trunk',support:[30,89,17,89],home:[25.7,38,6.5],
+   sprite:'descend',motion:'bark-step',reserve:[26,48,8],hint:'頭を下にして木を下りるとき、足が幹のどこにあるか見てみよう。'},
  pecker:{id:'forest-21',area:'deep-green',prop:'trunk',support:[30,89,17,89],home:[26,56,6],
    motion:'tap',reserve:[26,56,6],hint:'幹につかまり、くちばしで木をたたくところを探そう。'},
  glider:{id:'forest-19',area:'deep-green',prop:'trunk',support:[30,89,17,89],end:[65,85,16,85],home:[34,35,8],
    poses:{glide:[34,35,14]},reserve:[34,35,7],hint:'夜、前あしと後ろあしの間の膜を広げて、どの木へ滑空するかな。'},
- dipper:{id:'forest-30',area:'stream',prop:'stone',support:[69,81,16],home:[71,72,7],
-   motion:'dip',reserve:[71,72,9],hint:'流れの中の岩と、もぐったあとに広がる波紋を見よう。'},
+ dipper:{id:'forest-30',area:'stream',prop:'stone',support:[69,81,16,10],home:[71,73.5,7],
+   motion:'dip',reserve:[71,73.5,9],hint:'流れの中の岩と、もぐったあとに広がる波紋を見よう。'},
  squirrel:{id:'forest-1',area:'beginning',prop:'trunk',support:[16,82,22,82],home:[24,80,8],
    poses:{climb:[22,80,7],down:[22,80,7]},hint:'木の実を持つ前足と、幹を登るときの前足を見比べよう。'},
  owl:{id:'forest-4',area:'deep-green',prop:'branch',support:[81,59,38],home:[75,49,7],
@@ -23,6 +27,11 @@ function forestActionPlan(objects,area){
  }
  const both=plan.includes(FOREST_ACTIONS.pecker)&&plan.includes(FOREST_ACTIONS.glider);
  if(both)plan[plan.indexOf(FOREST_ACTIONS.pecker)]={...FOREST_ACTIONS.pecker,shared:true};
+ if(plan.includes(FOREST_ACTIONS.wagtail)&&plan.includes(FOREST_ACTIONS.dipper)){
+  const group=[];
+  for(const a of [FOREST_ACTIONS.wagtail,FOREST_ACTIONS.dipper])
+   plan[plan.indexOf(a)]={...a,group};
+ }
  return plan;
 }
 function forestActionSrc(name){if(name==='stone')return FOREST_CRAB_STONE;return 'assets/forest/action/'+(name==='down'?'climb':name)+'.webp'}
@@ -46,7 +55,8 @@ function forestActionNode(o,a,s,env){
  if(a.mirror)support.style.transform='translateX(-50%) scaleX(-1)';
  support.onerror=()=>{support.hidden=true;n.dataset.play='no'};
  const base=el('div','fa-track home');
- picture(base,forestLifeImage(o.id,env?.season||'spring',o.lifeStage),a.home,o.name);
+ const body=picture(base,a.sprite?forestActionSrc(a.sprite):forestLifeImage(o.id,env?.season||'spring',o.lifeStage),a.home,o.name);
+ if(a.sprite)body.onerror=()=>{body.onerror=null;body.src=forestArt(o.id);n.dataset.play='no'};
  n.append(base);
  if(!['natural','active'].includes(s.motion)||['light','still'].includes(env?.quality))return n;
  if(a.end&&env?.day==='day')return n;
@@ -54,6 +64,11 @@ function forestActionNode(o,a,s,env){
  n.style.setProperty('--cycle',(s.motion==='active'?seconds*.75:seconds)+'s');
  base.style.setProperty('--pose',a.motion||'rest-'+Object.keys(a.poses)[0]);
  const ready=[support,base.firstChild];
+ if(a.sprite==='wag'){
+  const tail=picture(base,body.src,a.home);
+  tail.className='wag-tail';ready.push(tail);
+  if(a.group)base.style.setProperty('--pose','splash-hop');
+ }
  if(end)ready.push(end);
  for(const [key,box] of Object.entries(a.poses||{})){
   const layer=el('div','fa-track '+key);
@@ -65,7 +80,14 @@ function forestActionNode(o,a,s,env){
   const ripple=el('div','fa-track ripple');
   ripple.style.setProperty('--pose',a.motion==='dip'?'dip-wave':'fa-ripple');n.append(ripple);
  }
- Promise.all(ready.map(im=>im.decode())).then(()=>n.dataset.play='yes',()=>n.dataset.play='no');
+ // Start the two river tracks in one frame, even with a cold image cache.
+ const decoded=Promise.all(ready.map(im=>im.decode()));
+ if(a.group){
+  a.group.push({node:n,decoded});
+  if(a.group.length===2)Promise.allSettled(a.group.map(g=>g.decoded)).then(results=>{
+   a.group.forEach(({node},i)=>node.dataset.play=results[i].status==='fulfilled'?'yes':'no');
+  });
+ }else decoded.then(()=>n.dataset.play='yes',()=>n.dataset.play='no');
  return n;
 }
 // Memorials use the quiet resting pose even during movement.
@@ -87,12 +109,12 @@ function forestActionLayout(objects,poses){
  const a=poses.find(p=>p&&!p.reserve);
  const tree=poses.some(p=>p?.prop==='trunk'&&p.reserve);
  const second=poses.some(p=>p?.end);
- const stone=poses.includes(FOREST_ACTIONS.dipper);
- if(!a&&!tree&&!stone)return objects;
+ const rocks=poses.filter(p=>p?.prop==='stone');
+ if(!a&&!tree&&!rocks.length)return objects;
  const layout=objects.slice(),visited=new Set();
  function blocked(x,y){
   if(tree&&Math.abs(x-30)<10||second&&Math.abs(x-65)<10)return true;
-  if(stone&&Math.abs(x-71)<10&&y<84)return true;
+  if(rocks.some(p=>Math.abs(x-p.home[0])<10&&Math.abs(y-p.home[1])<16))return true;
   if(!a)return false;
   if(a===FOREST_ACTIONS.squirrel)return x<33&&y<94;
   if(a===FOREST_ACTIONS.owl)return Math.abs(x-75)<13&&y<68;
@@ -260,6 +282,8 @@ function forestSpacing(objects,poses,river,env){
  const occupied=[],fixed=new Set();
  // Keep the bases of both trees clear, even when creatures rest at different heights.
  if(poses.some(p=>p?.prop==='trunk'&&p.reserve))occupied.push({x:30,y:78,r:5});
+ if(poses.some(p=>p?.sprite==='descend'))occupied.push({x:26,y:64,r:7});
+ if(forestBankVisible(env))occupied.push({x:12,y:95,r:10});
  if(poses.some(p=>p?.end))occupied.push({x:65,y:78,r:5});
  const zoom=env?.camera==='zoom',left=zoom?22:env?.camera==='near'?15:9,right=100-left;
  const radius=o=>o.id==='forest-46'?13.5:['forest-39','forest-40','forest-44'].includes(o.id)?9:o.id==='forest-23'?7:o.id==='forest-15'?3:
@@ -323,4 +347,14 @@ function forestFrogNode(n,pic,o,s,env){
   leaf.onerror=()=>leaf.remove();n.prepend(leaf);
  }
  pic.classList.add('frog-body');
+}
+
+// Leave room for the nearest feet. The same percentage is used by the PNG.
+function forestFernWidth(layout,poses,river){
+ let width=31;
+ layout.forEach((o,i)=>{
+  if(poses[i]||river[i]||forestHeight(o)<75)return;
+  width=Math.min(width,Math.max(12,o.x-6));
+ });
+ return width;
 }
