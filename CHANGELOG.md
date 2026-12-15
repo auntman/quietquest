@@ -1,3 +1,9 @@
+# v0.8.76 β — 第1期の自然観察5テーマ
+
+- 突発音の許容時間内は生き物の動きを止めないように修正。サファリ・アクアリウム・昆虫の楽園・氷の世界に「生き物の反応・表示負荷」を追加し、授業と投影に反映。
+- 区域外の指定獲得は図鑑に残し、現在の区域に混ぜない。アクアリウム・昆虫・氷の自動発見では環境素材・自然観察を追加枠として記録。
+- 森の現行48枠と旧版を分けて表示。ほかの自然観察4テーマでは記録の種類で図鑑を絞り込めるように変更。[仕様照合・検証・残課題](docs/phase1-review-0876.md)
+
 # v0.8.75 β — 森の枝と水面を観察する
 
 - [ニホンリスの木登り](https://auntman.github.io/quietquest/?view=demo&theme=forest&focus=squirrel) ／ [フクロウの翼](https://auntman.github.io/quietquest/?view=demo&theme=forest&focus=owl) ／ [カワセミの飛び込み](https://auntman.github.io/quietquest/?view=demo&theme=forest&focus=kingfisher)。各見本で「デモを開始」を押すと、自動発見を止めたまま動きを観察できます。

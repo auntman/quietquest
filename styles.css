@@ -507,3 +507,24 @@ a.action{display:inline-flex;padding:.65rem .9rem;border:1px solid var(--line);b
 .objects[data-alert=hide] .creature.forest-action[data-sensitive]{opacity:1}
 .objects[data-alert=hide] .forest-action[data-sensitive=true] .fa-track img{opacity:.14}
 .objects[data-alert=hide] .forest-action[data-sensitive=false] .fa-track img{opacity:.58}
+
+/* Phase 1: freeze existing motion in place. Only residents react, never scenery. */
+.objects .creature[data-response]{transition:opacity .65s ease,translate .65s ease}
+.objects[data-field-paused=true] .creature[data-response],
+.objects[data-field-paused=true] .creature[data-response] *,
+.objects[data-alert=hide] .creature[data-response]:not([data-response=still]),
+.objects[data-alert=hide] .creature[data-response]:not([data-response=still]) *{animation-play-state:paused!important}
+.objects[data-field-still=true] .creature[data-response],
+.objects[data-field-still=true] .creature[data-response] *{animation:none!important;transition:none!important}
+.objects[data-field-light=true] .creature[data-response] *{filter:none!important;animation:none!important}
+.objects[data-alert=hide] [data-response=shelter]{opacity:.22}
+.objects[data-alert=hide] [data-response=dive]{opacity:.4}
+.objects[data-alert=hide] [data-response=watch]{opacity:.75}
+@media(prefers-reduced-motion:no-preference){
+ .objects[data-field-still=false][data-alert=hide] [data-response=dive]{translate:0 18%}
+ .objects[data-field-still=false][data-alert=hide] [data-response=shelter]{translate:0 7%}
+}
+@media(prefers-reduced-motion:reduce){
+ .objects .creature[data-response],.objects .creature[data-response] *{transition:none!important;animation:none!important}
+}
+.objects[data-field-high=true] .creature[data-response] img{filter:drop-shadow(0 2px 2px #152c3c38) drop-shadow(0 5px 5px #152c3c20)}

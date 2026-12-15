@@ -21,4 +21,4 @@ const T={
  robot:['ロボット工場','town','工場ライン','⚙️ ギア|🔋 電池|🔧 工具|🔩 部品|🤖 作業ロボ|🦾 アーム|🛠️ 改良機|🚀 飛行ロボ|✨ 未来型ロボ'],
  box:['ミステリーボックス','magic','コレクション','🎁 小箱|🧸 ぬいぐるみ|🎨 パレット|🎲 ダイス|🧩 パズル|🎮 ゲーム機|💎 宝石|🏆 トロフィー|👑 黄金の箱'],
  class:['全員集合','land','集合','']};
-const items=(key)=>T[key][3].split('|').filter(Boolean).map((v,i)=>{const k=v.indexOf(' ');return {id:key+'-'+i,emoji:v.slice(0,k),name:key==='forest'?({0:'ノウサギ',1:'ニホンリス',3:'ニホンジカ',6:'ツキノワグマ'}[i]||v.slice(k+1)):v.slice(k+1),rarity:(key==='forest'?[0,0,0,1,1,2,2,3,4,0,1,0,1,0,1,0,1,2,1,2,3,1,2,0,2,1,0,2,0,3,1,2,1,1,1,2,2,1,0,3,3,0,0,4,4,4,4,4,4,4,4]:[0,0,0,1,1,2,2,3,4,0,0])[i]}}); const allItems=Object.keys(T).flatMap(items);
+const items=(key)=>T[key][3].split('|').filter(Boolean).map((v,i)=>{const k=v.indexOf(' ');return {id:key+'-'+i,emoji:v.slice(0,k),name:key==='forest'?({0:'ノウサギ',1:'ニホンリス',3:'ニホンジカ',6:'ツキノワグマ'}[i]||v.slice(k+1)):v.slice(k+1),rarity:(key==='forest'?[0,0,0,1,1,2,2,3,4,0,1,0,1,0,1,0,1,2,1,2,3,1,2,0,2,1,0,2,0,3,1,2,1,1,1,2,2,1,0,3,3,0,0,4,4,4,4,4,4,4,4]:[0,0,0,1,1,2,2,3,key==='aquarium'?3:4,0,0])[i]}}); const allItems=Object.keys(T).flatMap(items);

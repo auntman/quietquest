@@ -25,7 +25,7 @@ function habitatFromState(key,total,background){return habitatAreas(key).find(a=
 function habitatCandidates(key,area){const list=area?items(key):[];return area?area.species.map(i=>list[i]).filter(Boolean):[]}
 function habitatResidents(key,w,area,discoverySerial){if(!area)return [];const allowed=new Set(habitatCandidates(key,area).map(a=>a.id)),recent=w.objects.filter(o=>allowed.has(o.id)),seen=new Set(w.seen),out=[],serials=new Set(),species=new Set(),limit=key==='safari'?8:12;
  const add=o=>{if(o&&out.length<limit&&!serials.has(o.serial)){out.push(o);serials.add(o.serial);species.add(o.id)}};
- if(discoverySerial)add(w.objects.find(o=>o.serial===discoverySerial));
+ if(discoverySerial)add(recent.find(o=>o.serial===discoverySerial));
  for(const o of iceLifeRepresentatives(w,key,area))add(o);
  for(const o of insectLifeRepresentatives(w,key,area))add(o);
  for(const a of habitatCandidates(key,area)){if(!seen.has(a.id)||species.has(a.id))continue;add(recent.findLast(o=>o.id===a.id)||{...a,img:'',serial:'resident-'+key+'-'+a.id})}
@@ -104,3 +104,42 @@ function iceLifeMark(w,o){return w.iceLife&&o.id==='ice-0'&&o.serial===w.iceLife
 function icePairResidents(out,w){const l=w.iceLife;if(!l||iceLifeStage(w)!=='chick')return out;const p=out.find(o=>o.serial===l.parentSerial),c=out.find(o=>o.serial===l.serial);if(!p||!c)return out;return out.map(o=>o.serial===l.serial?{...o,x:Math.min(91,p.x+7),y:Math.min(88,p.y+5)}:o)}
 function iceVariantArt(id,season,stage){if(id==='ice-0'&&stage==='chick')return 'assets/ice/penguin-chick.webp';if(id==='ice-4'&&season==='summer')return 'assets/ice/arctic-fox-summer.webp';return iceArt(id)}
 function iceDemoResidents(key,out,mode){if(key!=='ice'||mode!=='family')return out;const p=out.find(o=>o.id==='ice-0');if(!p)return out;return [...out,{...p,serial:'demo-ice-chick-'+p.serial,x:Math.min(91,p.x+7),y:Math.min(88,p.y+5),lifeStage:'chick',lifeLabel:'ヒナ'}].slice(0,13)}
+
+// Phase 1, v1.0. Keep the legacy IDs in the album and save file.
+const HABITAT_EXTRAS = new Set(['aquarium-9','aquarium-10','insects-9','insects-10','ice-5','ice-6','ice-7']);
+const HABITAT_FANTASY = new Set(['safari-8','insects-8','ice-8']);
+function habitatSection(id){
+ if(id==='ice-7')return '自然観察';
+ if(HABITAT_EXTRAS.has(id))return '環境素材';
+ return HABITAT_FANTASY.has(id)?'幻想':'生き物';
+}
+function habitatSummary(list,ids){
+ const found=new Set(ids),counts=new Map();
+ for(const a of list){
+  const kind=habitatSection(a.id),pair=counts.get(kind)||[0,0];
+  if(found.has(a.id))pair[0]++;
+  pair[1]++;
+  counts.set(kind,pair);
+ }
+ return [...counts].map(([kind,[n,total]])=>kind+' '+n+' / '+total).join(' ・ ');
+}
+// Keep the existing opportunity for scenery, and always give a regular sighting too.
+function habitatEncounter(area,list,weights,seen,rng=Math.random){
+ const first=habitatDraw(area,list,weights,rng,seen);
+ if(!HABITAT_EXTRAS.has(first.id))return {animal:first};
+ const species=area.species.filter(i=>habitatSection(list[i].id)==='生き物');
+ if(!species.length)return {animal:first};
+ return {animal:habitatDraw({species},list,weights,rng,seen),extra:first};
+}
+function habitatResponse(o){
+ if(HABITAT_EXTRAS.has(o.id)||['egg','pupa'].includes(o.lifeStage)||o.id==='aquarium-2')return 'still';
+ if(['safari-1','safari-2','safari-3','safari-4','ice-2','ice-3','aquarium-7','aquarium-8'].includes(o.id))return 'watch';
+ if(o.id.startsWith('aquarium-')||['ice-0','ice-1'].includes(o.id))return 'dive';
+ return 'shelter';
+}
+function habitatDisplay(key,objects,day,quality,width,cores){
+ const residents=iceVisibleResidents(key,objects,day);
+ const max=quality==='light'||(cores>0&&cores<=2)?4:width>0&&width<560?8:12;
+ let count=0;
+ return residents.filter(o=>HABITAT_EXTRAS.has(o.id)||++count<=max);
+}
