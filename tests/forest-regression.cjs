@@ -125,3 +125,10 @@ for(const [difficulty,limits] of Object.entries(special.SPECIAL_LEVELS)){
  assert.equal(special.seasonalBonus(w,stream,night,()=>.99),'forest-48');
  assert.equal(special.seasonalBonus(w,stream,night,()=>0),null);
 }
+
+// Old elapsed clocks gain the intermediate illustration without resetting age.
+for(const [clock,expected] of [[299,'tadpole'],[300,'hindlegs'],[599,'hindlegs'],[600,'froglet'],[1799,'froglet'],[1800,'grown']]){
+ const frog={species:'forest-23',joined:0,lifeStart:true};
+ assert.equal(api.forestLifeStage({clock},frog).key,expected);
+ assert.equal(api.forestLifeStage({clock},{...frog,lifeStart:false}).key,'grown');
+}

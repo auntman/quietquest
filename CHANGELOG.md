@@ -1,3 +1,9 @@
+# v0.8.79 β — 水辺の成長比べと森の配置
+
+- [アマガエルの成長比べ](https://auntman.github.io/quietquest/?view=demo&theme=forest&focus=frogs)を追加。「デモを開始」で水中の動きと葉の上の跳躍を観察できます。4匹のうち「成長の姿」で切り替わるのは右寄りの幼生1匹です。
+- 幼生の後ろ足が見える段階を追加。子ガエルや成長後の姿に変わる時刻は維持。
+- 着地と葉の揺れ、2匹の時間差を追加。植えた草へのバッタの集中と他個体の重なりを軽減。[検証記録](docs/forest-review/review-0879.md)
+
 # v0.8.78 β — せせらぎの森の昼と夜
 
 - [夜のゲンジボタル](https://auntman.github.io/quietquest/?view=demo&theme=forest&focus=firefly)と[昼のオニヤンマ](https://auntman.github.io/quietquest/?view=demo&theme=forest&focus=dragonfly)を追加。「デモを開始」で動きます。

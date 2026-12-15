@@ -15,7 +15,7 @@
 | はじまりの森 | モズ | 成体表示 | 飛翔 | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1502.html) |
 | はじまりの森 | ホオジロ | 成体表示 | 跳躍 | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1487.html) |
 | はじまりの森 | ニホンカナヘビ | 成体表示 | 地表移動 | [参照](https://www.kensetsu.metro.tokyo.lg.jp/river/kankyo/ikimono/ikimono/ryou/501277) |
-| はじまりの森 | トノサマバッタ | バッタの幼虫 → 成虫 | 幼虫の短い跳躍、植えた草に定位 | [参照](https://www.city.sapporo.jp/kankyo/biodiversity/chosa/documents/minizukan03konchu.pdf#page=11) |
+| はじまりの森 | トノサマバッタ | バッタの幼虫 → 成虫 | 幼虫の短い跳躍、植えた草を分けて利用 | [参照](https://www.city.sapporo.jp/kankyo/biodiversity/chosa/documents/minizukan03konchu.pdf#page=11) |
 | 深緑の森 | ニホンジカ | 子ジカ → 成長したシカ | 夏毛・冬毛の採餌、成体2頭で交互に動き、子は群れの近くに表示 | [参照](https://www.nies.go.jp/biodiversity/invasive/DB/detail/10340.html) |
 | 深緑の森 | ニホンザル | 座る子ザル → 歩く子ザル → 成長後 | 親の近くで体を傾ける・歩く、成体は登る | [成長の出典](https://jigokudani-yaenkoen.co.jp/knowledge/lifetime/)・ [参照](https://www.knsk-osaka.jp/zukan/zukan_database/mammal/f0de16a243c8957/f8f6bc271403de9.html) |
 | 深緑の森 | フクロウ | 成体表示 | 止まり木・昼夜で間隔の変わる羽ばたき | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1483.html) |
@@ -26,7 +26,7 @@
 | 深緑の森 | ヤマネ | 成体表示 | 登る | [参照](https://www.pref.nagasaki.jp/bunkadb/index.php/view/755) |
 | 深緑の森 | アカゲラ | 成体表示 | 登る | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/4521.html) |
 | 深緑の森 | オオルリ | 成体表示 | 飛翔 | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1397.html) |
-| せせらぎの森 | ニホンアマガエル | オタマジャクシ → 尾の残る子ガエル → 尾のなくなったカエル | 跳躍 | [参照](https://www.cgr.mlit.go.jp/yasaka/ikimono/organism2018/e0003.htm) |
+| せせらぎの森 | ニホンアマガエル | オタマジャクシ → 後ろ足の出た幼生 → 尾の残る子ガエル → 尾のなくなったカエル | [遊泳・葉の上の跳躍](forest-review/review-0879.md) | [参照](https://www.cgr.mlit.go.jp/yasaka/ikimono/organism2018/e0003.htm) |
 | せせらぎの森 | モリアオガエル | 枝の泡巣 → 水に落ちたオタマジャクシ → カエル | 成体2匹と環境条件で産卵、枝から水中へ | [参照](https://www.nies.go.jp/biodiversity/invasive/DB/detail/40110.html) |
 | せせらぎの森 | アカハライモリ | 成体表示 | 水中移動 | [参照](https://www.city.himeji.lg.jp/shisei/0000032167.html) |
 | せせらぎの森 | サワガニ | 成体表示＋独立した苔岩 | 昼は岩の後ろに隠れ、夕方・夜・朝は横歩き | [参照](https://www.qsr.mlit.go.jp/chikugo/siryo/02-kawa/01_chikugo/teisei/sawagani.html) |

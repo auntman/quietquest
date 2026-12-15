@@ -620,3 +620,20 @@ a.action{display:inline-flex;padding:.65rem .9rem;border:1px solid var(--line);b
 .forest-checklist>div{display:grid;grid-template-columns:5.5em 1fr;align-items:center;border-left:3px solid #bba15c;padding:6px 10px;background:#f7f6ed;color:#384735}
 .forest-checklist dt{font-weight:700}.forest-checklist dd{margin:0}
 .forest-checklist .recorded{background:#e7f5ea;color:#28593f;border-color:#5c9972}
+
+/* Stream frogs. Foot and leaf share an anchor, labels sit outside it. */
+.objects .forest-art[data-frog=water]{width:8.5%}
+.objects .forest-art[data-frog=bank]{width:7%}
+.objects .forest-art[data-frog] .life-label{position:absolute;top:110%;left:50%;transform:translateX(-50%);width:max-content;font-size:clamp(9px,1vw,13px)}
+.objects .forest-art[data-frog] .frog-body{position:relative;display:block;animation:none}
+.objects .forest-art[data-frog] .frog-leaf{position:absolute;width:195%;left:-47.5%;bottom:-40%;max-width:none;animation:none;transform-origin:85% 65%}
+@keyframes frog-drift{0%,40%,100%{transform:none}20%{transform:translate(-32%,-16%) rotate(-4deg)}64%{transform:translate(13%,12%) rotate(3deg)}}
+@keyframes frog-hop{0%,10%,22%,100%{transform:none}12%{transform:scale(1.06,.87)}16%{transform:translateY(-48%) rotate(-6deg)}20%{transform:scale(1.07,.87)}}
+@keyframes leaf-yield{0%,18%,28%,100%{transform:none}20%{transform:rotate(-4deg)}24%{transform:rotate(1deg)}}
+@media (prefers-reduced-motion:no-preference){
+ .objects .forest-art[data-frog=water][data-move=true] .frog-body{animation:frog-drift 12s ease-in-out infinite}
+ .objects .forest-art[data-frog=bank][data-move=true] .frog-body{animation:frog-hop 14s ease-in-out infinite}
+ .objects .forest-art[data-frog=bank][data-move=true] .frog-leaf{animation:leaf-yield 14s ease-in-out infinite}
+ .objects .forest-art[data-frog=bank][data-move=true][data-reply=true] img{animation-delay:-11s}
+ .objects:is([data-alert=watch],[data-alert=hide],[data-forest-paused=true]) .forest-art[data-frog] img{animation-play-state:paused!important}
+}
