@@ -1,6 +1,6 @@
 
 'use strict';
-const SCOPE='quietquest-v1:'+location.pathname.replace(/index\.html$/,'').replace(/\/$/,'')+'/', VERSION='0.8.80-beta', $=id=>document.getElementById(id), el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), num=(id,min,max,def)=>{const raw=$(id).value;return raw!==''&&Number.isFinite(+raw)?clamp(+raw,min,max):def}, uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2), fmt=s=>s===Infinity?'∞':`${String(Math.floor(Math.ceil(Math.max(0,s))/60)).padStart(2,'0')}:${String(Math.ceil(Math.max(0,s))%60).padStart(2,'0')}`, today=()=>new Date().toLocaleDateString('ja-JP');
+const SCOPE='quietquest-v1:'+location.pathname.replace(/index\.html$/,'').replace(/\/$/,'')+'/', VERSION='0.8.81-beta', $=id=>document.getElementById(id), el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), num=(id,min,max,def)=>{const raw=$(id).value;return raw!==''&&Number.isFinite(+raw)?clamp(+raw,min,max):def}, uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2), fmt=s=>s===Infinity?'∞':`${String(Math.floor(Math.ceil(Math.max(0,s))/60)).padStart(2,'0')}:${String(Math.ceil(Math.max(0,s))%60).padStart(2,'0')}`, today=()=>new Date().toLocaleDateString('ja-JP');
 const R=['ノーマル','アンコモン','レア','激レア','伝説'], RC=['#8e9999','#48a575','#4a8bda','#a36cce','#d6a337'], DEFAULT_R=[55,25,14,5,1];
 const PARK_OPTIONS=['plManage','plRescue','plLimit','plTime','plWeather','plEvent','plQuality','plVisitors','plBoard'];
 const configIds=['activity','theme','mode','minutes','interval','first','variation','gameOff','timerLink','levels','quiet','loud','grace','penalty','midRate','slowRate','decayRate','layout','gauge','motion','effect','daylight','noticeMode','showClock','showCount','showSound','showDiscovery','goal','tasks','avatarLabels','avatarRepeat','messageStyle','messageTime','messagePause','forestVisit','forestRescue','forestDay','forestDayLength','forestSeason','forestWeather','forestReaction','forestLimit','forestFact','forestCamera','forestPriority','forestFocus','forestReview','forestQuality','forestOpen','growRate','specialDifficulty','specialAssist','noticeSeconds','noticeFilter','themeStatus','eventMode','habitatVisit',...['safari','aquarium','insects','ice'].flatMap(k=>[k+'Reaction',k+'Quality']),'safariStyle','insectGrowRate','iceDayMode','iceFact','iceSeasonMode','townLifeMode','townDistrict','townSeason','townWeather','townQuality','townArtStyle','townRescueMode','townRescueThreshold','farmArtStyle','farmGrowRate','farmManageMode','farmDayMode','farmDayMinutes','farmSeason','farmWeather','farmQuality','farmZone','farmLifeMode','farmRescueMode','farmRescueThreshold','flowerGrowRate','flowerManageMode','flowerSeason','flowerWeather','flowerQuality','flowerLifeMode','flowerRescueMode','flowerRescueThreshold',...PARK_OPTIONS,...AUDIO_CHANNELS.map(key=>'audio-'+key)];
@@ -31,7 +31,12 @@ const isObj=x=>x&&typeof x==='object'&&!Array.isArray(x), str=(x,n=200)=>typeof 
 function validate(d){if(!isObj(d)||d.schema!==1||!Array.isArray(d.profiles)||!d.profiles.length||d.profiles.length>50||!Array.isArray(d.rarity)||d.rarity.length!==5||d.rarity.some(x=>!Number.isFinite(x)||x<0||x>100)||Math.abs(d.rarity.reduce((a,b)=>a+b,0)-100)>1e-6)throw Error('対応するバックアップではありません');let ids=new Set();for(const q of d.profiles){if(!isObj(q)||typeof q.id!=='string'||ids.has(q.id)||typeof q.name!=='string'||!isObj(q.catalog)||!isObj(q.worlds)||!isObj(q.config)||!Array.isArray(q.avatars)||q.avatars.length>150||!Array.isArray(q.history)||!Array.isArray(q.favorites))throw Error('セーブデータの構造が不正です');if(q.parkLab!==undefined&&!validParkLab(q)||q.parkLabCatalog!==undefined&&(!isObj(q.parkLabCatalog)||Object.entries(q.parkLabCatalog).some(([id,n])=>!/^park-[0-8]$/.test(id)||!Number.isSafeInteger(n)||n<1)))throw Error('試験用の遊園地データが不正です');if(!validEvents(q))throw Error('イベント記録が不正です');ids.add(q.id);let aIds=new Set();for(const a of q.avatars){if(!isObj(a)||typeof a.id!=='string'||aIds.has(a.id)||typeof a.name!=='string'||typeof a.emoji!=='string'||(a.img&&!safeImg(a.img)))throw Error('キャラクターデータが不正です');aIds.add(a.id)}const archives=q.forestArchives??[];if(!validWorldArchives(q,'flowers'))throw Error('保存された庭園の一覧が不正です');if(!validWorldArchives(q,'farm'))throw Error('保存された農場の一覧が不正です');if(!validWorldArchives(q,'town'))throw Error('保存された街の一覧が不正です');
  if(!Array.isArray(archives)||archives.some(x=>!isObj(x)||typeof x.id!=='string'||!x.id||typeof x.name!=='string'||!x.name.trim()||x.name.length>80)||new Set(archives.map(x=>x.id)).size!==archives.length)throw Error('保存された森の一覧が不正です');
  if(q.forestIdentity!==undefined&&(!isObj(q.forestIdentity)||typeof q.forestIdentity.id!=='string'||!q.forestIdentity.id||archives.some(x=>x.id===q.forestIdentity.id)||typeof q.forestIdentity.name!=='string'||!q.forestIdentity.name.trim()||q.forestIdentity.name.length>80))throw Error('使用中の森が不正です');
- for(const [key,w] of [...Object.entries(q.worlds),...archives.map(x=>['forest',x.world]),...(q.flowersArchives||[]).map(x=>['flowers',x.world]),...(q.farmArchives||[]).map(x=>['farm',x.world]),...(q.townArchives||[]).map(x=>['town',x.world])]){if(!Object.hasOwn(T,key)||!isObj(w)||!Array.isArray(w.objects)||w.objects.length>150||!Array.isArray(w.seen)||!Number.isFinite(w.total)||w.total<0||w.objects.some(o=>!isObj(o)||typeof o.id!=='string'||typeof o.emoji!=='string'||typeof o.name!=='string'||!Number.isFinite(o.x)||!Number.isFinite(o.y)||(o.img&&!safeImg(o.img))))throw Error('世界データが不正です');if(key==='town'&&(!validTownBuild(w)||!validTownRecords(w)||!validTownRescue(w)))throw Error('街づくりの建設・改良記録が不正です');if(key==='flowers'&&(!validFlowerLife(w)||!validFlowerDecor(w)||!validFlowerRescue(w)||!validFlowerTitles(w)||!validFlowerRecords(w)))throw Error('庭園の育成記録が不正です');if(key==='farm'&&(!validFarmLife(w)||!validFarmEconomy(w)||!validFarmRescue(w)||!validFarmRecords(w)))throw Error('農場の育成記録が不正です');if(key==='ice'&&!validIceLife(w))throw Error('氷の世界の成長記録が不正です');if(key==='insects'&&!validInsectLife(w))throw Error('昆虫の成長記録が不正です');if(key==='forest'&&!validForestRecords(w))throw Error('森の発見・活動記録が不正です');if(key==='forest'&&w.forestGarden!==undefined&&!validGarden(w.forestGarden))throw Error('森の植生・目標が不正です');if(key==='forest'&&w.forestPopulation!==undefined){const pop=w.forestPopulation;if(!isObj(pop)||!Number.isFinite(pop.clock)||pop.clock<0||!Array.isArray(pop.entries))throw Error('森の個体台帳が不正です');const ids=new Set();for(const e of pop.entries){if(!isObj(e)||typeof e.id!=='string'||!e.id||ids.has(e.id)||!forestKnown(e.species)||!w.seen.includes(e.species)||!Number.isFinite(e.joined)||e.joined<0||e.joined>pop.clock||(e.lifeStart!==undefined&&(typeof e.lifeStart!=='boolean'||(e.lifeStart&&!Object.hasOwn(FOREST_LIFECYCLES,e.species)))))throw Error('森の個体データが不正です');ids.add(e.id)}}}for(const v of Object.values(q.catalog)){if(!isObj(v)||!Number.isFinite(v.count)||v.count<0||typeof v.first!=='string')throw Error('図鑑データが不正です')}for(const h of q.history){if(!isObj(h)||typeof h.date!=='string'||typeof h.activity!=='string'||!Number.isFinite(h.elapsed)||!Number.isFinite(h.auto)||!Number.isFinite(h.manual)||!(h.rate===null||Number.isFinite(h.rate)))throw Error('活動履歴が不正です')}for(const f of q.favorites){if(!isObj(f)||typeof f.name!=='string'||!isObj(f.config))throw Error('お気に入りが不正です')}}if(d.trash!==undefined){
+ for(const [key,w] of [...Object.entries(q.worlds),...archives.map(x=>['forest',x.world]),...(q.flowersArchives||[]).map(x=>['flowers',x.world]),...(q.farmArchives||[]).map(x=>['farm',x.world]),...(q.townArchives||[]).map(x=>['town',x.world])]){if(!Object.hasOwn(T,key)||!isObj(w)||!Array.isArray(w.objects)||w.objects.length>150||!Array.isArray(w.seen)||!Number.isFinite(w.total)||w.total<0||w.objects.some(o=>!isObj(o)||typeof o.id!=='string'||typeof o.emoji!=='string'||typeof o.name!=='string'||!Number.isFinite(o.x)||!Number.isFinite(o.y)||(o.img&&!safeImg(o.img))))throw Error('世界データが不正です');if(key==='town'&&(!validTownBuild(w)||!validTownRecords(w)||!validTownRescue(w)))throw Error('街づくりの建設・改良記録が不正です');if(key==='flowers'&&(!validFlowerLife(w)||!validFlowerDecor(w)||!validFlowerRescue(w)||!validFlowerTitles(w)||!validFlowerRecords(w)))throw Error('庭園の育成記録が不正です');if(key==='farm'&&(!validFarmLife(w)||!validFarmEconomy(w)||!validFarmRescue(w)||!validFarmRecords(w)))throw Error('農場の育成記録が不正です');if(key==='ice'&&!validIceLife(w))throw Error('氷の世界の成長記録が不正です');if(key==='insects'&&!validInsectLife(w))throw Error('昆虫の成長記録が不正です');if(key==='forest'&&w.forestAwardDates!==undefined){
+  const dates=w.forestAwardDates;
+  if(!isObj(dates)||Array.isArray(dates)||Object.entries(dates).some(([id,date])=>
+     ![...FOREST_TITLES,...FOREST_GOALS].some(t=>t.id===id)||typeof date!=='string'||!Number.isFinite(Date.parse(date))))throw Error('森の達成日時が不正です');
+ }
+ if(key==='forest'&&!validForestRecords(w))throw Error('森の発見・活動記録が不正です');if(key==='forest'&&w.forestGarden!==undefined&&!validGarden(w.forestGarden))throw Error('森の植生・目標が不正です');if(key==='forest'&&w.forestPopulation!==undefined){const pop=w.forestPopulation;if(!isObj(pop)||!Number.isFinite(pop.clock)||pop.clock<0||!Array.isArray(pop.entries))throw Error('森の個体台帳が不正です');const ids=new Set();for(const e of pop.entries){if(!isObj(e)||typeof e.id!=='string'||!e.id||ids.has(e.id)||!forestKnown(e.species)||!w.seen.includes(e.species)||!Number.isFinite(e.joined)||e.joined<0||e.joined>pop.clock||(e.lifeStart!==undefined&&(typeof e.lifeStart!=='boolean'||(e.lifeStart&&!Object.hasOwn(FOREST_LIFECYCLES,e.species)))))throw Error('森の個体データが不正です');ids.add(e.id)}}}for(const v of Object.values(q.catalog)){if(!isObj(v)||!Number.isFinite(v.count)||v.count<0||typeof v.first!=='string')throw Error('図鑑データが不正です')}for(const h of q.history){if(!isObj(h)||typeof h.date!=='string'||typeof h.activity!=='string'||!Number.isFinite(h.elapsed)||!Number.isFinite(h.auto)||!Number.isFinite(h.manual)||!(h.rate===null||Number.isFinite(h.rate)))throw Error('活動履歴が不正です')}for(const f of q.favorites){if(!isObj(f)||typeof f.name!=='string'||!isObj(f.config))throw Error('お気に入りが不正です')}}if(d.trash!==undefined){
  if(!Array.isArray(d.trash))throw Error('ごみ箱の形式が不正です');
  for(const entry of d.trash){
   const profile=entry?.profile;
@@ -45,7 +50,7 @@ function storeConfig(){if(!ready||!writable||switching)return;p.config=readConfi
 function refreshAll(){refreshEvents();refreshProfiles();updateSpecific();renderCatalog();renderAvatars();renderHistory();renderRarity();renderForestTitles();renderTownTitles();if(!$('tab-town-view').hidden)renderTownViewing();if(!$('tab-farm-view').hidden)renderFarmViewing();if(!$('tab-flower-view').hidden)renderFlowerViewing();if(!$('tab-population').hidden)renderForestPopulation(true);if(!$('tab-viewing').hidden)renderForestViewing();draw(true)}
 function updateSpecific(){const key=run?.theme||$('theme').value;const a=run?.parkLab?parkTrialCandidates(run.world.total).map(i=>items('park')[i]):key==='class'?(run?.participants||p?.avatars||[]).filter(x=>x.active!==false):items(key).filter(x=>!Object.hasOwn(SEASON_RECORDS,x.id));$('specific').replaceChildren(...a.map(x=>new Option(x.name,x.id)))}
 function makeWorld(){return {total:0,objects:[],seen:[]}}
-function startRun(){if(parkBusy||$('parkTheater').open)return;if(!themeChoices().length&&!$('gameOff').checked)return;if(!ready||!writable||run||micPending)return;const off=$('gameOff').checked;if(!off&&source==='none'){warn('マイクを有効化するか、手動モードに切り替えてください。');return}const theme=$('theme').value,mode=$('mode').value,test=$('testMode').checked;let participants=p.avatars.filter(a=>a.active!==false).map(a=>({...a}));if(!off&&theme==='class'&&!participants.length){warn('学級キャラを登録してから全員集合を開始してください。');return}let world=mode==='continue'&&!test&&p.worlds[theme]?structuredClone(p.worlds[theme]):makeWorld();const parkLab=parkTrialActive();
+function startRun(){if(forestSaving||parkBusy||$('parkTheater').open)return;if(!themeChoices().length&&!$('gameOff').checked)return;if(!ready||!writable||run||micPending)return;const off=$('gameOff').checked;if(!off&&source==='none'){warn('マイクを有効化するか、手動モードに切り替えてください。');return}const theme=$('theme').value,mode=$('mode').value,test=$('testMode').checked;let participants=p.avatars.filter(a=>a.active!==false).map(a=>({...a}));if(!off&&theme==='class'&&!participants.length){warn('学級キャラを登録してから全員集合を開始してください。');return}let world=mode==='continue'&&!test&&p.worlds[theme]?structuredClone(p.worlds[theme]):makeWorld();const parkLab=parkTrialActive();
  if(parkLab)world=mode==='continue'&&!test&&parkSaved()?structuredClone(parkSaved()):freshPark();
  if(theme==='class'){const ids=new Set(participants.map(a=>a.id));world.seen=world.seen.filter(id=>ids.has(id));world.objects=world.objects.filter(o=>ids.has(o.id)).map(o=>{const a=participants.find(x=>x.id===o.id);return {...o,name:a.name,emoji:a.emoji,img:a.img||''}});}if(theme==='forest'){const life=forestEnsure(world);if(!Number.isSafeInteger(life.routeSeed))life.routeSeed=Math.floor(Math.random()*4294967296);forestPopulationEnsure(world)}run={id:uid(),theme,mode,test,off,participants,world,parkLab,parkStats:{built:0,upgraded:0,equipped:0},flowerStart:theme==='flowers'?flowerActivitySnapshot(world):null,farmStart:theme==='farm'?farmActivitySnapshot(world):null,forestStartClock:world.forestPopulation?.clock??0,forestEffective:0,forestWeatherElapsed:0,forestRandomDay:['dawn','day','dusk','night'][Math.floor(Math.random()*4)],forestRandomSeason:FOREST_SEASONS[Math.floor(Math.random()*4)],elapsed:0,remaining:num('minutes',0,360,15)*60||Infinity,progress:0,target:num('first',1,3600,20),paused:false,over:0,state:'ready',auto:0,manual:0,valid:0,quietTime:0,midTime:0,loudTime:0,invalid:0,recent:[],trace:[],traceElapsed:0,traceSum:0,traceN:0,date:new Date().toISOString(),lastSave:0,complete:false,discovery:null};if(theme==='forest')run.forestWeatherNow=forestWeatherRoll(forestSeasonValue($('forestSeason').value,world.forestLife.sessions,run.forestRandomSeason),null);message=null;preparePlayback();musicAt=ambientAt=0;lastTick=performance.now();$('result').textContent='';$('recent').replaceChildren();$('recent').dataset.key='';warn('');lockControls();updateSpecific();draw(true)}
 function lockControls(){const on=!!run;for(const id of ['profile','theme','mode','minutes','activity','gameOff','testMode','randomTheme','dailyTheme','favorites','favSave','newProfile','renameProfile','copyProfile','deleteProfile','restore','avatarFiles','addAvatar','raritySave','rarityReset','avatarRepeat','partExport','partImport','carryYear','eventCreate'])$(id).disabled=on||!writable;for(const id of ['pause','end','plus','minus','reward','specificGo'])$(id).disabled=!on||((id==='reward'||id==='specificGo')&&run?.off);$('start').disabled=on||!writable;renderTownWorldList();renderFarmWorldList();renderFlowerWorldList();refreshTrash();filterThemes();renderAvatars();$('pause').textContent=run?.paused?'再開':'一時停止';$('runState').textContent=on?(run.test?'テスト中':run.paused?'一時停止':'活動中'):'準備中'}
@@ -71,7 +76,7 @@ function award(manual=false,chosen=null){if(!run||run.off)return false;if(run.pa
  const index=run.theme==='class'?run.participants.findIndex(x=>x.id===a.id):w.total-1;const object={id:a.id,emoji:a.emoji,name:a.name,img:a.img||'',rarity:a.rarity,x:run.theme==='class'?7+(index%Math.ceil(Math.sqrt(run.participants.length*1.6)))*86/Math.max(1,Math.ceil(Math.sqrt(run.participants.length*1.6))-1):10+(index%8)*11.3,y:run.theme==='class'?28+Math.floor(index/Math.ceil(Math.sqrt(run.participants.length*1.6)))*60/Math.max(1,Math.ceil(run.participants.length/Math.ceil(Math.sqrt(run.participants.length*1.6)))-1):45+(Math.floor(index/8)%5)*10,serial:uid()};const juvenile=run.theme==='forest'&&forestPopulationAdd(w,object,{fresh,manual,area:encounterArea.key,season:encounterEnv.season});const insectYoung=run.theme==='insects'&&insectLifeStart(w,object,{fresh,manual,area:habitatSelected('insects',w.total-1,$('habitatVisit').value)?.background});const iceYoung=run.theme==='ice'&&iceLifeStart(w,object,{fresh,manual,area:iceArea?.background});if(run.theme==='class'){if(fresh)w.objects.push(object)}else{w.objects.push(object);if(w.objects.length>40)w.objects.shift()}if(run.theme==='forest'&&Object.hasOwn(FOREST_FIELD_GUIDE,a.id))run.lastFieldId=a.id;if(manual)run.manual++;else run.auto++;run.recent.unshift({name:a.name,emoji:a.emoji,rarity:a.rarity,rarityLabel:rarityName(a),manual});run.recent=run.recent.slice(0,5);run.discovery={text:run.theme==='class'?'仲間が登場！':`${a.name} · ${rarityName(a)}${fresh&&run.theme==='forest'?' · 初発見！':''}`,until:performance.now()+4200,serial:object.serial};if(run.theme==='flowers'){run.discovery.text=a.name+(fresh?' を発見！':' の庭園記録を追加');if(flowerEvents.length)run.discovery.text+=' ／ '+flowerEvents.join('・');run.discovery.serial='flower-resident-'+a.id}if(run.theme==='farm'){run.discovery.text=a.name+(fresh?' が登場！':' の農場記録を追加');if(farmEvents.length)run.discovery.text+=' ／ '+farmEvents.join('・');run.discovery.serial='farm-resident-'+a.id}if(run.theme==='town'){const after=townMilestones(w);run.discovery.text=a.name+(fresh?' を建設！':townUpgrade?' を Lv.'+townUpgrade+' に改良！':manual?' の指定建設':townCanUpgrade(a.id)&&townLevel(w,a.id)<3?' の改良が進みました':' の建設記録を追加');const goals=townDistrictNew(priorDistricts,w);if(after.developed&&!priorTown.developed)goals.push('街の完成');if(after.upgraded&&!priorTown.upgraded)goals.push('全8施設の改良完了');if(!run.test&&run.mode==='continue'){const titles=townTitleDelta(priorTownTitles,w);if(titles.length)goals.push('称号：'+titles.join('・'))}if(goals.length){run.townGoals=[...new Set([...(run.townGoals||[]),...goals])];run.discovery.text+=' ／ 達成！ '+goals.join('・');run.discovery.celebration=true;run.discovery.until=performance.now()+8000}}if(run.theme==='ice'){run.discovery.iceDay=iceDay;run.discovery.iceSeason=iceSeason;if(iceYoung){run.discovery.text+=' ／ ペンギンのヒナが仲間入り！';run.discovery.until=performance.now()+6500}if($('iceFact').checked&&ICE_FIELD_GUIDE[a.id]){run.discovery.text+=' ／ '+ICE_FIELD_GUIDE[a.id].fact;run.discovery.until=performance.now()+8000}}if(run.theme==='forest'&&!manual&&forestSpawnBrood(w,encounterArea,encounterEnv)){
  run.discovery.text+=' ／ モリアオガエルの泡巣を発見';run.discovery.until=performance.now()+6500;
 }if(run.theme==='forest'&&$('forestFact').value==='arrival'&&FOREST_FIELD_GUIDE[a.id]){run.discovery.text+=' ／ '+FOREST_FIELD_GUIDE[a.id][1];run.discovery.until=performance.now()+8000}if(insectYoung)run.discovery.text+=' ／ 卵からの成長観察が始まった！';if(juvenile)run.discovery.text+=' ／ 幼体の加入：'+FOREST_LIFECYCLES[a.id].steps[0].label;if(seasonal){run.discovery.text+=' ／ 特別観察：'+SEASON_RECORDS[seasonal].name;run.discovery.seasonal=seasonal;run.discovery.until=performance.now()+6500;}
- if(run.theme==='forest'&&!run.test&&run.mode==='continue'){const achieved=forestAchievementDelta(priorMilestones,w),levels=forestLevelDelta(priorLevels,w);if(levels.length){run.discovery.text+=' ／ 発展：'+levels.join('・');run.discovery.until=performance.now()+6500}if(achieved.length){run.forestGoals=[...new Set([...(run.forestGoals||[]),...achieved])];run.discovery.celebration=true;run.discovery.text+=' ／ 達成！ '+achieved.join('・');run.discovery.until=performance.now()+12000}const names=forestTitleDelta(priorTitles,w);if(names.length){run.forestNewTitles=[...new Set([...(run.forestNewTitles||[]),...names])];run.discovery.text+=' ／ 称号：'+names.join('・');run.discovery.until=Math.max(run.discovery.until,performance.now()+6500);}}
+ if(run.theme==='forest'&&!run.test&&run.mode==='continue'){recordForestAwards(w,priorTitles,priorMilestones,new Date().toISOString());const achieved=forestAchievementDelta(priorMilestones,w),levels=forestLevelDelta(priorLevels,w);if(levels.length){run.discovery.text+=' ／ 発展：'+levels.join('・');run.discovery.until=performance.now()+6500}if(achieved.length){run.forestGoals=[...new Set([...(run.forestGoals||[]),...achieved])];run.discovery.celebration=true;run.discovery.text+=' ／ 達成！ '+achieved.join('・');run.discovery.until=performance.now()+12000}const names=forestTitleDelta(priorTitles,w);if(names.length){run.forestNewTitles=[...new Set([...(run.forestNewTitles||[]),...names])];run.discovery.text+=' ／ 称号：'+names.join('・');run.discovery.until=Math.max(run.discovery.until,performance.now()+6500);}}
  const extra=encounter.extra;
  if(extra){
   if(!w.seen.includes(extra.id))w.seen.push(extra.id);
@@ -441,6 +446,16 @@ function forestAchievementIds(w){return FOREST_GOALS.filter(g=>g.check(w)).map(g
 function forestAchievementDelta(before,w){return FOREST_GOALS.filter(g=>!before.includes(g.id)&&g.check(w)).map(g=>g.name)}
 function forestLevelDelta(before,w){return FOREST_AREAS.flatMap((a,i)=>forestUnlocked(w,a)&&forestLevel(w,a)>before[i]?[a.name+' Lv.'+forestLevel(w,a)+' '+FOREST_LEVEL_LABEL[forestLevel(w,a)-1]]:[])}
 function forestTitleDelta(before,w){const prev=new Set(before);return FOREST_TITLES.filter(t=>!prev.has(t.id)&&forestTitleIds(w).includes(t.id)).map(t=>t.name)}
+// Only stamp crossings witnessed in this activity. Older worlds have no known dates.
+function recordForestAwards(w,titles,goals,date){
+ for(const [prior,now] of [[titles,forestTitleIds(w)],[goals,forestAchievementIds(w)]]){
+  for(const id of now)if(!prior.includes(id))(w.forestAwardDates??={})[id]??=date;
+ }
+}
+function forestAwardDate(w,id){
+ const stamp=w.forestAwardDates?.[id];
+ return stamp?new Date(stamp).toLocaleString('ja-JP'):'日時の記録なし';
+}
 function forestMilestone(w){const areas=FOREST_AREAS.filter(a=>forestUnlocked(w,a)),max=areas.filter(a=>forestLevel(w,a)===3).length;return {count:forestCount(w.seen),available:Object.keys(FOREST_ART).length,unlocked:areas.length,max,areaCount:FOREST_AREAS.length}}
 function exportForestWorld(){
  if(!p?.worlds.forest||run)return;
@@ -452,14 +467,14 @@ async function importForestWorld(event){
  try{
    if(file.size>20*1024*1024)throw Error('20MBまで読み込めます');
    const item=JSON.parse(await file.text());
+   if(!isObj(item?.world))throw Error('森の記録がありません');
    if(item?.format!=='QuietQuest-forest'||item.schema!==1||typeof item.name!=='string'||!item.name.trim()||item.name.length>80)throw Error('森のバックアップ形式を確認してください');
    const probe=defaultProfile('読込確認');probe.worlds.forest=item.world;
    validate({schema:1,profiles:[probe],active:probe.id,rarity:[...DEFAULT_R]});
    if(run||p!==profile||!writable)return;
    if(!confirm('「'+item.name+'」を別の森として追加しますか？ 現在の森は保存します。セーブの累計発見数は変わりません。'))return;
-   p.forestArchives=[...p.forestArchives||[],{...forestIdentity(),world:p.worlds.forest||makeWorld()}];
-   p.forestIdentity={id:uid(),name:item.name.trim()};p.worlds.forest=item.world;
-   lastFinal=null;refreshAll();await persist(true);
+   await commitForestChange({id:uid(),name:item.name.trim()},item.world,
+    [...p.forestArchives||[],{...forestIdentity(),world:p.worlds.forest||makeWorld()}]);
  }catch(error){warn('森を読み込めませんでした：'+error.message)}
 }
 function renderWorldCatalog(){
@@ -483,42 +498,70 @@ function renderForestWorldList(){
  for(const id of ['forestWorldList','forestWorldNew','forestWorldReset','forestWorldCopy','forestWorldRename','forestWorldImport','forestWorldExport'])$(id).disabled=!!run||!writable;
  $('forestWorldExport').disabled=$('forestWorldCopy').disabled=!!run||!writable||!p.worlds.forest;
 }
+let forestSaving=false;
+async function commitForestChange(identity,world,archives){
+ if(forestSaving||run||!ready||!writable)return false;
+ const profile=p,app=$('app');
+ const candidate={...profile,forestIdentity:identity,forestArchives:archives,worlds:{...profile.worlds}};
+ if(world)candidate.worlds.forest=world;
+ const state={...data,profiles:data.profiles.map(q=>q===profile?candidate:q)};
+ if(!state.profiles.includes(candidate))return false;
+ forestSaving=true;app.inert=true;
+ try{
+  if(!await persist(true,state)){
+   renderForestWorldList();
+   warn('森の変更を保存できなかったため、元の森を維持しました。端末の空き容量を確認してください。');
+   return false;
+  }
+  Object.assign(profile,candidate);lastFinal=null;refreshAll();return true;
+ }finally{forestSaving=false;app.inert=false}
+}
 async function changeForestWorld(action){
  if(!ready||!writable||run)return;
  const active=forestIdentity(),archives=p.forestArchives||[];
  if(action==='select'){
    const index=archives.findIndex(w=>w.id===$('forestWorldList').value);
    if(index<0)return;
-   const next=archives[index];archives[index]={...active,world:p.worlds.forest||makeWorld()};
-   p.forestIdentity={id:next.id,name:next.name};p.worlds.forest=next.world;
+   const next=archives[index],updated=archives.slice();updated[index]={...active,world:p.worlds.forest||makeWorld()};
+   return commitForestChange({id:next.id,name:next.name},next.world,updated);
  }else{
    if(action==='reset'&&!confirm('現在の森を保管して、初期状態から始めますか？ 学級図鑑と元の世界の記録は保持します。'))return;
    const fallback=action==='reset'?active.name+'・次の周回':action==='rename'?active.name:action==='copy'?active.name+'のコピー':'新しい森';
    const name=prompt('森の名前',fallback)?.trim().slice(0,80);if(!name)return;
-   if(action==='rename')p.forestIdentity={...active,name};
+   if(action==='rename')return commitForestChange({...active,name},p.worlds.forest,archives);
    else{
      const world=p.worlds.forest||makeWorld();
-     p.forestArchives=[...archives,{...active,world}];
-     p.forestIdentity={id:uid(),name};p.worlds.forest=action==='copy'?structuredClone(world):makeWorld();
+     return commitForestChange({id:uid(),name},action==='copy'?structuredClone(world):makeWorld(),
+       [...archives,{...active,world}]);
    }
  }
- lastFinal=null;refreshAll();await persist(true);
 }
 function savedForest(){return p?.worlds?.forest||makeWorld()}
 async function forestCertificate(){
  const w=savedForest();if(!forestComplete(w))return;
+ const name=forestIdentity().name,issued=localDateStamp(),completed=w.forestAwardDates?.world;
  const canvas=el('canvas');canvas.width=1440;canvas.height=960;
- const c=canvas.getContext('2d');c.fillStyle='#fcf7e6';c.fillRect(0,0,1440,960);c.strokeStyle='#375c45';c.lineWidth=5;c.strokeRect(40,40,1360,880);
- c.textAlign='center';c.fillStyle='#244631';c.font='36px serif';c.fillText('QuietQuest　動物の森',720,170);
- c.font='bold 84px serif';c.fillText('森の達成証',720,310);c.font='52px serif';c.fillText(forestIdentity().name,720,435,1240);
- c.font='34px sans-serif';c.fillText('四つの森を育て、星降る神秘の森への道を開きました。',720,560);
- c.fillText('実在 '+forestCount(w.seen)+'/40　 幻想 '+fantasyCount(w.seen)+'/4　 季節 '+seasonalCount(w.seen)+'/4',720,655);
- c.font='26px sans-serif';c.fillText('発行日　'+localDateStamp(),720,815);
- canvas.toBlob(blob=>{if(blob)download('QuietQuest-達成証-'+localDateStamp()+'.png',blob,'image/png')},'image/png');
+ const c=canvas.getContext('2d'),bg=await loadLocalImage('assets/forest/backgrounds/secret.webp');
+ c.fillStyle='#102e32';c.fillRect(0,0,1440,960);
+ if(bg)drawCover(c,bg,0,0,1440,960);
+ c.fillStyle='#fffaf0f5';c.fillRect(115,95,1210,770);
+ c.strokeStyle='#ae8839';c.lineWidth=3;c.strokeRect(129,109,1182,742);
+ const line=(text,y,font,color='#173f32')=>{
+  c.textAlign='center';c.font=font;c.fillStyle=color;c.fillText(text,720,y,1090);
+ };
+ line('QuietQuest    ／    動物の森',203,'bold 30px sans-serif','#775626');
+ line('森の達成証',334,'bold 90px serif');
+ line(name,445,'bold 52px serif');
+ line('四つの森を育て、星降る神秘の森への道を開きました。',548,'36px serif');
+ line('実在 '+forestCount(w.seen)+' / 40　　幻想 '+fantasyCount(w.seen)+' / 4　　季節 '+seasonalCount(w.seen)+' / 4',648,'bold 34px sans-serif');
+ line('完成日　'+(completed?localDateStamp(new Date(completed)):'記録なし')+'　　　発行日　'+issued,778,'28px sans-serif','#665231');
+ canvas.toBlob(blob=>{if(blob)download('QuietQuest-達成証-'+issued+'.png',blob,'image/png');else warn('達成証の画像を作成できませんでした。')},'image/png');
 }
-function renderForestTitles(){if(!p)return;const w=savedForest(),earned=new Set(forestTitleIds(w)),m=forestMilestone(w);$('forestTitleScope').textContent='セーブ：'+p.name+' ／ 継続世界'+(p.worlds.forest?'':'（まだ保存なし）');$('forestAfter').hidden=!forestComplete(w);$('forestNextGoal').textContent=forestCount(w.seen)<40?'次の目標：実在40種を観察しよう。残り'+(40-forestCount(w.seen))+'種。':!forestAll48(w)?'次の目標：四季と神秘の森を再訪し、48枠の記録をそろえよう。':'全48枠達成。学級で次の観察目標を決めたり、新しい森を育てたりできます。';
+function renderForestTitles(){if(!p)return;const w=savedForest(),earned=new Set(forestTitleIds(w)),m=forestMilestone(w);$('forestTitleScope').textContent='セーブ：'+p.name+' ／ 森：'+forestIdentity().name+(p.worlds.forest?'':'（まだ保存なし）');$('forestAfter').hidden=!forestComplete(w);
+ $('forestGoalDates').replaceChildren(...FOREST_GOALS.filter(g=>g.check(w)).map(g=>el('p','',g.name+'　'+forestAwardDate(w,g.id))));
+ $('forestNextGoal').textContent=forestCount(w.seen)<40?'次の目標：実在40種を観察しよう。残り'+(40-forestCount(w.seen))+'種。':!forestAll48(w)?'次の目標：四季と神秘の森を再訪し、48枠の記録をそろえよう。':'全48枠達成。学級で次の観察目標を決めたり、新しい森を育てたりできます。';
  $('forestReplay').disabled=$('nextSafari').disabled=!!run||!writable;
- const milestones=[['公開済み通常生物',m.count,m.available],['公開済みエリア解放',m.unlocked,m.areaCount],['公開済みエリア最終段階',m.max,m.areaCount],['幻想生物（架空）',fantasyCount(w.seen),4],['森の完成',forestComplete(w)?1:0,1],['季節の特別観察',seasonalCount(w.seen),4],['48枠完全収集',forestCount(w.seen)+fantasyCount(w.seen)+seasonalCount(w.seen),48]];$('forestMilestones').replaceChildren(...milestones.map(([label,n,max])=>{const box=el('div','title-progress');const bar=el('progress');bar.max=max;bar.value=n;box.append(el('b','',label),el('p','',n+' / '+max),bar);return box}));$('forestTitleGrid').replaceChildren(...FOREST_TITLES.map(t=>{const box=el('div','titlecard');box.dataset.earned=String(earned.has(t.id));box.dataset.pending=String(!!t.pending);box.append(el('b','',t.name),el('small','muted',t.condition),el('small','',t.pending?'開発中・獲得不可':earned.has(t.id)?'獲得済み':'未獲得'));return box}));}
+ const milestones=[['公開済み通常生物',m.count,m.available],['公開済みエリア解放',m.unlocked,m.areaCount],['公開済みエリア最終段階',m.max,m.areaCount],['幻想生物（架空）',fantasyCount(w.seen),4],['森の完成',forestComplete(w)?1:0,1],['季節の特別観察',seasonalCount(w.seen),4],['48枠完全収集',forestCount(w.seen)+fantasyCount(w.seen)+seasonalCount(w.seen),48]];$('forestMilestones').replaceChildren(...milestones.map(([label,n,max])=>{const box=el('div','title-progress');const bar=el('progress');bar.max=max;bar.value=n;box.append(el('b','',label),el('p','',n+' / '+max),bar);return box}));$('forestTitleGrid').replaceChildren(...FOREST_TITLES.map(t=>{const box=el('div','titlecard');box.dataset.earned=String(earned.has(t.id));box.dataset.pending=String(!!t.pending);box.append(el('b','',t.name),el('small','muted',t.condition),el('small','',t.pending?'開発中・獲得不可':earned.has(t.id)?'獲得済み　'+forestAwardDate(w,t.id):'未獲得'));return box}));}
 function forestViewObjects(w,area){
  const seen=new Set(w.seen),species=forestDemoCandidates(area).filter(a=>seen.has(a.id));
  const pop=forestPopulationRead(w);

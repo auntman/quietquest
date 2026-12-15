@@ -148,3 +148,32 @@ for(const [difficulty,level] of Object.entries(special.SPECIAL_LEVELS)){
  assert.equal(special.fantasyDraw(w,{...env,ramp:false},()=>level.chance),null);
  assert.equal(special.seasonalBonus(w,stream,env,()=>level.chance),'forest-48');
 }
+
+// Acceptance gates: unlocking the secret forest does not require all 48 records.
+const gates=vm.runInContext('({forestComplete,forestTitleIds,forestAchievementIds,recordForestAwards,forestDemoCandidates,forestEndSeason,forestSeasonValue,forestWeatherRoll})',app);
+const actual=Object.keys(api.FOREST_ART);
+for(const [i,minimum] of [0,15,35,60,100].entries()){
+ const area=api.FOREST_AREAS[i];
+ assert.equal(gates.forestDemoCandidates(area).length,i===4?4:10);
+ assert.ok(api.forestUnlocked({total:minimum,seen:actual},area));
+ if(i)assert.equal(api.forestUnlocked({total:minimum-1,seen:actual},area),false);
+}
+const secretArea=api.FOREST_AREAS[4];
+assert.equal(api.forestUnlocked({total:100,seen:actual.slice(0,23)},secretArea),false);
+const done={total:100,seen:actual.slice(0,24),forestLife:{counts:{beginning:25,'deep-green':25,stream:25,sky:25}}};
+assert.ok(gates.forestComplete(done));
+assert.deepEqual([...gates.forestAchievementIds(done)],['world']);
+const completed={total:120,seen:ids};
+assert.equal(gates.forestTitleIds(completed).length,12);
+assert.deepEqual([...gates.forestAchievementIds(completed)],['world','real','all']);
+gates.recordForestAwards(completed,[],[],'2026-12-15T00:00:00.000Z');
+gates.recordForestAwards(completed,[],[],'2026-12-16T00:00:00.000Z');
+assert.equal(completed.forestAwardDates.world,'2026-12-15T00:00:00.000Z');
+const lesson={theme:'forest',world:api.makeWorld(),forestEffective:299};
+gates.forestEndSeason(lesson);
+assert.equal(lesson.world.forestLife,undefined);
+lesson.forestEffective=300;
+for(let i=0;i<3;i++)gates.forestEndSeason(lesson);
+assert.equal(gates.forestSeasonValue('game',lesson.world.forestLife.sessions),'summer');
+assert.equal(gates.forestWeatherRoll('winter','sun',()=>.95),'snow');
+assert.equal(gates.forestWeatherRoll('summer','rain',()=>0),'rainbow');
