@@ -647,3 +647,48 @@ dialog.forest-zoom{width:min(94vw,840px);max-height:94dvh;box-sizing:border-box;
 .forest-zoom h2,.forest-zoom p{margin:.35em 0}
 .forest-zoom p{line-height:1.5}
 .forest-zoom .row{flex-wrap:wrap;gap:.4rem}
+
+/* Forest observation: all tracks share the projection's scene coordinates. */
+.objects .forest-art[data-life=bearCub]{width:8.5%}
+.objects .forest-action[data-encounter=dip] .ripple::before{left:70%;top:81%}
+.objects .forest-action[data-encounter=tap] .home{transform-origin:28% 50%}
+@keyframes tap{
+ 0%,17%,20%,23%,26%,100%{transform:none}
+ 18.5%,21.5%,24.5%{transform:rotate(8deg) translateX(.45%)}
+ 48%,57%{transform:translateY(-6%)}
+}
+@keyframes rest-glide{
+ 0%,22%,70%,100%{opacity:1;transform:none}
+ 23%,39%{opacity:0;transform:none}
+ 40%,65%{opacity:1;transform:translate(27%,23%)}
+ 39.5%,68%{opacity:0;transform:translate(27%,23%)}
+ 69%{opacity:0;transform:none}
+}
+@keyframes fa-glide{
+ 0%,22%,40%,100%{opacity:0}
+ 23%{opacity:1;transform:none}
+ 34%{opacity:1;transform:translate(18%,17%)}
+ 39%{opacity:1;transform:translate(25%,23%)}
+ 40%{transform:translate(25%,23%)}
+}
+@keyframes dip{
+ 0%,28%,51%,100%{transform:none;opacity:1}
+ 31%,47%{transform:translate(4%,10%);opacity:1}
+ 32%,46%{transform:translate(4%,14%);opacity:0}
+}
+@keyframes dip-wave{
+ 0%,31%,44%,53%,100%{opacity:0;scale:.6}
+ 33%,47%{opacity:.9;scale:.8}
+ 39%,52%{opacity:0;scale:1.4}
+}
+.objects .forest-action[data-encounter=dip] .ripple{transform-origin:75% 82%}
+@media(prefers-reduced-motion:no-preference){
+ .forest-aura{position:absolute;pointer-events:none;inset:0;opacity:0;animation:wood-light 13s ease-in-out infinite}
+ [data-id=forest-43] .forest-aura{inset:60% 80% 34% 14%;border-radius:50%;background:#fff6b1;box-shadow:1em .5em 4px gold,-.7em -.6em 3px gold,0 0 8px 3px orange}
+ [data-id=forest-44] .forest-aura{inset:0 35% auto auto;width:11%;aspect-ratio:1;background:#ffeeb9;clip-path:polygon(50% 0,62% 39%,100% 50%,62% 61%,50% 100%,38% 61%,0 50%,38% 39%);animation-delay:-3s}
+ [data-id=forest-45] .forest-aura{inset:-9% auto auto -7%;width:34%;aspect-ratio:1;border-radius:50%;box-shadow:inset 5px -3px 1px #fff8d8;animation-delay:-6s}
+ [data-id=forest-46] .forest-aura{inset:85% 10% 0;border:2px solid #afffc9;border-radius:50%;box-shadow:0 0 9px #a1ffbf;animation:root-light 16s ease-out -8s infinite}
+ .objects:is([data-alert=watch],[data-alert=hide],[data-forest-paused=true]) .forest-aura{animation-play-state:paused}
+}
+@keyframes wood-light{0%,50%,100%{opacity:0}20%{opacity:.94}50%{transform:translateY(-85%)}}
+@keyframes root-light{0%,55%,100%{opacity:0;transform:scale(.4)}20%{opacity:.7}54%{opacity:0;transform:scale(1.35)}}

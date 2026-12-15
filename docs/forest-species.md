@@ -1,5 +1,7 @@
 # 動物の森の生物別実装表
 
+[v0.8.82 βの48枠点検と未確認事項](forest-review/review-0882.md)
+
 [v0.8.77 βの更新](forest-review/review-0877.md)ではノウサギ・キツネ・シカと動き比べカード6種を追加・更新。
 
 実在40種について、v0.8.9 βの図鑑IDと実装を照合し、v0.8.74 βでニホンザルとサワガニの項目を更新した。v0.8.75 βで3種に[環境に合わせた動作](forest-review/review-0875.md)を追加。成長欄の「成体表示」は今回の採用範囲。幼体を一律に追加せず、生活史や観察目標が画面で読み取れる種に専用素材を割り当てる。動きはゲーム内の表現。全種の姿勢・種の識別点の生態監修、学校での投影サイズの最終確認は継続。
@@ -19,12 +21,12 @@
 | 深緑の森 | ニホンジカ | 子ジカ → 成長したシカ | 夏毛・冬毛の採餌、成体2頭で交互に動き、子は群れの近くに表示 | [参照](https://www.nies.go.jp/biodiversity/invasive/DB/detail/10340.html) |
 | 深緑の森 | ニホンザル | 座る子ザル → 歩く子ザル → 成長後 | 親の近くで体を傾ける・歩く、成体は登る | [成長の出典](https://jigokudani-yaenkoen.co.jp/knowledge/lifetime/)・ [参照](https://www.knsk-osaka.jp/zukan/zukan_database/mammal/f0de16a243c8957/f8f6bc271403de9.html) |
 | 深緑の森 | フクロウ | 成体表示 | 止まり木・昼夜で間隔の変わる羽ばたき | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1483.html) |
-| 深緑の森 | ムササビ | 成体表示 | 滑空 | [参照](https://www.ffpri.go.jp/tmk/introduction/documents/musasabi_panfu.pdf#page=2) |
+| 深緑の森 | ムササビ | 成体表示 | 2本の幹の間を滑空・姿勢比較 | [参照](https://www.ffpri.go.jp/tmk/introduction/documents/musasabi_panfu.pdf#page=2) |
 | 深緑の森 | ニホンカモシカ | 成体表示 | 歩行 | [参照](https://www.knsk-osaka.jp/zukan/zukan_database/mammal/f0de16a243c8957/ddc9e3b4850a172.html) |
-| 深緑の森 | ツキノワグマ | 成体表示 | 歩行 | [参照](https://www.knsk-osaka.jp/zukan/zukan_database/mammal/f0de16a243c8957/b31c972f856d40e.html) |
+| 深緑の森 | ツキノワグマ | 子グマ→成獣 | 親子・歩行 | [参照](https://www.knsk-osaka.jp/zukan/zukan_database/mammal/f0de16a243c8957/b31c972f856d40e.html) |
 | 深緑の森 | アナグマ | 成体表示 | 地表移動 | [参照](https://www.toyama-familypark.jp/zukan/646) |
 | 深緑の森 | ヤマネ | 成体表示 | 登る | [参照](https://www.pref.nagasaki.jp/bunkadb/index.php/view/755) |
-| 深緑の森 | アカゲラ | 成体表示 | 登る | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/4521.html) |
+| 深緑の森 | アカゲラ | 成体表示 | 幹をたたく・登る | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/4521.html) |
 | 深緑の森 | オオルリ | 成体表示 | 飛翔 | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1397.html) |
 | せせらぎの森 | ニホンアマガエル | オタマジャクシ → 後ろ足の出た幼生 → 尾の残る子ガエル → 尾のなくなったカエル | [遊泳・葉の上の跳躍](forest-review/review-0879.md) | [参照](https://www.cgr.mlit.go.jp/yasaka/ikimono/organism2018/e0003.htm) |
 | せせらぎの森 | モリアオガエル | 枝の泡巣 → 水に落ちたオタマジャクシ → カエル | 成体2匹と環境条件で産卵、枝から水中へ | [参照](https://www.nies.go.jp/biodiversity/invasive/DB/detail/40110.html) |
@@ -33,7 +35,7 @@
 | せせらぎの森 | カワセミ | 成体表示 | 枝から飛び込み・波紋・帰還 | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1408.html) |
 | せせらぎの森 | キセキレイ | 成体表示 | 跳躍 | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1412.html) |
 | せせらぎの森 | ヤマセミ | 成体表示 | 飛び込み | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1503.html) |
-| せせらぎの森 | カワガラス | 成体表示 | 水中移動 | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1407.html) |
+| せせらぎの森 | カワガラス | 成体表示 | 岩から潜る・波紋 | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1407.html) |
 | せせらぎの森 | ゲンジボタル | 成虫の休息・飛翔 | 岸の草と発光、夏の特別観察を別枠で記録 | [参照](https://www.city.yokosuka.kanagawa.jp/0880/g_info/l100050815.html) |
 | せせらぎの森 | オニヤンマ | ヤゴ → 成虫 | 成虫は朝・昼に川辺を往復 | [参照](https://www.chigamu.jp/chigadabe/detail/9355_4_1071/) |
 | 天空の森 | ヤマドリ | 成体表示 | 歩行 | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1504.html) |

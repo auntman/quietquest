@@ -1,6 +1,6 @@
 
 'use strict';
-const SCOPE='quietquest-v1:'+location.pathname.replace(/index\.html$/,'').replace(/\/$/,'')+'/', VERSION='0.8.81-beta', $=id=>document.getElementById(id), el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), num=(id,min,max,def)=>{const raw=$(id).value;return raw!==''&&Number.isFinite(+raw)?clamp(+raw,min,max):def}, uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2), fmt=s=>s===Infinity?'∞':`${String(Math.floor(Math.ceil(Math.max(0,s))/60)).padStart(2,'0')}:${String(Math.ceil(Math.max(0,s))%60).padStart(2,'0')}`, today=()=>new Date().toLocaleDateString('ja-JP');
+const SCOPE='quietquest-v1:'+location.pathname.replace(/index\.html$/,'').replace(/\/$/,'')+'/', VERSION='0.8.82-beta', $=id=>document.getElementById(id), el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), num=(id,min,max,def)=>{const raw=$(id).value;return raw!==''&&Number.isFinite(+raw)?clamp(+raw,min,max):def}, uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2), fmt=s=>s===Infinity?'∞':`${String(Math.floor(Math.ceil(Math.max(0,s))/60)).padStart(2,'0')}:${String(Math.ceil(Math.max(0,s))%60).padStart(2,'0')}`, today=()=>new Date().toLocaleDateString('ja-JP');
 const R=['ノーマル','アンコモン','レア','激レア','伝説'], RC=['#8e9999','#48a575','#4a8bda','#a36cce','#d6a337'], DEFAULT_R=[55,25,14,5,1];
 const PARK_OPTIONS=['plManage','plRescue','plLimit','plTime','plWeather','plEvent','plQuality','plVisitors','plBoard'];
 const configIds=['activity','theme','mode','minutes','interval','first','variation','gameOff','timerLink','levels','quiet','loud','grace','penalty','midRate','slowRate','decayRate','layout','gauge','motion','effect','daylight','noticeMode','showClock','showCount','showSound','showDiscovery','goal','tasks','avatarLabels','avatarRepeat','messageStyle','messageTime','messagePause','forestVisit','forestRescue','forestDay','forestDayLength','forestSeason','forestWeather','forestReaction','forestLimit','forestFact','forestCamera','forestPriority','forestFocus','forestReview','forestQuality','forestOpen','growRate','specialDifficulty','specialAssist','noticeSeconds','noticeFilter','themeStatus','eventMode','habitatVisit',...['safari','aquarium','insects','ice'].flatMap(k=>[k+'Reaction',k+'Quality']),'safariStyle','insectGrowRate','iceDayMode','iceFact','iceSeasonMode','townLifeMode','townDistrict','townSeason','townWeather','townQuality','townArtStyle','townRescueMode','townRescueThreshold','farmArtStyle','farmGrowRate','farmManageMode','farmDayMode','farmDayMinutes','farmSeason','farmWeather','farmQuality','farmZone','farmLifeMode','farmRescueMode','farmRescueThreshold','flowerGrowRate','flowerManageMode','flowerSeason','flowerWeather','flowerQuality','flowerLifeMode','flowerRescueMode','flowerRescueThreshold',...PARK_OPTIONS,...AUDIO_CHANNELS.map(key=>'audio-'+key)];
@@ -284,6 +284,12 @@ const FOREST_FIELD_GUIDE=Object.freeze({
 });
 const FOREST_CRAB_STONE='assets/forest/backgrounds/crab-stone.webp';
 const FOREST_LIFECYCLES=Object.freeze({
+ 'forest-6':{
+  steps:[{at:0,key:'bearCub',label:'親について歩く子グマ',art:'bear-cub'},
+   {at:3600,key:'grown',label:'成長したツキノワグマ'}],
+  fact:'春には、母グマと子グマが一緒に行動することがあります。胸の模様の形を見比べてみよう。',
+  sources:[['大阪府「ツキノワグマ」','https://www.pref.osaka.lg.jp/hodo/fumin/o120140/prs_50868.html']]
+ },
  'forest-16':{
   steps:[{at:0,key:'infant',label:'親に寄りそう子ザル',art:'macaque-infant'},
    {at:900,key:'junior',label:'歩き回る子ザル',art:'macaque-junior'},
@@ -301,8 +307,8 @@ const FOREST_LIFECYCLES=Object.freeze({
 });
 function forestLifeStage(pop,entry){const c=FOREST_LIFECYCLES[entry?.species];if(!c)return null;if(!forestBeganYoung(entry))return c.steps[c.steps.length-1];const age=Math.max(0,pop.clock-entry.joined);return c.steps.findLast(x=>age>=x.at)||c.steps[0]}
 function forestJuvenileArrival(pop,id,{fresh=false,manual=false,area='',season=''}={},rng=Math.random){if(fresh||manual||id==='forest-24')return false;
- if(['forest-0','forest-2','forest-15','forest-16'].includes(id)){
-   if(area!==(id==='forest-16'?'deep-green':'beginning')||!['spring','summer'].includes(season))return false;
+ if(['forest-0','forest-2','forest-6','forest-15','forest-16'].includes(id)){
+   if(area!==(['forest-6','forest-16'].includes(id)?'deep-green':'beginning')||!['spring','summer'].includes(season))return false;
    const family=pop.entries.filter(e=>e.species===id);
    if(!family.length||family.some(e=>forestLifeStage(pop,e).art))return false;
    return !family.some(e=>e.young)||rng()<.25;
@@ -336,14 +342,14 @@ function forestLifeObjects(w,objects,area){
    return {...o,x:at.x*100,y:45+(at.y*100-58)/.8};
   });
  }
-if(!objects.some(o=>Object.hasOwn(FOREST_LIFECYCLES,o.id)))return objects;const pop=forestPopulationRead(w),entries=new Map(),representatives=new Map();for(const e of pop.entries){if(!Object.hasOwn(FOREST_LIFECYCLES,e.species))continue;entries.set(e.id,e);const old=representatives.get(e.species);if(!old||forestLifeStage(pop,e).art)representatives.set(e.species,e)}return objects.map(o=>{if(!Object.hasOwn(FOREST_LIFECYCLES,o.id))return o;const e=entries.get(o.serial)||representatives.get(o.id),stage=forestLifeStage(pop,e||{species:o.id});const adult=['cub','infant','junior'].includes(stage.key)&&objects.find(a=>a.id===o.id&&a.serial===e?.parent);
+if(!objects.some(o=>Object.hasOwn(FOREST_LIFECYCLES,o.id)))return objects;const pop=forestPopulationRead(w),entries=new Map(),representatives=new Map();for(const e of pop.entries){if(!Object.hasOwn(FOREST_LIFECYCLES,e.species))continue;entries.set(e.id,e);const old=representatives.get(e.species);if(!old||forestLifeStage(pop,e).art)representatives.set(e.species,e)}return objects.map(o=>{if(!Object.hasOwn(FOREST_LIFECYCLES,o.id))return o;const e=entries.get(o.serial)||representatives.get(o.id),stage=forestLifeStage(pop,e||{species:o.id});const adult=['cub','bearCub','infant','junior'].includes(stage.key)&&objects.find(a=>a.id===o.id&&a.serial===e?.parent);
  const herdMate=o.id==='forest-3'&&objects.find(other=>other.id===o.id&&other.serial!==o.serial&&
    forestLifeStage(pop,entries.get(other.serial)||{species:o.id}).key==='grown');
  const neighbor=adult||(herdMate&&stage.key==='fawn'?herdMate:null);
- const distance=stage.key==='fawn'?15:stage.key==='cub'?12:stage.key==='infant'?8:stage.key==='junior'?10:9;
+ const distance=stage.key==='bearCub'?14:stage.key==='fawn'?15:stage.key==='cub'?12:stage.key==='infant'?8:stage.key==='junior'?10:9;
  const left=neighbor&&(neighbor.x>90-distance||(neighbor.x>=10+distance&&(stage.key==='infant'||(stage.key!=='junior'&&neighbor.x>65))));
  let position=neighbor?{x:neighbor.x+(left?-distance:distance),y:neighbor.y+3}:{};
- if(neighbor&&['cub','fawn'].includes(stage.key)){
+ if(neighbor&&['cub','bearCub','fawn'].includes(stage.key)){
   // Try either flank of a real companion before accepting an overlap.
   const anchors=adult?[adult]:objects.filter(other=>other.id===o.id&&other!==o);
   let best=-Infinity;
@@ -366,13 +372,14 @@ function forestLifeCatalog(tile,id){
  if(id==='forest-32')tile.append(el('p','muted','観察のヒント　ヤゴと成虫がいる場所を比べよう。昼は川沿いの飛び方に注目。'));
  if(id==='forest-26')tile.append(el('p','muted','観察のヒント　昼と夜で、苔の石からどこまで出てくるか比べてみよう。動きはゲームの表現です。'));
  const c=FOREST_LIFECYCLES[id];if(!c)return;const box=el('div','life-catalog');box.append(el('b','','成長のようす'));for(const step of c.steps){const row=el('div','life-step'),im=el('img');im.src=forestLifeImage(id,'summer',step.key);im.alt=step.label;im.loading='lazy';im.onerror=()=>im.remove();row.append(im,el('small','',step.label+(step.art?'':'（成長後）')));box.append(row)}box.append(el('p','muted',c.fact));
+ if(id==='forest-6')box.append(el('p','muted','ゲーム内の条件　深緑の森の春・夏に、成獣がいると自動発見で子グマに出会えます。有効育成60分で成獣になります。'));
  if(id==='forest-16')box.append(el('p','muted','ゲーム内の条件　深緑の森の春・夏に、親がいると自動発見で子ザルが仲間になります。有効育成15分で歩く姿、60分で成長後の姿に変わります。実際の年月とは異なります。'));for(const [label,url] of c.sources){const link=el('a','',label+'（出典）');link.href=url;link.target='_blank';link.rel='noopener noreferrer';box.append(link)}tile.append(box)}
 
 const FOREST_FAMILIARITY=['新しい仲間','なじんできた','森の仲間'];
 function forestPopulationRead(w){const old=w.forestPopulation;if(old&&Number.isFinite(old.clock)&&old.clock>=0&&Array.isArray(old.entries))return old;const entries=[],ids=new Set(),species=new Set();for(const o of w.objects||[]){if(!forestKnown(o.id)||!w.seen.includes(o.id))continue;let id=typeof o.serial==='string'&&o.serial?o.serial:'legacy-'+o.id+'-'+entries.length;if(ids.has(id))id='legacy-'+o.id+'-'+entries.length;while(ids.has(id))id+='-';ids.add(id);species.add(o.id);entries.push({id,species:o.id,joined:0,legacy:true})}for(const id of new Set(w.seen)){if(!forestKnown(id)||species.has(id))continue;let key='legacy-species-'+id;while(ids.has(key))key+='-';ids.add(key);entries.push({id:key,species:id,joined:0,legacy:true})}return {clock:0,entries,legacy:entries.length>0}}
 function forestPopulationEnsure(w){if(!w.forestPopulation)w.forestPopulation=forestPopulationRead(w);return w.forestPopulation}
 function forestPopulationAdvance(w,dt,rate){const pop=forestPopulationEnsure(w);pop.clock+=Math.max(0,dt)*Math.max(0,Math.min(1,rate));}
-function forestPopulationAdd(w,o,context){if(!forestKnown(o.id))return;const pop=forestPopulationEnsure(w);if(!pop.entries.some(x=>x.id===o.serial)){const lifeStart=forestJuvenileArrival(pop,o.id,context);pop.entries.push({id:o.serial,species:o.id,joined:pop.clock,legacy:false,...(lifeStart?(o.id==='forest-3'?{fawn:true}:['forest-0','forest-2','forest-15','forest-16'].includes(o.id)?{young:true,...(['forest-2','forest-16'].includes(o.id)?{parent:pop.entries.find(e=>e.species===o.id).id}:{})}:{lifeStart:true}):{})});return lifeStart}return false}
+function forestPopulationAdd(w,o,context){if(!forestKnown(o.id))return;const pop=forestPopulationEnsure(w);if(!pop.entries.some(x=>x.id===o.serial)){const lifeStart=forestJuvenileArrival(pop,o.id,context);pop.entries.push({id:o.serial,species:o.id,joined:pop.clock,legacy:false,...(lifeStart?(o.id==='forest-3'?{fawn:true}:['forest-0','forest-2','forest-6','forest-15','forest-16'].includes(o.id)?{young:true,...(['forest-2','forest-6','forest-16'].includes(o.id)?{parent:pop.entries.find(e=>e.species===o.id).id}:{})}:{lifeStart:true}):{})});return lifeStart}return false}
 function forestFamiliarity(pop,entry){const seconds=Math.max(0,pop.clock-entry.joined);return {seconds,stage:seconds>=3600?2:seconds>=900?1:0}}
 function forestPopulationRows(w,area='all',species='all'){const pop=forestPopulationRead(w),map=new Map(items('forest').map(a=>[a.id,a]));return pop.entries.filter(e=>map.has(e.species)&&(area==='all'||forestAreaOf(e.species).key===area)&&(species==='all'||e.species===species)).map(e=>({...e,animal:map.get(e.species),life:forestLifeStage(pop,e),...forestFamiliarity(pop,e)}))}
 // Derived entirely from this world's known juvenile records. Never infer an old age.
@@ -652,7 +659,7 @@ if(current&&(((allowed.has(current.id)||area.key==='secret'&&forestKnown(current
  const pop=forestPopulationRead(w);
  if(focus!=='rotation'){
   const young=pop.entries.findLast(e=>e.parent&&allowed.has(e.species)&&seen.has(e.species)&&
-   ['forest-2','forest-16'].includes(e.species)&&forestLifeStage(pop,e).art);
+   ['forest-2','forest-6','forest-16'].includes(e.species)&&forestLifeStage(pop,e).art);
   if(young&&pop.entries.some(e=>e.id===young.parent&&e.species===young.species)){
    const animal=items('forest').find(a=>a.id===young.species);
    for(const [serial,x] of [[young.parent,47],[young.id,56]])push(recent.find(o=>o.serial===serial)||{...animal,serial,x,y:65});
@@ -682,7 +689,7 @@ if(current&&(((allowed.has(current.id)||area.key==='secret'&&forestKnown(current
  }
  for(const a of favorite?[favorite,...ordered]:ordered){if(species.has(a.id))continue;const old=recent.findLast(o=>o.id===a.id);const i=forestSerialHash(a.id);push(old||{...a,img:'',x:15+(i%6)*14,y:47+(Math.floor(i/6)%4)*12,serial:'return-'+area.key+'-'+a.id})}
 for(const o of recent.slice().reverse())push(o);return forestLifeObjects(w,out,area)}
-function forestArtMotion(n,o,s){const b=['hopper','leveret','cub','infant','junior'].includes(o.lifeStage)?{kind:'young',seconds:9,sensitive:true,animation:{hopper:'qqYoungJump',leveret:'qqHareCrouch',cub:'qqCubWatch',infant:'qqInfant',junior:'qqJunior'}[o.lifeStage]}:o.lifeStage==='spawn'?{kind:'rest',seconds:18,sensitive:false,animation:'none'}:['tadpole','hindlegs','nymph'].includes(o.lifeStage)?{kind:'wade',seconds:14,sensitive:true,animation:'qqWade'}:forestBehavior(o.id);n.dataset.behavior=b.kind;n.dataset.sensitive=String(b.sensitive);n.style.setProperty('--forest-animation',b.animation);n.style.setProperty('--forest-duration',String(b.seconds*(s.motion==='active'?.65:1))+'s');n.style.setProperty('--forest-delay',String(-(forestSerialHash(o.serial)%50)/10)+'s')}
+function forestArtMotion(n,o,s){const b=['hopper','leveret','cub','bearCub','infant','junior'].includes(o.lifeStage)?{kind:'young',seconds:9,sensitive:true,animation:{hopper:'qqYoungJump',leveret:'qqHareCrouch',cub:'qqCubWatch',bearCub:'qqCubWatch',infant:'qqInfant',junior:'qqJunior'}[o.lifeStage]}:o.lifeStage==='spawn'?{kind:'rest',seconds:18,sensitive:false,animation:'none'}:['tadpole','hindlegs','nymph'].includes(o.lifeStage)?{kind:'wade',seconds:14,sensitive:true,animation:'qqWade'}:forestBehavior(o.id);n.dataset.behavior=b.kind;n.dataset.sensitive=String(b.sensitive);n.style.setProperty('--forest-animation',b.animation);n.style.setProperty('--forest-duration',String(b.seconds*(s.motion==='active'?.65:1))+'s');n.style.setProperty('--forest-delay',String(-(forestSerialHash(o.serial)%50)/10)+'s')}
 
 function forestArt(id,season){if(id==='forest-31')return 'assets/forest/action/firefly-day.webp';if(id==='forest-0')return 'assets/forest/action/listen.webp';if(id==='forest-3'&&season==='winter')return 'assets/forest/characters/deer-winter.webp';if(id==='forest-35'&&season&&season!=='winter')return 'assets/forest/characters/stoat-summer.webp';if(Object.hasOwn(SEASON_RECORDS,id))return 'assets/forest/observations/'+SEASON_RECORDS[id].art+'.webp';const name=Object.hasOwn(FOREST_ART,id)?FOREST_ART[id]:Object.hasOwn(FANTASY_ART,id)?FANTASY_ART[id]:null;return name?'assets/forest/characters/'+name+'.webp':''}
 
@@ -753,7 +760,7 @@ function renderProjection(root,s){let q=root.querySelector('.projection')||initP
  objects.dataset.fieldStill=String(field&&(s.motion==='still'||s.habitatQuality==='still'));
  objects.dataset.fieldLight=String(field&&s.habitatQuality==='light');
  objects.dataset.fieldHigh=String(field&&s.habitatQuality==='high');
- const visible=s.theme==='forest'?s.objects.slice(0,forestRenderLimit(s.forestLimit,root.clientWidth)):field?habitatDisplay(s.theme,s.objects,day,s.habitatQuality,root.clientWidth,navigator.hardwareConcurrency):s.objects;let key=s.theme+'|'+(s.theme==='safari'?s.safariStyle:'')+'|'+(s.theme==='flowers'?(s.flowerEnv?.season||'spring'):'')+'|'+(s.theme==='farm'?day+'|'+(s.farmEnv?.weather||'sun')+'|'+s.farmLifeMode+'|'+s.farmArtStyle+'|'+JSON.stringify(s.farmLevels)+'|'+(s.total>=16):'')+'|'+(s.theme==='town'?day+'|'+(s.townArtStyle||'classic'):'')+'|'+(iceSeason||'')+'|'+(s.theme==='forest'?[s.motion,env?.quality,env?.camera,env?.day,env?.lightDance].join('|')+'|'+forestViewArea(s.total,s.forestAreaKey).key+'|'+(env?.season||'spring')+'|':'')+visible.map(o=>[o.serial,o.name,o.x,o.y,o.parentSerial||'',o.lifeStage||'',o.townLevel||0,o.inStock||false,o.flowerColor||0]).join('|');if(objects.dataset.key!==key){
+ const visible=s.theme==='forest'?s.objects.slice(0,forestRenderLimit(s.forestLimit,root.clientWidth)):field?habitatDisplay(s.theme,s.objects,day,s.habitatQuality,root.clientWidth,navigator.hardwareConcurrency):s.objects;let key=s.theme+'|'+(s.theme==='safari'?s.safariStyle:'')+'|'+(s.theme==='flowers'?(s.flowerEnv?.season||'spring'):'')+'|'+(s.theme==='farm'?day+'|'+(s.farmEnv?.weather||'sun')+'|'+s.farmLifeMode+'|'+s.farmArtStyle+'|'+JSON.stringify(s.farmLevels)+'|'+(s.total>=16):'')+'|'+(s.theme==='town'?day+'|'+(s.townArtStyle||'classic'):'')+'|'+(iceSeason||'')+'|'+(s.theme==='forest'?[s.motion,s.effect,env?.quality,env?.camera,env?.day,env?.lightDance].join('|')+'|'+forestViewArea(s.total,s.forestAreaKey).key+'|'+(env?.season||'spring')+'|':'')+visible.map(o=>[o.serial,o.name,o.x,o.y,o.parentSerial||'',o.lifeStage||'',o.townLevel||0,o.inStock||false,o.flowerColor||0]).join('|');if(objects.dataset.key!==key){
  const poses=s.theme==='forest'?forestActionPlan(visible,forestViewArea(s.total,s.forestAreaKey).key):[];
  const river=s.theme==='forest'&&forestViewArea(s.total,s.forestAreaKey).key==='stream'?streamPlan(visible,env):[];
  const arranged=s.theme==='forest'?forestSpacing(visible,poses,river,env):visible;
@@ -761,6 +768,7 @@ function renderProjection(root,s){let q=root.querySelector('.projection')||initP
  if(river[position])return streamNode(o,river[position],s,env);
  if(poses[position])return forestActionNode(o,poses[position],s,env);
  let n=el('div','creature'+(s.discovery?.serial===o.serial?' new':'')+(o.rarity>=2?' rare':''));if(field)n.dataset.response=habitatResponse(o);if(o.airborne)n.classList.add('field-flight');if(s.theme==='aquarium'&&!aquariumBottom(o.id))n.classList.add('swimmer');n.style.left=clamp(o.x,5,95)+'%';n.style.top=clamp(o.y,15,90)+'%';const art=s.theme==='forest'?forestLifeImage(o.id,env?.season||'spring',o.lifeStage):'';if(art){n.classList.add('forest-art');n.dataset.id=o.id;n.dataset.serial=o.serial;forestArtMotion(n,o,s);n.style.left=clamp(o.x,9,91)+'%';n.style.top=forestHeight(o)+'%';n.style.zIndex=String(Math.round(clamp(o.y,15,90)));const pic=el('img');pic.alt=o.name+(o.lifeLabel?'：'+o.lifeLabel:'');pic.src=art;pic.onerror=()=>{const original=forestArt(o.id);if(o.id==='forest-35'&&pic.getAttribute('src')!==original){pic.src=original;return}n.classList.remove('forest-art');n.replaceChildren(document.createTextNode(o.emoji||'★'))};n.append(pic);
+ if(Object.hasOwn(FANTASY_ART,o.id)&&s.effect!=='off'&&['natural','active'].includes(s.motion)&&!['light','still'].includes(env?.quality))n.append(el('i','forest-aura'));
  forestGroundNode(n,pic,o,arranged,s,env);forestFrogNode(n,pic,o,s,env);
  if(o.lifeStage&&(o.lifeStage!=='grown'||o.serial==='sample-frog-3')){n.dataset.life=o.lifeStage;n.append(el('span','life-label',o.lifeLabel))}}else if(s.theme==='aquarium'&&aquariumArt(o.id)){n.classList.add('aquarium-animal');n.dataset.id=o.id;n.append(artOrEmoji(o,'aquarium-picture'))}else if(s.theme==='safari'&&safariArt(o.id)){safariIllustrate(n,o,s.safariStyle,visible.find(item=>item.id===o.id)===o,position,visible.length)}else if(s.theme==='insects'&&insectArt(o.id)){n.classList.add('insect-animal');n.dataset.id=o.id;n.dataset.insectMotion=insectMotionFor(o);const pic=el('img','insect-picture');pic.src=insectLifeImage(o.id,o.lifeStage);pic.alt=o.name+(o.lifeLabel?'：'+o.lifeLabel:'');pic.onerror=()=>{const path=insectArt(o.id);if(pic.getAttribute('src')!==path){pic.src=path;return}pic.replaceWith(el('div','symbol',o.emoji))};n.append(pic);n.dataset.serial=o.serial;if(o.lifeStage&&o.lifeStage!=='adult'){n.dataset.life=o.lifeStage;n.append(el('span','insect-life-label',o.lifeLabel+(INSECT_LIFE[o.id]?.steps.find(x=>x.key===o.lifeStage)?.diagram?'（図解）':'')))}}else if(s.theme==='ice'&&iceArt(o.id)){n.classList.add('ice-animal');n.dataset.id=o.id;n.dataset.iceMotion=iceMotion(o.id);n.dataset.serial=o.serial;const pic=el('img','ice-picture');pic.alt=o.name+(o.lifeStage==='chick'?'のヒナ':o.id==='ice-4'?'（'+iceSeasonLabel(iceSeason)+'毛）':'');pic.src=iceVariantArt(o.id,iceSeason,o.lifeStage);pic.onerror=()=>{const fallback=iceArt(o.id);if(pic.getAttribute('src')!==fallback){pic.src=fallback;return}pic.replaceWith(el('div','symbol',o.emoji))};n.append(pic);if(o.lifeStage==='chick'){n.dataset.life='chick';n.append(el('span','ice-life-label','ヒナ'))}}else if(s.theme==='flowers'&&flowerArt(o.id,o.lifeStage)){n.classList.add('flower-object');n.dataset.id=o.id;n.dataset.life=o.lifeStage;n.dataset.highlight=String(flowerHighlight(o,s.flowerEnv));const pic=el('img','flower-picture');pic.src=flowerArt(o.id,o.lifeStage,o.flowerColor);pic.alt=[o.name,o.lifeLabel].filter(Boolean).join(' ');pic.onerror=()=>{pic.onerror=null;pic.src=flowerFallback(o.id,o.lifeStage,o.flowerColor)};n.append(pic);if(o.lifeLabel)n.append(el('span','flower-stage',o.lifeLabel+(['bloom','seedready'].includes(o.lifeStage)?(o.lifeStage==='seedready'?'・開花色 ':'・')+FLOWER_COLORS[flowerIndex(o.id)][o.flowerColor||0]:'')))}else if(s.theme==='farm'&&farmArt(o.id,o.lifeStage)){renderFarmObject(n,o,s,day)}else if(s.theme==='town'&&townArt(o.id)){n.classList.add('town-building');n.dataset.id=o.id;n.dataset.level=String(o.townLevel||1);const pic=el('img','town-picture');pic.alt=o.name+' Lv.'+(o.townLevel||1);pic.src=townArt(o.id,o.townLevel,day,s.townArtStyle);pic.onerror=()=>{const base=townArt(o.id,o.townLevel,day);if(pic.getAttribute('src')!==base){pic.src=base;return}pic.replaceWith(el('div','symbol',o.emoji||'★'))};n.append(pic);if(townCanUpgrade(o.id))n.append(el('span','town-level','Lv.'+(o.townLevel||1)))}else if(o.img&&safeImg(o.img)){let img=el('img');img.src=o.img;img.alt='';n.append(img)}else n.append(document.createTextNode(o.emoji||'★'));if(s.theme==='class'&&o.name)n.append(el('span','',o.name));return n}));if(s.theme==='farm')renderFarmProps(objects,s,day);objects.dataset.key=key}if(s.theme==='ice')for(const n of objects.querySelectorAll('.ice-animal.new'))if(!s.discovery||n.dataset.serial!==s.discovery.serial)n.classList.remove('new');if(s.theme==='insects')for(const n of objects.querySelectorAll('.insect-animal.new'))if(!s.discovery||n.dataset.serial!==s.discovery.serial)n.classList.remove('new');if(s.theme==='forest')for(const n of objects.querySelectorAll('.forest-art.new'))if(!s.discovery||n.dataset.serial!==s.discovery.serial)n.classList.remove('new');const msg=find('.pmsg');msg.hidden=!s.message;msg.textContent=s.message?.text||'';msg.classList.toggle('strong',!!s.message?.strong);find('.pstatus').textContent=[s.status,s.showSound?(stateText[s.state]||''):'',s.manual?'手動':''].filter(Boolean).join(' · ');find('.pcount').textContent=s.showCount&&!s.off?(s.theme==='class'?`${s.seen} / ${s.participants} 人`:(s.theme==='forest'?`発見 ${s.total}回 · ${s.forestSeen??forestCount(s.objects.map(o=>o.id))} / ${Object.keys(FOREST_ART).length}種`:`発見 ${s.total}`+(s.growth?' · '+s.growth:''))):'';const g=find('.pgauge');g.hidden=s.off||s.gauge==='off';g.firstElementChild.style.width=(s.gauge==='rough'?Math.floor(s.progress*4)*25:s.progress*100)+'%';}
 function broadcast(s){if(!writable)return;try{channel?.postMessage({kind:'state',s})}catch{}}
@@ -794,25 +802,26 @@ function forestHeight(o){
  if(['tadpole','hindlegs','nymph'].includes(o.lifeStage))return 80+(forestSerialHash(o.serial)%6);
  return clamp(56+(o.y-45)*.8,56,92);
 }
-function memorialGeometry(o,imgW,imgH,width,height){const maxW=width*(o.id==='forest-46' ? .27 : o.id==='forest-44' ? .17 : ['forest-39','forest-40'].includes(o.id) ? .18 : o.id==='forest-23'?(o.leaf ? .07 : .085):o.lifeStage==='infant'?.055:o.lifeStage==='junior'?.085:o.id==='forest-16'?.12:o.id==='forest-26'?.06:o.id==='forest-0'&&o.lifeStage!=='leveret'?.075:o.id==='forest-2'&&o.lifeStage!=='cub'?.12:['hopper','leveret','cub'].includes(o.lifeStage)?.065:o.lifeStage==='fawn'?.095:o.id==='forest-3'||o.id==='forest-6'||o.id==='forest-17'?.155:o.id==='forest-31'?.042:.10),maxH=height*.23,scale=Math.min(maxW/imgW,maxH/imgH);const w=imgW*scale,h=imgH*scale;return {x:width*Math.max(.09,Math.min(.91,o.x/100))-w/2,y:height*forestHeight(o)/100-h,w,h}}
+function memorialGeometry(o,imgW,imgH,width,height){const maxW=width*(o.id==='forest-46' ? .27 : o.id==='forest-44' ? .17 : ['forest-39','forest-40'].includes(o.id) ? .18 : o.id==='forest-23'?(o.leaf ? .07 : .085):o.lifeStage==='bearCub'?.085:o.lifeStage==='infant'?.055:o.lifeStage==='junior'?.085:o.id==='forest-16'?.12:o.id==='forest-26'?.06:o.id==='forest-0'&&o.lifeStage!=='leveret'?.075:o.id==='forest-2'&&o.lifeStage!=='cub'?.12:['hopper','leveret','cub'].includes(o.lifeStage)?.065:o.lifeStage==='fawn'?.095:o.id==='forest-3'||o.id==='forest-6'||o.id==='forest-17'?.155:o.id==='forest-31'?.042:.10),maxH=height*.23,scale=Math.min(maxW/imgW,maxH/imgH);const w=imgW*scale,h=imgH*scale;return {x:width*Math.max(.09,Math.min(.91,o.x/100))-w/2,y:height*forestHeight(o)/100-h,w,h}}
 function memorialTint(ctx,env,w,h){const color={dawn:'#f1b77d30',dusk:'#9c52704c',night:'#10254f88'}[env.day];if(color){ctx.fillStyle=color;ctx.fillRect(0,0,w,h)}const season={autumn:'#af65252b',winter:'#dceeff44',summer:'#58863018'}[env.season];if(season){ctx.fillStyle=season;ctx.fillRect(0,0,w,h)}if(env.weather==='cloud'||env.weather==='rain'){ctx.fillStyle='#415d7033';ctx.fillRect(0,0,w,h)}if(env.weather==='fog'){const g=ctx.createLinearGradient(0,h,0,0);g.addColorStop(0,'#e5eeeea0');g.addColorStop(1,'#e5eeee00');ctx.fillStyle=g;ctx.fillRect(0,0,w,h)}if(env.weather==='rain'||env.weather==='snow'){ctx.strokeStyle='#e2f4ff66';ctx.fillStyle='#ffffff99';ctx.lineWidth=2;for(let i=0;i<130;i++){const x=(i*97+17)%w,y=(i*61+23)%h;if(env.weather==='snow'){ctx.beginPath();ctx.arc(x,y,1+i%3,0,Math.PI*2);ctx.fill()}else{ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-9,y+24);ctx.stroke()}}}if(env.weather==='rainbow'){ctx.lineWidth=9;['#da7773','#eeb879','#eee393','#9dd29a','#8bbfd9','#b1a0d6'].forEach((c,i)=>{ctx.strokeStyle=c+'88';ctx.beginPath();ctx.arc(w*.68,h*.9,w*.32-i*9,Math.PI,2*Math.PI);ctx.stroke()})}}
 let memorialBusy=false;
 async function saveForestMemorial(){if(memorialBusy||!p?.worlds?.forest)return;memorialBusy=true;const button=$('viewSaveImage'),status=$('viewImageStatus');button.disabled=true;status.textContent='記念画像を合成中…';try{const w=structuredClone(savedForest()),area=forestViewArea(w.total,$('viewArea').value),day=$('viewDay').value,season=$('viewSeason').value,env={day:day==='saved'?forestGameDay(w.forestLife?.clock,Number(p.config?.forestDayLength)||15):day,season:season==='saved'?forestSeasonValue('game',w.forestLife?.sessions):season,weather:$('viewWeather').value,camera:$('viewCamera').value,quality:$('viewQuality').value,level:forestLevel(w,area),growth:forestSceneryGrowth(w,area),lightDance:w.seen.includes('forest-48'),garden:forestGarden(w,area).plants},objects=forestViewPage(w,area),showStats=$('viewImageStats').checked,stamp=localDateStamp();
 const crab=objects.some(o=>o.id==='forest-26');
-const poses=forestActionPlan(objects,area.key),action=poses.find(Boolean);
+const poses=forestActionPlan(objects,area.key);
 const river=area.key==='stream'?streamPlan(objects,env):[];
 const arranged=forestSpacing(objects,poses,river,env);
 const leaf=arranged.some(o=>o.leaf)?await loadLocalImage(forestActionSrc('frog-leaf')):null;
 if(!leaf&&arranged.some(o=>o.leaf))throw Error('水辺の葉を読み込めませんでした。');
 const grass=river.some(a=>a?.grass)?await loadLocalImage(forestActionSrc('sedge')):null;
 if(!grass&&river.some(a=>a?.grass))throw Error('川辺の草を読み込めませんでした。');
-const support=action?await loadLocalImage(forestActionSrc(action.prop)):null;
-if(action&&!support)throw Error('森の枝・幹を読み込めませんでした。');
+const supports=new Map();
+for(const a of poses)if(a&&!supports.has(a.prop))supports.set(a.prop,await loadLocalImage(forestActionSrc(a.prop)));
+if([...supports.values()].some(im=>!im))throw Error('森の枝・幹を読み込めませんでした。');
 const [stone,background,overlay,bank,...imgs]=await Promise.all([loadLocalImage(crab?FOREST_CRAB_STONE:null),loadLocalImage('assets/forest/backgrounds/'+area.background+'.webp'),loadLocalImage(area.overlay?'assets/forest/backgrounds/'+area.overlay+'.svg':null),loadLocalImage(forestBankVisible(env)?FOREST_BANK:null),...objects.map((o,i)=>loadLocalImage(river[i]?.src||forestLifeImage(o.id,env.season,o.lifeStage)))]);if(crab&&!stone||!background||area.overlay&&!overlay||forestBankVisible(env)&&!bank||imgs.some(x=>!x))throw Error('必要な素材の読込に失敗しました。もう一度お試しください。');
 const canvas=el('canvas');canvas.width=1600;canvas.height=900;const ctx=canvas.getContext('2d');if(!ctx)throw Error('画像合成を利用できません');const W=canvas.width,H=canvas.height,zoom=forestCameraScale(env.camera);ctx.save();ctx.translate(W*.5*(1-zoom),H*.65*(1-zoom));ctx.scale(zoom,zoom);drawCover(ctx,background,0,0,W,H);if(overlay)drawCover(ctx,overlay,0,0,W,H);memorialTint(ctx,area.key==='secret'?{...env,day:'day'}:env,W,H);drawForestLandscape(ctx,area.key,env,W,H);if(bank&&env.level>=3){const bw=W*.20,bh=bw*bank.naturalHeight/bank.naturalWidth;ctx.drawImage(bank,W*.79,H*.78-bh,bw,bh)}
-arranged.map((o,i)=>({o,im:imgs[i],pose:poses[i],stream:river[i]})).sort((a,b)=>(a.stream?95:a.pose?20:a.o.y)-(b.stream?95:b.pose?20:b.o.y)).forEach(({o,im,pose,stream})=>{
+arranged.map((o,i)=>({o,im:imgs[i],pose:poses[i],stream:river[i]})).sort((a,b)=>(a.stream?95:a.pose?.motion==="dip"?42:a.pose?20:a.o.y)-(b.stream?95:b.pose?.motion==="dip"?42:b.pose?20:b.o.y)).forEach(({o,im,pose,stream})=>{
  if(stream)return drawStreamNode(ctx,stream,im,grass,W,H);
- if(pose)return drawForestAction(ctx,pose,support,im,W,H,env.camera);
+ if(pose)return drawForestAction(ctx,pose,supports.get(pose.prop),im,W,H,env.camera);
  const g=memorialGeometry(o,im.naturalWidth,im.naturalHeight,W,H);ctx.save();ctx.shadowColor='#21372855';ctx.shadowBlur=6;ctx.shadowOffsetY=4;const k=env.camera==='far'?.75:1;if(o.leaf){
   const w=g.w*k*1.95,h=w*leaf.naturalHeight/leaf.naturalWidth;
   ctx.drawImage(leaf,g.x+g.w/2-w/2,g.y+g.h-h*.6,w,h);
@@ -969,10 +978,24 @@ function demo(){
  $('demoDeer').onclick=()=>showGround('deer');
  $('demoHare').onclick=()=>showGround('hare');
  $('demoFox').onclick=()=>showGround('fox');
+ const showGrove=spirits=>{
+  if(select.value!=='forest')return;
+  reset();$('demoObserve').checked=true;areaSelect.value=spirits?'secret':'deep-green';
+  count=FOREST_AREAS.find(a=>a.key===areaSelect.value).unlock;
+  $('demoDay').value='night';$('demoSeason').value='spring';$('demoLife').value=spirits?'grown':'young';
+  const sample=(id,x,y,serial='sample-'+id)=>({...items('forest').find(a=>a.id==='forest-'+id),x,y,serial});
+  objects=spirits?[sample(43,18,73),sample(44,41,66),sample(45,60,51),sample(46,79,79)]:
+   [sample(21,24,54),sample(19,35,45),sample(6,54,82,'sample-parent'),
+    {...sample(6,40,85,'sample-child'),parentSerial:'sample-parent'}];
+  render();
+ };
+ $('demoGrove').onclick=()=>showGrove(false);
+ $('demoSpirits').onclick=()=>showGrove(true);
+ $('demoDipper').onclick=()=>showAction(FOREST_ACTIONS.dipper);
  const showAction=a=>{
   if(select.value!=='forest')return;
   reset();$('demoObserve').checked=true;areaSelect.value=a.area;count=FOREST_AREAS.find(t=>t.key===a.area).unlock;
-  $('demoDay').value=a===FOREST_ACTIONS.owl?'night':'day';
+  $('demoDay').value=[FOREST_ACTIONS.owl,FOREST_ACTIONS.glider].includes(a)?'night':'day';
   $('demoLife').value='grown';
   objects=[{...items('forest').find(o=>o.id===a.id),serial:'sample-'+a.id,x:50,y:65}];
   render();
@@ -987,7 +1010,8 @@ function demo(){
   const area=demoParams.get('area');
   $('demoArea').value=FOREST_AREAS.some(a=>a.key===area)?area:'beginning';
   const focus=demoParams.get('focus');
-  if(focus==='firefly'||focus==='dragonfly')showRiver(focus==='firefly'?'night':'day');
+  if(['canopy','spirits'].includes(focus))showGrove(focus==='spirits');
+  else if(focus==='firefly'||focus==='dragonfly')showRiver(focus==='firefly'?'night':'day');
   else if(focus==='frogs')showFrogs();
   else if(Object.hasOwn(FOREST_GROUND,focus)){
    const season=demoParams.get('season');

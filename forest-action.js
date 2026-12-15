@@ -1,5 +1,11 @@
 // Display-only anchors in percentages of the unzoomed scene. Never edit resident data.
 const FOREST_ACTIONS = {
+ pecker:{id:'forest-21',area:'deep-green',prop:'trunk',support:[30,89,17,89],home:[26,56,6],
+   motion:'tap',reserve:[26,56,6],hint:'幹につかまり、くちばしで木をたたくところを探そう。'},
+ glider:{id:'forest-19',area:'deep-green',prop:'trunk',support:[30,89,17,89],end:[65,85,16,85],home:[34,35,8],
+   poses:{glide:[34,35,14]},reserve:[34,35,7],hint:'夜、前あしと後ろあしの間の膜を広げて、どの木へ滑空するかな。'},
+ dipper:{id:'forest-30',area:'stream',prop:'stone',support:[69,81,16],home:[71,72,7],
+   motion:'dip',reserve:[71,72,9],hint:'流れの中の岩と、もぐったあとに広がる波紋を見よう。'},
  squirrel:{id:'forest-1',area:'beginning',prop:'trunk',support:[16,82,22,82],home:[24,80,8],
    poses:{climb:[22,80,7],down:[22,80,7]},hint:'木の実を持つ前足と、幹を登るときの前足を見比べよう。'},
  owl:{id:'forest-4',area:'deep-green',prop:'branch',support:[81,59,38],home:[75,49,7],
@@ -8,15 +14,18 @@ const FOREST_ACTIONS = {
    poses:{dive:[25,48,8],return:[25,48,9]},hint:'枝から水面へ向かうとき、長いくちばしはどちらを向くかな。'}
 };
 function forestActionPlan(objects,area){
- const action=Object.values(FOREST_ACTIONS).find(a=>a.area===area);
+
  const plan=[];
- if(action){
+ for(const action of Object.values(FOREST_ACTIONS)){
+  if(action.area!==area)continue;
   const i=objects.findIndex(o=>o.id===action.id);
   if(i>=0)plan[i]=action;
  }
+ const both=plan.includes(FOREST_ACTIONS.pecker)&&plan.includes(FOREST_ACTIONS.glider);
+ if(both)plan[plan.indexOf(FOREST_ACTIONS.pecker)]={...FOREST_ACTIONS.pecker,shared:true};
  return plan;
 }
-function forestActionSrc(name){return 'assets/forest/action/'+(name==='down'?'climb':name)+'.webp'}
+function forestActionSrc(name){if(name==='stone')return FOREST_CRAB_STONE;return 'assets/forest/action/'+(name==='down'?'climb':name)+'.webp'}
 function forestActionNode(o,a,s,env){
  const n=el('div','creature forest-art forest-action');
  n.dataset.id=o.id;n.dataset.serial=o.serial;
@@ -29,26 +38,32 @@ function forestActionNode(o,a,s,env){
   parent.append(pic);
   return pic;
  }
+ n.dataset.encounter=a.motion||Object.keys(a.poses)[0];
  const support=picture(n,forestActionSrc(a.prop),a.support);
+ if(a.shared)support.hidden=true;
+ const end=a.end&&picture(n,support.src,a.end);
+ if(a.motion==='dip')n.style.zIndex='42';
  if(a.mirror)support.style.transform='translateX(-50%) scaleX(-1)';
  support.onerror=()=>{support.hidden=true;n.dataset.play='no'};
  const base=el('div','fa-track home');
  picture(base,forestLifeImage(o.id,env?.season||'spring',o.lifeStage),a.home,o.name);
  n.append(base);
  if(!['natural','active'].includes(s.motion)||['light','still'].includes(env?.quality))return n;
+ if(a.end&&env?.day==='day')return n;
  const seconds=a===FOREST_ACTIONS.owl&&env?.day!=='night'?36:16;
  n.style.setProperty('--cycle',(s.motion==='active'?seconds*.75:seconds)+'s');
- base.style.setProperty('--pose','rest-'+Object.keys(a.poses)[0]);
+ base.style.setProperty('--pose',a.motion||'rest-'+Object.keys(a.poses)[0]);
  const ready=[support,base.firstChild];
- for(const [key,box] of Object.entries(a.poses)){
+ if(end)ready.push(end);
+ for(const [key,box] of Object.entries(a.poses||{})){
   const layer=el('div','fa-track '+key);
   layer.style.setProperty('--pose','fa-'+key);
   ready.push(picture(layer,forestActionSrc(key),box));
   n.append(layer);
  }
- if(a.mirror){
+ if(a.motion==='dip'||a.mirror){
   const ripple=el('div','fa-track ripple');
-  ripple.style.setProperty('--pose','fa-ripple');n.append(ripple);
+  ripple.style.setProperty('--pose',a.motion==='dip'?'dip-wave':'fa-ripple');n.append(ripple);
  }
  Promise.all(ready.map(im=>im.decode())).then(()=>n.dataset.play='yes',()=>n.dataset.play='no');
  return n;
@@ -61,16 +76,24 @@ function drawForestAction(ctx,a,prop,animal,W,H,camera){
   ctx.save();ctx.translate(W*x/100,H*y/100);if(flip)ctx.scale(-1,1);
   ctx.drawImage(im,-width/2,-height,width,height);ctx.restore();
  }
- draw(prop,a.support,a.mirror);draw(animal,a.home);
+ if(a.end)draw(prop,a.end);
+ if(!a.shared)draw(prop,a.support,a.mirror);
+ draw(animal,a.home);
 }
 
 // Move a group together, preserving its height, family spacing and saved coordinates.
 // Only repair conflicts with an encounter, leaving plant visitors at their host.
 function forestActionLayout(objects,poses){
- const a=poses.find(Boolean);
- if(!a)return objects;
+ const a=poses.find(p=>p&&!p.reserve);
+ const tree=poses.some(p=>p?.prop==='trunk'&&p.reserve);
+ const second=poses.some(p=>p?.end);
+ const stone=poses.includes(FOREST_ACTIONS.dipper);
+ if(!a&&!tree&&!stone)return objects;
  const layout=objects.slice(),visited=new Set();
  function blocked(x,y){
+  if(tree&&Math.abs(x-30)<10||second&&Math.abs(x-65)<10)return true;
+  if(stone&&Math.abs(x-71)<10&&y<84)return true;
+  if(!a)return false;
   if(a===FOREST_ACTIONS.squirrel)return x<33&&y<94;
   if(a===FOREST_ACTIONS.owl)return Math.abs(x-75)<13&&y<68;
   return y<70?x>=16&&x<=46:x>=31&&x<=56;
@@ -159,7 +182,7 @@ function forestGroundNode(n,pic,o,visible,s,env){
 }
 function forestDemoLink(tile,id){
  const entry=Object.entries({...FOREST_ACTIONS,...FOREST_GROUND}).find(([,a])=>a.id===id);
- const focus=entry?.[0]||({'forest-23':'frogs','forest-16':'family','forest-26':'stone','forest-31':'firefly','forest-32':'dragonfly'})[id];
+ const focus=entry?.[0]||({'forest-6':'canopy','forest-43':'spirits','forest-44':'spirits','forest-45':'spirits','forest-46':'spirits','forest-23':'frogs','forest-16':'family','forest-26':'stone','forest-31':'firefly','forest-32':'dragonfly'})[id];
  if(!focus)return;
  if(FOREST_GROUND[focus])tile.append(el('p','muted','観察のヒント　'+entry[1].hint+'（ゲーム内の演出）'));
  const a=el('a','forest-demo-link','動きの見本を見る（別画面）');
@@ -235,6 +258,9 @@ function drawStreamNode(ctx,plan,im,plant,W,H){
 function forestSpacing(objects,poses,river,env){
  const layout=forestActionLayout(objects,poses).slice();
  const occupied=[],fixed=new Set();
+ // Keep the bases of both trees clear, even when creatures rest at different heights.
+ if(poses.some(p=>p?.prop==='trunk'&&p.reserve))occupied.push({x:30,y:78,r:5});
+ if(poses.some(p=>p?.end))occupied.push({x:65,y:78,r:5});
  const zoom=env?.camera==='zoom',left=zoom?22:env?.camera==='near'?15:9,right=100-left;
  const radius=o=>o.id==='forest-46'?13.5:['forest-39','forest-40','forest-44'].includes(o.id)?9:o.id==='forest-23'?7:o.id==='forest-15'?3:
    ['forest-3','forest-6','forest-17','forest-26'].includes(o.id)?8:5.5;
@@ -244,7 +270,8 @@ function forestSpacing(objects,poses,river,env){
   if(insect)reserve(i,insect.x,insect.y,insect.w/2+1);
   else if(poses[i]){
    const p=poses[i];
-   const [x,y,r]=p===FOREST_ACTIONS.squirrel?[21,72,12]:p===FOREST_ACTIONS.owl?[75,50,11]:[35,53,12];
+   if(p.end)occupied.push({x:61,y:58,r:8});
+   const [x,y,r]=p.reserve?p.reserve:p===FOREST_ACTIONS.squirrel?[21,72,12]:p===FOREST_ACTIONS.owl?[75,50,11]:[35,53,12];
    reserve(i,x,y,r);
   }else if(o.parentSerial||(o.serial&&layout.some(a=>a.parentSerial===o.serial))||
     (o.id==='forest-3'&&layout.some(a=>a.lifeStage==='fawn'))||o.lifeStage==='spawn')reserve(i,o.x,forestHeight(o),radius(o));

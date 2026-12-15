@@ -177,3 +177,25 @@ for(let i=0;i<3;i++)gates.forestEndSeason(lesson);
 assert.equal(gates.forestSeasonValue('game',lesson.world.forestLife.sessions),'summer');
 assert.equal(gates.forestWeatherRoll('winter','sun',()=>.95),'snow');
 assert.equal(gates.forestWeatherRoll('summer','rain',()=>0),'rainbow');
+
+{
+ const bears=api.makeWorld(),id='forest-6';
+ api.forestPopulationEnsure(bears);
+ bears.seen=[id];bears.total=19;
+ api.forestPopulationAdd(bears,{id,serial:'bear1'},{...spring,fresh:true});
+ const family=bears.forestPopulation;
+ for(const skip of [{manual:true},{fresh:true},{area:'stream'},{season:'winter'}])
+  assert.equal(forest.forestJuvenileArrival(family,id,{...spring,...skip}),false);
+ assert.ok(api.forestPopulationAdd(bears,{id,serial:'bear2'},spring));
+ const restored=JSON.parse(JSON.stringify(bears));
+ const pair=forest.forestDisplayObjects(restored,area,4,null,'');
+ assert.equal(pair[1].parentSerial,'bear1');
+ assert.equal(pair[1].lifeStage,'bearCub');
+ assert.equal(pair[0].lifeStage,'grown');
+ assert.equal(forest.forestJuvenileArrival(family,id,spring),false);
+ api.forestPopulationAdvance(restored,3599,1);
+ assert.equal(forest.forestGrowthJournal(restored.forestPopulation).get(id).left,1);
+ api.forestPopulationAdvance(restored,1,1);
+ assert.equal(forest.forestGrowthJournal(restored.forestPopulation).get(id).done,1);
+ assert.equal(restored.total,19);
+}

@@ -98,7 +98,7 @@ with sync_playwright() as pw:
     }""")
     page.click('#end')
     page.click('[data-tab=population]')
-    assert '1 / 8' in page.inner_text('#lifeGoal')
+    assert '1 / 9' in page.inner_text('#lifeGoal')
     page.click('[data-tab=viewing]')
     page.select_option('#viewArea','stream')
     page.select_option('#viewMotion','natural')
