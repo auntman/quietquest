@@ -591,3 +591,32 @@ a.action{display:inline-flex;padding:.65rem .9rem;border:1px solid var(--line);b
 }
 @keyframes deer-watches{0%,16%,57%,100%{opacity:1}17%,56%{opacity:0}}
 @keyframes deer-feeds{0%,16%,57%,100%{opacity:0}17%,56%{opacity:1}}
+
+/* Stream observation. Pausing also freezes the light cycle and patrol. */
+.objects .creature.river-insect{inset:0;width:100%;height:100%;transform:none!important;animation:none!important;filter:none;pointer-events:none;z-index:89}
+.objects .river-insect .river-path{position:absolute;inset:0}
+.objects .river-insect .river-body{position:absolute;translate:-50% 0}
+.objects .creature.river-insect img{animation:none!important;scale:1;width:100%;height:auto;display:block;border-radius:0;background:transparent}
+.objects .creature.river-insect img.river-grass{position:absolute;bottom:6%;width:24%;height:24%;object-fit:fill}
+.river-insect[data-lit=true] .river-body::after,.river-spark{content:"";position:absolute;border-radius:50%;background:radial-gradient(closest-side,#ffffce 0%,#edff80e8 17%,#d8ff5355 48%,#caff3700 100%);translate:-50% -50%}
+.river-insect[data-lit=true] .river-body::after{left:24%;top:89%;width:78%;aspect-ratio:1}
+.river-spark{width:clamp(10px,1.9%,36px);aspect-ratio:1}
+.objects[data-alert=hide] .river-insect :is(.river-path,.river-spark){opacity:.25}
+@media(prefers-reduced-motion:no-preference){
+ .river-insect[data-move=true][data-flight=true] .river-path{animation:river-meander var(--river-time) ease-in-out infinite}
+ .river-insect[data-move=true][data-insect=dragonfly][data-flight=true] .river-path{animation-name:river-patrol}
+ .river-insect[data-move=true][data-flight=true] .river-body{animation:river-turn var(--river-time) steps(1,end) infinite}
+ .river-insect[data-move=true][data-lit=true] .river-body::after{animation:river-glow 3.6s ease-in-out infinite}
+ .river-insect[data-move=true] .river-spark{animation:river-drift 8s ease-in-out infinite}
+ .objects:is([data-alert=hide],[data-forest-paused=true]) .river-insect :is(.river-path,.river-body,.river-spark),
+ .objects:is([data-alert=hide],[data-forest-paused=true]) .river-insect .river-body::after{animation-play-state:paused!important}
+}
+@keyframes river-meander{0%,100%{transform:none}15%{transform:translate(9%,-6%)}32%{transform:translate(-1%,-10%)}55%{transform:translate(-18%,5%)}73%{transform:translate(-9%,-4%)}86%{transform:translate(-4%,2%)}}
+@keyframes river-patrol{0%,100%{transform:none}15%{transform:translate(26%,6%)}38%{transform:translate(7%,13%)}55%{transform:translate(-15%,5%)}78%{transform:translate(-10%,-3%)}}
+@keyframes river-turn{0%,55%,100%{scale:1 1}15%{scale:-1 1}}
+@keyframes river-glow{0%,100%{opacity:.50;scale:.8}50%{opacity:1;scale:1.35}}
+@keyframes river-drift{0%,100%{scale:.75;transform:translate(0,0)}50%{scale:1.23;transform:translate(80%,-110%)}}
+.forest-checklist{display:grid;gap:4px;margin:10px 0}
+.forest-checklist>div{display:grid;grid-template-columns:5.5em 1fr;align-items:center;border-left:3px solid #bba15c;padding:6px 10px;background:#f7f6ed;color:#384735}
+.forest-checklist dt{font-weight:700}.forest-checklist dd{margin:0}
+.forest-checklist .recorded{background:#e7f5ea;color:#28593f;border-color:#5c9972}

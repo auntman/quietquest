@@ -34,8 +34,8 @@
 | せせらぎの森 | キセキレイ | 成体表示 | 跳躍 | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1412.html) |
 | せせらぎの森 | ヤマセミ | 成体表示 | 飛び込み | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1503.html) |
 | せせらぎの森 | カワガラス | 成体表示 | 水中移動 | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1407.html) |
-| せせらぎの森 | ゲンジボタル | 成体表示 | 夏の特別観察を別枠で記録 | [参照](https://www.city.yokosuka.kanagawa.jp/0880/g_info/l100050815.html) |
-| せせらぎの森 | オニヤンマ | ヤゴ → 成虫 | 飛翔 | [参照](https://www.chigamu.jp/chigadabe/detail/9355_4_1071/) |
+| せせらぎの森 | ゲンジボタル | 成虫の休息・飛翔 | 岸の草と発光、夏の特別観察を別枠で記録 | [参照](https://www.city.yokosuka.kanagawa.jp/0880/g_info/l100050815.html) |
+| せせらぎの森 | オニヤンマ | ヤゴ → 成虫 | 成虫は朝・昼に川辺を往復 | [参照](https://www.chigamu.jp/chigadabe/detail/9355_4_1071/) |
 | 天空の森 | ヤマドリ | 成体表示 | 歩行 | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1504.html) |
 | 天空の森 | ニホンテン | 成体表示 | 歩行 | [参照](https://www.knsk-osaka.jp/zukan/zukan_database/mammal/f0de16a243c8957/f7e2f459d31ba06.html) |
 | 天空の森 | オコジョ | 成体表示 | 夏毛・冬毛 | [参照](https://oze-fnd.or.jp/ozb/learning/d65/) |

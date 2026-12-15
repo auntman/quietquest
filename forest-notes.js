@@ -49,6 +49,7 @@ function forestPanels(id){
 }
 // These panels compare poses, not ages. Keep life-cycle cards available.
 const FOREST_POSE_NOTES={
+ 'forest-31':[[['昼の休息','firefly-day'],['夜の飛翔','firefly-flight']],'光っているのは体のどのあたり？　羽の開き方も比べよう。'],
  'forest-3':[[['夏毛で草を食べる','doe'],['冬毛で草を食べる','doe-winter']],'毛の色と白い斑点がどう変わるか比べよう。'],
  'forest-0':[[['耳を立てる','listen'],['草を食べる','graze'],['跳ぶ','leap']],'跳ぶとき、耳と後ろ足の向きはどう変わる？'],
  'forest-1':[[['木の実を持つ'],['幹を登る','climb']],'前足の開き方と、尾の位置を比べよう。'],
@@ -135,4 +136,39 @@ function forestWatchHint(w,area,env){
  const clue=candidates.length?'未発見の幻想生物に出会える条件です':fantasyCount(w.seen)===4?'4種を発見済み':
   !w.seen.includes('forest-44')?'晴れた夜に訪ねよう':!w.seen.includes('forest-45')?'夜に訪ねよう':'通常4エリアをLv.3にしよう';
  return '神秘の森　'+clue+' ／ '+season+'　'+tip;
+}
+
+// Teacher view. No RNG and no writes to the world. Refresh only changed rows.
+function forestChecklist(w,area,env){
+ const levels=specialLevel(env),rows=[];
+ const visit=a=>!env.open&&!forestUnlocked(w,a)?a.name+'を解放':a.key!==area.key?a.name+'へ移動':'';
+ const help=(n,max)=>env.assist===false?'救済OFF':n>=max?'次の対象抽選で確定':'あと最大'+(max+1-n)+'回';
+ for(const [id,r] of Object.entries(SEASON_RECORDS)){
+  const a=FOREST_AREAS.find(a=>a.key===r.area),done=w.seen.includes(id);
+  const todo=[visit(a),env.season!==r.season?FOREST_SEASON_LABEL[r.season]+'に観察':'',
+   !w.seen.includes(r.base)?'手がかりの生き物を発見':'',
+   r.season==='summer'&&!['dusk','night'].includes(env.day)?'夕方か夜':''].filter(Boolean);
+  rows.push([FOREST_SEASON_LABEL[r.season],done?r.name+'　記録済み':todo.join(' ・ ')||'対象　'+help(forestMissCount(w.seasonMisses?.[id]),levels.seasonMiss),done]);
+ }
+ const secret=FOREST_AREAS.find(a=>a.key==='secret');
+ const conditions=['','晴れの夜','夜','通常4区域をLv.3にする'];
+ const pool=fantasyEligible(w,env);
+ for(const [i,id] of Object.keys(FANTASY_ART).entries()){
+  const done=w.seen.includes(id);
+  const todo=[visit(secret),pool.some(x=>x.id===id)?'':conditions[i]].filter(Boolean);
+  rows.push(['幻想 '+(i+1),done?items('forest').find(a=>a.id===id).name+'　記録済み':todo.join(' ・ ')||'抽選対象',done]);
+ }
+ if(fantasyCount(w.seen)<4)rows.push(['幻想共通','未発見のいずれか　'+help(forestMissCount(w.fantasyMisses),levels.fantasyMiss),false]);
+ return rows;
+}
+function renderForestChecklist(w,area,env){
+ const box=$('forestChecklist'),rows=forestChecklist(w,area,env),key=JSON.stringify(rows);
+ if(box.dataset.key===key)return;
+ box.dataset.key=key;
+ const list=el('dl','forest-checklist');
+ for(const [label,note,done] of rows){
+  const row=el('div',done?'recorded':'');
+  row.append(el('dt','',label),el('dd','',note));list.append(row);
+ }
+ box.replaceChildren(list,el('p','muted','回数は未発見の候補があるときの自動抽選だけを数えます。現在の難易度での目安です。幻想の救済は4種で共通です。'));
 }

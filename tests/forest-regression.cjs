@@ -101,3 +101,27 @@ assert.ok(group.filter(o=>o!==small).every(o=>Math.abs(o.x-small.x)>=14));
 assert.equal(snapshot,JSON.stringify(herd));
 herd.objects=[];
 assert.equal(forest.forestDisplayObjects(herd,area,4,null,'').length,2);
+// An ineligible visit must not consume progress for a missing night species.
+const special=vm.runInContext('({recordFantasyOpportunity,fantasyDraw,seasonalBonus,forestChecklist,SPECIAL_LEVELS})',app);
+for(const [difficulty,limits] of Object.entries(special.SPECIAL_LEVELS)){
+ const day={difficulty,day:'day',season:'summer',weather:'sun'},night={...day,day:'night'};
+ const w={seen:['forest-43','forest-31'],total:100,fantasyMisses:limits.fantasyMiss-1};
+ special.recordFantasyOpportunity(w,{id:'forest-43'},day);
+ assert.equal(w.fantasyMisses,limits.fantasyMiss-1);
+ special.recordFantasyOpportunity(w,{id:'forest-0'},night);
+ assert.equal(w.fantasyMisses,limits.fantasyMiss);
+ assert.equal(special.fantasyDraw(w,{...night,assist:false},()=>.99),null);
+ assert.equal(special.fantasyDraw(w,night,()=>.99,false),null);
+ const reward=special.fantasyDraw(w,night,()=>.99);
+ assert.ok(['forest-44','forest-45'].includes(reward.id));
+ special.recordFantasyOpportunity(w,reward,night);
+ assert.equal(w.fantasyMisses,0);
+ for(let i=0;i<limits.seasonMiss;i++)assert.equal(special.seasonalBonus(w,stream,night,()=>.99),null);
+ const before=JSON.stringify(w);
+ assert.equal(special.seasonalBonus(w,stream,day,()=>.99),null);
+ assert.equal(special.seasonalBonus(w,stream,{...night,assist:false},()=>.99),null);
+ assert.ok(special.forestChecklist(w,stream,night).some(row=>row[1].includes('確定')));
+ assert.equal(JSON.stringify(w),before);
+ assert.equal(special.seasonalBonus(w,stream,night,()=>.99),'forest-48');
+ assert.equal(special.seasonalBonus(w,stream,night,()=>0),null);
+}

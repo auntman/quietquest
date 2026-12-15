@@ -159,9 +159,74 @@ function forestGroundNode(n,pic,o,visible,s,env){
 }
 function forestDemoLink(tile,id){
  const entry=Object.entries({...FOREST_ACTIONS,...FOREST_GROUND}).find(([,a])=>a.id===id);
- const focus=entry?.[0]||({'forest-16':'family','forest-26':'stone'})[id];
+ const focus=entry?.[0]||({'forest-16':'family','forest-26':'stone','forest-31':'firefly','forest-32':'dragonfly'})[id];
  if(!focus)return;
  if(FOREST_GROUND[focus])tile.append(el('p','muted','観察のヒント　'+entry[1].hint+'（ゲーム内の演出）'));
  const a=el('a','forest-demo-link','動きの見本を見る（別画面）');
  a.href='?view=demo&theme=forest&focus='+focus;a.rel='noopener noreferrer';a.target='_blank';tile.append(a);
+}
+
+// Stream coordinates are percentages of the scene before camera zoom.
+// The extra points of light are scenery for the seasonal record, never residents.
+const STREAM_SPARKS=[[26,60],[34,55],[41,65],[48,52],[54,60],[58,45],[68,63],[74,52],[39,43]];
+function streamPlan(objects,env={}){
+ const bankX=env.camera==='zoom'?75:84;
+ const night=['night','dusk'].includes(env.day);
+ const result=[];
+ let flies=0,dragons=0;
+ objects.forEach((o,i)=>{
+  const fire=o.id==='forest-31';
+  if(!fire&&(o.id!=='forest-32'||o.lifeStage==='nymph'))return;
+  const rank=fire?flies++:dragons++;
+  const lit=fire&&night;
+  let x,y;
+  if(!rank)[x,y]=fire?(night?[62,54]:[bankX+4,76.5]):(night?[bankX+1,76]:[44,38]);
+  else [x,y]=[21+(rank-1)%5*13,(fire?60:34)+Math.floor((rank-1)/5)*10+(rank%2)*4];
+  result[i]={fire,lit,x,y,bankX,w:(fire?5.3:8.4)*(env.camera==='far'?.75:1),
+    src:fire?forestActionSrc(lit?'firefly-flight':'firefly-day'):forestArt(o.id),
+    grass:fire&&!rank,fly:!rank&&(fire?night:!night),
+    sparks:lit&&!rank&&env.season==='summer'&&env.lightDance?STREAM_SPARKS.slice(0,env.quality==='light'?3:9):[]};
+ });
+ return result;
+}
+function streamNode(o,plan,s,env){
+ const node=el('div','creature forest-art river-insect');
+ node.dataset.id=o.id;node.dataset.serial=o.serial;
+ node.dataset.insect=plan.fire?'firefly':'dragonfly';
+ node.dataset.lit=String(plan.lit);
+ node.dataset.move=String(['natural','active'].includes(s.motion)&&!['still','light'].includes(env.quality));
+ node.dataset.flight=String(plan.fly);
+ node.style.setProperty('--river-time',s.motion==='active'?'11s':'17s');
+ if(plan.grass){
+  const plant=el('img','river-grass');plant.alt='';plant.style.left=(plan.bankX-12)+'%';plant.src=forestActionSrc('sedge');
+  plant.onerror=()=>plant.remove();node.append(plant);
+ }
+ const path=el('div','river-path'),body=el('div','river-body'),image=el('img');
+ Object.assign(body.style,{left:plan.x+'%',bottom:(100-plan.y)+'%',width:plan.w+'%'});
+ image.alt=o.name;image.src=plan.src;
+ image.onerror=()=>{image.onerror=null;image.src=forestArt(o.id)};
+ body.append(image);path.append(body);node.append(path);
+ plan.sparks.forEach(([x,y],i)=>{
+  const dot=el('i','river-spark');
+  dot.style.left=x+'%';dot.style.top=y+'%';dot.style.animationDelay=(-i*1.7)+'s';
+  node.append(dot);
+ });
+ return node;
+}
+function drawStreamNode(ctx,plan,im,plant,W,H){
+ const image=(p,x,y,w)=>{
+  const width=w*W/100,height=width*p.naturalHeight/p.naturalWidth;
+  ctx.drawImage(p,x*W/100-width/2,y*H/100-height,width,height);
+ };
+ const glow=(x,y,r)=>{
+  const g=ctx.createRadialGradient(x,y,0,x,y,r);
+  g.addColorStop(0,'#ffffc4');g.addColorStop(.15,'#ecff79ed');g.addColorStop(1,'#dcff4b00');
+  ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);
+ };
+ ctx.save();
+ if(plan.grass)ctx.drawImage(plant,W*(plan.bankX-12)/100,H*.70,W*.24,H*.24);
+ for(const [x,y] of plan.sparks)glow(W*x/100,H*y/100,14);
+ image(im,plan.x,plan.y,plan.w);
+ if(plan.lit)glow(W*(plan.x-plan.w*.26)/100,H*plan.y/100-W*plan.w*.08/100,24);
+ ctx.restore();
 }

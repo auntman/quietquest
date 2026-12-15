@@ -1,3 +1,9 @@
+# v0.8.78 β — せせらぎの森の昼と夜
+
+- [夜のゲンジボタル](https://auntman.github.io/quietquest/?view=demo&theme=forest&focus=firefly)と[昼のオニヤンマ](https://auntman.github.io/quietquest/?view=demo&theme=forest&focus=dragonfly)を追加。「デモを開始」で動きます。
+- ゲンジボタルの動き比べカード、夏の光の舞の演出、季節・幻想8枠の観察ヒントと専用の救済切替を追加。
+- 未発見の幻想生物が出現できない時間帯に、発見済みの種類を引くと救済の経過が消える不具合を修正。[確認画像と検証記録](docs/forest-review/review-0878.md)
+
 # v0.8.77 β — 動物の森の採餌と親子
 
 - [ノウサギの跳躍](https://auntman.github.io/quietquest/?view=demo&theme=forest&focus=hare)、[キツネの親子](https://auntman.github.io/quietquest/?view=demo&theme=forest&focus=fox)、[シカの群れ](https://auntman.github.io/quietquest/?view=demo&theme=forest&focus=deer)を追加。デモを開始してご覧ください。
