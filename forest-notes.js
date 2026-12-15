@@ -47,9 +47,20 @@ function forestPanels(id){
  if(id==='forest-35')return [['夏毛の例',forestArt(id,'summer')],['冬毛の例',forestArt(id,'winter')]];
  return FOREST_LIFECYCLES[id]?.steps.map(s=>[s.label,forestLifeImage(id,'summer',s.key)])||[['',forestArt(id,'summer')]];
 }
-async function forestNote(id){
+// These panels compare poses, not ages. Keep life-cycle cards available.
+const FOREST_POSE_NOTES={
+ 'forest-3':[[['夏毛で草を食べる','doe'],['冬毛で草を食べる','doe-winter']],'毛の色と白い斑点がどう変わるか比べよう。'],
+ 'forest-0':[[['耳を立てる','listen'],['草を食べる','graze'],['跳ぶ','leap']],'跳ぶとき、耳と後ろ足の向きはどう変わる？'],
+ 'forest-1':[[['木の実を持つ'],['幹を登る','climb']],'前足の開き方と、尾の位置を比べよう。'],
+ 'forest-2':[[['周りを見る'],['歩く','step-b'],['丸く休む','curl']],'歩くときと休むとき、尾の先はどこにある？'],
+ 'forest-4':[[['翼を閉じる'],['翼を広げる','wings']],'翼を広げると、どんな模様が見えるかな？'],
+ 'forest-27':[[['枝で待つ'],['飛び込む','dive'],['戻る','return']],'水面に向かうときと戻るとき、くちばしの向きは？']
+};
+async function forestNote(id,motion=false){
  if(!Object.hasOwn(FOREST_ART,id))throw Error('対象外の記録です');
- const [name,fact,url]=FOREST_FIELD_GUIDE[id],area=forestAreaOf(id),panels=forestPanels(id);
+ const comparison=motion&&FOREST_POSE_NOTES[id];
+ const [name,fact,url]=FOREST_FIELD_GUIDE[id],area=forestAreaOf(id);
+ const panels=comparison?comparison[0].map(([caption,file])=>[caption,file?forestActionSrc(file):forestArt(id,'summer')]):forestPanels(id);
  const pictures=await Promise.all([loadLocalImage('assets/forest/backgrounds/'+area.background+'.webp'),...panels.map(a=>loadLocalImage(a[1]))]);
  if(pictures.some(pic=>!pic))throw Error('画像を読み込めませんでした');
  const canvas=el('canvas');canvas.width=1440;canvas.height=960;
@@ -63,7 +74,7 @@ async function forestNote(id){
  const bg=pictures.shift();
  ctx.drawImage(bg,0,bg.height*.3,bg.width,bg.height*.27,0,0,1440,190);
  rect('#062f29bd',0,0,1440,190);
- type('森の観察カード    /    実在の生き物',62,58,29,700,gold);
+ type(comparison?'森の観察カード    /    動きを比べよう':'森の観察カード    /    実在の生き物',62,58,29,700,gold);
  type(name,58,143,66,870,'white');
  type('QuietQuest',1380,60,33,400,'white','right');
  type('ゲーム内の場所　'+area.name,1380,141,28,530,gold,'right');
@@ -73,30 +84,34 @@ async function forestNote(id){
   const scale=Math.min((width-70)/pic.width,height/pic.height),w=pic.width*scale,h=pic.height*scale;
   ctx.drawImage(pic,center-w/2,213+(height-h)/2,w,h);
   type(panels[i][0],center,580,30,width-40,ink,'center');
-  if(i)type('→',60+width*i,389,51,60,'#8f6a3b','center');
+  if(i&&!comparison)type('→',60+width*i,389,51,60,'#8f6a3b','center');
  });
  rect('#dce8d7',60,615,1320,2);
  type('くらしのヒント',64,670,29,320,'#486952');
  type(fact,64,724,34,1310);
  rect(ink,0,765,1440,110);
  type('観察しよう',64,834,32,210,gold);
- type(FOREST_QUESTIONS[id.slice(7)],286,835,39,1090,'white');
+ type(comparison?comparison[1]:FOREST_QUESTIONS[id.slice(7)],286,835,39,1090,'white');
  type('資料　'+url,64,909,21,1305,ink,'left',400);
  type('絵は観察用のイメージです。大きさの比率やゲームでの成長時間は実際とは異なります。',64,944,21,1305,ink,'left',400);
  return canvas;
 }
 function forestNoteButton(tile,id){
  if(!Object.hasOwn(FOREST_ART,id))return;
- const button=el('button','','観察カードを保存（PNG）'),status=el('small','muted');
- button.dataset.note=id;button.type='button';status.setAttribute('role','status');
+ forestSaveNoteButton(tile,id,false);
+ if(FOREST_POSE_NOTES[id])forestSaveNoteButton(tile,id,true);
+}
+function forestSaveNoteButton(tile,id,motion){
+ const button=el('button','',motion?'動き比べカードを保存（PNG）':'観察カードを保存（PNG）'),status=el('small','muted');
+ button.dataset[motion?'poseNote':'note']=id;button.type='button';status.setAttribute('role','status');
  button.onclick=async()=>{
   if(button.disabled)return;
   button.disabled=true;status.textContent='作成中…';
   try{
-   const canvas=await forestNote(id);
+   const canvas=await forestNote(id,motion);
    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
    if(!blob)throw Error('PNG変換に失敗しました');
-   if(button.isConnected){download('QuietQuest-'+id+'.png',blob,'image/png');status.textContent='保存を開始しました。'}
+   if(button.isConnected){download('QuietQuest-'+id+(motion?'-motion':'')+'.png',blob,'image/png');status.textContent='保存を開始しました。'}
   }catch(e){status.textContent=e.message}
   finally{button.disabled=false}
  };

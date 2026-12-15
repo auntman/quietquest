@@ -1,12 +1,14 @@
 # 動物の森の生物別実装表
 
+[v0.8.77 βの更新](forest-review/review-0877.md)ではノウサギ・キツネ・シカと動き比べカード6種を追加・更新。
+
 実在40種について、v0.8.9 βの図鑑IDと実装を照合し、v0.8.74 βでニホンザルとサワガニの項目を更新した。v0.8.75 βで3種に[環境に合わせた動作](forest-review/review-0875.md)を追加。成長欄の「成体表示」は今回の採用範囲。幼体を一律に追加せず、生活史や観察目標が画面で読み取れる種に専用素材を割り当てる。動きはゲーム内の表現。全種の姿勢・種の識別点の生態監修、学校での投影サイズの最終確認は継続。
 
 | エリア | 種名 | 成長素材 | 主な動作・相互作用 | 図鑑資料 |
 |---|---|---|---|---|
-| はじまりの森 | ノウサギ | 子ウサギ → 成長したノウサギ | 採餌・跳躍、幼体は伏せる | [参照](https://www.qsr.mlit.go.jp/chikugo/siryo/02-kawa/01_chikugo/honyurui/nousagi.html) |
+| はじまりの森 | ノウサギ | 子ウサギ → 成長したノウサギ | 座位・採餌・跳躍の3姿、幼体は伏せる | [参照](https://www.qsr.mlit.go.jp/chikugo/siryo/02-kawa/01_chikugo/honyurui/nousagi.html) |
 | はじまりの森 | ニホンリス | 成体表示 | 木の実を持つ姿・幹の上り下り。秋の木の実集めは別枠 | [参照](https://noichizoo.or.jp/park/zoo/children-zoo/japanese-squirrel.html) |
-| はじまりの森 | キツネ | 子ギツネ → 成長したキツネ | 周囲確認、記録した親に子が寄る | [参照](https://www.qsr.mlit.go.jp/chikugo/siryo/02-kawa/01_chikugo/honyurui/kitune.html) |
+| はじまりの森 | キツネ | 子ギツネ → 成長したキツネ | 歩行2姿・周囲確認・丸く休む、記録した親のそばに子を表示 | [参照](https://www.qsr.mlit.go.jp/chikugo/siryo/02-kawa/01_chikugo/honyurui/kitune.html) |
 | はじまりの森 | タヌキ | 成体表示 | 歩行 | [参照](https://www.knsk-osaka.jp/zukan/zukan_database/mammal/f0de16a243c8957/a1c260a57984dbf.html) |
 | はじまりの森 | キジ | 成体表示 | 歩行 | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1345.html) |
 | はじまりの森 | ヒバリ | 成体表示 | 飛翔 | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1481.html?transfer=mobile_to_pc) |
@@ -14,7 +16,7 @@
 | はじまりの森 | ホオジロ | 成体表示 | 跳躍 | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1487.html) |
 | はじまりの森 | ニホンカナヘビ | 成体表示 | 地表移動 | [参照](https://www.kensetsu.metro.tokyo.lg.jp/river/kankyo/ikimono/ikimono/ryou/501277) |
 | はじまりの森 | トノサマバッタ | バッタの幼虫 → 成虫 | 幼虫の短い跳躍、植えた草に定位 | [参照](https://www.city.sapporo.jp/kankyo/biodiversity/chosa/documents/minizukan03konchu.pdf#page=11) |
-| 深緑の森 | ニホンジカ | 子ジカ → 成長したシカ | 採餌、子は成体の近くに表示。夏毛・冬毛 | [参照](https://www.nies.go.jp/biodiversity/invasive/DB/detail/10340.html) |
+| 深緑の森 | ニホンジカ | 子ジカ → 成長したシカ | 夏毛・冬毛の採餌、成体2頭で交互に動き、子は群れの近くに表示 | [参照](https://www.nies.go.jp/biodiversity/invasive/DB/detail/10340.html) |
 | 深緑の森 | ニホンザル | 座る子ザル → 歩く子ザル → 成長後 | 親の近くで体を傾ける・歩く、成体は登る | [成長の出典](https://jigokudani-yaenkoen.co.jp/knowledge/lifetime/)・ [参照](https://www.knsk-osaka.jp/zukan/zukan_database/mammal/f0de16a243c8957/f8f6bc271403de9.html) |
 | 深緑の森 | フクロウ | 成体表示 | 止まり木・昼夜で間隔の変わる羽ばたき | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1483.html) |
 | 深緑の森 | ムササビ | 成体表示 | 滑空 | [参照](https://www.ffpri.go.jp/tmk/introduction/documents/musasabi_panfu.pdf#page=2) |

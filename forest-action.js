@@ -98,3 +98,70 @@ function forestActionLayout(objects,poses){
  }
  return layout;
 }
+
+// Adult illustrations share a single foot anchor. CSS controls all the poses,
+// including the return trip. Only the first adult of each species loads them.
+const FOREST_GROUND={
+ deer:{id:'forest-3',hint:'頭を下げたときの首の長さや、季節による毛の色を比べてみよう。'},
+ hare:{id:'forest-0',frames:['graze','leap'],hint:'草を食べるときと跳ぶとき、後ろ足の曲がり方を比べてみよう。'},
+ fox:{id:'forest-2',frames:['step-a','step-b','curl'],hint:'歩くときと丸くなって休むとき、しっぽはどこにあるかな。'}
+};
+function forestGroundNode(n,pic,o,visible,s,env){
+ const deer=o.id==='forest-3';
+ if(!deer&&o.id!=='forest-0'&&o.id!=='forest-2')return;
+ const hare=o.id==='forest-0';
+ if(o.lifeStage==='cub'){
+  const parent=visible.find(a=>a.id===o.id&&a.serial===o.parentSerial);
+  if(parent)n.dataset.cubSide=parent.x>o.x?'left':'right';
+  return;
+ }
+ if(o.lifeStage==='leveret'||o.lifeStage==='fawn')return;
+ const key=deer?'deer':hare?'hare':'fox';
+ n.dataset.ground=key;
+ if(!['natural','active'].includes(s.motion)||['light','still'].includes(env?.quality)||
+    matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const family=visible.find(a=>a.lifeStage==='cub'&&a.parentSerial);
+ const adult=(!hare&&family&&visible.find(a=>a.id===o.id&&a.serial===family.parentSerial))||
+  visible.find(a=>a.id===o.id&&(!a.lifeStage||a.lifeStage==='grown'));
+ const herd=deer?visible.filter(v=>v.id===o.id&&v.lifeStage!=='fawn'):[];
+ if(deer?herd.indexOf(o)>=2:adult!==o)return;
+ const cub=visible.find(a=>a.parentSerial===o.serial&&a.lifeStage==='cub');
+ // Preserve the family gap. Leave room for the full stretched silhouette.
+ function room(direction){
+  let space=direction<0?o.x-9:91-o.x;
+  for(const other of visible){
+   if(o===other||Math.abs(forestHeight(o)-forestHeight(other))>12)continue;
+   const distance=(other.x-o.x)*direction;
+   if(distance>0)space=Math.min(space,distance-12);
+  }
+  return Math.max(0,space);
+ }
+ const left=cub?cub.x>o.x:room(-1)>=room(1);
+ const span=Math.min(hare?6.3:5.16,room(left?-1:1));
+ const stage=el('div','ground-stage');
+ n.dataset.depart=left?'left':'right';
+ const seconds=deer?18:hare?14:env?.day==='night'?15:20;
+ n.style.setProperty('--ground-time',(s.motion==='active'?seconds*.8:seconds)+'s');
+ stage.style.setProperty('--stride',(left?-1:1)*span*100/(hare?7.5:12)+'%');
+ stage.style.setProperty('--face',left?'1':'-1');
+ stage.style.setProperty('--back',left?'-1':'1');
+ pic.classList.add('ground-home');
+ n.replaceChild(stage,pic);stage.append(pic);
+ const frames=deer?[env?.season==='winter'?'doe-winter':'doe']:FOREST_GROUND[key].frames;
+ if(deer&&herd.indexOf(o)===1)n.style.setProperty('--forage-delay','calc(var(--ground-time)*-.5)');
+ const layers=frames.map(name=>{
+  const image=el('img','ground-frame '+name);
+  image.alt='';image.src=forestActionSrc(name);stage.append(image);return image;
+ });
+ Promise.all([pic,...layers].map(im=>im.decode())).then(()=>n.dataset.ready='yes',()=>{
+  stage.replaceWith(pic);pic.classList.remove('ground-home');
+ });
+}
+function forestDemoLink(tile,id){
+ const entry=Object.entries({...FOREST_ACTIONS,...FOREST_GROUND}).find(([,a])=>a.id===id);
+ const focus=entry?.[0]||({'forest-16':'family','forest-26':'stone'})[id];
+ if(!focus)return;
+ if(FOREST_GROUND[focus])tile.append(el('p','muted','観察のヒント　'+entry[1].hint+'（ゲーム内の演出）'));
+ const a=el('a','forest-demo-link','動きの見本を見る（別画面）');
+ a.href='?view=demo&theme=forest&focus='+focus;a.rel='noopener noreferrer';a.target='_blank';tile.append(a);
+}

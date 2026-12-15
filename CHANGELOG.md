@@ -1,3 +1,9 @@
+# v0.8.77 β — 動物の森の採餌と親子
+
+- [ノウサギの跳躍](https://auntman.github.io/quietquest/?view=demo&theme=forest&focus=hare)、[キツネの親子](https://auntman.github.io/quietquest/?view=demo&theme=forest&focus=fox)、[シカの群れ](https://auntman.github.io/quietquest/?view=demo&theme=forest&focus=deer)を追加。デモを開始してご覧ください。
+- 観察カードに加え、発見済み6種に「動き比べカードを保存（PNG）」を追加。図鑑から8種の見本を開けます。
+- [イラスト・仕様照合・検証と残課題](docs/forest-review/review-0877.md)
+
 # v0.8.76 β — 第1期の自然観察5テーマ
 
 - 突発音の許容時間内は生き物の動きを止めないように修正。サファリ・アクアリウム・昆虫の楽園・氷の世界に「生き物の反応・表示負荷」を追加し、授業と投影に反映。

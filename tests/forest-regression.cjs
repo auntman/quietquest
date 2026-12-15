@@ -87,3 +87,17 @@ assert.match(hint(river,stream,summer),/夕方/);
 assert.match(hint(river,stream,{...summer,day:'night'}),/抽選/);
 assert.deepEqual(river.seen,['forest-31']);
 console.log('Forest family and hints OK');
+// Rebuild a fawn beside a herd without guessing parentage or changing old data.
+const herd=api.makeWorld();
+herd.seen=['forest-3'];herd.total=23;
+herd.objects=[{id:'forest-3',serial:'a',x:10,y:63},{id:'forest-3',serial:'b',x:23,y:63}];
+api.forestPopulationEnsure(herd);
+assert.ok(api.forestPopulationAdd(herd,{id:'forest-3',serial:'small'},spring));
+const snapshot=JSON.stringify(herd);
+const group=forest.forestDisplayObjects(herd,area,4,null,'');
+const small=group.find(o=>o.lifeStage==='fawn');
+assert.ok(small&&group.length===3&&!small.parentSerial);
+assert.ok(group.filter(o=>o!==small).every(o=>Math.abs(o.x-small.x)>=14));
+assert.equal(snapshot,JSON.stringify(herd));
+herd.objects=[];
+assert.equal(forest.forestDisplayObjects(herd,area,4,null,'').length,2);
