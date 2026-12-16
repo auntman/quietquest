@@ -49,6 +49,12 @@ function forestPanels(id){
 }
 // These panels compare poses, not ages. Keep life-cycle cards available.
 const FOREST_POSE_NOTES={
+ 'forest-33':[[['立ち姿'],['歩く','copper-step'],['ついばむ','copper-peck']],'頭を下げたとき、尾はどこまで伸びているかな？'],
+ 'forest-34':[[['岩に乗る'],['跳ねる','marten-bound'],['地面を探る','marten-search']],'移動中の前足と後ろ足、尾の向きを見比べよう。'],
+ 'forest-37':[[['岩にとまる'],['種子を拾う','nut-pick'],['種子をくわえる','nut-seed']],'種子の大きさをくちばしの長さと比べよう。'],
+ 'forest-41':[[['枝にとまる'],['飛び移る','tail-flight']],'飛ぶときにも青い尾とわきの色が見えるかな？'],
+ 'forest-39':[[['翼を上げる'],['滑空','eagle-glide'],['旋回','eagle-bank']],'翼の先と後頭部の色を比べよう。'],
+ 'forest-40':[[['足を出す'],['滑空','hawk-glide'],['旋回','hawk-bank']],'尾と翼のしま模様を探そう。'],
  'forest-12':[[['着地','shrike-land'],['枝にとまる'],['尾を上げる','shrike-watch']],'尾の先がいちばん高くなるのはどの姿？'],
  'forest-13':[[['着地','bunting-land'],['枝にとまる'],['さえずる','bunting-song']],'くちばしと胸の向きを比べよう。'],
  'forest-22':[[['枝にとまる'],['翼を上げる','blue-up'],['翼を下げる','blue-down']],'翼の下の白い部分はどこかな？'],

@@ -1,5 +1,7 @@
 # 動物の森の生物別実装表
 
+[天空の森の6種と出典 v0.8.87 β](forest-review/review-0887.md) ・ [実在40種の動作一覧](forest-review/species-0887.md)
+
 [枝の2羽・飛翔・飛び込みの更新と出典 v0.8.86 β](forest-review/review-0886.md)
 
 [6種の環境との関わり v0.8.85 β](forest-review/review-0885.md) ・ [実在40種の再点検](forest-review/species-0885.md)
@@ -46,13 +48,13 @@
 | せせらぎの森 | カワガラス | 成体表示 | 岩から潜る・波紋 | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1407.html) |
 | せせらぎの森 | ゲンジボタル | 成虫の休息・飛翔 | 岸の草と発光、夏の特別観察を別枠で記録 | [参照](https://www.city.yokosuka.kanagawa.jp/0880/g_info/l100050815.html) |
 | せせらぎの森 | オニヤンマ | ヤゴ → 成虫 | 成虫は朝・昼に川辺を往復 | [参照](https://www.chigamu.jp/chigadabe/detail/9355_4_1071/) |
-| 天空の森 | ヤマドリ | 成体表示 | 歩行 | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1504.html) |
-| 天空の森 | ニホンテン | 成体表示 | 歩行 | [参照](https://www.knsk-osaka.jp/zukan/zukan_database/mammal/f0de16a243c8957/f7e2f459d31ba06.html) |
+| 天空の森 | ヤマドリ | 成体表示 | 林床の往復とついばみ | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1504.html) |
+| 天空の森 | ニホンテン | 成体表示 | 跳躍と落ち葉の探索 | [参照](https://www.knsk-osaka.jp/zukan/zukan_database/mammal/f0de16a243c8957/f7e2f459d31ba06.html) |
 | 天空の森 | オコジョ | 成体表示 | 夏毛・冬毛 | [参照](https://oze-fnd.or.jp/ozb/learning/d65/) |
 | 天空の森 | ニホンモモンガ | 成体表示 | 夕方と夜の滑空 | [参照](https://www.rinya.maff.go.jp/j/kokuyu_rinya/kakusyu_siryo/pdf/00527_2_h8_006.pdf#page=3) |
-| 天空の森 | ホシガラス | 成体表示 | 跳躍 | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1489.html?transfer=mobile_to_pc) |
+| 天空の森 | ホシガラス | 成体表示 | 種子を拾い、くわえる | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1489.html?transfer=mobile_to_pc) |
 | 天空の森 | ゴジュウカラ | 成体表示 | 頭からの幹下りと休止 | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1522.html) |
-| 天空の森 | イヌワシ | 成体表示 | 滑空 | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1383.html) |
-| 天空の森 | クマタカ | 成体表示 | 飛翔 | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1417.html) |
-| 天空の森 | ルリビタキ | 成体表示 | 跳躍 | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1360.html) |
+| 天空の森 | イヌワシ | 成体表示 | 上空の滑空・旋回 | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1383.html) |
+| 天空の森 | クマタカ | 成体表示 | 低い経路で滑空・旋回 | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1417.html) |
+| 天空の森 | ルリビタキ | 成体表示 | 低い枝の上を飛び移る | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1360.html) |
 | 天空の森 | コガラ | 成体表示 | 着地・夕方の反応・春の朽ち木 | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1424.html) |

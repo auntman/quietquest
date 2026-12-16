@@ -108,12 +108,15 @@ with sync_playwright() as pw:
         const before=JSON.stringify(objects);
         for(const camera of ['far','middle','near','zoom']){
           const env={level:3,quality:'standard',day:'day',camera};
-          const poses=forestActionPlan(objects,area);
+          const poses=forestActionPlan(objects,area,env);
           const river=area==='stream'?streamPlan(objects,env):[];
           const layout=forestSpacing(objects,poses,river,env);
           if(layout.length!==12||JSON.stringify(objects)!==before)return false;
           if(!layout.every((o,i)=>poses[i]||river[i]||(o.x>=9&&o.x<=91&&forestHeight(o)>=56&&forestHeight(o)<=92)))return false;
-          if(new Set(layout.map(o=>o.x)).size<5)return false;
+          // Dedicated tracks use their own anchors, leaving saved object coordinates intact.
+          const rendered=layout.map((o,i)=>poses[i]?.home[0]??river[i]?.x??o.x);
+          if(rendered.some(x=>!Number.isFinite(x)||x<0||x>100)||new Set(rendered).size<5)return false;
+          if(area==='sky'&&new Set(poses.filter(Boolean).map(p=>p.home[0])).size!==9)return false;
         }
       }
       return true;

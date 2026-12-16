@@ -875,3 +875,72 @@ dialog.forest-zoom{width:min(94vw,840px);max-height:94dvh;box-sizing:border-box;
  0%,48%,58%,100%{opacity:0}48%{scale:.25;transform-origin:50% 76%}
  49%{opacity:1}58%{scale:1.3;transform-origin:50% 76%}
 }
+/* Sky forest. The resting track remains visible if an alternate pose fails. */
+@keyframes rest-copper-peck{
+ 0%,9%,85%,100%{translate:0 0}13%{translate:1% -.6%}17%{translate:2% 0}
+ 21%{translate:3% -.6%}25%,59%{translate:4% 0}66%{translate:2% -.6%}
+ 0%,25%,58%,100%{opacity:1}26%,57%{opacity:0}
+ 0%,45%,80%,100%{scale:1 1}46%,79%{scale:-1 1}
+}
+.forest-action[data-encounter=copper-peck] .home{transform-origin:32% 89%}
+.forest-action .copper-peck{transform-origin:37% 89%}
+@keyframes fa-copper-peck{
+ 0%,25%,58%,100%{opacity:0}26%,57%{opacity:1}
+ 26%,34%,42%,57%{rotate:0deg}30%,38%{rotate:-6deg}
+ 0%,45%{scale:1 1}46%,100%{scale:-1 1}
+}
+.forest-action[data-encounter=marten-bound] .fa-track{transform-origin:70% 91%}
+@keyframes rest-marten-bound{
+ 0%,14%,33%,60%,79%,100%{opacity:1}15%,32%,61%,78%{opacity:0}
+ 0%,14%,79%,100%{translate:0 0}32%,60%{translate:-11% 0}
+ 0%,52%,89%,100%{scale:1 1}53%,88%{scale:-1 1}
+}
+@keyframes fa-marten-bound{
+ 0%,14%,33%,60%,79%,100%{opacity:0}15%,32%,61%,78%{opacity:1}
+ 14%,79%{translate:0 0}23%,70%{translate:-5.5% -5%}33%,60%{translate:-11% 0}
+ 0%,40%{scale:1 1}41%,100%{scale:-1 1}
+}
+.forest-action[data-encounter=nut-seed] .home{transform-origin:var(--sky-anchor)}
+@keyframes rest-nut-seed{
+ 0%,20%,69%,100%{opacity:1}21%,68%{opacity:0}
+ 0%,13%,70%,100%{rotate:-7deg}20%,68%{rotate:0deg}
+}
+@keyframes fa-nut-seed{
+ 0%,20%,69%,100%{opacity:0}21%,68%{opacity:1}
+ 20%,68%{translate:0 0}26%,60%{translate:0 -.4%}
+}
+.forest-action[data-encounter=tail-flight] .fa-track{transform-origin:var(--sky-anchor)}
+@keyframes rest-tail-flight{
+ 0%,8%,22%,55%,69%,100%{opacity:1}9%,21%,56%,68%{opacity:0}
+ 0%,8%,69%,100%{translate:0 0}22%,55%{translate:11% 0}
+ 0%,45%,80%,100%{scale:1 1}46%,79%{scale:-1 1}
+}
+@keyframes fa-tail-flight{
+ 0%,8%,22%,55%,69%,100%{opacity:0}9%,21%,56%,68%{opacity:1}
+ 8%,69%{translate:0 0}15%,62%{translate:5.5% -8%}22%,55%{translate:11% 0}
+ 0%,30%{scale:1 1}31%,100%{scale:-1 1}
+}
+/* Both layers follow the same orbit, even during the change of view. */
+.forest-action[data-encounter=eagle-bank] .fa-track{--orbit:sky-high;transform-origin:var(--sky-anchor)}
+.forest-action[data-encounter=hawk-bank] .fa-track{--orbit:sky-low;transform-origin:var(--sky-anchor)}
+@media(prefers-reduced-motion:no-preference){
+ .objects .forest-action:is([data-encounter=eagle-bank],[data-encounter=hawk-bank])[data-play=yes] .fa-track{
+  animation:var(--pose) var(--cycle) linear infinite both,var(--orbit) var(--cycle) ease-in-out infinite both
+ }
+}
+@keyframes rest-eagle-bank{0%,38%,88%,100%{opacity:1}40%,86%{opacity:0}}
+@keyframes fa-eagle-bank{0%,38%,88%,100%{opacity:0}40%,86%{opacity:1}}
+@keyframes rest-hawk-bank{0%,36%,86%,100%{opacity:1}38%,84%{opacity:0}}
+@keyframes fa-hawk-bank{0%,36%,86%,100%{opacity:0}38%,84%{opacity:1}}
+@keyframes sky-high{
+ 0%,100%{translate:0 0;rotate:-9deg}
+ 39%{translate:22% -4%;rotate:9deg;scale:.84}
+ 64%{translate:10% -7%;rotate:0deg;scale:.78}
+ 87%{translate:-5% -3%;rotate:-12deg}
+}
+@keyframes sky-low{
+ 0%,100%{translate:0 0;rotate:6deg}
+ 37%{translate:-15% 3%;rotate:-10deg;scale:.86}
+ 63%{translate:-9% -4%;rotate:-5deg;scale:.89}
+ 85%{translate:3% -3%;rotate:12deg}
+}

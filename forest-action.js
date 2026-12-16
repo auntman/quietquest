@@ -1,5 +1,17 @@
 // Display-only anchors in percentages of the unzoomed scene. Never edit resident data.
 const FOREST_ACTIONS = {
+ copper:{id:'forest-33',layer:22,area:'sky',sprite:'copper-step',home:[32,89,17],reserve:[36,85,11],diurnal:true,
+   poses:{'copper-peck':[37,89,17]},hint:'地面をついばむとき、長い尾の先と頭の高さを比べよう。'},
+ marten:{id:'forest-34',area:'sky',sprite:'marten-search',prop:'forage',support:[51,92,8],home:[70,91,14],reserve:[61,88,12],
+   poses:{'marten-bound':[70,91,16]},hint:'落ち葉のそばで鼻を下げる姿と、跳ねて移動する姿を比べよう。'},
+ nutcracker:{id:'forest-37',area:'sky',prop:'pine-seeds',support:[50,76,9],sprite:'nut-pick',home:[46,75,11],reserve:[49,71,9],diurnal:true,
+   poses:{'nut-seed':[46,75,9]},hint:'くちばしの先に小さな種子が見えるかな？'},
+ bluetail:{id:'forest-41',area:'sky',prop:'branch',mirror:true,support:[19,68,38,16],sprite:'tail-perch',home:[17,61,6],
+   poses:{'tail-flight':[17,61,7]},reserve:[22,58,9],diurnal:true,hint:'低い枝を移るとき、わきのオレンジ色と青い尾を見つけよう。'},
+ eagle:{id:'forest-39',area:'sky',sprite:'eagle-glide',home:[43,33,15],reserve:[43,26,9],diurnal:true,
+   poses:{'eagle-bank':[43,33,15]},hint:'大きく向きを変えるとき、翼の先の形と背中の色を見よう。'},
+ hawk:{id:'forest-40',area:'sky',sprite:'hawk-glide',home:[55,49,12],reserve:[55,43,8],diurnal:true,
+   poses:{'hawk-bank':[55,50,11]},hint:'クマタカの翼の幅と、尾のしま模様に注目しよう。'},
  shrike:{id:'forest-12',area:'beginning',prop:'branch',support:[81,48,38,17],home:[69,40,7],
    poses:{'shrike-land':[68,41,8],'shrike-watch':[69.5,40,9]},reserve:[69,36,7],diurnal:true,
    hint:'枝に下りたあと、尾の先とくちばしの高さを比べよう。'},
@@ -36,7 +48,7 @@ const FOREST_ACTIONS = {
    hint:'春の昼に単独で見ると、朽ち木の穴をつつきます。夕方にモモンガが近づくと小さく跳ねるのはゲーム内の演出です。'},
  wagtail:{id:'forest-28',area:'stream',prop:'stone',support:[37,86,15,9],home:[38,79,11],
    sprite:'wag',motion:'wag-rest',reserve:[38,79,9],hint:'岩に立つ足と、上下する尾を見比べよう。水しぶきに反応して跳ねるのはゲーム内の演出です。'},
- nuthatch:{id:'forest-38',area:'sky',prop:'trunk',support:[30,89,17,89],home:[25.7,38,6.5],
+ nuthatch:{id:'forest-38',layer:21,area:'sky',prop:'trunk',support:[30,89,17,89],home:[25.7,38,6.5],
    sprite:'descend',motion:'bark-step',reserve:[26,48,8],hint:'頭を下にして木を下りるとき、足が幹のどこにあるか見てみよう。'},
  pecker:{id:'forest-21',area:'deep-green',prop:'trunk',support:[30,89,17,89],home:[26,56,6],
    motion:'tap',reserve:[26,56,6],hint:'幹につかまり、くちばしで木をたたくところを探そう。'},
@@ -60,6 +72,21 @@ function forestActionPlan(objects,area,env={}){
   if(i>=0)plan[i]=action;
  }
  const {dormouse,momonga,nuthatch,tit}=FOREST_ACTIONS;
+ const blue=plan.indexOf(FOREST_ACTIONS.bluetail);
+ if(blue>=0&&env.camera==='zoom')plan[blue]={...plan[blue],home:[21,61,6],poses:{'tail-flight':[21,61,7]}};
+ // The camera clips the outer edges, so keep high and low tracks in its field.
+ if(area==='sky'&&['near','zoom'].includes(env.camera)){
+  const zoom=env.camera==='zoom';
+  for(const [species,dy] of [[FOREST_ACTIONS.eagle,zoom?12:4],[FOREST_ACTIONS.hawk,zoom?5:0],
+                             [FOREST_ACTIONS.marten,zoom?-4:0],[FOREST_ACTIONS.copper,zoom?-2:0]]){
+   const i=plan.indexOf(species);
+   if(i<0||!dy)continue;
+   const shift=([x,y,...size])=>[x,y+dy,...size];
+   plan[i]={...species,home:shift(species.home),reserve:shift(species.reserve),
+    support:species.support&&shift(species.support),
+    poses:Object.fromEntries(Object.entries(species.poses).map(([k,v])=>[k,shift(v)]))};
+  }
+ }
  const lizard=plan.indexOf(FOREST_ACTIONS.lizard);
  if(lizard>=0&&(env.day!=='day'||env.weather!=='sun'||env.season==='winter'))
   plan[lizard]={...plan[lizard],home:[79,89,7],still:true};
@@ -98,10 +125,12 @@ function forestActionNode(o,a,s,env){
   parent.append(pic);
   return pic;
  }
+ if(a.area==='sky')n.style.setProperty('--sky-anchor',a.home[0]+'% '+a.home[1]+'%');
  n.dataset.encounter=a.motion||Object.keys(a.poses)[0];
  const support=a.prop&&picture(n,forestActionSrc(a.prop),a.support);
  if(a.shared)support.hidden=true;
  const end=a.end&&picture(n,support.src,a.end);
+ if(a.layer)n.style.zIndex=String(a.layer);
  if(a.motion==='dip')n.style.zIndex='42';
  if(a.mirror)support.style.transform='translateX(-50%) scaleX(-1)';
  if(support)support.onerror=()=>{support.hidden=true;n.dataset.play='no'};
@@ -113,7 +142,7 @@ function forestActionNode(o,a,s,env){
  if(a.still||a.end&&env?.day==='day')return n;
  if(a.id==='forest-36'&&!['dusk','night'].includes(env?.day))return n;
  if((a.diurnal||a.id==='forest-42')&&env?.day==='night')return n;
- const seconds=a===FOREST_ACTIONS.owl&&env?.day!=='night'?36:16;
+ const seconds=a.id==='forest-39'?24:a.id==='forest-40'?20:a===FOREST_ACTIONS.owl&&env?.day!=='night'?36:16;
  n.style.setProperty('--cycle',(s.motion==='active'?seconds*.75:seconds)+'s');
  base.style.setProperty('--pose',a.motion||'rest-'+Object.keys(a.poses)[0]);
  const ready=[support,base.firstChild].filter(Boolean);

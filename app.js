@@ -1,6 +1,6 @@
 
 'use strict';
-const SCOPE='quietquest-v1:'+location.pathname.replace(/index\.html$/,'').replace(/\/$/,'')+'/', VERSION='0.8.86-beta', $=id=>document.getElementById(id), el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), num=(id,min,max,def)=>{const raw=$(id).value;return raw!==''&&Number.isFinite(+raw)?clamp(+raw,min,max):def}, uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2), fmt=s=>s===Infinity?'∞':`${String(Math.floor(Math.ceil(Math.max(0,s))/60)).padStart(2,'0')}:${String(Math.ceil(Math.max(0,s))%60).padStart(2,'0')}`, today=()=>new Date().toLocaleDateString('ja-JP');
+const SCOPE='quietquest-v1:'+location.pathname.replace(/index\.html$/,'').replace(/\/$/,'')+'/', VERSION='0.8.87-beta', $=id=>document.getElementById(id), el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), num=(id,min,max,def)=>{const raw=$(id).value;return raw!==''&&Number.isFinite(+raw)?clamp(+raw,min,max):def}, uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2), fmt=s=>s===Infinity?'∞':`${String(Math.floor(Math.ceil(Math.max(0,s))/60)).padStart(2,'0')}:${String(Math.ceil(Math.max(0,s))%60).padStart(2,'0')}`, today=()=>new Date().toLocaleDateString('ja-JP');
 const R=['ノーマル','アンコモン','レア','激レア','伝説'], RC=['#8e9999','#48a575','#4a8bda','#a36cce','#d6a337'], DEFAULT_R=[55,25,14,5,1];
 const PARK_OPTIONS=['plManage','plRescue','plLimit','plTime','plWeather','plEvent','plQuality','plVisitors','plBoard'];
 const configIds=['activity','theme','mode','minutes','interval','first','variation','gameOff','timerLink','levels','quiet','loud','grace','penalty','midRate','slowRate','decayRate','layout','gauge','motion','effect','daylight','noticeMode','showClock','showCount','showSound','showDiscovery','goal','tasks','avatarLabels','avatarRepeat','messageStyle','messageTime','messagePause','forestVisit','forestRescue','forestDay','forestDayLength','forestSeason','forestWeather','forestReaction','forestLimit','forestFact','forestCamera','forestPriority','forestFocus','forestReview','forestQuality','forestOpen','growRate','specialDifficulty','specialAssist','noticeSeconds','noticeFilter','themeStatus','eventMode','habitatVisit',...['safari','aquarium','insects','ice'].flatMap(k=>[k+'Reaction',k+'Quality']),'safariStyle','insectGrowRate','iceDayMode','iceFact','iceSeasonMode','townLifeMode','townDistrict','townSeason','townWeather','townQuality','townArtStyle','townRescueMode','townRescueThreshold','farmArtStyle','farmGrowRate','farmManageMode','farmDayMode','farmDayMinutes','farmSeason','farmWeather','farmQuality','farmZone','farmLifeMode','farmRescueMode','farmRescueThreshold','flowerGrowRate','flowerManageMode','flowerSeason','flowerWeather','flowerQuality','flowerLifeMode','flowerRescueMode','flowerRescueThreshold',...PARK_OPTIONS,...AUDIO_CHANNELS.map(key=>'audio-'+key)];
@@ -859,7 +859,7 @@ for(const a of poses)if(a?.prop&&!supports.has(a.prop))supports.set(a.prop,await
 if([...supports.values()].some(im=>!im))throw Error('森の枝・幹を読み込めませんでした。');
 const [stone,background,overlay,bank,...imgs]=await Promise.all([loadLocalImage(crab?FOREST_CRAB_STONE:null),loadLocalImage('assets/forest/backgrounds/'+area.background+'.webp'),loadLocalImage(area.overlay?'assets/forest/backgrounds/'+area.overlay+'.svg':null),loadLocalImage(forestBankVisible(env)?FOREST_BANK:null),...objects.map((o,i)=>loadLocalImage(river[i]?.src||(poses[i]?.sprite?forestActionSrc(poses[i].sprite):forestLifeImage(o.id,env.season,o.lifeStage))))]);if(crab&&!stone||!background||area.overlay&&!overlay||forestBankVisible(env)&&!bank||imgs.some(x=>!x))throw Error('必要な素材の読込に失敗しました。もう一度お試しください。');
 const canvas=el('canvas');canvas.width=1600;canvas.height=900;const ctx=canvas.getContext('2d');if(!ctx)throw Error('画像合成を利用できません');const W=canvas.width,H=canvas.height,zoom=forestCameraScale(env.camera);ctx.save();ctx.translate(W*.5*(1-zoom),H*.65*(1-zoom));ctx.scale(zoom,zoom);drawCover(ctx,background,0,0,W,H);if(overlay)drawCover(ctx,overlay,0,0,W,H);memorialTint(ctx,area.key==='secret'?{...env,day:'day'}:env,W,H);drawForestLandscape(ctx,area.key,env,W,H);if(bank&&env.level>=3){const bw=W*.20,bh=bw*bank.naturalHeight/bank.naturalWidth;ctx.drawImage(bank,W*.79,H*.78-bh,bw,bh)}
-arranged.map((o,i)=>({o,im:imgs[i],pose:poses[i],stream:river[i]})).sort((a,b)=>(a.stream?95:a.pose?.motion==="dip"?42:a.pose?20:a.o.y)-(b.stream?95:b.pose?.motion==="dip"?42:b.pose?20:b.o.y)).forEach(({o,im,pose,stream})=>{
+arranged.map((o,i)=>({o,im:imgs[i],pose:poses[i],stream:river[i]})).sort((a,b)=>(a.stream?95:a.pose?.motion==="dip"?42:a.pose?(a.pose.layer||20):a.o.y)-(b.stream?95:b.pose?.motion==="dip"?42:b.pose?(b.pose.layer||20):b.o.y)).forEach(({o,im,pose,stream})=>{
  if(stream)return drawStreamNode(ctx,stream,im,grass,W,H);
  if(pose)return drawForestAction(ctx,pose,supports.get(pose.prop),im,W,H,env.camera);
  const g=memorialGeometry(o,im.naturalWidth,im.naturalHeight,W,H);ctx.save();ctx.shadowColor='#21372855';ctx.shadowBlur=6;ctx.shadowOffsetY=4;const k=env.camera==='far'?.75:1;if(o.leaf){
@@ -1068,6 +1068,19 @@ function demo(){
    objects.push({...items('forest').find(o=>o.id===id),serial:'sample-'+id,x:40,y:62});
   render();
  };
+ const skySets={woodland:['copper','marten'],seedlings:['nutcracker','bluetail'],soaring:['eagle','hawk']};
+ skySets.skywatch=Object.values(skySets).flat();
+ function showSkySet(keys){
+  if(select.value!=='forest')return;
+  const [first,...others]=keys;
+  showAction(FOREST_ACTIONS[first]);
+  for(const key of others){
+   const {id,home:[x,y]}=FOREST_ACTIONS[key];
+   objects.push({...items('forest').find(o=>o.id===id),serial:'sample-'+id,x,y});
+  }
+  render();
+ }
+ for(const [key,keys] of Object.entries(skySets))$('demo-'+key).onclick=()=>showSkySet(keys);
  const showSongbirds=()=>{
   showAction(FOREST_ACTIONS.shrike);
   const {id}=FOREST_ACTIONS.bunting;
@@ -1090,7 +1103,8 @@ function demo(){
   const area=demoParams.get('area');
   $('demoArea').value=FOREST_AREAS.some(a=>a.key===area)?area:'beginning';
   const focus=demoParams.get('focus');
-  if(focus==='songbirds')showSongbirds();
+  if(Object.hasOwn(skySets,focus))showSkySet(skySets[focus]);
+  else if(focus==='songbirds')showSongbirds();
   else if(focus==='clearing')showClearing();
   else if(['twilight','winterfloor'].includes(focus))showPair(focus==='twilight');
   else if(focus==='brook')showBrook();
