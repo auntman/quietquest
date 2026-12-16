@@ -1,5 +1,15 @@
 // Display-only anchors in percentages of the unzoomed scene. Never edit resident data.
 const FOREST_ACTIONS = {
+ tanuki:{id:'forest-9',area:'beginning',prop:'forage',support:[39,86,8],home:[31,84,10],
+   motion:'leaf-search',reserve:[34,79,10],hint:'落ち葉に近づくとき、鼻の先がどこを向くか見てみよう。'},
+ pheasant:{id:'forest-10',area:'beginning',prop:'sedge',support:[68,65,10],home:[64,68,10],
+   motion:'grass-walk',reserve:[62,63,9],hint:'草のそばを進むとき、長い尾はどちらに伸びているかな？'},
+ lizard:{id:'forest-14',area:'beginning',prop:'ledge',support:[75,89,16,10],home:[71,82,8],
+   motion:'sun-bask',reserve:[74,83,9],hint:'昼の晴れと雨を切り替えて、岩のどこにいるか比べよう。'},
+ serow:{id:'forest-17',area:'deep-green',prop:'ledge',support:[48,65,21,12],home:[53,60,9],
+   motion:'rock-step',reserve:[48,55,12],hint:'低い岩から高い岩へ移るとき、足元を見てみよう。'},
+ newt:{id:'forest-25',area:'stream',prop:'shore',support:[52,100,22,23],home:[47,92,7],
+   motion:'shore-wade',reserve:[52,91,10],hint:'小石の上から水辺へ。水面の近くで、赤いおなかはどう見えるかな？'},
  lark:{id:'forest-11',area:'beginning',prop:'sedge',support:[46,82,13],home:[54,80,7],
    poses:{'lark-up':[54,80,8],'lark-down':[54,83,9]},reserve:[52,78,10],
    hint:'草地から空へ上がるときと、地面に戻るときの翼を比べよう。'},
@@ -11,7 +21,7 @@ const FOREST_ACTIONS = {
    poses:{sail:[33,37,12]},reserve:[33,37,6],hint:'夕方や夜、木から飛び出すときの膜と尾を見てみよう。'},
  tit:{id:'forest-42',area:'sky',prop:'branch',support:[81,53,38,18],home:[71,45,6.5],
    sprite:'tit-rest',poses:{'tit-land':[71,45,7]},reserve:[71,45,7],
-   hint:'枝に下りる直前に足が見えるかな。夕方にモモンガが近づくと小さく跳ねるのはゲーム内の演出です。'},
+   hint:'春の昼に単独で見ると、朽ち木の穴をつつきます。夕方にモモンガが近づくと小さく跳ねるのはゲーム内の演出です。'},
  wagtail:{id:'forest-28',area:'stream',prop:'stone',support:[37,86,15,9],home:[38,79,11],
    sprite:'wag',motion:'wag-rest',reserve:[38,79,9],hint:'岩に立つ足と、上下する尾を見比べよう。水しぶきに反応して跳ねるのはゲーム内の演出です。'},
  nuthatch:{id:'forest-38',area:'sky',prop:'trunk',support:[30,89,17,89],home:[25.7,38,6.5],
@@ -38,6 +48,12 @@ function forestActionPlan(objects,area,env={}){
   if(i>=0)plan[i]=action;
  }
  const {dormouse,momonga,nuthatch,tit}=FOREST_ACTIONS;
+ const lizard=plan.indexOf(FOREST_ACTIONS.lizard);
+ if(lizard>=0&&(env.day!=='day'||env.weather!=='sun'||env.season==='winter'))
+  plan[lizard]={...plan[lizard],home:[79,89,7],still:true};
+ if(plan.includes(tit)&&env.day==='day'&&env.season==='spring'&&!plan.includes(momonga))
+  plan[plan.indexOf(tit)]={...tit,prop:'snag',support:[75,85,22,42],home:[67,57,6.5],
+   poses:{'tit-land':[67,57,7]},motion:'nest-peck',reserve:[72,60,12]};
  const mouse=plan.indexOf(dormouse);
  if(mouse>=0&&env.season==='winter')plan[mouse]={...dormouse,sprite:'winter-nest',home:[76,82,10],still:true};
  if(plan.includes(momonga)&&plan.includes(nuthatch))
@@ -133,7 +149,7 @@ function forestActionLayout(objects,poses){
  const a=poses.find(p=>p&&!p.reserve);
  const tree=poses.some(p=>p?.prop==='trunk'&&p.reserve);
  const second=poses.find(p=>p?.end)?.end[0];
- const floor=poses.filter(p=>p?.id==='forest-18'||p?.id==='forest-20'||p?.id==='forest-11');
+ const floor=poses.filter(p=>p?.prop==='ledge'||p?.prop==='forage'||p?.prop==='shore'||p?.id==='forest-18'||p?.id==='forest-20'||p?.id==='forest-11');
  const rocks=poses.filter(p=>p?.prop==='stone');
  if(!a&&!tree&&!rocks.length&&!floor.length)return objects;
  const layout=objects.slice(),visited=new Set();

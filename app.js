@@ -1,6 +1,6 @@
 
 'use strict';
-const SCOPE='quietquest-v1:'+location.pathname.replace(/index\.html$/,'').replace(/\/$/,'')+'/', VERSION='0.8.84-beta', $=id=>document.getElementById(id), el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), num=(id,min,max,def)=>{const raw=$(id).value;return raw!==''&&Number.isFinite(+raw)?clamp(+raw,min,max):def}, uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2), fmt=s=>s===Infinity?'∞':`${String(Math.floor(Math.ceil(Math.max(0,s))/60)).padStart(2,'0')}:${String(Math.ceil(Math.max(0,s))%60).padStart(2,'0')}`, today=()=>new Date().toLocaleDateString('ja-JP');
+const SCOPE='quietquest-v1:'+location.pathname.replace(/index\.html$/,'').replace(/\/$/,'')+'/', VERSION='0.8.85-beta', $=id=>document.getElementById(id), el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), num=(id,min,max,def)=>{const raw=$(id).value;return raw!==''&&Number.isFinite(+raw)?clamp(+raw,min,max):def}, uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2), fmt=s=>s===Infinity?'∞':`${String(Math.floor(Math.ceil(Math.max(0,s))/60)).padStart(2,'0')}:${String(Math.ceil(Math.max(0,s))%60).padStart(2,'0')}`, today=()=>new Date().toLocaleDateString('ja-JP');
 const R=['ノーマル','アンコモン','レア','激レア','伝説'], RC=['#8e9999','#48a575','#4a8bda','#a36cce','#d6a337'], DEFAULT_R=[55,25,14,5,1];
 const PARK_OPTIONS=['plManage','plRescue','plLimit','plTime','plWeather','plEvent','plQuality','plVisitors','plBoard'];
 const configIds=['activity','theme','mode','minutes','interval','first','variation','gameOff','timerLink','levels','quiet','loud','grace','penalty','midRate','slowRate','decayRate','layout','gauge','motion','effect','daylight','noticeMode','showClock','showCount','showSound','showDiscovery','goal','tasks','avatarLabels','avatarRepeat','messageStyle','messageTime','messagePause','forestVisit','forestRescue','forestDay','forestDayLength','forestSeason','forestWeather','forestReaction','forestLimit','forestFact','forestCamera','forestPriority','forestFocus','forestReview','forestQuality','forestOpen','growRate','specialDifficulty','specialAssist','noticeSeconds','noticeFilter','themeStatus','eventMode','habitatVisit',...['safari','aquarium','insects','ice'].flatMap(k=>[k+'Reaction',k+'Quality']),'safariStyle','insectGrowRate','iceDayMode','iceFact','iceSeasonMode','townLifeMode','townDistrict','townSeason','townWeather','townQuality','townArtStyle','townRescueMode','townRescueThreshold','farmArtStyle','farmGrowRate','farmManageMode','farmDayMode','farmDayMinutes','farmSeason','farmWeather','farmQuality','farmZone','farmLifeMode','farmRescueMode','farmRescueThreshold','flowerGrowRate','flowerManageMode','flowerSeason','flowerWeather','flowerQuality','flowerLifeMode','flowerRescueMode','flowerRescueThreshold',...PARK_OPTIONS,...AUDIO_CHANNELS.map(key=>'audio-'+key)];
@@ -733,7 +733,36 @@ function forestSceneryGrowth(w,area){
 function forestSceneryPlan(area,env){const profile=FOREST_LANDSCAPE[area]||FOREST_LANDSCAPE.beginning,level=Math.min(3,Math.max(1,Math.floor(Number(env?.level)||1))),season=FOREST_SEASONS.includes(env?.season)?env.season:'spring',n=level===1?0:level===2?10:22+2*Math.min(12,Math.floor(forestNum(env?.growth)));const result=[];for(let i=0;i<n;i++){const edge=profile.edges[i%2],u=((i*73+31)%101)/100,v=((i*47+19)%97)/96;result.push({kind:profile.plant,x:edge[0]+(edge[1]-edge[0])*u,y:.79+.19*v,scale:.009+.011*((i*23+11)%97)/96,color:profile.palette[i%profile.palette.length]})}for(const [slot,kind] of Object.entries(env?.garden||{})){
  if(Object.hasOwn(GARDEN_PLANTS,kind))result.push({...gardenPosition(Number(slot)),kind,scale:.022,color:kind==='flower'?'#ead3a8':'#92ad79'});
 }return {season,level,plants:result}}
-function drawForestLandscape(ctx,area,env,w,h){const plan=forestSceneryPlan(area,env);ctx.save();ctx.scale(w,h);ctx.globalAlpha=env?.day==='night'&&area!=='secret'?.6:.83;for(const p of plan.plants){const x=p.x,y=p.y,k=p.scale;ctx.strokeStyle=plan.season==='winter'?'#8b8269':plan.season==='autumn'?'#9b884f':'#789950';ctx.lineWidth=.0015;ctx.lineCap='round';for(let j=-1;j<=1;j++){ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+j*k*.8,y-k*.6,x+j*k,y-k*(1.7-Math.abs(j)*.3));ctx.stroke()}if(p.kind==='fern'||p.kind==='reed'){ctx.fillStyle=plan.season==='winter'?'#c0c9bc':plan.season==='autumn'?'#b69561':p.color;for(let j=0;j<4;j++){const t=(j+1)/5;for(const side of [-1,1]){ctx.beginPath();ctx.ellipse(x+side*k*.42*t,y-k*1.6*t,k*.48,k*.19,side*.65,0,Math.PI*2);ctx.fill()}}}else if(plan.season!=='winter'){ctx.fillStyle=plan.season==='autumn'?'#d3b16d':p.color;const cx=x,cy=y-k*1.7;if(p.kind==='glow'){ctx.shadowColor=p.color;ctx.shadowBlur=7}for(let j=0;j<5;j++){const ang=j*Math.PI*2/5;ctx.beginPath();ctx.ellipse(cx+Math.cos(ang)*k*.24,cy+Math.sin(ang)*k*.32,k*.22,k*.29,ang,0,Math.PI*2);ctx.fill()}ctx.shadowBlur=0;ctx.fillStyle='#e6c57e';ctx.beginPath();ctx.ellipse(cx,cy,k*.17,k*.22,0,0,Math.PI*2);ctx.fill()}if(plan.season==='winter'){ctx.fillStyle='#e6f2f4b3';ctx.beginPath();ctx.ellipse(x,y,k*1.6,k*.42,0,0,Math.PI*2);ctx.fill()}}ctx.restore()}
+// Static edge details share one pass with plants and memorials, including level 1.
+function forestSeasonEdges(ctx,area,season){
+ const colors={
+  spring:['#fff2ed','#efb4b0','#fff8df'],summer:['#9ab04c','#bbcd71','#5c8842'],
+  autumn:['#b94f26','#e2983b','#efc457'],winter:['#c1dae2','#f5fcff','#e3f0f6']
+ }[season];
+ const edges=FOREST_LANDSCAPE[area]?.edges;
+ if(!edges||!colors)return;
+ ctx.save();
+ for(let i=0;i<26;i++){
+  const [lo,hi]=edges[i%2],x=lo+(hi-lo)*((i*37+16)%101)/100,y=.81+.18*((i*23+9)%53)/53;
+  const r=.002+(y-.8)*.021;
+  ctx.save();ctx.translate(x,y);ctx.scale(r,r*16/9);
+  ctx.fillStyle=colors[i%3];
+  if(season==='winter'){
+   ctx.beginPath();ctx.ellipse(0,0,3,.7,0,0,Math.PI*2);ctx.fill();
+  }else{
+   ctx.rotate(i*2.4);
+   ctx.beginPath();ctx.moveTo(-1,0);ctx.quadraticCurveTo(0,-1,1,0);
+   ctx.quadraticCurveTo(0,1,-1,0);ctx.fill();
+   if(season!=='spring'){
+    ctx.strokeStyle='#71512b88';ctx.lineWidth=.11;
+    ctx.beginPath();ctx.moveTo(-1.4,0);ctx.lineTo(.65,0);ctx.stroke();
+   }
+  }
+  ctx.restore();
+ }
+ ctx.restore();
+}
+function drawForestLandscape(ctx,area,env,w,h){const plan=forestSceneryPlan(area,env);ctx.save();ctx.scale(w,h);ctx.globalAlpha=env?.day==='night'&&area!=='secret'?.6:.83;if(env?.quality!=='light')forestSeasonEdges(ctx,area,plan.season);for(const p of plan.plants){const x=p.x,y=p.y,k=p.scale;ctx.strokeStyle=plan.season==='winter'?'#8b8269':plan.season==='autumn'?'#9b884f':'#789950';ctx.lineWidth=.0015;ctx.lineCap='round';for(let j=-1;j<=1;j++){ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+j*k*.8,y-k*.6,x+j*k,y-k*(1.7-Math.abs(j)*.3));ctx.stroke()}if(p.kind==='fern'||p.kind==='reed'){ctx.fillStyle=plan.season==='winter'?'#c0c9bc':plan.season==='autumn'?'#b69561':p.color;for(let j=0;j<4;j++){const t=(j+1)/5;for(const side of [-1,1]){ctx.beginPath();ctx.ellipse(x+side*k*.42*t,y-k*1.6*t,k*.48,k*.19,side*.65,0,Math.PI*2);ctx.fill()}}}else if(plan.season!=='winter'){ctx.fillStyle=plan.season==='autumn'?'#d3b16d':p.color;const cx=x,cy=y-k*1.7;if(p.kind==='glow'){ctx.shadowColor=p.color;ctx.shadowBlur=7}for(let j=0;j<5;j++){const ang=j*Math.PI*2/5;ctx.beginPath();ctx.ellipse(cx+Math.cos(ang)*k*.24,cy+Math.sin(ang)*k*.32,k*.22,k*.29,ang,0,Math.PI*2);ctx.fill()}ctx.shadowBlur=0;ctx.fillStyle='#e6c57e';ctx.beginPath();ctx.ellipse(cx,cy,k*.17,k*.22,0,0,Math.PI*2);ctx.fill()}if(plan.season==='winter'){ctx.fillStyle='#e6f2f4b3';ctx.beginPath();ctx.ellipse(x,y,k*1.6,k*.42,0,0,Math.PI*2);ctx.fill()}}ctx.restore()}
 
 const FOREST_BANK='assets/forest/backgrounds/fern-bank.webp';
 function forestBankVisible(env){return env?.level>=2&&env.quality!=='light'}
@@ -762,7 +791,7 @@ function renderProjection(root,s){let q=root.querySelector('.projection')||initP
  objects.dataset.fieldStill=String(field&&(s.motion==='still'||s.habitatQuality==='still'));
  objects.dataset.fieldLight=String(field&&s.habitatQuality==='light');
  objects.dataset.fieldHigh=String(field&&s.habitatQuality==='high');
- const visible=s.theme==='forest'?s.objects.slice(0,forestRenderLimit(s.forestLimit,root.clientWidth)):field?habitatDisplay(s.theme,s.objects,day,s.habitatQuality,root.clientWidth,navigator.hardwareConcurrency):s.objects;let key=s.theme+'|'+(s.theme==='safari'?s.safariStyle:'')+'|'+(s.theme==='flowers'?(s.flowerEnv?.season||'spring'):'')+'|'+(s.theme==='farm'?day+'|'+(s.farmEnv?.weather||'sun')+'|'+s.farmLifeMode+'|'+s.farmArtStyle+'|'+JSON.stringify(s.farmLevels)+'|'+(s.total>=16):'')+'|'+(s.theme==='town'?day+'|'+(s.townArtStyle||'classic'):'')+'|'+(iceSeason||'')+'|'+(s.theme==='forest'?[s.motion,s.effect,env?.level,env?.quality,env?.camera,env?.day,env?.lightDance].join('|')+'|'+forestViewArea(s.total,s.forestAreaKey).key+'|'+(env?.season||'spring')+'|':'')+visible.map(o=>[o.serial,o.name,o.x,o.y,o.parentSerial||'',o.lifeStage||'',o.townLevel||0,o.inStock||false,o.flowerColor||0]).join('|');if(objects.dataset.key!==key){
+ const visible=s.theme==='forest'?s.objects.slice(0,forestRenderLimit(s.forestLimit,root.clientWidth)):field?habitatDisplay(s.theme,s.objects,day,s.habitatQuality,root.clientWidth,navigator.hardwareConcurrency):s.objects;let key=s.theme+'|'+(s.theme==='safari'?s.safariStyle:'')+'|'+(s.theme==='flowers'?(s.flowerEnv?.season||'spring'):'')+'|'+(s.theme==='farm'?day+'|'+(s.farmEnv?.weather||'sun')+'|'+s.farmLifeMode+'|'+s.farmArtStyle+'|'+JSON.stringify(s.farmLevels)+'|'+(s.total>=16):'')+'|'+(s.theme==='town'?day+'|'+(s.townArtStyle||'classic'):'')+'|'+(iceSeason||'')+'|'+(s.theme==='forest'?[s.motion,s.effect,env?.level,env?.quality,env?.camera,env?.day,visible.some(o=>o.id==='forest-14')&&env?.weather==='sun',env?.lightDance].join('|')+'|'+forestViewArea(s.total,s.forestAreaKey).key+'|'+(env?.season||'spring')+'|':'')+visible.map(o=>[o.serial,o.name,o.x,o.y,o.parentSerial||'',o.lifeStage||'',o.townLevel||0,o.inStock||false,o.flowerColor||0]).join('|');if(objects.dataset.key!==key){
  const poses=s.theme==='forest'?forestActionPlan(visible,forestViewArea(s.total,s.forestAreaKey).key,env):[];
  const river=s.theme==='forest'&&forestViewArea(s.total,s.forestAreaKey).key==='stream'?streamPlan(visible,env):[];
  const arranged=s.theme==='forest'?forestSpacing(visible,poses,river,env):visible;
@@ -1018,6 +1047,8 @@ function demo(){
   reset();$('demoObserve').checked=true;areaSelect.value=a.area;count=FOREST_AREAS.find(t=>t.key===a.area).unlock;
   $('demoDay').value=[FOREST_ACTIONS.owl,FOREST_ACTIONS.glider].includes(a)?'night':'day';
   if(a===FOREST_ACTIONS.momonga)$('demoDay').value='night';
+  if(a===FOREST_ACTIONS.tit)$('demoSeason').value='spring';
+  if(a===FOREST_ACTIONS.lizard){$('demoSeason').value='summer';$('demoWeather').value='sun'}
   if(a===FOREST_ACTIONS.dormouse)$('demoSeason').value='winter';
   $('demoLife').value='grown';
   objects=[{...items('forest').find(o=>o.id===a.id),serial:'sample-'+a.id,x:50,y:65}];
@@ -1031,6 +1062,14 @@ function demo(){
   objects.push({...items('forest').find(o=>o.id===id),serial:'sample-'+id,x:40,y:62});
   render();
  };
+ const showClearing=()=>{
+  showAction(FOREST_ACTIONS.lizard);
+  for(const {id} of [FOREST_ACTIONS.tanuki,FOREST_ACTIONS.pheasant])
+   objects.push({...items('forest').find(o=>o.id===id),serial:'sample-'+id,x:40,y:62});
+  render();
+ };
+ $('demoClearing').onclick=showClearing;
+ for(const key of ['serow','newt','tit'])$('demo-'+key).onclick=()=>showAction(FOREST_ACTIONS[key]);
  $('demoLark').onclick=()=>showAction(FOREST_ACTIONS.lark);
  $('demoTwilight').onclick=()=>showPair(true);
  $('demoWinterFloor').onclick=()=>showPair(false);
@@ -1044,7 +1083,8 @@ function demo(){
   const area=demoParams.get('area');
   $('demoArea').value=FOREST_AREAS.some(a=>a.key===area)?area:'beginning';
   const focus=demoParams.get('focus');
-  if(['twilight','winterfloor'].includes(focus))showPair(focus==='twilight');
+  if(focus==='clearing')showClearing();
+  else if(['twilight','winterfloor'].includes(focus))showPair(focus==='twilight');
   else if(focus==='brook')showBrook();
   else if(['canopy','spirits'].includes(focus))showGrove(focus==='spirits');
   else if(focus==='firefly'||focus==='dragonfly')showRiver(focus==='firefly'?'night':'day');
