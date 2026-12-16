@@ -1,5 +1,17 @@
 // Display-only anchors in percentages of the unzoomed scene. Never edit resident data.
 const FOREST_ACTIONS = {
+ lark:{id:'forest-11',area:'beginning',prop:'sedge',support:[46,82,13],home:[54,80,7],
+   poses:{'lark-up':[54,80,8],'lark-down':[54,83,9]},reserve:[52,78,10],
+   hint:'草地から空へ上がるときと、地面に戻るときの翼を比べよう。'},
+ badger:{id:'forest-18',area:'deep-green',prop:'earth',support:[51,89,18],home:[43,85,12],
+   poses:{dig:[44,86,16]},reserve:[47,85,13],hint:'顔を下げたときに前足のつめがどこまで届くかな。'},
+ dormouse:{id:'forest-20',area:'deep-green',home:[76,82,6],reserve:[76,82,7],
+   motion:'mouse-pause',hint:'季節を冬にすると、落ち葉の巣で体を丸める姿に変わります。'},
+ momonga:{id:'forest-36',area:'sky',prop:'trunk',support:[30,89,17,89],end:[81,88,17,88],home:[33,37,6],
+   poses:{sail:[33,37,12]},reserve:[33,37,6],hint:'夕方や夜、木から飛び出すときの膜と尾を見てみよう。'},
+ tit:{id:'forest-42',area:'sky',prop:'branch',support:[81,53,38,18],home:[71,45,6.5],
+   sprite:'tit-rest',poses:{'tit-land':[71,45,7]},reserve:[71,45,7],
+   hint:'枝に下りる直前に足が見えるかな。夕方にモモンガが近づくと小さく跳ねるのはゲーム内の演出です。'},
  wagtail:{id:'forest-28',area:'stream',prop:'stone',support:[37,86,15,9],home:[38,79,11],
    sprite:'wag',motion:'wag-rest',reserve:[38,79,9],hint:'岩に立つ足と、上下する尾を見比べよう。水しぶきに反応して跳ねるのはゲーム内の演出です。'},
  nuthatch:{id:'forest-38',area:'sky',prop:'trunk',support:[30,89,17,89],home:[25.7,38,6.5],
@@ -17,13 +29,22 @@ const FOREST_ACTIONS = {
  kingfisher:{id:'forest-27',area:'stream',prop:'branch',support:[19,58,38],mirror:true,home:[25,48,7],
    poses:{dive:[25,48,8],return:[25,48,9]},hint:'枝から水面へ向かうとき、長いくちばしはどちらを向くかな。'}
 };
-function forestActionPlan(objects,area){
+function forestActionPlan(objects,area,env={}){
 
  const plan=[];
  for(const action of Object.values(FOREST_ACTIONS)){
   if(action.area!==area)continue;
   const i=objects.findIndex(o=>o.id===action.id);
   if(i>=0)plan[i]=action;
+ }
+ const {dormouse,momonga,nuthatch,tit}=FOREST_ACTIONS;
+ const mouse=plan.indexOf(dormouse);
+ if(mouse>=0&&env.season==='winter')plan[mouse]={...dormouse,sprite:'winter-nest',home:[76,82,10],still:true};
+ if(plan.includes(momonga)&&plan.includes(nuthatch))
+  plan[plan.indexOf(nuthatch)]={...nuthatch,shared:true};
+ if(plan.includes(momonga)&&plan.includes(tit)&&env.day==='dusk'){
+  const group=[];
+  for(const a of [momonga,tit])plan[plan.indexOf(a)]={...a,group};
  }
  const both=plan.includes(FOREST_ACTIONS.pecker)&&plan.includes(FOREST_ACTIONS.glider);
  if(both)plan[plan.indexOf(FOREST_ACTIONS.pecker)]={...FOREST_ACTIONS.pecker,shared:true};
@@ -48,22 +69,25 @@ function forestActionNode(o,a,s,env){
   return pic;
  }
  n.dataset.encounter=a.motion||Object.keys(a.poses)[0];
- const support=picture(n,forestActionSrc(a.prop),a.support);
+ const support=a.prop&&picture(n,forestActionSrc(a.prop),a.support);
  if(a.shared)support.hidden=true;
  const end=a.end&&picture(n,support.src,a.end);
  if(a.motion==='dip')n.style.zIndex='42';
  if(a.mirror)support.style.transform='translateX(-50%) scaleX(-1)';
- support.onerror=()=>{support.hidden=true;n.dataset.play='no'};
+ if(support)support.onerror=()=>{support.hidden=true;n.dataset.play='no'};
  const base=el('div','fa-track home');
- const body=picture(base,a.sprite?forestActionSrc(a.sprite):forestLifeImage(o.id,env?.season||'spring',o.lifeStage),a.home,o.name);
+ const body=picture(base,a.sprite?forestActionSrc(a.sprite):forestLifeImage(o.id,env?.season||'spring',o.lifeStage),a.home,a.sprite==='winter-nest'?o.name+'（冬眠中）':o.name);
  if(a.sprite)body.onerror=()=>{body.onerror=null;body.src=forestArt(o.id);n.dataset.play='no'};
  n.append(base);
  if(!['natural','active'].includes(s.motion)||['light','still'].includes(env?.quality))return n;
- if(a.end&&env?.day==='day')return n;
+ if(a.still||a.end&&env?.day==='day')return n;
+ if(a.id==='forest-36'&&!['dusk','night'].includes(env?.day))return n;
+ if(a.id==='forest-42'&&env?.day==='night')return n;
  const seconds=a===FOREST_ACTIONS.owl&&env?.day!=='night'?36:16;
  n.style.setProperty('--cycle',(s.motion==='active'?seconds*.75:seconds)+'s');
  base.style.setProperty('--pose',a.motion||'rest-'+Object.keys(a.poses)[0]);
- const ready=[support,base.firstChild];
+ const ready=[support,base.firstChild].filter(Boolean);
+ if(a.id==='forest-42'&&a.group)base.style.setProperty('--pose','tit-reply');
  if(a.sprite==='wag'){
   const tail=picture(base,body.src,a.home);
   tail.className='wag-tail';ready.push(tail);
@@ -80,7 +104,7 @@ function forestActionNode(o,a,s,env){
   const ripple=el('div','fa-track ripple');
   ripple.style.setProperty('--pose',a.motion==='dip'?'dip-wave':'fa-ripple');n.append(ripple);
  }
- // Start the two river tracks in one frame, even with a cold image cache.
+ // Start paired tracks in one frame, even with a cold image cache.
  const decoded=Promise.all(ready.map(im=>im.decode()));
  if(a.group){
   a.group.push({node:n,decoded});
@@ -99,7 +123,7 @@ function drawForestAction(ctx,a,prop,animal,W,H,camera){
   ctx.drawImage(im,-width/2,-height,width,height);ctx.restore();
  }
  if(a.end)draw(prop,a.end);
- if(!a.shared)draw(prop,a.support,a.mirror);
+ if(prop&&!a.shared)draw(prop,a.support,a.mirror);
  draw(animal,a.home);
 }
 
@@ -108,12 +132,14 @@ function drawForestAction(ctx,a,prop,animal,W,H,camera){
 function forestActionLayout(objects,poses){
  const a=poses.find(p=>p&&!p.reserve);
  const tree=poses.some(p=>p?.prop==='trunk'&&p.reserve);
- const second=poses.some(p=>p?.end);
+ const second=poses.find(p=>p?.end)?.end[0];
+ const floor=poses.filter(p=>p?.id==='forest-18'||p?.id==='forest-20'||p?.id==='forest-11');
  const rocks=poses.filter(p=>p?.prop==='stone');
- if(!a&&!tree&&!rocks.length)return objects;
+ if(!a&&!tree&&!rocks.length&&!floor.length)return objects;
  const layout=objects.slice(),visited=new Set();
  function blocked(x,y){
-  if(tree&&Math.abs(x-30)<10||second&&Math.abs(x-65)<10)return true;
+  if(tree&&Math.abs(x-30)<10||second&&Math.abs(x-second)<10)return true;
+  if(floor.some(({reserve:[cx,cy,r]})=>Math.hypot(x-cx,(y-cy)*.76)<r+5))return true;
   if(rocks.some(p=>Math.abs(x-p.home[0])<10&&Math.abs(y-p.home[1])<16))return true;
   if(!a)return false;
   if(a===FOREST_ACTIONS.squirrel)return x<33&&y<94;
@@ -284,7 +310,7 @@ function forestSpacing(objects,poses,river,env){
  if(poses.some(p=>p?.prop==='trunk'&&p.reserve))occupied.push({x:30,y:78,r:5});
  if(poses.some(p=>p?.sprite==='descend'))occupied.push({x:26,y:64,r:7});
  if(forestBankVisible(env))occupied.push({x:12,y:95,r:10});
- if(poses.some(p=>p?.end))occupied.push({x:65,y:78,r:5});
+ for(const p of poses)if(p?.end)occupied.push({x:p.end[0],y:78,r:5});
  const zoom=env?.camera==='zoom',left=zoom?22:env?.camera==='near'?15:9,right=100-left;
  const radius=o=>o.id==='forest-46'?13.5:['forest-39','forest-40','forest-44'].includes(o.id)?9:o.id==='forest-23'?7:o.id==='forest-15'?3:
    ['forest-3','forest-6','forest-17','forest-26'].includes(o.id)?8:5.5;
@@ -294,7 +320,7 @@ function forestSpacing(objects,poses,river,env){
   if(insect)reserve(i,insect.x,insect.y,insect.w/2+1);
   else if(poses[i]){
    const p=poses[i];
-   if(p.end)occupied.push({x:61,y:58,r:8});
+   if(p.end)occupied.push({x:p.end[0]-4,y:58,r:8});
    const [x,y,r]=p.reserve?p.reserve:p===FOREST_ACTIONS.squirrel?[21,72,12]:p===FOREST_ACTIONS.owl?[75,50,11]:[35,53,12];
    reserve(i,x,y,r);
   }else if(o.parentSerial||(o.serial&&layout.some(a=>a.parentSerial===o.serial))||
