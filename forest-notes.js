@@ -49,6 +49,10 @@ function forestPanels(id){
 }
 // These panels compare poses, not ages. Keep life-cycle cards available.
 const FOREST_POSE_NOTES={
+ 'forest-12':[[['着地','shrike-land'],['枝にとまる'],['尾を上げる','shrike-watch']],'尾の先がいちばん高くなるのはどの姿？'],
+ 'forest-13':[[['着地','bunting-land'],['枝にとまる'],['さえずる','bunting-song']],'くちばしと胸の向きを比べよう。'],
+ 'forest-22':[[['枝にとまる'],['翼を上げる','blue-up'],['翼を下げる','blue-down']],'翼の下の白い部分はどこかな？'],
+ 'forest-29':[[['枝で待つ'],['飛び込む','crest-dive'],['水面から上がる','crest-rise']],'長いくちばしの向きと翼の開き方を見比べよう。'],
  'forest-11':[[['草地に立つ'],['翼を上げる','lark-up'],['翼を下げる','lark-down']],'飛ぶときに翼の先はどう動くかな？'],
  'forest-18':[[['顔を上げる'],['土を掘る','dig']],'前足のつめに注目しよう。'],
  'forest-20':[[['活動中'],['冬眠中','winter-nest']],'丸くなったとき、鼻と尾はどこにあるかな？'],

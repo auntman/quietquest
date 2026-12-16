@@ -824,3 +824,54 @@ dialog.forest-zoom{width:min(94vw,840px);max-height:94dvh;box-sizing:border-box;
 .forest-action[data-encounter=grass-walk] .home{transform-origin:64% 84%}
 .forest-action[data-encounter=rock-step] .home{transform-origin:53% 84%}
 .forest-action[data-encounter=shore-wade] .home{transform-origin:47% 84%}
+/* Woodland birds. Tracks share one cycle and the existing pause rules. */
+@keyframes rest-shrike-land{
+ 0%,4%,17%,31%,48%,100%{opacity:1}5%,16%,32%,47%{opacity:0}
+}
+@keyframes fa-shrike-land{
+ 0%,4%,17%,100%{opacity:0}4%{translate:-15% -9%}8%{opacity:1;translate:-10% -12%}
+ 16%{opacity:1;translate:0 0}
+}
+@keyframes fa-shrike-watch{
+ 0%,31%,48%,100%{opacity:0}32%,47%{opacity:1}
+ 32%,39%,46%{rotate:0deg}35%,43%{rotate:8deg}
+}
+.forest-action .shrike-watch{transform-origin:70% 40%}
+@keyframes rest-bunting-land{
+ 0%,19%,29%,36%,41%,45%,50%,100%{opacity:1}
+ 20%,28%,37%,40%,46%,49%{opacity:0}
+}
+@keyframes fa-bunting-land{
+ 0%,19%,29%,100%{opacity:0}19%{translate:-12% -8%}
+ 22%{opacity:1;translate:-7% -10%}28%{opacity:1;translate:0 0}
+}
+@keyframes fa-bunting-song{
+ 0%,36%,41%,45%,50%,100%{opacity:0}37%,40%,46%,49%{opacity:1}
+}
+@keyframes rest-blue-up{0%,11%,48%,100%{opacity:1}12%,47%{opacity:0}}
+.forest-action .blue-up,.forest-action .blue-down{transform-origin:19% 39%}
+@keyframes fa-blue-up{
+ 0%,11%,19%,26%,34%,41%,48%,100%{opacity:0}
+ 12%,18%,27%,33%,42%,47%{opacity:1}
+ 11%,48%{translate:0 0}20%{translate:15% -13%}30%{translate:34% -9%}40%{translate:16% 0}
+ 0%,30%{scale:1 1}30.1%,100%{scale:-1 1}
+}
+@keyframes fa-blue-down{
+ 0%,18%,27%,33%,42%,100%{opacity:0}
+ 19%,26%,34%,41%{opacity:1}
+ 11%,48%{translate:0 0}20%{translate:15% -13%}30%{translate:34% -9%}40%{translate:16% 0}
+ 0%,30%{scale:1 1}30.1%,100%{scale:-1 1}
+}
+@keyframes rest-crest-dive{0%,40%,61%,100%{opacity:1}41%,60%{opacity:0}}
+@keyframes fa-crest-dive{
+ 0%,40%,49%,100%{opacity:0}40%{translate:0 0}
+ 41%{opacity:1;translate:6% 1%}48.5%,49%{translate:28% 42%}48.5%{opacity:1}
+}
+@keyframes fa-crest-rise{
+ 0%,49%,61%,100%{opacity:0}49%,50%{translate:32% 42%}
+ 50%{opacity:1}55%{translate:15% 11%}60%{opacity:1;translate:0 0}
+}
+@keyframes crest-wave{
+ 0%,48%,58%,100%{opacity:0}48%{scale:.25;transform-origin:50% 76%}
+ 49%{opacity:1}58%{scale:1.3;transform-origin:50% 76%}
+}

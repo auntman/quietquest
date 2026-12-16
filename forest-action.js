@@ -1,5 +1,17 @@
 // Display-only anchors in percentages of the unzoomed scene. Never edit resident data.
 const FOREST_ACTIONS = {
+ shrike:{id:'forest-12',area:'beginning',prop:'branch',support:[81,48,38,17],home:[69,40,7],
+   poses:{'shrike-land':[68,41,8],'shrike-watch':[69.5,40,9]},reserve:[69,36,7],diurnal:true,
+   hint:'枝に下りたあと、尾の先とくちばしの高さを比べよう。'},
+ bunting:{id:'forest-13',area:'beginning',prop:'branch',support:[81,48,38,17],home:[82,39.5,6.5],
+   poses:{'bunting-land':[81,40,7],'bunting-song':[82,39.5,6.5]},reserve:[82,35,7],diurnal:true,
+   hint:'さえずる姿に変わるとき、胸とくちばしはどちらを向くかな？（音は出ません）'},
+ flycatcher:{id:'forest-22',area:'deep-green',prop:'branch',mirror:true,support:[19,45,38,16],home:[19,39,6],
+   poses:{'blue-up':[19,39,8],'blue-down':[19,37,9]},reserve:[19,35,7],diurnal:true,
+   hint:'枝から飛び出したオオルリの、青い背と白いおなかを探そう。'},
+ crested:{id:'forest-29',area:'stream',prop:'branch',mirror:true,support:[19,40,38,15],home:[18,34,8],
+   poses:{'crest-dive':[18,34,9],'crest-rise':[18,34,10]},reserve:[18,30,9],diurnal:true,wave:'crest-wave',
+   hint:'水面に飛び込むときと枝へ戻るとき、翼の開き方を見比べよう。'},
  tanuki:{id:'forest-9',area:'beginning',prop:'forage',support:[39,86,8],home:[31,84,10],
    motion:'leaf-search',reserve:[34,79,10],hint:'落ち葉に近づくとき、鼻の先がどこを向くか見てみよう。'},
  pheasant:{id:'forest-10',area:'beginning',prop:'sedge',support:[68,65,10],home:[64,68,10],
@@ -54,6 +66,8 @@ function forestActionPlan(objects,area,env={}){
  if(plan.includes(tit)&&env.day==='day'&&env.season==='spring'&&!plan.includes(momonga))
   plan[plan.indexOf(tit)]={...tit,prop:'snag',support:[75,85,22,42],home:[67,57,6.5],
    poses:{'tit-land':[67,57,7]},motion:'nest-peck',reserve:[72,60,12]};
+ const {shrike,bunting}=FOREST_ACTIONS;
+ if(plan.includes(shrike)&&plan.includes(bunting))plan[plan.indexOf(bunting)]={...bunting,shared:true};
  const mouse=plan.indexOf(dormouse);
  if(mouse>=0&&env.season==='winter')plan[mouse]={...dormouse,sprite:'winter-nest',home:[76,82,10],still:true};
  if(plan.includes(momonga)&&plan.includes(nuthatch))
@@ -98,7 +112,7 @@ function forestActionNode(o,a,s,env){
  if(!['natural','active'].includes(s.motion)||['light','still'].includes(env?.quality))return n;
  if(a.still||a.end&&env?.day==='day')return n;
  if(a.id==='forest-36'&&!['dusk','night'].includes(env?.day))return n;
- if(a.id==='forest-42'&&env?.day==='night')return n;
+ if((a.diurnal||a.id==='forest-42')&&env?.day==='night')return n;
  const seconds=a===FOREST_ACTIONS.owl&&env?.day!=='night'?36:16;
  n.style.setProperty('--cycle',(s.motion==='active'?seconds*.75:seconds)+'s');
  base.style.setProperty('--pose',a.motion||'rest-'+Object.keys(a.poses)[0]);
@@ -116,9 +130,9 @@ function forestActionNode(o,a,s,env){
   ready.push(picture(layer,forestActionSrc(key),box));
   n.append(layer);
  }
- if(a.motion==='dip'||a.mirror){
+ if(a.motion==='dip'||a===FOREST_ACTIONS.kingfisher||a.wave){
   const ripple=el('div','fa-track ripple');
-  ripple.style.setProperty('--pose',a.motion==='dip'?'dip-wave':'fa-ripple');n.append(ripple);
+  ripple.style.setProperty('--pose',a.wave||(a.motion==='dip'?'dip-wave':'fa-ripple'));n.append(ripple);
  }
  // Start paired tracks in one frame, even with a cold image cache.
  const decoded=Promise.all(ready.map(im=>im.decode()));
