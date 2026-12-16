@@ -23,6 +23,13 @@ with sync_playwright() as pw:
     page.on('dialog', lambda dialog: dialog.accept('次年度テスト') if dialog.type=='prompt' else dialog.accept())
     page.set_default_timeout(8500)
     base=f'http://127.0.0.1:{server.server_port}'
+    def wait_ready():
+        # Poll from the test runner without string evaluation in the app.
+        for _ in range(170):
+            if page.evaluate('()=>typeof ready!=="undefined" && ready'):
+                return
+            page.wait_for_timeout(50)
+        raise AssertionError('QuietQuest startup timed out')
     view=page.locator('#demoPreview')
     for focus, checks in {
         'woodland':[(3700,'marten-bound'),(5500,'copper-peck')],
@@ -77,7 +84,7 @@ with sync_playwright() as pw:
     assert fallback.locator('.home img').evaluate("async im=>{await im.decode();return getComputedStyle(im.parentNode).opacity==='1'}")
     page.unroute('**/marten-bound.webp')
     page.goto(base)
-    page.wait_for_function('ready')
+    wait_ready()
     page.evaluate("""()=>{
       const w=makeWorld();forestEnsure(w);
       w.total=250;w.seen=[33,34,37,39,40,41].map(n=>'forest-'+n);
@@ -85,7 +92,7 @@ with sync_playwright() as pw:
     }""")
     assert page.evaluate('persist(true)')
     page.reload()
-    page.wait_for_function('ready')
+    wait_ready()
     page.click('[data-tab=viewing]')
     before=page.evaluate('JSON.stringify(savedForest())')
     page.select_option('#viewSeason','spring')
@@ -113,7 +120,7 @@ with sync_playwright() as pw:
       persist(true);
     }''')
     page.reload()
-    page.wait_for_function('ready')
+    wait_ready()
     page.click('[data-tab=viewing]')
     page.select_option('#viewArea','sky')
     page.select_option('#viewDay','day')

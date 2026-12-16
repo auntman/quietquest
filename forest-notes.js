@@ -48,7 +48,17 @@ function forestPanels(id){
  return FOREST_LIFECYCLES[id]?.steps.map(s=>[s.label,forestLifeImage(id,'summer',s.key)])||[['',forestArt(id,'summer')]];
 }
 // These panels compare poses, not ages. Keep life-cycle cards available.
+const FOREST_SPIRIT_STORIES={
+ 'forest-43':'金色の光が集まると、キツネは大きな尾で前足を包みます。',
+ 'forest-44':'星空を見上げると、枝分かれした角の間に星が宿ります。',
+ 'forest-45':'月明かりの中で銀色の翼を広げ、そっと枝に舞い降ります。',
+ 'forest-46':'森を見守る大樹の根から、生命の光が広がります。'
+};
 const FOREST_POSE_NOTES={
+ 'forest-43':[[['森を歩く'],['光を集める','fox-gold']],'座ったとき、尾の先はどこにあるかな？'],
+ 'forest-44':[[['森を見渡す'],['星を宿す','deer-stars']],'角と星の形を見比べよう。'],
+ 'forest-45':[[['枝で休む'],['舞い降りる','owl-moon']],'翼を広げると三日月はいくつ見えるかな？'],
+ 'forest-46':[[['森を見守る'],['生命の光','guardian-light']],'金色の光を根の先までたどってみよう。'],
  'forest-33':[[['立ち姿'],['歩く','copper-step'],['ついばむ','copper-peck']],'頭を下げたとき、尾はどこまで伸びているかな？'],
  'forest-34':[[['岩に乗る'],['跳ねる','marten-bound'],['地面を探る','marten-search']],'移動中の前足と後ろ足、尾の向きを見比べよう。'],
  'forest-37':[[['岩にとまる'],['種子を拾う','nut-pick'],['種子をくわえる','nut-seed']],'種子の大きさをくちばしの長さと比べよう。'],
@@ -76,9 +86,10 @@ const FOREST_POSE_NOTES={
  'forest-27':[[['枝で待つ'],['飛び込む','dive'],['戻る','return']],'水面に向かうときと戻るとき、くちばしの向きは？']
 };
 async function forestNote(id,motion=false){
- if(!Object.hasOwn(FOREST_ART,id))throw Error('対象外の記録です');
- const comparison=motion&&FOREST_POSE_NOTES[id];
- const [name,fact,url]=FOREST_FIELD_GUIDE[id],area=forestAreaOf(id);
+ const spirit=Object.hasOwn(FANTASY_ART,id);
+ if(!spirit&&!Object.hasOwn(FOREST_ART,id))throw Error('対象外の記録です');
+ const comparison=(motion||spirit)&&FOREST_POSE_NOTES[id];
+ const [name,fact,url]=spirit?[items('forest').find(a=>a.id===id).name,FOREST_SPIRIT_STORIES[id],null]:FOREST_FIELD_GUIDE[id],area=forestAreaOf(id);
  const panels=comparison?comparison[0].map(([caption,file])=>[caption,file?forestActionSrc(file):forestArt(id,'summer')]):forestPanels(id);
  const pictures=await Promise.all([loadLocalImage('assets/forest/backgrounds/'+area.background+'.webp'),...panels.map(a=>loadLocalImage(a[1]))]);
  if(pictures.some(pic=>!pic))throw Error('画像を読み込めませんでした');
@@ -93,7 +104,7 @@ async function forestNote(id,motion=false){
  const bg=pictures.shift();
  ctx.drawImage(bg,0,bg.height*.3,bg.width,bg.height*.27,0,0,1440,190);
  rect('#062f29bd',0,0,1440,190);
- type(comparison?'森の観察カード    /    動きを比べよう':'森の観察カード    /    実在の生き物',62,58,29,700,gold);
+ type(spirit?'神秘の森    /    幻想生物（架空）':comparison?'森の観察カード    /    動きを比べよう':'森の観察カード    /    実在の生き物',62,58,29,700,gold);
  type(name,58,143,66,870,'white');
  type('QuietQuest',1380,60,33,400,'white','right');
  type('ゲーム内の場所　'+area.name,1380,141,28,530,gold,'right');
@@ -106,22 +117,27 @@ async function forestNote(id,motion=false){
   if(i&&!comparison)type('→',60+width*i,389,51,60,'#8f6a3b','center');
  });
  rect('#dce8d7',60,615,1320,2);
- type('くらしのヒント',64,670,29,320,'#486952');
+ type(spirit?'森の物語':'くらしのヒント',64,670,29,320,'#486952');
  type(fact,64,724,34,1310);
  rect(ink,0,765,1440,110);
  type('観察しよう',64,834,32,210,gold);
  type(comparison?comparison[1]:FOREST_QUESTIONS[id.slice(7)],286,835,39,1090,'white');
- type('資料　'+url,64,909,21,1305,ink,'left',400);
- type('絵は観察用のイメージです。大きさの比率やゲームでの成長時間は実際とは異なります。',64,944,21,1305,ink,'left',400);
+ type(spirit?'QuietQuest　星降る神秘の森':'資料　'+url,64,909,21,1305,ink,'left',400);
+ type(spirit?'この生き物と物語はゲームのために創作したものです。':'絵は観察用のイメージです。大きさの比率やゲームでの成長時間は実際とは異なります。',64,944,21,1305,ink,'left',400);
  return canvas;
 }
 function forestNoteButton(tile,id){
+ if(Object.hasOwn(FANTASY_ART,id)){
+  tile.append(el('p','muted','幻想（架空）　'+FOREST_SPIRIT_STORIES[id]));
+  forestSaveNoteButton(tile,id,true);
+  return;
+ }
  if(!Object.hasOwn(FOREST_ART,id))return;
  forestSaveNoteButton(tile,id,false);
  if(FOREST_POSE_NOTES[id])forestSaveNoteButton(tile,id,true);
 }
 function forestSaveNoteButton(tile,id,motion){
- const button=el('button','',motion?'動き比べカードを保存（PNG）':'観察カードを保存（PNG）'),status=el('small','muted');
+ const button=el('button','',Object.hasOwn(FANTASY_ART,id)?'幻想カードを保存（PNG）':motion?'動き比べカードを保存（PNG）':'観察カードを保存（PNG）'),status=el('small','muted');
  button.dataset[motion?'poseNote':'note']=id;button.type='button';status.setAttribute('role','status');
  button.onclick=async()=>{
   if(button.disabled)return;

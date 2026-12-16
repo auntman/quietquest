@@ -1,4 +1,18 @@
 // Display-only anchors in percentages of the unzoomed scene. Never edit resident data.
+// Alternate illustrations are decorative. Keep the original in flow until decoding succeeds.
+function forestSpirit(n,o,arriving){
+ const pose=FOREST_POSE_NOTES[o.id][0][1][1];
+ if(!arriving)n.style.setProperty('--phase',({ 'forest-43':5,'forest-44':10,'forest-45':0,'forest-46':15 })[o.id]+'s');
+ const light=el('i','forest-aura');
+ light.setAttribute('aria-hidden','true');
+ const alt=el('img','spirit-pose');
+ alt.alt='';alt.src=forestActionSrc(pose);
+ n.append(alt,light);
+ if(arriving||o.serial==='sample-45')n.dataset.arrive='yes';
+ alt.decode().then(()=>{
+  if(alt.parentNode===n)n.dataset.spirit=pose;
+ },()=>alt.remove());
+}
 const FOREST_ACTIONS = {
  copper:{id:'forest-33',layer:22,area:'sky',sprite:'copper-step',home:[32,89,17],reserve:[36,85,11],diurnal:true,
    poses:{'copper-peck':[37,89,17]},hint:'地面をついばむとき、長い尾の先と頭の高さを比べよう。'},
@@ -289,7 +303,7 @@ function forestGroundNode(n,pic,o,visible,s,env){
 }
 function forestDemoLink(tile,id){
  const entry=Object.entries({...FOREST_ACTIONS,...FOREST_GROUND}).find(([,a])=>a.id===id);
- const focus=entry?.[0]||({'forest-6':'canopy','forest-43':'spirits','forest-44':'spirits','forest-45':'spirits','forest-46':'spirits','forest-23':'frogs','forest-16':'family','forest-26':'stone','forest-31':'firefly','forest-32':'dragonfly'})[id];
+ const focus=entry?.[0]||({'forest-6':'canopy','forest-43':'spirit-43','forest-44':'spirit-44','forest-45':'spirit-45','forest-46':'spirit-46','forest-23':'frogs','forest-16':'family','forest-26':'stone','forest-31':'firefly','forest-32':'dragonfly'})[id];
  if(!focus)return;
  if(FOREST_GROUND[focus])tile.append(el('p','muted','観察のヒント　'+entry[1].hint+'（ゲーム内の演出）'));
  const a=el('a','forest-demo-link','動きの見本を見る（別画面）');
@@ -363,6 +377,14 @@ function drawStreamNode(ctx,plan,im,plant,W,H){
 
 // Reserve resting places only at scene changes. Never edit the saved residents.
 function forestSpacing(objects,poses,river,env){
+ // Spread the four spirits across the banks in samples and saved-world views.
+ // Classroom objects and their stored coordinates stay on the ordinary path.
+ if(objects.length>1&&objects.every(o=>/^view-secret-|^sample-4[3-6]$/.test(o.serial)&&Object.hasOwn(FANTASY_ART,o.id))){
+  const close=env.camera==='zoom';
+  const anchors=close?{'forest-43':[27,81],'forest-44':[44,66],'forest-45':[58,48],'forest-46':[69,80]}:
+    {'forest-43':[19,80],'forest-44':[40,67],'forest-45':[56,47],'forest-46':[76,76]};
+  return objects.map(o=>({...o,x:anchors[o.id][0],displayHeight:anchors[o.id][1]}));
+ }
  const layout=forestActionLayout(objects,poses).slice();
  const occupied=[],fixed=new Set();
  // Keep the bases of both trees clear, even when creatures rest at different heights.
