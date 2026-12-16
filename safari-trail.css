@@ -1,0 +1,64 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f5f1e5;color:#273b30;font:16px/1.5 system-ui,sans-serif}
+header,main{max-width:1520px;margin:auto;padding:0 3vw}
+header,.bar,nav,.tools{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{padding-block:14px 8px;border-bottom:1px solid #d6cfb9;font-size:.9rem}
+a{color:#285348;font-weight:bold}
+h1,h2,p{margin:0}
+h1{font:700 clamp(22px,2.2vw,36px)/1.5 serif;letter-spacing:.05em}
+h2{font-size:1.15rem}
+main>.bar{margin:12px 0}
+#count,small{color:#82501b;font-weight:700}
+.layout{display:grid;grid-template-columns:minmax(0,3fr) minmax(270px,1fr);gap:20px}
+#scene{position:relative;aspect-ratio:16/9;background:#cda652 url(assets/safari/savanna.webp) center/cover;overflow:hidden;border-radius:16px;isolation:isolate}
+#scene img{display:block;width:100%;pointer-events:none}
+#scene .post,#scene .grass,#scene .rocks,#scene #jeep,.path{position:absolute;pointer-events:none}
+#scene .post{width:10%;bottom:60%;left:64%}
+#scene .grass{width:29%;bottom:-2%;left:-6%;z-index:7}
+#scene .rocks{width:24%;bottom:-2%;right:-4%;z-index:7}
+.path{height:8%;width:100%;bottom:2%;background:linear-gradient(transparent,#d7af74aa 32%,#c3985bd9 66%,transparent)}
+#scene #jeep{width:14%;bottom:5%;left:var(--stop,17%);z-index:6;filter:drop-shadow(0 3px 2px #40271566)}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.still) #scene #jeep{transition:left 5s ease-in-out}
+}
+button{background:#fffdf6;color:inherit;border:1px solid #c6c3ac;border-radius:10px;min-height:42px;padding:7px 12px;cursor:pointer;font:inherit;font-weight:650}
+button:hover{background:#eae6d4}
+button[aria-pressed=true],button[aria-current=step]{color:white;background:#315540;border-color:#315540}
+button:focus-visible,a:focus-visible{outline:4px solid #0c6295;outline-offset:2px}
+#scene button{position:absolute;bottom:var(--y);left:var(--x);width:var(--w);min-height:0;transform:translateX(-50%);background:none;padding:0;border:0;filter:drop-shadow(0 3px 2px #482c1d50)}
+#scene button:before{content:"";position:absolute;bottom:-2%;left:3%;width:94%;height:10%;background:radial-gradient(ellipse,#41260077,transparent 70%);z-index:-1}
+#scene button:hover,#scene button:focus-visible{filter:drop-shadow(0 0 4px white)}
+nav{margin:12px 0}
+nav button{flex:1;font-size:clamp(14px,1.3vw,19px)}
+.tools{justify-content:flex-start;font-size:.9rem}
+#drive,footer{font-size:.85rem;color:#555949}
+aside,.book{padding:16px;background:#fffdf7;border:1px solid #dfd8c5;border-radius:16px}
+aside{display:flex;flex-direction:column;gap:7px}
+#lens{display:grid;place-items:center;background:#efe8d1;border-radius:12px;text-align:center;color:#60533c;height:clamp(135px,15vw,245px);padding:10px}
+#portrait{width:100%;height:100%;min-height:0;object-fit:contain}
+#question{margin:6px 0;font-weight:bold;color:#7e4519}
+#fact,#source{font-size:.94rem}
+.book{margin:16px 0}
+#entries{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-top:12px}
+#entries button{display:grid;place-items:center;gap:3px;font-size:.84rem;padding:6px 2px}
+#entries img{height:48px;width:100%;object-fit:contain}
+#entries button:disabled{background:#eee9db;border:1px dashed #c6c3ac;color:#605947;cursor:default}
+footer{padding-bottom:20px}
+@media(max-width:1050px){#entries{grid-template-columns:repeat(4,1fr)}.layout{gap:10px}}
+@media(max-width:780px){.layout{display:block}aside{margin-top:10px}nav button{padding:5px 2px}#entries{grid-template-columns:repeat(2,1fr)}}
+#jeep.reverse{transform:scaleX(-1)}
+.passenger #scene{background-size:120% auto;background-position:50% 68%}
+.passenger #scene:after{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:8;
+ border-radius:5% 5% 12% 12% / 12%;
+ box-shadow:inset 0 1.4vw #333d31,inset 0 -2vw #454935,inset 0 -2.3vw #a49772,inset 0 0 0 .9vw #283229;
+}
+.passenger #scene #jeep,.passenger .path{display:none}
+.passenger #scene button{scale:1.18;transform-origin:left bottom}
+.passenger #scene .grass{width:40%}
+.passenger #scene .rocks{width:33%}
+#challenge{border-top:1px solid #d6cfb9;padding-top:16px;margin-top:18px}
+#clue,#answer{margin:10px 0;font-size:1.1rem}
+#choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#choices img{display:block;width:100%;height:clamp(74px,11vw,150px);object-fit:contain;margin-bottom:8px}
+#choices button{padding:6px;font-size:clamp(13px,1.4vw,18px)}

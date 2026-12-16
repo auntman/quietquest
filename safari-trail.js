@@ -1,0 +1,116 @@
+'use strict';
+// Standalone preview. S-codes belong to the planning ledger, never the classroom save.
+const fieldGuide={
+ S01:['シマウマ','zebra','顔と足のしまは、同じ向きに走っているかな？','サバンナシマウマには白と黒のしまがあります。絵はシマウマの代表例です。','https://www.marwell.org.uk/animals/plains-zebra/'],
+ S02:['オグロヌー','trail/S02','肩の高さと、角が曲がる向きを見てみよう。','幅の広い肩と、左右に張り出す角が特徴です。','https://animaldiversity.org/accounts/Connochaetes_taurinus/'],
+ S03:['ライオン','lion','顔のまわりの毛と、尾の先の毛を比べよう。','この絵はたてがみのあるオスです。尾の先にも毛のふさがあります。','https://animaldiversity.org/accounts/Panthera_leo/'],
+ S04:['チーター','trail/S04','目から口もとに向かう黒い線を探そう。','体には黒い斑点があり、長い脚をもっています。','https://animals.sandiegozoo.org/animals/cheetah'],
+ S05:['トムソンガゼル','trail/S05','背中からおなかまで、何色が並んでいるかな？','体の横の黒い帯と白いおなかが目印です。','https://animaldiversity.org/accounts/Eudorcas_thomsonii/'],
+ S06:['ダチョウ','trail/S06','黒い羽と白い羽の場所を見比べよう。','飛べない鳥ですが、走って向きを変えるときに翼でバランスをとります。','https://animals.sandiegozoo.org/animals/ostrich'],
+ S07:['イボイノシシ','trail/S07','鼻の横で上に曲がっているのは何だろう？','口もとには牙があります。走るときには尾を立てます。','https://animals.sandiegozoo.org/animals/warthog'],
+ S08:['ブチハイエナ','trail/S08','肩から腰へ、背中の線をなぞってみよう。','前足は後ろ足よりも長く、肩の方が高く見えます。','https://animals.sandiegozoo.org/animals/spotted-hyena']
+};
+const stops=[
+ ['草原の入口','しまのある動物と、左右に角が広がる動物を探そう。',17,[['S02',27,35,23],['S01',58,24,23],['S05',82,42,12]]],
+ ['風の通り道','長い首の鳥、体に黒い帯がある動物、牙がある動物を探そう。',43,[['S06',23,29,18],['S05',48,44,14],['S07',74,24,21]]],
+ ['岩場の奥','斑点のある2種を見比べよう。背中の傾きはどう違うかな？',68,[['S03',19,23,26],['S04',52,44,18],['S08',80,27,21]]]
+];
+const get=id=>document.getElementById(id);
+const seen=new Set();
+const url=id=>'assets/safari/'+fieldGuide[id][1]+'.webp';
+let current=0,timer=null;
+function button(label,action){
+ const b=document.createElement('button');
+ b.textContent=label;b.onclick=action;return b;
+}
+function run(enabled){
+ clearInterval(timer);timer=null;
+ if(enabled)timer=setInterval(()=>visit((current+1)%stops.length),30000);
+ get('play').setAttribute('aria-pressed',String(enabled));
+ get('play').textContent=enabled?'巡回を止める':'自動巡回';
+ get('drive').textContent=enabled?'30秒ごとに次の地点へ':'動物を選んで観察しよう';
+}
+function inspect(id){
+ run(false);
+ seen.add(id);
+ const [name,,question,fact,source]=fieldGuide[id];
+ get('portrait').alt=name;get('portrait').src=url(id);
+ get('portrait').hidden=false;get('tip').hidden=true;
+ get('animal').textContent=name;get('fact').textContent=fact;get('question').textContent=question;
+ get('source').href=source;get('source').hidden=false;
+ updateBook();
+}
+const clues=[
+ ['S04','顔に黒い線があり、体には丸い黒い斑点があるよ。','S08','S03'],
+ ['S02','肩の幅が広く、角が左右に大きく曲がっているよ。','S05','S07'],
+ ['S06','長い首と2本の脚があるよ。翼を広げてバランスをとるよ。','S01','S05'],
+ ['S08','黒い斑点があり、肩から腰に向かって背中が下がっているよ。','S04','S02'],
+ ['S01','顔にも脚にも、黒と白のしまがあるよ。','S06','S02'],
+ ['S07','鼻のそばに、上向きに曲がる牙が見えるよ。','S02','S05'],
+ ['S03','この絵では、顔のまわりに大きなたてがみがあるよ。','S08','S04'],
+ ['S05','茶色い背中と白いおなかの間に黒い帯があるよ。','S01','S02']
+];
+let clueIndex=0;
+function showClue(){
+ const [target,hint,a,b]=clues[clueIndex];
+ get('clue').textContent=hint;
+ get('answer').textContent='';
+ const options=[a,b];
+ options.splice((clueIndex*2+1)%3,0,target);
+ get('choices').replaceChildren(...options.map(id=>{
+  const choice=button(fieldGuide[id][0],()=>{
+   get('answer').textContent=id===target?'見つけたね！　'+fieldGuide[id][0]+'。'+fieldGuide[id][3]:'もう一度、絵と手がかりを見比べてみよう。';
+  });
+  const photo=new Image();photo.src=url(id);photo.alt='';choice.prepend(photo);
+  return choice;
+ }));
+}
+get('nextClue').onclick=()=>{clueIndex=(clueIndex+1)%clues.length;showClue()};
+function updateBook(){
+ if(seen.size===8&&get('challenge').hidden){get('challenge').hidden=false;showClue()}
+ get('count').textContent='観察した動物　'+seen.size+' / 8 種';
+ get('goal').textContent=seen.size===8?'全8種を観察！　下の手がかりに挑戦しよう。':'見つけた動物はここから見返せます。';
+ for(const [id,[name]] of Object.entries(fieldGuide)){
+  const b=get(id);
+  if(!seen.has(id)||!b.disabled)continue;
+  b.disabled=false;b.textContent=name;
+  const img=new Image();img.src=url(id);img.alt='';b.prepend(img);
+ }
+}
+function visit(index){
+ get('jeep').classList.toggle('reverse',index<current);
+ current=index;
+ const [name,hint,x,animals]=stops[index];
+ get('scene').style.setProperty('--stop',x+'%');
+ get('position').textContent='観察地点　'+(index+1)+' / 3';
+ get('spot').textContent=name;
+ get('question').textContent=hint;get('animal').textContent='探してみよう';get('fact').textContent='';
+ get('tip').hidden=false;get('portrait').hidden=true;get('source').hidden=true;
+ for(const [i,b] of [...get('stops').children].entries())b.setAttribute('aria-current',i===index?'step':'false');
+ get('wild').replaceChildren(...animals.map(([id,left,bottom,width])=>{
+  const b=button('',()=>inspect(id)),img=new Image();
+  b.dataset.species=id;img.src=url(id);img.alt=fieldGuide[id][0];
+  b.style.cssText='--x:'+left+'%;--y:'+bottom+'%;--w:'+width+'%';
+  b.append(img);return b;
+ }));
+}
+stops.forEach(([name],i)=>get('stops').append(button((i+1)+'　'+name,()=>{run(false);visit(i)})));
+for(const id of Object.keys(fieldGuide)){
+ const b=button('未観察　'+id.slice(1),()=>inspect(id));
+ b.disabled=true;b.id=id;get('entries').append(b);
+}
+get('windowView').onclick=()=>{
+ const close=document.body.classList.toggle('passenger');
+ get('windowView').textContent=close?'広域に戻す':'車窓から見る';
+ get('windowView').setAttribute('aria-pressed',String(close));
+};
+get('play').onclick=()=>run(timer===null);
+get('still').onclick=()=>{
+ const still=document.body.classList.toggle('still');
+ get('still').setAttribute('aria-pressed',String(still));
+ get('play').disabled=still;
+ if(still)run(false);
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)run(false)});
+window.addEventListener('pagehide',()=>run(false));
+visit(0);updateBook();run(false);
