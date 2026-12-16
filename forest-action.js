@@ -124,6 +124,18 @@ function forestActionPlan(objects,area,env={}){
   for(const a of [FOREST_ACTIONS.wagtail,FOREST_ACTIONS.dipper])
    plan[plan.indexOf(a)]={...a,group};
  }
+ // In the close view, reserve room for the full body at the edge of the frame.
+ // Shift the common rest position and the corresponding motion frames together.
+ if(env.camera==='zoom'){
+  for(const [id,dx,dy] of [['forest-13',-3,0],['forest-29',4,2],['forest-25',0,-7],['forest-22',2,0]]){
+   const i=plan.findIndex(a=>a?.id===id);
+   if(i<0)continue;
+   const a=plan[i],move=([x,y,...size])=>[x+dx,y+dy,...size];
+   plan[i]={...a,home:move(a.home),reserve:move(a.reserve),
+    support:id==='forest-25'?move(a.support):a.support,
+    poses:a.poses&&Object.fromEntries(Object.entries(a.poses).map(([key,box])=>[key,move(box)]))};
+  }
+ }
  return plan;
 }
 function forestActionSrc(name){if(name==='stone')return FOREST_CRAB_STONE;return 'assets/forest/action/'+(name==='down'?'climb':name)+'.webp'}
