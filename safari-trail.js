@@ -1,6 +1,6 @@
 'use strict';
 // Standalone preview. S-codes belong to the planning ledger, never the classroom save.
-const fieldGuide={
+const plainGuide={
  S01:['シマウマ','zebra','顔と足のしまは、同じ向きに走っているかな？','サバンナシマウマには白と黒のしまがあります。絵はシマウマの代表例です。','https://www.marwell.org.uk/animals/plains-zebra/'],
  S02:['オグロヌー','trail/S02','肩の高さと、角が曲がる向きを見てみよう。','幅の広い肩と、左右に張り出す角が特徴です。','https://animaldiversity.org/accounts/Connochaetes_taurinus/'],
  S03:['ライオン','lion','顔のまわりの毛と、尾の先の毛を比べよう。','この絵はたてがみのあるオスです。尾の先にも毛のふさがあります。','https://animaldiversity.org/accounts/Panthera_leo/'],
@@ -10,13 +10,14 @@ const fieldGuide={
  S07:['イボイノシシ','trail/S07','鼻の横で上に曲がっているのは何だろう？','口もとには牙があります。走るときには尾を立てます。','https://animals.sandiegozoo.org/animals/warthog'],
  S08:['ブチハイエナ','trail/S08','肩から腰へ、背中の線をなぞってみよう。','前足は後ろ足よりも長く、肩の方が高く見えます。','https://animals.sandiegozoo.org/animals/spotted-hyena']
 };
-const stops=[
+const plainStops=[
  ['草原の入口','しまのある動物と、左右に角が広がる動物を探そう。',17,[['S02',27,35,23],['S01',58,24,23],['S05',82,42,12]]],
  ['風の通り道','長い首の鳥、体に黒い帯がある動物、牙がある動物を探そう。',43,[['S06',23,29,18],['S05',48,44,14],['S07',74,24,21]]],
  ['岩場の奥','斑点のある2種を見比べよう。背中の傾きはどう違うかな？',68,[['S03',19,23,26],['S04',52,44,18],['S08',80,27,21]]]
 ];
 const get=id=>document.getElementById(id);
-const seen=new Set();
+const notebooks={plain:new Set(),water:new Set()};
+let area,seen,fieldGuide,stops,clues;
 const url=id=>'assets/safari/'+fieldGuide[id][1]+'.webp';
 let current=0,timer=null;
 function button(label,action){
@@ -33,6 +34,8 @@ function run(enabled){
 function inspect(id){
  run(false);
  seen.add(id);
+ get('drinkStep').hidden=id!=='S09';
+ get('drinkStep').textContent='鼻を口へ運ぶ姿を見る';
  const [name,,question,fact,source]=fieldGuide[id];
  get('portrait').alt=name;get('portrait').src=url(id);
  get('portrait').hidden=false;get('tip').hidden=true;
@@ -40,7 +43,7 @@ function inspect(id){
  get('source').href=source;get('source').hidden=false;
  updateBook();
 }
-const clues=[
+const plainClues=[
  ['S04','顔に黒い線があり、体には丸い黒い斑点があるよ。','S08','S03'],
  ['S02','肩の幅が広く、角が左右に大きく曲がっているよ。','S05','S07'],
  ['S06','長い首と2本の脚があるよ。翼を広げてバランスをとるよ。','S01','S05'],
@@ -80,6 +83,9 @@ function updateBook(){
 function visit(index){
  get('jeep').classList.toggle('reverse',index<current);
  current=index;
+ get('underwater').hidden=area!=='water'||index===0;
+ waterCutaway(false);
+ get('drinkStep').hidden=true;
  const [name,hint,x,animals]=stops[index];
  get('scene').style.setProperty('--stop',x+'%');
  get('position').textContent='観察地点　'+(index+1)+' / 3';
@@ -91,14 +97,55 @@ function visit(index){
   const b=button('',()=>inspect(id)),img=new Image();
   b.dataset.species=id;img.src=url(id);img.alt=fieldGuide[id][0];
   b.style.cssText='--x:'+left+'%;--y:'+bottom+'%;--w:'+width+'%';
-  b.append(img);return b;
+  b.append(img);
+  if(area==='water')waterAnimal(b,id);
+  return b;
  }));
 }
-stops.forEach(([name],i)=>get('stops').append(button((i+1)+'　'+name,()=>{run(false);visit(i)})));
+function waterCutaway(show){
+ get('scene').classList.toggle('cutaway',show);
+ get('underwater').setAttribute('aria-pressed',String(show));
+ get('underwater').textContent=show?'水面だけに戻す':'水の下を透かす';
+ get('waterNote').hidden=!show;
+}
+get('underwater').onclick=()=>{
+ run(false);
+ waterCutaway(!get('scene').classList.contains('cutaway'));
+};
+get('drinkStep').onclick=()=>{
+ const pic=get('portrait'),raised=pic.src.endsWith('/drink.webp');
+ pic.src=raised?url('S09'):'assets/safari/trail/drink.webp';
+ pic.alt=raised?'ゾウ':'鼻を口元に運ぶゾウ';
+ get('drinkStep').textContent=raised?'鼻を口へ運ぶ姿を見る':'鼻を下ろした姿を見る';
+};
+function chooseArea(key){
+ run(false);
+ area=key;
+ const wet=key==='water';
+ document.body.classList.toggle('water',wet);
+ get('plain').setAttribute('aria-pressed',String(!wet));
+ get('water').setAttribute('aria-pressed',String(wet));
+ get('areaName').textContent=wet?'命の水辺':'はじまりの草原';
+ fieldGuide=wet?waterRoute.guide:plainGuide;
+ stops=wet?waterRoute.stops:plainStops;
+ clues=wet?waterRoute.clues:plainClues;
+ seen=notebooks[key];
+ clueIndex=0;
+ get('challenge').hidden=true;
+ get('stops').replaceChildren();
+ get('entries').replaceChildren();
+ stops.forEach(([name],i)=>get('stops').append(button((i+1)+'　'+name,()=>{run(false);visit(i)})));
 for(const id of Object.keys(fieldGuide)){
  const b=button('未観察　'+id.slice(1),()=>inspect(id));
  b.disabled=true;b.id=id;get('entries').append(b);
 }
+ visit(0);updateBook();
+}
+for(const key of ['plain','water'])get(key).onclick=()=>{
+ if(key===area)return;
+ chooseArea(key);
+ history.replaceState(null,'',key==='water'?'?area=water':location.pathname);
+};
 get('windowView').onclick=()=>{
  const close=document.body.classList.toggle('passenger');
  get('windowView').textContent=close?'広域に戻す':'車窓から見る';
@@ -113,4 +160,4 @@ get('still').onclick=()=>{
 };
 document.addEventListener('visibilitychange',()=>{if(document.hidden)run(false)});
 window.addEventListener('pagehide',()=>run(false));
-visit(0);updateBook();run(false);
+chooseArea(new URLSearchParams(location.search).get('area')==='water'?'water':'plain');

@@ -62,3 +62,30 @@ footer{padding-bottom:20px}
 #choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 #choices img{display:block;width:100%;height:clamp(74px,11vw,150px);object-fit:contain;margin-bottom:8px}
 #choices button{padding:6px;font-size:clamp(13px,1.4vw,18px)}
+
+.water #scene{background-image:url(assets/safari/water.webp)}
+.water #scene .post{width:8%;bottom:56%;left:60%}
+.water #scene #jeep{bottom:3%;width:11%}
+.water .path{bottom:0}
+.water #scene .grass,.water #scene .rocks{width:22%}
+.water #scene .wading{--line:8%;filter:none}
+.water #scene .wading:before{display:none}
+.water #scene [data-species=S10]{--line:60%}
+.water #scene [data-species=S11]{--line:44%}
+.water #scene .wading img{clip-path:inset(0 0 var(--line) 0)}
+.ripple{position:absolute;left:-5%;width:110%;height:6%;bottom:calc(var(--line) - 2%);border-radius:50%;border-bottom:2px solid #f5faffda;box-shadow:0 3px 0 #26608466,0 5px 0 #f5faff77;pointer-events:none}
+.water #scene .drink{position:absolute;bottom:0;left:0;opacity:0}
+@media(prefers-reduced-motion:no-preference){
+ .water:not(.still) .ripple{animation:shore-ring 6s ease-out infinite}
+ .water:not(.still) .drinking img:first-child{animation:lower-trunk 17s infinite}
+ .water:not(.still) .drinking .drink{animation:raise-trunk 17s infinite}
+}
+@keyframes shore-ring{0%,100%{opacity:.45;transform:scaleX(.8)}50%{opacity:1;transform:scaleX(1.1)}}
+@keyframes lower-trunk{0%,55%,80%,100%{opacity:1}57%,78%{opacity:0}}
+@keyframes raise-trunk{0%,55%,80%,100%{opacity:0}57%,78%{opacity:1}}
+@media(max-width:540px){#areas button{padding:4px 12px;min-height:36px}#count{font-size:.9rem}}
+
+.water #scene .wading img.below{position:absolute;inset:0;opacity:0;clip-path:inset(calc(100% - var(--line)) 0 0 0)}
+.water #scene.cutaway .wading img.below{opacity:.62;filter:sepia(.5) hue-rotate(145deg) saturate(.7)}
+#waterNote{font-size:.88rem;color:#174866}
+.water #scene [data-species=S15] .ripple,.water #scene [data-species=S16] .ripple{left:22%;width:55%}

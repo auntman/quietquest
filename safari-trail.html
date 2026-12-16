@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<title>草原の観察ルート | QuietQuest</title>
-<link rel="stylesheet" href="safari-trail.css?v=0892">
+<title>サファリ観察ルート | QuietQuest</title>
+<link rel="stylesheet" href="safari-trail.css?v=0893">
 </head>
 <body>
-<header><a href="./?view=demo&amp;theme=safari">← サファリのデモへ</a><span>QuietQuest　試験版 v0.8.92 β</span></header>
+<header><a href="./?view=demo&amp;theme=safari">← サファリのデモへ</a><span>QuietQuest　試験版 v0.8.93 β</span></header>
 <main>
- <div class="bar"><h1>はじまりの草原</h1><strong id="count"></strong></div>
+ <div class="bar"><h1 id="areaName">はじまりの草原</h1><div id="areas"><button id="plain">草原</button> <button id="water">水辺</button></div><strong id="count"></strong></div>
  <div class="layout">
-  <section aria-label="草原の景色">
+  <section aria-label="保護区の景色">
    <div id="scene">
     <img class="post" alt="観察小屋" src="assets/safari/trail/post.webp">
     <div id="wild"></div>
@@ -25,9 +25,10 @@
    <nav aria-label="観察地点" id="stops"></nav>
    <div class="bar tools">
     <button id="windowView" aria-pressed="false">車窓から見る</button>
+    <button id="underwater" hidden aria-pressed="false">水の下を透かす</button>
     <button id="play" aria-pressed="false">自動巡回</button>
     <button id="still" aria-pressed="false">静止表示</button>
-    <span id="drive"></span>
+    <span id="drive"></span><span id="waterNote" hidden>水中の部分を透かした観察用の図です。実際の水深や姿勢とは異なります。</span>
    </div>
   </section>
   <aside>
@@ -35,7 +36,7 @@
    <h2 id="spot"></h2>
    <div id="lens"><img id="portrait" alt="" hidden><span id="tip">景色の中の動物を選ぶと<br>ここで大きく見られます</span></div>
    <div aria-live="polite"><h2 id="animal">探してみよう</h2><p id="question"></p><p id="fact"></p></div>
-   <a id="source" target="_blank" rel="noopener noreferrer" hidden>資料を開く ↗</a>
+   <button id="drinkStep" hidden>鼻を口へ運ぶ姿を見る</button><a id="source" target="_blank" rel="noopener noreferrer" hidden>資料を開く ↗</a>
   </aside>
  </div>
  <section class="book">
@@ -50,5 +51,6 @@
  </section>
  <footer>確認用の架空の保護区です。動物の大きさ・配置は観察用の例です。授業の図鑑や獲得記録には加わりません。ページを離れると見本の記録は消えます。</footer>
 </main>
-<script src="safari-trail.js?v=0892"></script>
+<script src="safari-water.js?v=0893"></script>
+<script src="safari-trail.js?v=0893"></script>
 </body></html>
