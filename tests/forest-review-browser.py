@@ -83,6 +83,40 @@ with sync_playwright() as pw:
         if page.input_value('#viewArea')=='beginning' and ids()==first:
             break
     assert len(visited)==44 and ids()==first
+    if os.getenv('FOREST_ROTATION_SOAK'):
+        # Check real interval registration separately from accelerated page turns.
+        page.select_option('#viewMotion','natural')
+        page.check('#viewRotate')
+        print('timer start',page.inner_text('#viewResidents'),flush=True)
+        page.wait_for_timeout(31000)
+        assert page.evaluate('forestPage===1') and page.input_value('#viewArea')=='beginning'
+        print('timer next',page.inner_text('#viewResidents'),flush=True)
+        page.click('[data-tab=main]')
+        assert page.evaluate('forestViewTimer===0')
+        page.click('[data-tab=viewing]')
+        assert page.evaluate('forestViewTimer!==0')
+        page.uncheck('#viewRotate')
+        assert page.evaluate('forestViewTimer===0')
+        page.click('#viewPrevResidents')
+        assert ids()==first
+        cdp=page.context.new_cdp_session(page)
+        snapshots=[]
+        for cycle in range(12):
+            covered=set()
+            for _ in range(20):
+                covered.update(ids())
+                page.evaluate('rotateForestViewing()')
+                world.evaluate('async w=>await Promise.all([...w.querySelectorAll("img")].map(im=>im.decode()))')
+                if page.input_value('#viewArea')=='beginning' and ids()==first:
+                    break
+            assert len(covered)==44 and ids()==first
+            page.wait_for_timeout(100)
+            cdp.send('HeapProfiler.collectGarbage')
+            counts=world.evaluate('w=>[w.querySelectorAll("*").length,w.getAnimations({subtree:true}).length]')
+            snapshots.append(counts)
+            print('cycle',cycle+1,'elements,animations',counts,'JS heap',cdp.send('Runtime.getHeapUsage')['usedSize'],flush=True)
+        assert snapshots[0]==snapshots[-1]
+        assert before==page.evaluate('JSON.stringify([savedForest(),p.catalog,p.history])')
     if os.getenv('FOREST_REVIEW'):
         shots=[
             ('beginning','dawn','spring','sun','zoom'),
@@ -98,6 +132,38 @@ with sync_playwright() as pw:
             world.evaluate('async w=>await Promise.all([...w.querySelectorAll("img")].map(im=>im.decode()))')
             world.screenshot(path=f'/tmp/show90-{area}.png',animations='disabled')
     assert before==page.evaluate('JSON.stringify([savedForest(),p.catalog,p.history])')
+    # A typed goal must not be lost to a timer tick, a manual switch, or a redraw.
+    page.locator('#gardenGoal').evaluate("n=>n.closest('details').open=true")
+    page.fill('#gardenGoal','森の足あとを比べよう')
+    page.locator('#gardenGoal').blur()
+    page.evaluate('rotateForestViewing()')
+    assert ids()==first and page.is_visible('#gardenDraftNotice')
+    page.click('#viewResidents')
+    assert page.input_value('#gardenGoal')=='森の足あとを比べよう'
+    page.click('#viewNext')
+    assert page.input_value('#gardenGoal')==''
+    page.fill('#gardenGoal','木の上を探そう')
+    page.select_option('#viewArea','beginning')
+    assert page.input_value('#gardenGoal')=='森の足あとを比べよう'
+    assert before==page.evaluate('JSON.stringify([savedForest(),p.catalog,p.history])')
+    page.click('#gardenDiscardDraft')
+    assert page.input_value('#gardenGoal')=='' and not page.is_visible('#gardenDraftNotice')
+    page.evaluate('rotateForestViewing()')
+    assert ids()!=first
+    page.select_option('#viewArea','deep-green')
+    assert page.input_value('#gardenGoal')=='木の上を探そう'
+    page.evaluate('window.testForest=p.worlds.forest;p.worlds.forest=structuredClone(window.testForest);renderForestViewing()')
+    assert page.input_value('#gardenGoal')==''
+    page.evaluate('p.worlds.forest=window.testForest;renderForestViewing()')
+    assert page.input_value('#gardenGoal')=='木の上を探そう'
+    page.click('#gardenGoalSave')
+    assert not page.is_visible('#gardenDraftNotice')
+    assert page.evaluate("savedForest().forestGarden['deep-green'].goal")=='木の上を探そう'
+    page.fill('#gardenGoal','')
+    assert page.is_disabled('#gardenGoalDone')
+    page.click('#gardenDiscardDraft')
+    assert page.input_value('#gardenGoal')=='木の上を探そう'
+    assert not page.is_disabled('#gardenGoalDone')
     assert not errors,errors
     browser.close()
 server.shutdown()
