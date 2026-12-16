@@ -55,6 +55,8 @@ const FOREST_SPIRIT_STORIES={
  'forest-46':'森を見守る大樹の根から、生命の光が広がります。'
 };
 const FOREST_POSE_NOTES={
+ 'forest-10':[[['オスの例'],['メスの例','pheasant-hen']],'顔の色と、背中のもようを比べよう。'],
+ 'forest-6':[[['成獣'],['見上げる子グマ','cub-look']],'胸の白いもようは、どんな形に見えるかな？'],
  'forest-43':[[['森を歩く'],['光を集める','fox-gold']],'座ったとき、尾の先はどこにあるかな？'],
  'forest-44':[[['森を見渡す'],['星を宿す','deer-stars']],'角と星の形を見比べよう。'],
  'forest-45':[[['枝で休む'],['舞い降りる','owl-moon']],'翼を広げると三日月はいくつ見えるかな？'],
@@ -137,7 +139,7 @@ function forestNoteButton(tile,id){
  if(FOREST_POSE_NOTES[id])forestSaveNoteButton(tile,id,true);
 }
 function forestSaveNoteButton(tile,id,motion){
- const button=el('button','',Object.hasOwn(FANTASY_ART,id)?'幻想カードを保存（PNG）':motion?'動き比べカードを保存（PNG）':'観察カードを保存（PNG）'),status=el('small','muted');
+ const button=el('button','',Object.hasOwn(FANTASY_ART,id)?'幻想カードを保存（PNG）':motion?(id==='forest-10'?'雌雄の比較カードを保存（PNG）':id==='forest-6'?'親子の比較カードを保存（PNG）':'動き比べカードを保存（PNG）'):'観察カードを保存（PNG）'),status=el('small','muted');
  button.dataset[motion?'poseNote':'note']=id;button.type='button';status.setAttribute('role','status');
  button.onclick=async()=>{
   if(button.disabled)return;
@@ -236,6 +238,9 @@ function forestZoomButton(tile,a){
    note.textContent=season?'季節の特別観察（別種ではありません）　'+season.fact:
      fantasy?'幻想生物（架空）　星降る神秘の森':'実在の生き物　'+FOREST_QUESTIONS[id.split('-')[1]];
    const frames=forestPanels(id);
+   if(id==='forest-10')frames[0][0]='オスの例';
+   if(id==='forest-2')frames.push(['遊ぶ子ギツネ',forestActionSrc('kit-play')]);
+   if(id==='forest-3')frames.push(['伏せる子ジカ',forestActionSrc('fawn-rest')]);
    if(id==='forest-3')frames.push(['冬毛',forestArt(id,'winter')]);
    for(const [label,file] of FOREST_POSE_NOTES[id]?.[0]||[]){
     const path=file?forestActionSrc(file):forestArt(id);
@@ -263,4 +268,22 @@ function forestZoomButton(tile,a){
   document.body.append(dlg);show(0);dlg.showModal();
  };
  tile.append(button);
+}
+
+// Reuse the world's discoveries only. Changing questions cannot award or save anything.
+function forestObservationQuest(w){
+ const prompts={
+  'forest-10':'オスとメスの絵を比べて、顔と背中の違いを見つけよう。',
+  'forest-2':'子ギツネが遊ぶとき、前足と尾はどちらを向いているかな？',
+  'forest-6':'見上げる子グマの胸に、どんな形が見えるかな？',
+  'forest-3':'立っている子ジカと伏せた子ジカで、脚の見え方を比べよう。'
+ };
+ const tasks=items('forest').filter(a=>w.seen.includes(a.id)&&Object.hasOwn(FOREST_ART,a.id))
+  .sort((a,b)=>Number(!!prompts[b.id])-Number(!!prompts[a.id]))
+  .map(a=>'図鑑で「'+a.name+'」を拡大しよう。'+(prompts[a.id]||FOREST_QUESTIONS[a.id.slice(7)]));
+ tasks.push('観賞画面で同じ場所の朝と夜を比べ、光の変化を探そう。','観賞画面で季節を変え、森の色の違いを探そう。');
+ const label=$('forestQuest');
+ let index=Math.max(0,tasks.indexOf(label.textContent));
+ label.textContent=tasks[index];
+ $('forestQuestNext').onclick=()=>{index=(index+1)%tasks.length;label.textContent=tasks[index]};
 }

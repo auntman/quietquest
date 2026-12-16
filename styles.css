@@ -987,3 +987,16 @@ dialog.forest-zoom{width:min(94vw,840px);max-height:94dvh;box-sizing:border-box;
 }
 @keyframes spirit-trail{0%{translate:1470% 650%}12%,100%{translate:0 0}}
 @keyframes spirit-roots{0%{opacity:0;scale:.25}4%{opacity:.9}18%,100%{opacity:0;scale:2.25}}
+
+.objects .forest-art img.young-pose{
+ position:absolute;bottom:0;left:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;
+ pointer-events:none;opacity:0;animation:none
+}
+@media(prefers-reduced-motion:no-preference){
+ .objects .forest-art[data-young-pose]>img:first-child{animation:spirit-rest 26s ease-in-out var(--young-delay) infinite both}
+ .objects .forest-art[data-young-pose]>img.young-pose{animation:spirit-show 26s ease-in-out var(--young-delay) infinite both}
+ .objects:is([data-forest-paused=true],[data-alert=watch],[data-alert=hide]) .forest-art[data-young-pose]>img{animation-play-state:paused!important}
+}
+.objects .forest-art[data-life]:not([data-frog]) .life-label{
+ position:absolute;top:100%;left:50%;transform:translateX(-50%);width:max-content
+}

@@ -396,7 +396,12 @@ function forestSpacing(objects,poses,river,env){
  const radius=o=>o.id==='forest-46'?13.5:['forest-39','forest-40','forest-44'].includes(o.id)?9:o.id==='forest-23'?7:o.id==='forest-15'?3:
    ['forest-3','forest-6','forest-17','forest-26'].includes(o.id)?8:5.5;
  function reserve(i,x,y,r){occupied.push({x,y,r});fixed.add(i)}
+ const pairs=[];
  for(const [i,o] of layout.entries()){
+  if(o.viewRepresentative&&['forest-2','forest-3','forest-6','forest-16'].includes(o.id)){
+   if(layout[i+1]?.id===o.id){pairs.push(i);continue}
+   if(layout[i-1]?.id===o.id)continue;
+  }
   const insect=river[i];
   if(insect)reserve(i,insect.x,insect.y,insect.w/2+1);
   else if(poses[i]){
@@ -407,6 +412,26 @@ function forestSpacing(objects,poses,river,env){
   }else if(o.parentSerial||(o.serial&&layout.some(a=>a.parentSerial===o.serial))||
     (o.id==='forest-3'&&layout.some(a=>a.lifeStage==='fawn'))||o.lifeStage==='spawn')reserve(i,o.x,forestHeight(o),radius(o));
  }
+ // Score each viewing pair as a unit, after reserving scenery and before placing singles.
+ for(const i of pairs){
+  const parent=layout[i],child=layout[i+1];
+  const gap=clamp(Math.abs(child.x-parent.x),9,16);
+  let best=Infinity,choice;
+  for(const h of (zoom?[59,73,66]:[60,77,68,84]))for(let x=left+4;x<=right-4;x+=2)for(const side of [-1,1]){
+   const cx=x+gap*side;
+   if(cx<left+3||cx>right-3)continue;
+   let cost=Math.abs(x-parent.x)+Math.abs(h-forestHeight(parent));
+   for(const b of occupied){
+    cost+=6*Math.max(0,9+b.r-Math.hypot(x-b.x,(h-b.y)*.76))**2;
+    cost+=6*Math.max(0,6+b.r-Math.hypot(cx-b.x,(h+2-b.y)*.76))**2;
+   }
+   if(cost<best){best=cost;choice=[x,cx,h]}
+  }
+  const [x,cx,h]=choice;
+  layout[i]={...parent,x,displayHeight:h};
+  layout[i+1]={...child,x:cx,displayHeight:h+2};
+  reserve(i,x,h,8);reserve(i+1,cx,h+2,5);
+ }
  // Give aquatic larvae the central channel. Older frogs rest on the banks.
  const order=layout.map((o,i)=>i).filter(i=>!fixed.has(i));
  const priority=o=>o.id==='forest-15'?0:o.id==='forest-23'?1:2;
@@ -416,7 +441,7 @@ function forestSpacing(objects,poses,river,env){
   const o=layout[i],r=radius(o),y=forestHeight(o);
   const swim=['tadpole','hindlegs','nymph'].includes(o.lifeStage);
   const leaf=o.id==='forest-23'&&!swim;
-  const margin=Math.max(0,r-8);
+  const margin=o.viewRepresentative&&zoom?Math.max(4,r-4):Math.max(0,r-8);
   const lo=swim?30:left+margin,hi=swim?70:right-margin;
   const home=leaf?(frogs++%2?right-3:left+6):clamp(o.x,lo,hi);
   const base=leaf?(frogs%2?82:73):y;
@@ -464,4 +489,17 @@ function forestFernWidth(layout,poses,river){
   width=Math.min(width,Math.max(12,o.x-6));
  });
  return width;
+}
+
+function forestYoungPose(n,o,s,env){
+ const pose={cub:'kit-play',bearCub:'cub-look',fawn:'fawn-rest'}[o.lifeStage];
+ if(!pose||s.effect==='off'||!['natural','active'].includes(s.motion)||['light','still'].includes(env?.quality))return;
+ const alt=el('img','young-pose');
+ alt.alt='';alt.src=forestActionSrc(pose);
+ n.append(alt);
+ alt.decode().then(()=>{
+  if(alt.parentNode!==n)return;
+  n.style.setProperty('--young-delay',-(forestSerialHash(o.serial)%23)+'s');
+  n.dataset.youngPose=pose;
+ },()=>alt.remove());
 }

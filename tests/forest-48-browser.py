@@ -80,6 +80,10 @@ with sync_playwright() as pw:
     page.keyboard.press('Escape')
     dlg.wait_for(state='detached')
     assert page.evaluate("JSON.stringify([p.catalog,p.worlds,p.history])")==before
+    for species in ['forest-6','forest-10']:
+        with page.expect_download() as download:
+            page.locator('[data-pose-note='+species+']').click()
+        assert download.value.path().read_bytes().startswith(b'\x89PNG')
     page.select_option('#forestCatalogFilter','seasonal')
     assert page.locator('[data-forest-zoom]').count()==4
     page.locator('[data-forest-zoom]').first.click()

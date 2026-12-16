@@ -26,7 +26,7 @@ with sync_playwright() as pw:
     for focus in ['brook','nuthatch','spirits','wagtail']:
         page.goto(base+'/?view=demo&theme=forest&focus='+focus)
         view=page.locator('#demoPreview')
-        page.wait_for_function("Array.from(document.querySelectorAll('#demoPreview .forest-action')).every(n=>n.dataset.play==='yes')")
+        view.locator('.forest-action:not([data-play=yes])').first.wait_for(state='detached')
         print(focus,view.locator('[data-id]').evaluate_all('ns=>ns.map(n=>[n.dataset.id,n.dataset.play])'),errors)
         page.click('#demoStart')
         page.click('#demoStart')

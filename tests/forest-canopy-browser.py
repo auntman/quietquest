@@ -36,7 +36,7 @@ with sync_playwright() as pw:
         assert set(tracks.evaluate_all(states))=={'paused'}
         tracks.evaluate_all('ns=>ns.forEach(n=>n.getAnimations().forEach(a=>a.currentTime=5100))')
         if focus=='canopy':
-            assert preview.locator('[data-life=bearCub] img').evaluate("n=>n.naturalWidth>0")
+            assert preview.locator('[data-life=bearCub] img').evaluate_all("async ns=>ns.length===2&&(await Promise.all(ns.map(async n=>{await n.decode();return n.naturalWidth>0}))).every(Boolean)")
             assert preview.locator('.glide').evaluate("n=>getComputedStyle(n).opacity")=='1'
             assert preview.locator('[data-encounter=tap]').count()==1
             assert preview.locator('img[src$="trunk.webp"]:visible').count()==2

@@ -487,3 +487,7 @@ main・development の更新前の復旧基準は recovery/v0.8.74-beta（5df73e
 ## v0.8.88 β　①動物の森　2026-12-16
 
 [幻想4種の差分・演出・確認事項](docs/forest-review/review-0888.md)。復旧先 recovery/v0.8.87-beta（03bdb0d）。JS構文29本、Node 26本成功。Python全44本は初回43本成功。天空の森の試験がブラウザの文字列評価制限により起動待ちで失敗。単体再試行は成功し、天空と幻想の2本はテスト側の起動待ちを変更して再度成功。アプリのCSPは維持。配置調整後に幻想、観賞ページ、野鳥のテストも再実行。main・developmentへ同じ更新を反映後、固定URLを別途検証。
+
+## v0.8.89 β　①動物の森　2026-12-16
+
+[②〜⑤の変更・実測・残課題](docs/forest-review/review-0889.md)。復旧点 recovery/v0.8.88-beta（f99b846）。developmentとmainは同一ツリーを使用。既存ID・保存・抽選設定・固定URLを維持。動作検証と学校端末での正式確認は区別する。
