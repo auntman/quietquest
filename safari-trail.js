@@ -16,7 +16,12 @@ const plainStops=[
  ['岩場の奥','斑点のある2種を見比べよう。背中の傾きはどう違うかな？',68,[['S03',19,23,26],['S04',52,44,18],['S08',80,27,21]]]
 ];
 const get=id=>document.getElementById(id);
-const notebooks={plain:new Set(),water:new Set()};
+const routes={
+ plain:{name:'はじまりの草原',guide:plainGuide,stops:plainStops},
+ water:{name:'命の水辺',...waterRoute},
+ woods:{name:'アカシアの林',...woodsRoute}
+};
+const notebooks=Object.fromEntries(Object.keys(routes).map(key=>[key,new Set()]));
 let area,seen,fieldGuide,stops,clues;
 const url=id=>'assets/safari/'+fieldGuide[id][1]+'.webp';
 let current=0,timer=null;
@@ -99,6 +104,10 @@ function visit(index){
   b.style.cssText='--x:'+left+'%;--y:'+bottom+'%;--w:'+width+'%';
   b.append(img);
   if(area==='water')waterAnimal(b,id);
+  if(id==='S22'){
+   const branch=new Image();branch.alt='';branch.src='assets/safari/trail/branch.webp';branch.className='bough';
+   b.prepend(branch);
+  }
   return b;
  }));
 }
@@ -121,14 +130,15 @@ get('drinkStep').onclick=()=>{
 function chooseArea(key){
  run(false);
  area=key;
- const wet=key==='water';
- document.body.classList.toggle('water',wet);
- get('plain').setAttribute('aria-pressed',String(!wet));
- get('water').setAttribute('aria-pressed',String(wet));
- get('areaName').textContent=wet?'命の水辺':'はじまりの草原';
- fieldGuide=wet?waterRoute.guide:plainGuide;
- stops=wet?waterRoute.stops:plainStops;
- clues=wet?waterRoute.clues:plainClues;
+ const route=routes[key];
+ for(const region of Object.keys(routes)){
+  document.body.classList.toggle(region,region===key);
+  get(region).setAttribute('aria-pressed',String(region===key));
+ }
+ get('areaName').textContent=route.name;
+ fieldGuide=route.guide;
+ stops=route.stops;
+ clues=route.clues;
  seen=notebooks[key];
  clueIndex=0;
  get('challenge').hidden=true;
@@ -141,10 +151,10 @@ for(const id of Object.keys(fieldGuide)){
 }
  visit(0);updateBook();
 }
-for(const key of ['plain','water'])get(key).onclick=()=>{
+for(const key of Object.keys(routes))get(key).onclick=()=>{
  if(key===area)return;
  chooseArea(key);
- history.replaceState(null,'',key==='water'?'?area=water':location.pathname);
+ history.replaceState(null,'',key==='plain'?location.pathname:'?area='+key);
 };
 get('windowView').onclick=()=>{
  const close=document.body.classList.toggle('passenger');
@@ -160,4 +170,9 @@ get('still').onclick=()=>{
 };
 document.addEventListener('visibilitychange',()=>{if(document.hidden)run(false)});
 window.addEventListener('pagehide',()=>run(false));
-chooseArea(new URLSearchParams(location.search).get('area')==='water'?'water':'plain');
+routes.plain.clues=plainClues;
+const requested=new URLSearchParams(location.search).get('area');
+chooseArea(Object.hasOwn(routes,requested)?requested:'plain');
+for(const key of Object.keys(routes))get(key).disabled=false;
+document.querySelector('main').inert=false;
+get('loading').hidden=true;

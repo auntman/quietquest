@@ -26,7 +26,13 @@ with sync_playwright() as pw:
     page.add_init_script("Object.defineProperty(navigator,'hardwareConcurrency',{get:()=>8})")
     page.set_viewport_size({'width':1366,'height':768})
     page.goto(base)
-    page.wait_for_function('ready')
+    # Poll directly through Playwright without runtime string evaluation under CSP.
+    for _ in range(170):
+        if page.evaluate('() => ready'):
+            break
+        page.wait_for_timeout(50)
+    else:
+        raise AssertionError('forest did not initialize')
     page.evaluate("""()=>{
       const w=makeWorld();forestEnsure(w);w.total=250;
       w.seen=items('forest').filter(a=>forestArt(a.id)).map(a=>a.id);

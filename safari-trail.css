@@ -89,3 +89,11 @@ footer{padding-bottom:20px}
 .water #scene.cutaway .wading img.below{opacity:.62;filter:sepia(.5) hue-rotate(145deg) saturate(.7)}
 #waterNote{font-size:.88rem;color:#174866}
 .water #scene [data-species=S15] .ripple,.water #scene [data-species=S16] .ripple{left:22%;width:55%}
+#loading{text-align:center;padding:2rem}
+main[inert]{visibility:hidden}
+.woods #scene{background-image:url(assets/safari/woods.webp)}
+.woods #scene .post{display:none}
+.woods #scene [data-species=S22]:before{display:none}
+.woods #scene img.bough{position:absolute;width:230%;left:-46%;top:-12%}
+.woods #scene img.bough+img{position:relative}
+.woods #animal{overflow-wrap:anywhere}
