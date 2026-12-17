@@ -24,6 +24,13 @@ function safariIllustrate(node,o,mode,first,position,count){
  }
  node.classList.add('safari-animal');
  const adult=artOrEmoji(o,'safari-picture');
+ if(mode==='growth'&&['calf','junior'].includes(o.lifeStage)&&safariJuvenile(o.id)){
+  const junior=o.lifeStage==='junior';
+  adult.src=junior?'assets/safari/trail/elephant-juvenile.webp':safariJuvenile(o.id);
+  adult.alt=o.name+(junior?'の若い個体':'の子ども');
+  adult.style.height=junior?'87%':'70%';
+  node.dataset.safariStage=o.lifeStage;
+ }
  node.append(adult);
  const src=safariJuvenile(o.id);
  if(!src||mode==='adult'||!['young','pair'].includes(mode)||(!first&&mode==='pair'))return;

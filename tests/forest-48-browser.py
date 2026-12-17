@@ -24,7 +24,13 @@ with sync_playwright() as pw:
     page.set_default_timeout(8500)
     base=f'http://127.0.0.1:{server.server_port}'
     page.goto(base)
-    page.wait_for_function('ready')
+    # Poll directly through Playwright without runtime string evaluation under CSP.
+    for _ in range(170):
+        if page.evaluate('() => ready'):
+            break
+        page.wait_for_timeout(50)
+    else:
+        raise AssertionError('forest did not initialize')
     page.evaluate("""()=>{
       for(const a of items('forest'))if(forestArt(a.id))p.catalog[a.id]={count:1,first:'2026-12-15T00:00:00Z'};
     }""")
