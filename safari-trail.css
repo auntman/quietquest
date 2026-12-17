@@ -111,3 +111,28 @@ main[inert]{visibility:hidden}
 .marsh #scene button:not([data-species=S39]) img{mask-image:linear-gradient(black 90%,transparent 96%)}
 .marsh #scene button:before{bottom:4%;height:4%;background:radial-gradient(ellipse,#2e536688 10%,#fff9 57%,transparent 65%)}
 .marsh #scene [data-species=S39]:before{bottom:-5%;left:-15%;width:136%;height:17%;background:radial-gradient(ellipse at 30% 45%,#b7bc57 5%,#68882d 35%,transparent 37%),radial-gradient(ellipse at 68% 60%,#a4ad43 10%,#486929 37%,transparent 39%)}
+#routeNote{margin:0 0 12px;padding:9px 14px;border-radius:10px;background:#fffaf0}
+.stars{background:#111e38;color:#f8f3df}
+.stars #routeNote,.stars aside,.stars .book{background:#20314c;border-color:#445979}
+.stars header{border-color:#445979}
+.stars :is(a,#count,small,#question,#drive,footer){color:#ffd895}
+.stars #lens{background:#334464}
+.stars #tip{color:#fff}
+.stars button:not([aria-pressed=true],[aria-current=step]){color:#253956}
+.stars button:is([aria-pressed=true],[aria-current=step]){background:#ffd895;color:#192848}
+.stars #scene[data-stop="0"]{background-image:url(assets/safari/trail/sunset.webp)}
+.stars #scene[data-stop="1"]{background-image:url(assets/safari/trail/stars.webp)}
+.stars #scene[data-stop="2"]{background-image:url(assets/safari/trail/rainbow.webp)}
+.stars #scene[data-stop="3"]{background-image:url(assets/safari/trail/dawn.webp)}
+:is(.stars,.special) #scene :is(.path,.grass,.rocks,.post,#jeep){display:none}
+:is(.stars,.special) #entries{grid-template-columns:repeat(4,1fr)}
+@media(max-width:580px){:is(.stars,.special) #entries{grid-template-columns:repeat(2,1fr)}}
+.stars #scene button img{filter:drop-shadow(0 0 5px #fff3b090)}
+.special #scene[data-stop="1"]{background-image:url(assets/safari/water.webp)}
+.special #scene[data-stop="3"]{background-image:url(assets/safari/woods.webp)}
+.special #flock img{opacity:1;mask-image:none}
+.special #scene[data-stop="1"] img{mask-image:linear-gradient(black 94%,transparent 99%)}
+@media(prefers-reduced-motion:no-preference){
+ .stars:not(.still) #scene button img{animation:starlight 8s ease-in-out infinite}
+}
+@keyframes starlight{50%{filter:drop-shadow(0 0 11px #fff3b0ce) brightness(1.06)}}

@@ -21,7 +21,9 @@ const routes={
  water:{name:'命の水辺',...waterRoute},
  woods:{name:'アカシアの林',...woodsRoute},
  ridge:{name:'岩山の見晴らし台',...ridgeRoute},
- marsh:{name:'緑豊かな湿地',...marshRoute}
+ marsh:{name:'緑豊かな湿地',...marshRoute},
+ stars:{name:'星降るサバンナ（架空）',...starRoute},
+ special:{name:'特別観察のアルバム',...specialRoute}
 };
 const notebooks=Object.fromEntries(Object.keys(routes).map(key=>[key,new Set()]));
 let area,seen,fieldGuide,stops,clues;
@@ -48,7 +50,9 @@ function inspect(id){
  prepareDetail(id);
  get('portrait').hidden=false;get('tip').hidden=true;
  get('animal').textContent=name;get('fact').textContent=fact;get('question').textContent=question;
- get('source').href=source;get('source').hidden=false;
+ get('source').hidden=!source;
+ if(source)get('source').href=source;
+ else get('source').removeAttribute('href');
  updateBook();
 }
 const plainClues=[
@@ -78,9 +82,10 @@ function showClue(){
 }
 get('nextClue').onclick=()=>{clueIndex=(clueIndex+1)%clues.length;showClue()};
 function updateBook(){
- if(seen.size===8&&get('challenge').hidden){get('challenge').hidden=false;showClue()}
- get('count').textContent='観察した動物　'+seen.size+' / 8 種';
- get('goal').textContent=seen.size===8?'全8種を観察！　下の手がかりに挑戦しよう。':'見つけた動物はここから見返せます。';
+ const total=Object.keys(fieldGuide).length,unit=area==='special'?'場面':'種';
+ if(seen.size===total&&get('challenge').hidden){get('challenge').hidden=false;showClue()}
+ get('count').textContent='観察済み　'+seen.size+' / '+total+' '+unit;
+ get('goal').textContent=seen.size===total?'全'+total+unit+'を観察！　下の手がかりに挑戦しよう。':'見つけた動物はここから見返せます。';
  for(const [id,[name]] of Object.entries(fieldGuide)){
   const b=get(id);
   if(!seen.has(id)||!b.disabled)continue;
@@ -96,6 +101,8 @@ function visit(index){
  const salt=area==='marsh'&&index===2;
  get('scene').classList.toggle('salt',salt);
  get('flock').replaceChildren();
+ get('scene').dataset.stop=index;
+ if(area==='special')specialScenery(index);
  if(salt){
   for(const [left,bottom,width,flip] of [[10,48,5,1],[18,45,6,-1],[26,47,5,1],[35,45,6,1],[74,44,6,-1],[85,41,7,1],[18,23,12,-1],[33,29,10,1],[79,20,13,-1]]){
    const bird=new Image();
@@ -110,7 +117,7 @@ function visit(index){
  get('drinkStep').hidden=true;
  const [name,hint,x,animals]=stops[index];
  get('scene').style.setProperty('--stop',x+'%');
- get('position').textContent='観察地点　'+(index+1)+' / 3';
+ get('position').textContent='観察地点　'+(index+1)+' / '+stops.length;
  get('spot').textContent=name;
  get('question').textContent=hint;get('animal').textContent='探してみよう';get('fact').textContent='';
  get('tip').hidden=false;get('portrait').hidden=true;get('source').hidden=true;
@@ -153,6 +160,8 @@ function chooseArea(key){
   get(region).setAttribute('aria-pressed',String(region===key));
  }
  get('areaName').textContent=route.name;
+ get('routeNote').hidden=!route.note;
+ get('routeNote').textContent=route.note||'';
  fieldGuide=route.guide;
  stops=route.stops;
  clues=route.clues;
