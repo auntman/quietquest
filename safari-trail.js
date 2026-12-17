@@ -19,7 +19,8 @@ const get=id=>document.getElementById(id);
 const routes={
  plain:{name:'はじまりの草原',guide:plainGuide,stops:plainStops},
  water:{name:'命の水辺',...waterRoute},
- woods:{name:'アカシアの林',...woodsRoute}
+ woods:{name:'アカシアの林',...woodsRoute},
+ ridge:{name:'岩山の見晴らし台',...ridgeRoute}
 };
 const notebooks=Object.fromEntries(Object.keys(routes).map(key=>[key,new Set()]));
 let area,seen,fieldGuide,stops,clues;
@@ -43,6 +44,7 @@ function inspect(id){
  get('drinkStep').textContent='鼻を口へ運ぶ姿を見る';
  const [name,,question,fact,source]=fieldGuide[id];
  get('portrait').alt=name;get('portrait').src=url(id);
+ prepareDetail(id);
  get('portrait').hidden=false;get('tip').hidden=true;
  get('animal').textContent=name;get('fact').textContent=fact;get('question').textContent=question;
  get('source').href=source;get('source').hidden=false;
@@ -88,6 +90,9 @@ function updateBook(){
 function visit(index){
  get('jeep').classList.toggle('reverse',index<current);
  current=index;
+ prepareDetail();
+ get('ridgeInfo').hidden=area!=='ridge';
+ get('scene').classList.toggle('dusk',area==='ridge'&&index===2);
  get('underwater').hidden=area!=='water'||index===0;
  waterCutaway(false);
  get('drinkStep').hidden=true;
@@ -176,3 +181,29 @@ chooseArea(Object.hasOwn(routes,requested)?requested:'plain');
 for(const key of Object.keys(routes))get(key).disabled=false;
 document.querySelector('main').inert=false;
 get('loading').hidden=true;
+
+function prepareDetail(id){
+ const control=get('detail'),canvas=get('detailView'),pic=get('portrait');
+ const detail=routes[area].details?.[id];
+ canvas.hidden=true;
+ control.hidden=!detail;
+ control.onclick=null;
+ pic.onload=null;
+ if(!detail)return;
+ control.disabled=!pic.complete||!pic.naturalWidth;
+ pic.onload=()=>{control.disabled=false};
+ const [part,x,y,w,h]=detail,label=part+'を拡大';
+ control.textContent=label;
+ control.onclick=()=>{
+  if(!canvas.hidden){
+   canvas.hidden=true;pic.hidden=false;control.textContent=label;
+   return;
+  }
+  if(!pic.complete||!pic.naturalWidth)return;
+  const W=pic.naturalWidth,H=pic.naturalHeight;
+  canvas.width=Math.round(w*W);canvas.height=Math.round(h*H);
+  canvas.getContext('2d').drawImage(pic,x*W,y*H,w*W,h*H,0,0,canvas.width,canvas.height);
+  canvas.setAttribute('aria-label',pic.alt+'の'+part);
+  canvas.hidden=false;pic.hidden=true;control.textContent='全身に戻す';
+ };
+}
