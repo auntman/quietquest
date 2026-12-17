@@ -1073,3 +1073,26 @@ dialog.forest-zoom{width:min(94vw,840px);max-height:94dvh;box-sizing:border-box;
  100%{transform:scaleX(var(--flight-face,1))}
 }
 .forest-art[data-id="forest-40"]{--flight-face:-1}
+
+/* A calf closes the gap after its parent moves. Keep projection and preview
+   on the same pause, quiet-display and reduced-motion rules as other animals. */
+.safari-lineage .objects .safari-animal[data-descendant]{animation:none}
+@media(prefers-reduced-motion:no-preference){
+ .safari-lineage .objects:is(.motion,.active-motion)[data-field-light=false][data-field-still=false] .safari-animal[data-descendant] .safari-picture{
+  animation:safari-parent 15s ease-in-out infinite;transform-origin:50% 95%
+ }
+ .safari-lineage .objects:is(.motion,.active-motion)[data-field-light=false][data-field-still=false] .safari-animal[data-descendant]:not([data-descendant=grown]) .safari-young{
+  animation:safari-follow 15s ease-in-out infinite;transform-origin:50% 95%
+ }
+ .safari-lineage .objects:is(.motion,.active-motion)[data-field-light=false][data-field-still=false] .safari-animal:nth-child(2n)[data-descendant] img{animation-delay:-6s}
+ .safari-lineage .objects:is(.motion,.active-motion)[data-field-light=false][data-field-still=false] .safari-animal:nth-child(3n)[data-descendant] img{animation-delay:-10s}
+}
+@keyframes safari-parent{
+ 0%,20%,77%,100%{transform:none}
+ 32%,54%{transform:translateX(-3%) rotate(-1deg)}
+}
+@keyframes safari-follow{
+ 0%,29%,85%,100%{transform:none}
+ 36%,48%{transform:translate(-6%,-1.6%)}
+ 41%,59%{transform:translate(-7%,0)}
+}

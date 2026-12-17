@@ -9,7 +9,7 @@ for(let i=0;i<8;i++){
  w.seen.push(o.id);w.objects.push(o);
  assert(ctx.safariBegin(r,o,false));
 }
-const zones=['savanna','woods','water'];
+const zones=['savanna','woods','water','water','woods','woods','savanna','water'];
 const birth=(i,n,zone=zones[i],event=r)=>ctx.safariBirth(event,{id:'safari-'+i,serial:'d'+i+'-'+n},zone);
 const advance=n=>{for(let j=0;j<n;j++)ctx.safariAdvance(r,1,1)};
 advance(5399);
@@ -18,8 +18,8 @@ advance(1);
 for(const key of ['test','off','paused'])assert(!birth(0,1,'savanna',{...r,[key]:true}));
 mode='growth';assert(!birth(0,1));mode='lineage';
 for(let i=0;i<8;i++){
- assert(!birth(i,2,zones[(i+1)%3]));
- if(i>=3)continue;
+ assert(!birth(i,2,zones[i]==='water'?'woods':'water'));
+
  const before=JSON.stringify([w.total,w.seen,w.objects]);
  assert.equal(birth(i,2).generation,2);
  assert(!birth(i,3));
@@ -27,7 +27,7 @@ for(let i=0;i<8;i++){
 }
 assert(ctx.validSafariGrowth(w));
 const children=()=>ctx.safariGrowthResidents(w,{},null).map(o=>o.safariChild);
-assert.equal(children().filter(Boolean).length,3);
+assert.equal(children().filter(Boolean).length,8);
 mode='growth';advance(100);assert(!children().some(Boolean));
 mode='lineage';assert.equal(w.safariGrowth['safari-0'].family.seconds,0);
 advance(1800);

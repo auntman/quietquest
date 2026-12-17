@@ -1,6 +1,10 @@
 'use strict';
 // One original and at most one current descendant per species. Trial rules only.
-const SAFARI_NURSERIES={'safari-0':'savanna','safari-1':'woods','safari-2':'water'};
+// Game locations, not statements about breeding habitats.
+const SAFARI_NURSERIES={
+ 'safari-0':'savanna','safari-1':'woods','safari-2':'water','safari-3':'water',
+ 'safari-4':'woods','safari-5':'woods','safari-6':'savanna','safari-7':'water'
+};
 function safariGrowthEnabled(){
  const mode=$('safariStyle').value;
  return mode==='growth'||mode==='lineage';
@@ -85,33 +89,73 @@ function safariGrowthResidents(w,area,latest){
   }
   result[i]={...result[i],serial:record.serial,lifeStage:stage};
  }
+ return safariFamilyRows(result,latest);
+}
+// Demo samples never consult a saved world or call the award path.
+function safariFamilySample(objects,area,latest){
+ const sample={objects,seen:[...new Set(objects.map(o=>o.id))]};
+ const rows=habitatResidents('safari',sample,area,latest);
+ const shown=new Set();
+ return safariFamilyRows(rows.map(o=>{
+  if(!safariJuvenile(o.id)||shown.has(o.id))return o;
+  shown.add(o.id);
+  return {...o,safariChild:'calf'};
+ }),latest);
+}
+function safariFamilyRows(result,latest){
  const pairs=result.filter(o=>o.safariChild);
  if(!pairs.length)return result;
- // Keep at most one parent-child group per species. Never trim the save.
+ // At most five species per lesson area. Keep the latest sighting in the
+ // first four display slots even on small devices. Never trim the save.
  const kinds=new Set(pairs.map(o=>o.id));
  const others=result.filter(o=>!o.safariChild)
   .sort((a,b)=>Number(b.serial===latest)-Number(a.serial===latest)||Number(!!b.lifeStage)-Number(!!a.lifeStage));
- const back=[];
+ const groups=pairs.slice();
  for(const o of others){
-  if(!back.some(x=>x.id===o.id))back.push(o);
+  if(!kinds.has(o.id)){groups.push(o);kinds.add(o.id)}
  }
- // If only one species is present, retain another adult as a herd companion.
- if(pairs.length===1&&back.length===1&&kinds.has(back[0].id)){
-  const companion=others.find(o=>o.serial!==back[0].serial);
-  if(companion)back.push(companion);
+ if(groups.length===1&&others.length)groups.push(others[0]);
+ const front=Math.min(3,pairs.length);
+ const placed=groups.map((o,i)=>{
+  const near=i<front, count=near?front:groups.length-front;
+  const col=near?i:i-front;
+  return {...o,x:48+(col-(count-1)/2)*Math.min(30,90/count),y:near?84:50};
+ });
+ return placed.sort((a,b)=>Number(b.serial===latest)-Number(a.serial===latest));
+}
+function safariRouteGuide(w){
+ const visit=$('habitatVisit').value,route=$('safariRouteGuide');
+ const upcoming=habitatSelected('safari',w.total,visit);
+ const key=[visit,upcoming.background,Math.min(w.total,15),...Object.keys(SAFARI_NURSERIES).map(id=>{
+  const r=w.safariGrowth?.[id];
+  return !r?'-':(r.family||r).seconds>=5400?'ready':'growing';
+ })].join('|');
+ $('safariAutoRoute').hidden=visit==='auto';
+ $('safariAutoRoute').disabled=!writable;
+ if(route.dataset.key===key)return;
+ route.dataset.key=key;
+ const ready=[];
+ for(const a of SAFARI_AREAS){
+  const names=items('safari').filter(({id})=>{
+   const r=w.safariGrowth?.[id];
+   return SAFARI_NURSERIES[id]===a.background&&r&&(r.family||r).seconds>=5400;
+  }).map(o=>o.name);
+  if(!names.length)continue;
+  const remaining=HABITAT_UNLOCKS.safari[SAFARI_AREAS.indexOf(a)]-w.total;
+  const note=remaining>0?'（あと'+remaining+'回で解放）':visit!=='auto'&&visit!==a.background?'（区域の変更が必要）':'';
+  ready.push(a.name+note+'で'+names.join('・'));
  }
- const n=Math.min(5,back.length);
- return [
-  ...pairs.map((o,i)=>({...o,x:48+(i-(pairs.length-1)/2)*30,y:82})),
-  ...back.slice(0,n).map((o,i)=>({...o,x:50+(i-(n-1)/2)*20,y:52}))
- ];
-
+ route.textContent='次の抽選は'+upcoming.name+'です。'+
+  (ready.length?' 次の世代を迎えるには、'+ready.join('、')+'を自動で再発見します。':'')+
+  (visit!=='auto'?' 区域を固定している間は、ほかの区域での誕生はありません。':'');
 }
 function safariGrowthStatus(w){
  const panel=$('safariGrowthStatus');
  const familyMode=$('safariStyle').value==='lineage';
  const help=$('safariFamilyHelp');
  help.hidden=!familyMode;
+ $('safariRoute').hidden=!familyMode;
+ if(familyMode)safariRouteGuide(w);
  panel.hidden=!safariGrowthEnabled();
  if(familyMode&&help.open){
   const log=$('safariFamilyLog');

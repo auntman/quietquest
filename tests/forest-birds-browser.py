@@ -84,7 +84,12 @@ with sync_playwright() as pw:
             page.select_option('#demoForestQuality',quality)
             assert not view.locator('.wag-tail,.forest-aura').count()
     page.goto(base)
-    page.wait_for_function('ready')
+    for _ in range(200):
+        if page.evaluate('ready'):
+            break
+        page.wait_for_timeout(40)
+    else:
+        raise AssertionError('app did not initialize')
     page.evaluate("""()=>{
       const w=makeWorld();forestEnsure(w);
       w.total=250;w.seen=['forest-28','forest-30','forest-38'];
