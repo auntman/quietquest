@@ -136,3 +136,10 @@ main[inert]{visibility:hidden}
  .stars:not(.still) #scene button img{animation:starlight 8s ease-in-out infinite}
 }
 @keyframes starlight{50%{filter:drop-shadow(0 0 11px #fff3b0ce) brightness(1.06)}}
+#sequence,#ages{margin-top:12px;border:1px solid #d8d1bf;background:#fffcf2;padding:10px;border-radius:12px}
+#frames,#ageRows>div{display:flex;gap:6px;margin-top:8px}
+#frames button{flex:1;padding:6px 3px;font-size:clamp(13px,1.3vw,17px)}
+#ages summary{cursor:pointer;font-weight:bold}
+#ageRows figure{flex:1;min-width:0;margin:0;background:#f2ebd7;border-radius:10px;height:clamp(115px,19vw,210px);padding:8px;text-align:center;display:flex;flex-direction:column;justify-content:flex-end}
+#ageRows img{width:100%;min-height:0;object-fit:contain;object-position:center bottom}
+#ageRows figcaption{font-size:.88rem;padding-top:4px}

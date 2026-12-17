@@ -6,10 +6,10 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>サファリ観察ルート | QuietQuest</title>
-<link rel="stylesheet" href="safari-trail.css?v=0897">
+<link rel="stylesheet" href="safari-trail.css?v=0898">
 </head>
 <body>
-<header><a href="./?view=demo&amp;theme=safari">← サファリのデモへ</a><span>QuietQuest　試験版 v0.8.97 β</span></header>
+<header><a href="./?view=demo&amp;theme=safari">← サファリのデモへ</a><span>QuietQuest　試験版 v0.8.98 β</span></header>
 <p id="loading" role="status">観察ルートを準備しています…</p>
 <main inert>
  <div class="bar"><h1 id="areaName">はじまりの草原</h1><div id="areas"><button disabled id="plain">草原</button> <button disabled id="water">水辺</button> <button disabled id="woods">アカシアの林</button> <button disabled id="ridge">岩山</button> <button disabled id="marsh">湿地</button> <button disabled id="stars">星降るサバンナ</button> <button disabled id="special">特別観察</button></div><strong id="count"></strong></div>
@@ -25,6 +25,10 @@
     <img id="jeep" src="assets/safari/trail/jeep.webp" alt="観察車">
     <img class="grass" src="assets/safari/trail/grass.webp" alt="">
     <img class="rocks" src="assets/safari/trail/rocks.webp" alt="">
+   </div>
+   <div id="sequence" hidden>
+    <div class="bar"><strong id="phaseLabel"></strong><button id="replay">もう一度見る</button></div>
+    <div id="frames" role="group" aria-label="動きを分けて見る"></div>
    </div>
    <nav aria-label="観察地点" id="stops"></nav>
    <div class="bar tools">
@@ -43,6 +47,7 @@
    <button id="detail" hidden></button><button id="drinkStep" hidden>鼻を口へ運ぶ姿を見る</button><a id="source" target="_blank" rel="noopener noreferrer" hidden>資料を開く ↗</a>
   </aside>
  </div>
+ <details id="ages" hidden><summary>子どもとおとなを見比べる</summary><p id="agePrompt"></p><div id="ageRows"></div><small>成長の見本です。大きさは実際の比率と異なります。授業の育成記録には加わりません。</small></details>
  <section class="book">
   <div class="bar"><h2>観察ノート</h2><span id="goal"></span></div>
   <div id="entries"></div>
@@ -55,10 +60,11 @@
  </section>
  <footer>確認用の架空の保護区です。動物の大きさ・配置は観察用の例です。授業の図鑑や獲得記録には加わりません。ページを離れると見本の記録は消えます。</footer>
 </main>
-<script src="safari-water.js?v=0897"></script>
-<script src="safari-woods.js?v=0897"></script>
-<script src="safari-ridge.js?v=0897"></script>
-<script src="safari-marsh.js?v=0897"></script>
-<script src="safari-stars.js?v=0897"></script>
-<script src="safari-trail.js?v=0897"></script>
+<script src="safari-water.js?v=0898"></script>
+<script src="safari-woods.js?v=0898"></script>
+<script src="safari-ridge.js?v=0898"></script>
+<script src="safari-marsh.js?v=0898"></script>
+<script src="safari-stars.js?v=0898"></script>
+<script src="safari-steps.js?v=0898"></script>
+<script src="safari-trail.js?v=0898"></script>
 </body></html>

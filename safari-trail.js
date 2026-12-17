@@ -42,6 +42,11 @@ function run(enabled){
 }
 function inspect(id){
  run(false);
+ if(area==='special'||area==='stars'){
+  const stop=stops.findIndex(s=>s[3].some(a=>a[0]===id));
+  if(stop>=0&&stop!==current)visit(stop);
+ }
+ safariSteps.select(id);
  seen.add(id);
  get('drinkStep').hidden=id!=='S09';
  get('drinkStep').textContent='鼻を口へ運ぶ姿を見る';
@@ -94,6 +99,7 @@ function updateBook(){
  }
 }
 function visit(index){
+ safariSteps.clear();
  get('jeep').classList.toggle('reverse',index<current);
  current=index;
  prepareDetail();
@@ -134,6 +140,7 @@ function visit(index){
   }
   return b;
  }));
+ if(area==='special'&&index<2)safariSteps.start(index);
 }
 function waterCutaway(show){
  get('scene').classList.toggle('cutaway',show);
@@ -193,8 +200,9 @@ get('still').onclick=()=>{
  get('still').setAttribute('aria-pressed',String(still));
  get('play').disabled=still;
  if(still)run(false);
+ safariSteps.sync();
 };
-document.addEventListener('visibilitychange',()=>{if(document.hidden)run(false)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)run(false);safariSteps.sync()});
 window.addEventListener('pagehide',()=>run(false));
 routes.plain.clues=plainClues;
 const requested=new URLSearchParams(location.search).get('area');
