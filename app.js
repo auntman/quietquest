@@ -692,7 +692,7 @@ const FOREST_BEHAVIOR=Object.freeze({
 });
 const FOREST_ANIM={walk:'qqWalk',hop:'qqHop',climb:'qqClimb',fly:'qqFly',glide:'qqGlide',wade:'qqWade',crab:'qqCrab',crawl:'qqCrawl',rest:'qqRest',glow:'qqGlow',dive:'qqDive'};
 function forestDisplayLimit(value){return [4,8,12].includes(Number(value))?Number(value):12}
-function forestBehavior(id){const b=FOREST_BEHAVIOR[id]||['rest',12,false];return {kind:b[0],seconds:b[1],sensitive:b[2],animation:({'forest-0':'qqForageHop','forest-2':'qqFoxLook','forest-3':'qqDeerGraze'}[id]||FOREST_ANIM[b[0]])}}
+function forestBehavior(id){const b=FOREST_BEHAVIOR[id]||['rest',12,false];return {kind:b[0],seconds:b[1],sensitive:b[2],animation:({'forest-0':'qqForageHop','forest-2':'qqFoxLook','forest-3':'qqDeerGraze','forest-11':'forestPerch','forest-12':'forestPerch','forest-22':'forestPerch','forest-27':'forestPerch','forest-29':'forestPerch','forest-39':'forestCircle','forest-40':'forestCircle'}[id]||FOREST_ANIM[b[0]])}}
 function forestAlert(enabled,active,state,over,grace){return !enabled||!active||state!=='loud'||over<grace?'none':'hide'}
 function forestSerialHash(id){let h=0;for(const c of String(id))h=(Math.imul(h,31)+c.charCodeAt(0))>>>0;return h}
 function forestDisplayObjects(w,area,limit,discoverySerial,priority,focus='family'){const allowed=new Set(forestDemoCandidates(area).map(a=>a.id));const seen=new Set(w.seen),recent=(w.objects||[]).filter(o=>allowed.has(o.id)&&seen.has(o.id));const out=[],serials=new Set(),species=new Set();const push=o=>{if(!o||out.length>=limit||serials.has(o.serial))return;out.push(o);serials.add(o.serial);species.add(o.id)};

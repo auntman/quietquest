@@ -73,6 +73,22 @@ with sync_playwright() as pw:
     page.wait_for_timeout(350)
     for root in roots:
         assert root.evaluate('r=>r.contains(prior.n)&&prior.a.currentTime>prior.t')
+    for root in roots:
+        assert root.evaluate("""r=>{
+          const bird=r.querySelector('[data-id="forest-11"]');
+          const positions=[26,39,45.5,47,54,61].map(p=>{
+            const tracks=[...bird.querySelectorAll('.lark-up,.lark-down')];
+            for(const track of tracks){
+              const a=track.getAnimations()[0];a.pause();a.currentTime=p*160;
+            }
+            const x=tracks[0].firstChild.getBoundingClientRect().x;
+            if(!tracks.every(t=>Math.abs(parseFloat(getComputedStyle(t).scale))===1 &&
+               parseFloat(getComputedStyle(t).scale)===(p<46?1:-1)))throw Error('heading '+p);
+            return x;
+          });
+          const [a,b,c,d,e,f]=positions;
+          return a<b&&b<c&&d>e&&e>f;
+        }""")
     page.click('#end')
     assert not errors,errors
     browser.close()

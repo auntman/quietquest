@@ -151,6 +151,7 @@ function forestActionNode(o,a,s,env){
   parent.append(pic);
   return pic;
  }
+ if(a.id==='forest-22')n.style.setProperty('--blue-anchor',a.home[0]+'% '+a.home[1]+'%');
  if(a.area==='sky')n.style.setProperty('--sky-anchor',a.home[0]+'% '+a.home[1]+'%');
  n.dataset.encounter=a.motion||Object.keys(a.poses)[0];
  const support=a.prop&&picture(n,forestActionSrc(a.prop),a.support);
