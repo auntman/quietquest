@@ -24,7 +24,7 @@ function safariIllustrate(node,o,mode,first,position,count){
  }
  node.classList.add('safari-animal');
  const adult=artOrEmoji(o,'safari-picture');
- if(mode==='growth'&&['calf','junior'].includes(o.lifeStage)&&safariJuvenile(o.id)){
+ if((mode==='growth'||mode==='lineage')&&['calf','junior'].includes(o.lifeStage)&&safariJuvenile(o.id)){
   const junior=o.lifeStage==='junior';
   adult.src=junior?'assets/safari/trail/elephant-juvenile.webp':safariJuvenile(o.id);
   adult.alt=o.name+(junior?'の若い個体':'の子ども');
@@ -32,6 +32,15 @@ function safariIllustrate(node,o,mode,first,position,count){
   node.dataset.safariStage=o.lifeStage;
  }
  node.append(adult);
+ if(mode==='lineage'&&o.safariChild&&safariJuvenile(o.id)){
+  const child=el('img','safari-young');
+  child.src=o.safariChild==='grown'?safariArt(o.id):o.safariChild==='junior'?'assets/safari/trail/elephant-juvenile.webp':safariJuvenile(o.id);
+  child.alt=o.name+'の次世代（'+({calf:'子ども',junior:'若い個体',grown:'おとな'})[o.safariChild]+'）';
+  node.dataset.family='pair';node.dataset.descendant=o.safariChild;
+  child.onerror=()=>{child.remove();delete node.dataset.family};
+  node.append(child);
+  return;
+ }
  const src=safariJuvenile(o.id);
  if(!src||mode==='adult'||!['young','pair'].includes(mode)||(!first&&mode==='pair'))return;
  const pic=el('img','safari-young');

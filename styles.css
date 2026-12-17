@@ -1000,3 +1000,10 @@ dialog.forest-zoom{width:min(94vw,840px);max-height:94dvh;box-sizing:border-box;
 .objects .forest-art[data-life]:not([data-frog]) .life-label{
  position:absolute;top:100%;left:50%;transform:translateX(-50%);width:max-content
 }
+.creature.safari-animal[data-descendant=junior] .safari-young{width:63%;height:68%}
+.creature.safari-animal[data-descendant=grown] .safari-young{width:74%;height:78%}
+.creature.safari-animal[data-descendant=grown] .safari-picture{width:76%;height:80%;margin-right:38%}
+
+.safari-lineage .world:has(.discover:not([hidden]):not(:empty)) .stageLabel{max-width:40%;overflow-wrap:anywhere}
+.safari-lineage .world .discover{max-width:54%;font-size:clamp(12px,1.45vw,25px)}
+.safari-lineage .creature.safari-animal[data-descendant]{width:clamp(46px,22%,280px);height:33%;z-index:1}
