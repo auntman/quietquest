@@ -20,7 +20,8 @@ const routes={
  plain:{name:'はじまりの草原',guide:plainGuide,stops:plainStops},
  water:{name:'命の水辺',...waterRoute},
  woods:{name:'アカシアの林',...woodsRoute},
- ridge:{name:'岩山の見晴らし台',...ridgeRoute}
+ ridge:{name:'岩山の見晴らし台',...ridgeRoute},
+ marsh:{name:'緑豊かな湿地',...marshRoute}
 };
 const notebooks=Object.fromEntries(Object.keys(routes).map(key=>[key,new Set()]));
 let area,seen,fieldGuide,stops,clues;
@@ -91,7 +92,18 @@ function visit(index){
  get('jeep').classList.toggle('reverse',index<current);
  current=index;
  prepareDetail();
- get('ridgeInfo').hidden=area!=='ridge';
+ get('ridgeInfo').hidden=area!=='ridge'&&area!=='marsh';
+ const salt=area==='marsh'&&index===2;
+ get('scene').classList.toggle('salt',salt);
+ get('flock').replaceChildren();
+ if(salt){
+  for(const [left,bottom,width,flip] of [[10,48,5,1],[18,45,6,-1],[26,47,5,1],[35,45,6,1],[74,44,6,-1],[85,41,7,1],[18,23,12,-1],[33,29,10,1],[79,20,13,-1]]){
+   const bird=new Image();
+   bird.alt='';bird.src=url('S36');
+   bird.style.cssText='left:'+left+'%;bottom:'+bottom+'%;width:'+width+'%;transform:scaleX('+flip+')';
+   get('flock').append(bird);
+  }
+ }
  get('scene').classList.toggle('dusk',area==='ridge'&&index===2);
  get('underwater').hidden=area!=='water'||index===0;
  waterCutaway(false);
