@@ -150,6 +150,7 @@ function safariRouteGuide(w){
   (visit!=='auto'?' 区域を固定している間は、ほかの区域での誕生はありません。':'');
 }
 function safariGrowthStatus(w){
+ safariPhotoOptions(w);
  const panel=$('safariGrowthStatus');
  const familyMode=$('safariStyle').value==='lineage';
  const help=$('safariFamilyHelp');
@@ -176,4 +177,75 @@ function safariGrowthStatus(w){
  });
  const text=lines.join(' ／ ')||'次の自動発見から育成を始めます。';
  if(panel.textContent!==text)panel.textContent=text;
+}
+
+// Reconstruct only the last retained birth. No photo data in backups or projection.
+function safariPhotoWorld(){
+ if(run||$('theme').value!=='safari'||$('mode').value!=='continue'||
+    $('testMode').checked||$('gameOff').checked)return null;
+ return p?.worlds.safari;
+}
+function safariPhotoOptions(w){
+ const panel=$('safariPhotos');
+ if(!panel)return;
+ if(w!==safariPhotoWorld()){panel.hidden=true;return}
+ const entries=items('safari').filter(a=>Object.hasOwn(SAFARI_NURSERIES,a.id)&&w.safariGrowth?.[a.id]?.family);
+ const key=JSON.stringify(entries.map(({id})=>[id,w.safariGrowth[id].family.bornAt,w.safariGrowth[id].family.generation]));
+ panel.hidden=!entries.length;
+ if(panel.dataset.key===key)return;
+ panel.dataset.key=key;
+ $('safariPhotoNote').textContent='';
+ const choice=$('safariPhotoChoice');
+ choice.replaceChildren(...entries.map(({id,name})=>{
+  const f=w.safariGrowth[id].family;
+  return new Option(name+' ／ 第'+f.generation+'世代 ／ '+new Date(f.bornAt).toLocaleString('ja-JP'),id);
+ }));
+}
+function safariPhotoAnimal(c,img,x,y,width,height){
+ const scale=Math.min(width/img.naturalWidth,height/img.naturalHeight);
+ const w=img.naturalWidth*scale,h=img.naturalHeight*scale;
+ c.save();
+ c.translate(x,y-5);
+ c.scale(w*.51,Math.min(26,h*.13));
+ const shadow=c.createRadialGradient(0,0,0,0,0,1);
+ shadow.addColorStop(0,'#39270a80');shadow.addColorStop(1,'#39270a00');
+ c.fillStyle=shadow;c.fillRect(-1,-1,2,2);
+ c.restore();
+ c.drawImage(img,x-w/2,y-h,w,h);
+}
+async function saveSafariPhoto(){
+ const button=$('safariPhotoSave'),choice=$('safariPhotoChoice'),note=$('safariPhotoNote');
+ const w=safariPhotoWorld(),id=choice.value,f=w?.safariGrowth?.[id]?.family;
+ if(button.disabled||!f||!Object.hasOwn(SAFARI_NURSERIES,id))return;
+ const area=SAFARI_AREAS.find(a=>a.background===SAFARI_NURSERIES[id]);
+ const animal=items('safari').find(a=>a.id===id);
+ const current=()=>safariPhotoWorld()===w&&w.safariGrowth?.[id]?.family===f&&choice.value===id;
+ button.disabled=choice.disabled=true;note.textContent='画像を準備中…';
+ try{
+  const [bg,adult,calf]=await Promise.all(['assets/safari/'+area.background+'.webp',safariArt(id),safariJuvenile(id)].map(loadLocalImage));
+  if(!current())return;
+  if(!bg||!adult||!calf)throw Error('image');
+  const canvas=document.createElement('canvas');canvas.width=1280;canvas.height=820;
+  const c=canvas.getContext('2d');
+  drawCover(c,bg,0,0,1280,720);
+  safariPhotoAnimal(c,adult,790,628,625,550);
+  safariPhotoAnimal(c,calf,339,663,345,id==='safari-1'?360:272);
+  c.fillStyle='#183632';c.fillRect(0,720,1280,100);
+  c.fillStyle='#f4cb74';c.fillRect(0,720,1280,4);
+  c.font='bold 34px sans-serif';c.fillText('サファリ　／　'+area.name,44,783,395);
+  c.fillStyle='#fffaf0';c.font='bold 28px sans-serif';
+  c.fillText(animal.name+'　 第'+f.generation+'世代の誕生',474,765,740);
+  c.font='21px sans-serif';
+  c.fillText(new Date(f.bornAt).toLocaleString('ja-JP')+'　｜　ゲーム内の誕生記録をイラストで再現',474,801,775);
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+  if(!current())return;
+  if(!blob)throw Error('png');
+  download('QuietQuest-'+id+'-G'+f.generation+'-'+f.bornAt.slice(0,10)+'.png',blob,'image/png');
+  note.textContent='画像を作成しました。ダウンロード先をご確認ください。';
+ }catch{
+  if(current())note.textContent='画像を作成できませんでした。通信や空き容量を確認してもう一度お試しください。';
+ }finally{
+  button.disabled=choice.disabled=false;
+  if(!current())note.textContent='';
+ }
 }

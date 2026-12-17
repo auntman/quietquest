@@ -128,6 +128,21 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         assert page.evaluate('Object.values(p.worlds.safari.safariGrowth).every(r=>r.family)')
         screen.close()
         snapshot=page.evaluate('JSON.stringify(p.worlds.safari)')
+        page.click('#safariPhotos summary')
+        assert page.locator('#safariPhotoChoice option').count()==8
+        before=page.evaluate('JSON.stringify([p.catalog,p.history])')
+        for i in range(8):
+            page.select_option('#safariPhotoChoice','safari-'+str(i))
+            with page.expect_download() as picture:
+                page.click('#safariPhotoSave')
+            assert picture.value.suggested_filename.startswith('QuietQuest-safari-'+str(i)+'-G')
+            assert picture.value.path().read_bytes().startswith(b'\x89PNG')
+            if os.getenv('SAFARI_REVIEW'):
+                picture.value.save_as(f'/tmp/photo105-{i}.png')
+        assert before==page.evaluate('JSON.stringify([p.catalog,p.history])')
+        page.select_option('#mode','single')
+        assert page.is_hidden('#safariPhotos')
+        page.select_option('#mode','continue')
         for zone,count in [('savanna',5),('woods',4),('water',4)]:
             page.goto(url+'?view=demo&theme=safari&focus=lineage&area='+zone)
             demo=page.locator('#demoPreview [data-descendant]')

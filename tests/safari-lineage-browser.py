@@ -58,6 +58,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         assert page.input_value('#safariStyle')=='adult'
         page.select_option('#safariStyle','lineage')
         page.click('#start')
+        assert page.is_hidden('#safariPhotos')
         setup_sightings(page)
         page.evaluate("sighting()")
         assert page.evaluate("run.discovery.text.includes('子どもの育成開始')")
@@ -88,6 +89,21 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         page.reload()
         wait_until(page,'ready')
         assert page.input_value('#safariStyle')=='lineage'
+        assert page.evaluate('[p.worlds.safari,p.history,p.catalog]')==expected
+        page.click('#safariPhotos summary')
+        assert page.input_value('#safariPhotoChoice')=='safari-2'
+        assert '第2世代' in page.inner_text('#safariPhotoChoice')
+        page.route('**/elephant-young.webp',lambda route:route.abort())
+        page.click('#safariPhotoSave')
+        wait_until(page,"$('safariPhotoNote').textContent.includes('できません')")
+        page.unroute('**/elephant-young.webp')
+        with page.expect_download() as picture:
+            page.click('#safariPhotoSave')
+        img=picture.value.path().read_bytes()
+        assert img.startswith(b'\x89PNG') and int.from_bytes(img[16:20],'big')==1280
+        assert picture.value.suggested_filename.startswith('QuietQuest-safari-2-G2-')
+        if os.getenv('SAFARI_REVIEW'):
+            picture.value.save_as('/tmp/elephant105.png')
         assert page.evaluate('[p.worlds.safari,p.history,p.catalog]')==expected
         page.click('[data-tab="data"]')
         with page.expect_download() as backup:
