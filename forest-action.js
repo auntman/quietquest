@@ -262,6 +262,39 @@ const FOREST_GROUND={
  hare:{id:'forest-0',frames:['graze','leap'],hint:'草を食べるときと跳ぶとき、後ろ足の曲がり方を比べてみよう。'},
  fox:{id:'forest-2',frames:['step-a','step-b','curl'],hint:'歩くときと丸くなって休むとき、しっぽはどこにあるかな。'}
 };
+function forestGroundRole(o,visible){
+ if(!['forest-0','forest-2','forest-3'].includes(o.id))return null;
+ if(o.lifeStage==='cub'){
+  const parent=visible.find(a=>a.id===o.id&&a.serial===o.parentSerial);
+  return parent?(parent.x>o.x?'left':'right'):null;
+ }
+ const hare=o.id==='forest-0',deer=o.id==='forest-3';
+ const family=visible.find(a=>a.lifeStage==='cub'&&a.parentSerial);
+ const adult=(!hare&&family&&visible.find(a=>a.id===o.id&&a.serial===family.parentSerial))||
+  visible.find(a=>a.id===o.id&&(!a.lifeStage||a.lifeStage==='grown'));
+ const herd=deer?visible.filter(v=>v.id===o.id&&v.lifeStage!=='fawn'):[];
+ return deer?herd.indexOf(o):adult===o?0:-1;
+}
+function forestStride(n,stage,o,visible){
+ const hare=o.id==='forest-0';
+ const cub=visible.find(a=>a.parentSerial===o.serial&&a.lifeStage==='cub');
+ // Preserve the family gap. Leave room for the full stretched silhouette.
+ function room(direction){
+  let space=direction<0?o.x-9:91-o.x;
+  for(const other of visible){
+   if(o===other||Math.abs(forestHeight(o)-forestHeight(other))>12)continue;
+   const distance=(other.x-o.x)*direction;
+   if(distance>0)space=Math.min(space,distance-12);
+  }
+  return Math.max(0,space);
+ }
+ const left=cub?cub.x>o.x:room(-1)>=room(1);
+ const span=Math.min(hare?6.3:5.16,room(left?-1:1));
+ n.dataset.depart=left?'left':'right';
+ stage.style.setProperty('--stride',(left?-1:1)*span*100/(hare?7.5:12)+'%');
+ stage.style.setProperty('--face',left?'1':'-1');
+ stage.style.setProperty('--back',left?'-1':'1');
+}
 function forestGroundNode(n,pic,o,visible,s,env){
  const deer=o.id==='forest-3';
  if(!deer&&o.id!=='forest-0'&&o.id!=='forest-2')return;
@@ -276,35 +309,16 @@ function forestGroundNode(n,pic,o,visible,s,env){
  n.dataset.ground=key;
  if(!['natural','active'].includes(s.motion)||['light','still'].includes(env?.quality)||
     matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- const family=visible.find(a=>a.lifeStage==='cub'&&a.parentSerial);
- const adult=(!hare&&family&&visible.find(a=>a.id===o.id&&a.serial===family.parentSerial))||
-  visible.find(a=>a.id===o.id&&(!a.lifeStage||a.lifeStage==='grown'));
- const herd=deer?visible.filter(v=>v.id===o.id&&v.lifeStage!=='fawn'):[];
- if(deer?herd.indexOf(o)>=2:adult!==o)return;
- const cub=visible.find(a=>a.parentSerial===o.serial&&a.lifeStage==='cub');
- // Preserve the family gap. Leave room for the full stretched silhouette.
- function room(direction){
-  let space=direction<0?o.x-9:91-o.x;
-  for(const other of visible){
-   if(o===other||Math.abs(forestHeight(o)-forestHeight(other))>12)continue;
-   const distance=(other.x-o.x)*direction;
-   if(distance>0)space=Math.min(space,distance-12);
-  }
-  return Math.max(0,space);
- }
- const left=cub?cub.x>o.x:room(-1)>=room(1);
- const span=Math.min(hare?6.3:5.16,room(left?-1:1));
+ const rank=forestGroundRole(o,visible);
+ if(rank<0||rank>=2)return;
  const stage=el('div','ground-stage');
- n.dataset.depart=left?'left':'right';
+ forestStride(n,stage,o,visible);
  const seconds=deer?18:hare?14:env?.day==='night'?15:20;
  n.style.setProperty('--ground-time',(s.motion==='active'?seconds*.8:seconds)+'s');
- stage.style.setProperty('--stride',(left?-1:1)*span*100/(hare?7.5:12)+'%');
- stage.style.setProperty('--face',left?'1':'-1');
- stage.style.setProperty('--back',left?'-1':'1');
  pic.classList.add('ground-home');
  n.replaceChild(stage,pic);stage.append(pic);
  const frames=deer?[env?.season==='winter'?'doe-winter':'doe']:FOREST_GROUND[key].frames;
- if(deer&&herd.indexOf(o)===1)n.style.setProperty('--forage-delay','calc(var(--ground-time)*-.5)');
+ if(deer&&rank===1)n.style.setProperty('--forage-delay','calc(var(--ground-time)*-.5)');
  const layers=frames.map(name=>{
   const image=el('img','ground-frame '+name);
   image.alt='';image.src=forestActionSrc(name);stage.append(image);return image;
@@ -514,4 +528,45 @@ function forestYoungPose(n,o,s,env){
   n.style.setProperty('--young-delay',-(forestSerialHash(o.serial)%23)+'s');
   n.dataset.youngPose=pose;
  },()=>alt.remove());
+}
+
+// The discovery is listed first, but that must not restart the other tracks.
+// Never serialize a live group (it contains nodes and decode promises).
+function reconcileForest(root,animals,poses,river,s,env,build){
+ const previous=new Map(Array.from(root.children,n=>[n.dataset.serial,n]));
+ const groups=new Map();
+ poses.forEach((p,i)=>{
+  if(!p?.group)return;
+  if(!groups.has(p.group))groups.set(p.group,[]);
+  groups.get(p.group).push(animals[i].serial);
+ });
+ const nodes=animals.map((o,i)=>{
+  const pose=poses[i],old=o.serial&&previous.get(o.serial);
+  previous.delete(o.serial);
+  const role=pose?.group?{...pose,group:groups.get(pose.group).slice().sort()}:pose;
+  const signature=JSON.stringify([o.id,o.name,o.lifeStage,o.lifeLabel,o.parentSerial,o.leaf,o.reply,o.spiritSolo,
+   s.motion,s.effect,env?.quality,env?.season,env?.day,env?.camera,role,river[i],
+   forestGroundRole(o,animals)]);
+  if(old&&old.forestSignature===signature){
+   if(!pose&&!river[i]){
+    old.style.left=clamp(o.x,9,91)+'%';old.style.top=forestHeight(o)+'%';
+    old.style.zIndex=String(Math.round(clamp(o.y,15,90)));
+    const stage=old.querySelector('.ground-stage');
+    if(stage)forestStride(old,stage,o,animals);
+   }
+   return old;
+  }
+  const node=build(o,i);
+  node.forestSignature=signature;
+  return node;
+ });
+ const keep=new Set(nodes);
+ for(const child of Array.from(root.children))if(!keep.has(child))child.remove();
+ let cursor=root.firstChild;
+ for(const node of nodes){
+  if(!node.parentNode)root.insertBefore(node,cursor);
+  else if(node!==cursor&&root.moveBefore)root.moveBefore(node,cursor);
+  // On older engines preserve connected players rather than detach to reorder.
+  if(node===cursor)cursor=cursor.nextSibling;
+ }
 }
