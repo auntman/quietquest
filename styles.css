@@ -805,13 +805,51 @@ dialog.forest-zoom{width:min(94vw,840px);max-height:94dvh;box-sizing:border-box;
  35%{translate:4% 1%;transform:rotate(9deg)}
 }
 .forest-action[data-encounter=leaf-search] .home{transform-origin:31% 84%}
+/* Adult pheasant, 403 x 363. Split just below the feathers. The
+   planted foot shears opposite the stride. The other foot folds up. */
+.forest-action .pheasant-foot{display:none}
+.forest-action[data-encounter=grass-walk] .home{transform-origin:62% 68%}
 @keyframes grass-walk{
- 0%,48%,96%,100%{scale:1 1}48.1%,95.9%{scale:-1 1}
- 0%,12%,100%{translate:0 0;transform:none}
- 17%{translate:-1% -.6%}22%{translate:-2% 0}
- 27%{translate:-3% -.6%}32%,58%{translate:-4% 0}
- 64%{translate:-3% -.5%}70%{translate:-2% 0}
- 76%{translate:-1% -.5%}82%{translate:0 0;transform:none}
+ 0%,12%,76%,100%{translate:0 0}
+ 30%,58%{translate:calc(-1 * var(--walk-span)) 0}
+ 0%,44%{scale:1 1;animation-timing-function:step-end}
+ 45%,90%{scale:-1 1;animation-timing-function:step-end}
+ 91%,100%{scale:1 1}
+}
+.forest-action[data-encounter=grass-walk]{--walk-span:5.4%}
+.world[data-distance=far] .forest-action[data-encounter=grass-walk]{--walk-span:4.05%}
+@media(prefers-reduced-motion:no-preference){
+ .objects .creature.forest-action[data-play=yes] .home :is(.pheasant-body,.pheasant-foot){
+  transform-origin:30% 78%;
+  animation:var(--step-track) var(--cycle) linear infinite both!important;
+ }
+ .objects:is([data-forest-paused=true],[data-alert=watch],[data-alert=hide]) .creature.forest-action[data-play=yes] .home :is(.pheasant-body,.pheasant-foot){
+  animation-play-state:paused!important;
+ }
+ .forest-action[data-play=yes] .pheasant-body{
+  --step-track:grass-bob;
+  clip-path:polygon(0 0,100% 0,100% 100%,48% 100%,48% 78.5%,0 78.5%);
+ }
+ .forest-action[data-play=yes] .pheasant-foot{display:block;--step-track:grass-feet}
+ .pheasant-foot.lead{
+  --ankle:28deg;--lift-first:1;--lift-next:.76;
+  clip-path:polygon(0 77.5%,31% 77.5%,31% 94%,26% 96%,22% 100%,0 100%);
+ }
+ .pheasant-foot.trail{
+  --ankle:-28deg;--lift-first:.76;--lift-next:1;
+  clip-path:polygon(31% 77.5%,48% 77.5%,48% 100%,22% 100%,26% 96%,31% 94%);
+ }
+}
+@keyframes grass-feet{
+ 0%,12%,18%,24%,30%,58%,64%,70%,76%,100%{transform:translateX(-50%) skewX(0deg) scaleY(1)}
+ 13.5%,19.5%,25.5%,59.5%,65.5%,71.5%{transform:translateX(-50%) skewX(calc(var(--ankle) / 2)) scaleY(var(--lift-first))}
+ 15%,21%,27%,61%,67%,73%{transform:translateX(-50%) skewX(var(--ankle)) scaleY(1)}
+ 16.5%,22.5%,28.5%,62.5%,68.5%,74.5%{transform:translateX(-50%) skewX(calc(var(--ankle) / 2)) scaleY(var(--lift-next))}
+}
+@keyframes grass-bob{
+ 0%,12%,15%,18%,21%,24%,27%,30%,58%,61%,64%,67%,70%,73%,76%,100%{transform:translateX(-50%)}
+ 13.5%,16.5%,19.5%,22.5%,25.5%,28.5%,59.5%,62.5%,65.5%,68.5%,71.5%,74.5%{transform:translateX(-50%) rotate(-2deg) scaleY(.96)}
+ 36%,82%{transform:translateX(-50%) rotate(-6deg)}
 }
 @keyframes sun-bask{0%,15%,85%,100%{translate:0 0;transform:none}21%,69%{translate:1% 0}25%,51%{translate:1% -.35%}}
 @keyframes rock-step{
@@ -832,7 +870,7 @@ dialog.forest-zoom{width:min(94vw,840px);max-height:94dvh;box-sizing:border-box;
  30%,35%,40%,45%,72%,77%,82%{translate:0 0;transform:none}
  33%,38%,43%,75%,80%{translate:.75% 0;transform:rotate(9deg)}
 }
-.forest-action[data-encounter=grass-walk] .home{transform-origin:64% 84%}
+
 .forest-action[data-encounter=rock-step] .home{transform-origin:53% 84%}
 .forest-action[data-encounter=shore-wade] .home{transform-origin:47% 84%}
 /* Woodland birds. Tracks share one cycle and the existing pause rules. */

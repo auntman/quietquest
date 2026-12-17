@@ -1,3 +1,9 @@
+# v0.8.102 β — 森の発見時の表示と鳥の動き
+
+- 発見時に継続表示する個体の画像とアニメーションを再利用。表示対象の入れ替えは維持。
+- [ヒバリ](https://auntman.github.io/quietquest/?view=demo&theme=forest&focus=lark)が飛び戻るときの向きと着地経路を修正。ほかの鳥の反転と姿の切替も調整。
+- [キジ](https://auntman.github.io/quietquest/?view=demo&theme=forest&focus=pheasant)は元の絵から左右の脚と胴を分け、足の運びと立ち止まりを表現。各見本は「デモを開始」で再生。
+
 # v0.8.101 β — 動物の森の雨
 
 - 等間隔の斜線を、遠近の異なる雨粒と地面・水面の波紋に変更。5区域の投影・観賞・記念画像で雨を共通化。[デモと検証](docs/forest-review/rain-08101.md)

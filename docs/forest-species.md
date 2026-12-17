@@ -22,8 +22,8 @@
 | はじまりの森 | ニホンリス | 成体表示 | 木の実を持つ姿・幹の上り下り。秋の木の実集めは別枠 | [参照](https://noichizoo.or.jp/park/zoo/children-zoo/japanese-squirrel.html) |
 | はじまりの森 | キツネ | 子ギツネ → 成長したキツネ | 歩行2姿・周囲確認・丸く休む、記録した親のそばに子を表示 | [参照](https://www.qsr.mlit.go.jp/chikugo/siryo/02-kawa/01_chikugo/honyurui/kitune.html) |
 | はじまりの森 | タヌキ | 成体表示 | 落ち葉の探索 | [参照](https://www.knsk-osaka.jp/zukan/zukan_database/mammal/f0de16a243c8957/a1c260a57984dbf.html) |
-| はじまりの森 | キジ | 成体表示 | 草際の往復 | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1345.html) |
-| はじまりの森 | ヒバリ | 成体表示 | 上昇・羽ばたき・着地 | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1481.html?transfer=mobile_to_pc) |
+| はじまりの森 | キジ | 成体表示 | 左右の足を交互に踏み出して草際を往復 | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1345.html) |
+| はじまりの森 | ヒバリ | 成体表示 | 上昇・羽ばたき・反転・着地 | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1481.html?transfer=mobile_to_pc) |
 | はじまりの森 | モズ | 成体表示 | 着地・尾を上げる | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1502.html) |
 | はじまりの森 | ホオジロ | 成体表示 | 着地・さえずり姿（無音） | [参照](https://www.suntory.co.jp/eco/birds/encyclopedia/detail/1487.html) |
 | はじまりの森 | ニホンカナヘビ | 成体表示 | 日光浴・天候と時刻で移動 | [参照](https://www.kensetsu.metro.tokyo.lg.jp/river/kankyo/ikimono/ikimono/ryou/501277) |

@@ -174,6 +174,15 @@ function forestActionNode(o,a,s,env){
  base.style.setProperty('--pose',a.motion||'rest-'+Object.keys(a.poses)[0]);
  const ready=[support,base.firstChild].filter(Boolean);
  if(a.id==='forest-42'&&a.group)base.style.setProperty('--pose','tit-reply');
+ if(a.motion==='grass-walk'){
+  // Reuse the decoded adult illustration. The untouched base is the fallback.
+  body.className='pheasant-body';
+  for(const name of ['lead','trail']){
+   const leg=picture(base,body.src,a.home);
+   leg.className='pheasant-foot '+name;
+   ready.push(leg);
+  }
+ }
  if(a.sprite==='wag'){
   const tail=picture(base,body.src,a.home);
   tail.className='wag-tail';ready.push(tail);

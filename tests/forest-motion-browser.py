@@ -89,6 +89,36 @@ with sync_playwright() as pw:
           const [a,b,c,d,e,f]=positions;
           return a<b&&b<c&&d>e&&e>f;
         }""")
+    for root in roots:
+        bird=root.locator('[data-id="forest-10"]')
+        states=bird.evaluate("""n=>{
+          const home=n.querySelector('.home');
+          return [12,13.5,15,16.5,18,30,44.5,58,61,76].map(t=>{
+            for(const a of home.getAnimations({subtree:true})){a.pause();a.currentTime=t*160}
+            const track=getComputedStyle(home);
+            const dx=parseFloat(track.translate)*home.offsetWidth/100;
+            const sign=parseFloat(track.scale);
+            const feet=[...home.querySelectorAll('.pheasant-foot')].map(im=>{
+              const style=getComputedStyle(im),matrix=new DOMMatrix(style.transform);
+              return [dx+sign*matrix.c*parseFloat(style.height)*.19,matrix.d];
+            });
+            return [dx,sign,...feet];
+          })
+        }""")
+        assert all(abs(s[1])==1 for s in states)
+        assert states[1][2][1]==1 and states[1][3][1]<.85
+        assert states[3][3][1]==1 and states[3][2][1]<.85
+        assert states[0][0]>states[2][0]>states[5][0] and states[7][0]<states[8][0]<states[9][0]
+        for start,stop,foot in [(0,2,2),(2,4,3),(7,8,2)]:
+            assert abs(states[start][foot][0]-states[stop][foot][0])<1,states
+        if os.getenv('FOREST_REVIEW') and root==roots[0]:
+            for step in (12,13.5,15,16.5,18,61):
+                bird.evaluate('(n,t)=>n.getAnimations({subtree:true}).forEach(a=>a.currentTime=t*160)',step)
+                bird.screenshot(path=f'/tmp/walk-{step}.png')
+    page.emulate_media(reduced_motion='reduce')
+    assert roots[0].locator('.pheasant-foot:visible').count()==0
+    assert roots[0].locator('.pheasant-body:visible').count()==1
+    page.emulate_media(reduced_motion='no-preference')
     page.click('#end')
     assert not errors,errors
     browser.close()
