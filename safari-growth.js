@@ -240,7 +240,7 @@ async function saveSafariPhoto(){
   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
   if(!current())return;
   if(!blob)throw Error('png');
-  download('QuietQuest-'+id+'-G'+f.generation+'-'+f.bornAt.slice(0,10)+'.png',blob,'image/png');
+  download('QuietQuest-'+id+'-G'+f.generation+'-'+localDateStamp(new Date(f.bornAt))+'.png',blob,'image/png');
   note.textContent='画像を作成しました。ダウンロード先をご確認ください。';
  }catch{
   if(current())note.textContent='画像を作成できませんでした。通信や空き容量を確認してもう一度お試しください。';

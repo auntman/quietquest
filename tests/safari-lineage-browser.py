@@ -86,6 +86,8 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         page.click('#end')
         page.evaluate('persist(true)')
         expected=page.evaluate('[p.worlds.safari,p.history,p.catalog]')
+        assert page.is_visible('#safariPhotos')
+        assert page.input_value('#safariPhotoChoice')=='safari-2'
         page.reload()
         wait_until(page,'ready')
         assert page.input_value('#safariStyle')=='lineage'
@@ -102,6 +104,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         img=picture.value.path().read_bytes()
         assert img.startswith(b'\x89PNG') and int.from_bytes(img[16:20],'big')==1280
         assert picture.value.suggested_filename.startswith('QuietQuest-safari-2-G2-')
+        assert picture.value.suggested_filename.endswith(page.evaluate("localDateStamp(new Date(p.worlds.safari.safariGrowth['safari-2'].family.bornAt))")+".png")
         if os.getenv('SAFARI_REVIEW'):
             picture.value.save_as('/tmp/elephant105.png')
         assert page.evaluate('[p.worlds.safari,p.history,p.catalog]')==expected
