@@ -187,7 +187,9 @@ for(const id of Object.keys(fieldGuide)){
 for(const key of Object.keys(routes))get(key).onclick=()=>{
  if(key===area)return;
  chooseArea(key);
- history.replaceState(null,'',key==='plain'?location.pathname:'?area='+key);
+ const next=new URL(location.href);next.searchParams.delete('focus');
+ if(key==='plain')next.searchParams.delete('area');else next.searchParams.set('area',key);
+ history.replaceState(null,'',next);
 };
 get('windowView').onclick=()=>{
  const close=document.body.classList.toggle('passenger');

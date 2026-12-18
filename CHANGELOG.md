@@ -1,3 +1,7 @@
+# v0.8.107 β — サファリの40種巡回試験
+
+- [単独試験](https://auntman.github.io/quietquest/safari-trail.html?trial=route)と教師画面の「テスト（記録なし）」から開く連携試験を追加。5区域の発展、隠し区域、未発見優先、レア救済、試験専用JSONに対応。授業の抽選・保存形式は維持。
+
 # v0.8.106 β — サファリの親子記録と観察見本
 
 - セーブ別図鑑に現在の世代と誕生記録を表示。発見した実在8種から観察見本を開ける。ゾウの親子からは[水辺の親子](https://auntman.github.io/quietquest/safari-trail.html?focus=E02)も開ける。

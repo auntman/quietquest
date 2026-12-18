@@ -143,3 +143,14 @@ main[inert]{visibility:hidden}
 #ageRows figure{flex:1;min-width:0;margin:0;background:#f2ebd7;border-radius:10px;height:clamp(115px,19vw,210px);padding:8px;text-align:center;display:flex;flex-direction:column;justify-content:flex-end}
 #ageRows img{width:100%;min-height:0;object-fit:contain;object-position:center bottom}
 #ageRows figcaption{font-size:.88rem;padding-top:4px}
+#lab{margin-top:12px;background:#fffdf5;padding:12px;border:1px solid #cfc8ae;border-radius:14px}
+#labAreas{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:5px;margin:8px 0}
+#labAreas div{padding:6px 9px;background:#f0eee4;border-radius:8px;font-size:.87rem}
+#labAreas div.current{background:#214939;color:white}
+#labAreas strong{display:block}
+#lab select{font:inherit;color:inherit;background:#fff;border:1px solid #ada88e;border-radius:8px;padding:6px;max-width:100%}
+#lab input{max-width:100%}
+#lab summary{cursor:pointer}
+#lab details{margin-top:6px}
+#labNote{color:#575332}
+#labList{display:flex;gap:5px;flex-wrap:wrap;padding-top:6px}

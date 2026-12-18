@@ -6,12 +6,26 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>サファリ観察ルート | QuietQuest</title>
-<link rel="stylesheet" href="safari-trail.css?v=08106">
+<link rel="stylesheet" href="safari-trail.css?v=08107">
 </head>
 <body>
-<header><a href="./?view=demo&amp;theme=safari">← サファリのデモへ</a><span>QuietQuest　試験版 v0.8.106 β</span></header>
+<header><a href="./?view=demo&amp;theme=safari">← サファリのデモへ</a><span>QuietQuest　試験版 v0.8.107 β</span></header>
 <p id="loading" role="status">観察ルートを準備しています…</p>
 <main inert>
+ <section id="lab" hidden>
+  <div class="bar"><strong id="labCount"></strong><span id="labResult" role="status"></span></div>
+  <div id="labAreas"></div>
+  <div class="bar">
+   <label>巡回 <select id="labMode"><option value="auto">未達区域を優先</option><option value="random">ランダム</option></select></label>
+   <label>レア救済 <select id="labRescue"><option value="fixed">20回外れた次に確定</option><option value="ramp">漸増</option><option value="off">OFF</option></select></label>
+   <div><button id="labOne">1回進める</button> <button id="labFive">5回進める</button></div>
+  </div>
+  <details id="labBook"><summary>巡回で発見した動物を見返す</summary><div id="labList"></div></details>
+  <details id="labFiles"><summary>試験記録の保存・復元とルール</summary>
+   <p>授業のセーブとは別です。閉じると消えます。自動巡回は5回ごとに区域を選びます。区域内5回でLv.2、12回かつ5種でLv.3。星降るサバンナは既発見種の再観察です。下の景色やノートでの見本閲覧は集計しません。専用JSONは最大1万回までの抽選結果を保存します。設定は最後の抽選時点に戻ります。</p>
+   <button id="labSave">試験JSONを保存</button> <label>試験JSONから復元 <input id="labLoad" type="file" accept=".json"></label>
+  </details><small id="labNote" role="status"></small>
+ </section>
  <div class="bar"><h1 id="areaName">はじまりの草原</h1><div id="areas"><button disabled id="plain">草原</button> <button disabled id="water">水辺</button> <button disabled id="woods">アカシアの林</button> <button disabled id="ridge">岩山</button> <button disabled id="marsh">湿地</button> <button disabled id="stars">星降るサバンナ</button> <button disabled id="special">特別観察</button></div><strong id="count"></strong></div>
  <p id="ridgeInfo" hidden>いくつかの地域を組み合わせた架空の保護区です。動物の大きさや出会う場所は観察用に調整しています。</p>
  <p id="routeNote" hidden></p>
@@ -60,11 +74,11 @@
  </section>
  <footer>確認用の架空の保護区です。動物の大きさ・配置は観察用の例です。授業の図鑑や獲得記録には加わりません。ページを離れると見本の記録は消えます。</footer>
 </main>
-<script src="safari-water.js?v=08106"></script>
-<script src="safari-woods.js?v=08106"></script>
-<script src="safari-ridge.js?v=08106"></script>
-<script src="safari-marsh.js?v=08106"></script>
-<script src="safari-stars.js?v=08106"></script>
-<script src="safari-steps.js?v=08106"></script>
-<script src="safari-trail.js?v=08106"></script>
-</body></html>
+<script src="safari-water.js?v=08107"></script>
+<script src="safari-woods.js?v=08107"></script>
+<script src="safari-ridge.js?v=08107"></script>
+<script src="safari-marsh.js?v=08107"></script>
+<script src="safari-stars.js?v=08107"></script>
+<script src="safari-steps.js?v=08107"></script>
+<script src="safari-trail.js?v=08107"></script>
+<script src="safari-route-lab.js?v=08107"></script></body></html>

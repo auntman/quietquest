@@ -11,6 +11,8 @@ const levels=[
  [0,0,2,3,0,1,1,2],[2,1,2,0,0,1,3,0],[1,0,2,0,0,1,3,2],
  [0,1,0,0,2,3,1,2],[2,0,0,1,1,3,0,2]
 ];
+const routeLab=vm.runInNewContext(fs.readFileSync('safari-route-lab.js','utf8')+';SafariLab');
+assert.deepEqual([...routeLab.levels],levels.flat());
 const areas=['trail','water','woods','ridge','marsh'];
 const rows=levels.flatMap((ratings,i)=>{
  assert.deepEqual([...ratings].sort(),[0,0,0,1,1,2,2,3]);
