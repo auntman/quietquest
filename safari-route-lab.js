@@ -244,7 +244,8 @@ if(typeof document!=='undefined'&&['route','linked'].includes(params.get('trial'
  get('skyTools').hidden=false;
  safariWatch();
  const updateSky=safariSky(()=>state.bonus.env);
- const journal=safariJournal(lab,()=>state);
+ let keeper=null;
+ const journal=safariJournal(lab,()=>state,()=>keeper?.save());
  function refresh(show){
   journal.refresh();
   refreshBonus();
@@ -278,7 +279,7 @@ if(typeof document!=='undefined'&&['route','linked'].includes(params.get('trial'
    state.bonus.found.forEach((n,i)=>{
     if(n>before)notice.append(button('新しい記録　'+guideFor(i)[0]+'を見る',()=>reveal(i<4?'stars':'special',ids[i])));
    });
-   refresh(true);
+   refresh(true);keeper?.save();
    note.textContent=(linked?'テスト連携中':'単独試験')+' ／ レア救済の対象外れ '+state.misses+'回';
   }catch{note.textContent='進行できません。試験は1万回までです。'}
  }
@@ -289,7 +290,7 @@ if(typeof document!=='undefined'&&['route','linked'].includes(params.get('trial'
   const m=event.data;
   if(event.origin!==location.origin||!window.opener||event.source!==window.opener||
      m?.type!=='QQ-route-107'||!Number.isSafeInteger(m.step)||m.step<=sequence)return;
-  sequence=m.step;advance(1);
+  sequence=m.step;if(keeper)keeper.receive();else advance(1);
  });
  get('labSave').onclick=()=>{
   try{
@@ -299,6 +300,16 @@ if(typeof document!=='undefined'&&['route','linked'].includes(params.get('trial'
    setTimeout(()=>URL.revokeObjectURL(a.href),1000);
   }catch{note.textContent='保存できませんでした。記録は画面に残っています。'}
  };
+ function applyRecord(next,settings){
+   state=next;mode.value=state.mode;rescue.value=state.log.at(-1)?.[1]||'fixed';
+   const last=state.bonus.settings.at(-1)??1;
+   get('labClimate').selectedIndex=Math.floor(last/9);
+   get('fantasyHelp').selectedIndex=last%3;
+   get('specialHelp').selectedIndex=Math.floor(last/3)%3;
+   get('bonusNotice').replaceChildren();
+   if(settings)settings.forEach((value,i)=>get(['labMode','labRescue','labClimate','fantasyHelp','specialHelp'][i]).value=value);
+   refresh(true);
+ }
  get('labLoad').onchange=async e=>{
   const file=e.target.files[0];e.target.value='';if(!file)return;
   const before=state,total=before.total;
@@ -306,22 +317,23 @@ if(typeof document!=='undefined'&&['route','linked'].includes(params.get('trial'
    if(file.size>700000)throw Error();
    const data=JSON.parse(await file.text()),next=lab.restore(data);
    if(before!==state||total!==state.total){note.textContent='観察が進みました。停止中に再度お試しください。';return}
+   if(keeper&&!keeper.canImport()){note.textContent='端末の試験記録を保護するため、空の試験にだけ読み込めます。';return}
    if(total&&!confirm('現在の試験記録を読み込んだ記録に置き換えますか？'))return;
    if(data.format!=='QQ-safari-lab-3')next.bonus.seed=crypto.getRandomValues(new Uint32Array(1))[0];
-   state=next;mode.value=state.mode;rescue.value=state.log.at(-1)?.[1]||'fixed';
-   const last=state.bonus.settings.at(-1)??1;
-   get('labClimate').selectedIndex=Math.floor(last/9);
-   get('fantasyHelp').selectedIndex=last%3;
-   get('specialHelp').selectedIndex=Math.floor(last/3)%3;
-   get('bonusNotice').replaceChildren();
-   refresh(true);note.textContent='試験記録を復元しました。'+(data.format==='QQ-safari-lab-1'?'以前の観察目標は推定せず、次の再訪から記録します。':'');
+   applyRecord(next);keeper?.save();note.textContent='試験記録を復元しました。'+(data.format==='QQ-safari-lab-1'?'以前の観察目標は推定せず、次の再訪から記録します。':'');
   }catch{note.textContent='試験記録を読み込めません。現在の記録は維持しています。'}
  };
  refresh(false);note.textContent=linked?(window.opener?'連携準備完了':'教師画面から開いてください。'):'単独試験 ／ 授業の記録には加わりません。';
+ if(linked&&params.get('keep')==='1'){
+  note.textContent='保存先を確認中です。';
+  let slot;
+  try{slot=window.opener?.safariTrialSlot(window)}catch{}
+  keeper=openSafariKeeper(slot,lab,()=>state,applyRecord,advance);
+ }
 }
 
 // One observer for three small scenes. Reading the notebook never calls step().
-function safariJournal(lab,read){
+function safariJournal(lab,read,changed){
  const titles=['群れ','水飲み','親子','水辺の親子（抽選準備）'],container=get('fieldCards');
  const cards=titles.map(title=>{
   const card=document.createElement('article'),label=document.createElement('strong');
@@ -358,7 +370,7 @@ function safariJournal(lab,read){
     if(![...node.children].every(img=>img.naturalWidth&&img.getClientRects().length&&getComputedStyle(img).visibility==='visible'&&img.checkVisibility?.({opacityProperty:true})!==false))return;
     if(j===3)owner.bonus.pairAt=owner.total;else owner.observed[j]=owner.total;
     observer.unobserve(node);
-    updateStatus();
+    updateStatus();changed();
    });
   }
  },{threshold:.75});

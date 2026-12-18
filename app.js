@@ -1,6 +1,6 @@
 
 'use strict';
-const SCOPE='quietquest-v1:'+location.pathname.replace(/index\.html$/,'').replace(/\/$/,'')+'/', VERSION='0.8.114-beta', $=id=>document.getElementById(id), el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), num=(id,min,max,def)=>{const raw=$(id).value;return raw!==''&&Number.isFinite(+raw)?clamp(+raw,min,max):def}, uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2), fmt=s=>s===Infinity?'∞':`${String(Math.floor(Math.ceil(Math.max(0,s))/60)).padStart(2,'0')}:${String(Math.ceil(Math.max(0,s))%60).padStart(2,'0')}`, today=()=>new Date().toLocaleDateString('ja-JP');
+const SCOPE='quietquest-v1:'+location.pathname.replace(/index\.html$/,'').replace(/\/$/,'')+'/', VERSION='0.8.115-beta', $=id=>document.getElementById(id), el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), num=(id,min,max,def)=>{const raw=$(id).value;return raw!==''&&Number.isFinite(+raw)?clamp(+raw,min,max):def}, uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2), fmt=s=>s===Infinity?'∞':`${String(Math.floor(Math.ceil(Math.max(0,s))/60)).padStart(2,'0')}:${String(Math.ceil(Math.max(0,s))%60).padStart(2,'0')}`, today=()=>new Date().toLocaleDateString('ja-JP');
 const R=['ノーマル','アンコモン','レア','激レア','伝説'], RC=['#8e9999','#48a575','#4a8bda','#a36cce','#d6a337'], DEFAULT_R=[55,25,14,5,1];
 const PARK_OPTIONS=['plManage','plRescue','plLimit','plTime','plWeather','plEvent','plQuality','plVisitors','plBoard'];
 const configIds=['activity','theme','mode','minutes','interval','first','variation','gameOff','timerLink','levels','quiet','loud','grace','penalty','midRate','slowRate','decayRate','layout','gauge','motion','effect','daylight','noticeMode','showClock','showCount','showSound','showDiscovery','goal','tasks','avatarLabels','avatarRepeat','messageStyle','messageTime','messagePause','forestVisit','forestRescue','forestDay','forestDayLength','forestSeason','forestWeather','forestReaction','forestLimit','forestFact','forestCamera','forestPriority','forestFocus','forestReview','forestQuality','forestOpen','growRate','specialDifficulty','specialAssist','noticeSeconds','noticeFilter','themeStatus','eventMode','habitatVisit',...['safari','aquarium','insects','ice'].flatMap(k=>[k+'Reaction',k+'Quality']),'safariStyle','insectGrowRate','iceDayMode','iceFact','iceSeasonMode','townLifeMode','townDistrict','townSeason','townWeather','townQuality','townArtStyle','townRescueMode','townRescueThreshold','farmArtStyle','farmGrowRate','farmManageMode','farmDayMode','farmDayMinutes','farmSeason','farmWeather','farmQuality','farmZone','farmLifeMode','farmRescueMode','farmRescueThreshold','flowerGrowRate','flowerManageMode','flowerSeason','flowerWeather','flowerQuality','flowerLifeMode','flowerRescueMode','flowerRescueThreshold',...PARK_OPTIONS,...AUDIO_CHANNELS.map(key=>'audio-'+key)];
@@ -94,7 +94,7 @@ if(run.theme==='ice'){run.discovery.iceDay=iceDay;run.discovery.iceSeason=iceSea
  const filter=$('noticeFilter').value,important=seasonal||juvenile||run.discovery.celebration||Object.hasOwn(FANTASY_ART,a.id);
  if(filter==='none'||(filter==='rare'&&a.rarity<2&&!important))run.discovery=null;
  else if($('noticeSeconds').value!=='auto')run.discovery.until=performance.now()+num('noticeSeconds',2,15,5)*1000;
-}if(run.theme==='class'&&w.seen.length>=run.participants.length&&!run.complete){run.complete=true;run.discovery={text:'全員集合！ おめでとう！',until:performance.now()+10000,serial:object.serial}}observeEvent(manual);if(!run.test&&run.mode!=='single'){if(run.theme!=='class'){const prev=p.catalog[a.id];p.catalog[a.id]={count:(prev?.count||0)+1,first:prev?.first||new Date().toISOString()};const addition=seasonal||extra?.id;if(addition){const record=p.catalog[addition];p.catalog[addition]={count:(record?.count||0)+1,first:record?.first||new Date().toISOString()}}}if(run.mode==='continue')p.worlds[run.theme]=structuredClone(w);persist(true);if(run.theme==='forest'&&!$('tab-achievements').hidden)renderForestTitles();if(run.theme==='farm'&&!$('tab-farm-view').hidden)renderFarmViewing();if(run.theme==='flowers'&&!$('tab-flower-view').hidden)renderFlowerViewing();if(run.theme==='town'){if(!$('tab-achievements').hidden)renderTownTitles();if(!$('tab-town-view').hidden)renderTownViewing()}if(run.theme==='forest'&&!$('tab-population').hidden)renderForestPopulation()}playCue(a.rarity>=2?'rare':'arrival',a.rarity>=2?784:523,.32);draw(true);if(run?.theme==='safari'&&run.test&&!run.off&&!run.paused&&!message?.pause&&!manual&&!chosen&&stateFor(vol)!=='invalid'&&routeWindow&&!routeWindow.closed){
+}if(run.theme==='class'&&w.seen.length>=run.participants.length&&!run.complete){run.complete=true;run.discovery={text:'全員集合！ おめでとう！',until:performance.now()+10000,serial:object.serial}}observeEvent(manual);if(!run.test&&run.mode!=='single'){if(run.theme!=='class'){const prev=p.catalog[a.id];p.catalog[a.id]={count:(prev?.count||0)+1,first:prev?.first||new Date().toISOString()};const addition=seasonal||extra?.id;if(addition){const record=p.catalog[addition];p.catalog[addition]={count:(record?.count||0)+1,first:record?.first||new Date().toISOString()}}}if(run.mode==='continue')p.worlds[run.theme]=structuredClone(w);persist(true);if(run.theme==='forest'&&!$('tab-achievements').hidden)renderForestTitles();if(run.theme==='farm'&&!$('tab-farm-view').hidden)renderFarmViewing();if(run.theme==='flowers'&&!$('tab-flower-view').hidden)renderFlowerViewing();if(run.theme==='town'){if(!$('tab-achievements').hidden)renderTownTitles();if(!$('tab-town-view').hidden)renderTownViewing()}if(run.theme==='forest'&&!$('tab-population').hidden)renderForestPopulation()}playCue(a.rarity>=2?'rare':'arrival',a.rarity>=2?784:523,.32);draw(true);if(run?.theme==='safari'&&run.test&&!run.off&&!run.paused&&!message?.pause&&!manual&&!chosen&&stateFor(vol)!=='invalid'&&routeWindow&&!routeWindow.closed&&routeOwner===p.id){
  try{routeWindow.postMessage({type:'QQ-route-107',step:++routeSequence},location.origin)}catch{$('routeNotice').textContent='試験画面への送信に失敗しました。'}
 }if(run?.theme==="safari"&&!manual&&!chosen&&safariTrialEnabled)safariTrialObserve(run,object.serial);return true}
 async function endRun(){if(!run)return;const r=run;if(!r.off)playCue('finish',392,.9);const rate=r.valid>0?Math.round(r.quietTime/r.valid*100):null;forestEndSeason(r);if(!r.test&&!r.off&&r.mode==='continue'&&r.theme==='forest'){
@@ -973,15 +973,25 @@ function renderRarity(){const box=$('rarityInputs');box.replaceChildren(...R.map
 function selectTab(key){document.querySelectorAll('[id^=tab-]').forEach(e=>e.hidden=e.id!=='tab-'+key);document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===key));if(key==='catalog')renderCatalog();if(key==='avatars')renderAvatars();if(key==='history')renderHistory();if(key==='data')renderRarity();if(key==='achievements'){refreshEvents();renderForestTitles();renderTownTitles()}if(key==='town-view')renderTownViewing();if(key==='farm-view')renderFarmViewing();if(key==='flower-view')renderFlowerViewing();if(key==='population')renderForestPopulation(true);if(key==='viewing')renderForestViewing();setForestViewingTimer()}
 function download(name,contents,type){const url=URL.createObjectURL(new Blob([contents],{type}));let a=el('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}
 function csvCell(v){let s=String(v??'');if(/^[\s]*[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'}
-let routeWindow=null,routeSequence=0;
+let routeWindow=null,routeSequence=0,routeOwner=null,routeKeep=false;
+function safariTrialSlot(sender){
+ return routeKeep&&sender===routeWindow&&routeOwner===p?.id?routeOwner:null;
+}
 function bind(){
- $('routeOpen').onclick=()=>{
+ $('routeOpen').onclick=()=>openRoute(false);
+ $('routeKeep').onclick=()=>openRoute(true);
+ function openRoute(keep){
   const note=$('routeNotice');
   if(run||!$('testMode').checked||$('theme').value!=='safari'||$('gameOff').checked){
    note.textContent='活動を始める前に、サファリで「テスト（記録なし）」を選んでください。';return;
   }
-  if(routeWindow&&!routeWindow.closed){routeWindow.focus();return}
-  routeWindow=window.open('safari-trail.html?trial=linked','_blank');
+  if(routeWindow&&!routeWindow.closed){
+   if(routeOwner!==p.id||routeKeep!==keep)note.textContent='開いている巡回試験を保存・終了してから切り替えてください。';
+   else routeWindow.focus();
+   return;
+  }
+  routeOwner=p.id;routeKeep=keep;
+  routeWindow=window.open('safari-trail.html?trial=linked'+(keep?'&keep=1':''),'_blank');
   note.textContent=routeWindow?'別画面の「連携準備完了」を確認してから開始してください。':'ポップアップの設定を確認してください。';
  };
  $('gardenGoal').oninput=recordForestGoalDraft;

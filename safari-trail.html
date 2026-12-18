@@ -6,10 +6,10 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>サファリ観察ルート | QuietQuest</title>
-<link rel="stylesheet" href="safari-trail.css?v=08114">
+<link rel="stylesheet" href="safari-trail.css?v=08115">
 </head>
 <body>
-<header><a href="./?view=demo&amp;theme=safari">← サファリのデモへ</a><span>QuietQuest　試験版 v0.8.114 β</span></header>
+<header><a href="./?view=demo&amp;theme=safari">← サファリのデモへ</a><span>QuietQuest　試験版 v0.8.115 β</span></header>
 <p id="loading" role="status">観察ルートを準備しています…</p>
 <dialog id="fieldZoom" aria-labelledby="fieldZoomTitle">
  <div class="bar"><h2 id="fieldZoomTitle"></h2><button id="fieldClose" autofocus>閉じる</button></div>
@@ -22,6 +22,7 @@
 </dialog>
 <main inert>
  <section id="lab" hidden>
+  <div id="keeper" hidden><strong>端末保存あり・巡回試験</strong>　<span id="keeperMessage" role="status"></span> <button id="keeperRetry" hidden>再試行</button></div>
   <div class="bar"><strong id="labCount"></strong><span id="labResult" role="status"></span></div>
   <div id="labAreas"></div>
   <div class="bar">
@@ -51,7 +52,7 @@
   </details>
   <details id="labFiles"><summary>試験記録の保存・復元とルール</summary>
    <p>対象発見後、同じ区域を再訪するか、同じ区域で次の5回区間に入ると観察場面が開きます。場面を画面内に表示すると達成です。親子は通常観察の例で、誕生や特別観察は記録しません。水飲みを見せるゾウは未発見でも登場します。</p>
-   <p>授業のセーブとは別です。閉じると消えます。自動巡回は5回ごとに区域を選びます。区域内5回でLv.2、12回かつ5種でLv.3。星降るサバンナは既発見種の再観察です。下の景色やノートでの見本閲覧は集計しません。専用JSONは最大1万回までの抽選結果を保存します。設定は最後の抽選時点に戻ります。</p>
+   <p>授業の記録とは別です。「端末保存あり」以外は閉じると消えます。端末保存中は空の試験にだけJSONを取り込めます。自動巡回は5回ごとに区域を選びます。区域内5回でLv.2、12回かつ5種でLv.3。星降るサバンナは既発見種の再観察です。下の景色やノートでの見本閲覧は集計しません。専用JSONは最大1万回までの抽選結果を保存します。設定は最後の抽選時点に戻ります。</p>
    <button id="labSave">試験JSONを保存</button> <label>試験JSONから復元 <input id="labLoad" type="file" accept=".json"></label>
   </details><small id="labNote" role="status"></small>
  </section>
@@ -116,15 +117,16 @@
  </section>
  <footer>確認用の架空の保護区です。動物の大きさ・配置は観察用の例です。授業の図鑑や獲得記録には加わりません。ページを離れると見本の記録は消えます。</footer>
 </main>
-<script src="safari-water.js?v=08114"></script>
-<script src="safari-woods.js?v=08114"></script>
-<script src="safari-ridge.js?v=08114"></script>
-<script src="safari-marsh.js?v=08114"></script>
-<script src="safari-stars.js?v=08114"></script>
-<script src="safari-steps.js?v=08114"></script>
-<script src="safari-trail.js?v=08114"></script>
-<script src="forest-rain.js?v=08114"></script>
-<script src="safari-sky.js?v=08114"></script>
-<script src="safari-watch.js?v=08114"></script>
-<script src="safari-honors.js?v=08114"></script>
-<script src="safari-route-lab.js?v=08114"></script></body></html>
+<script src="safari-water.js?v=08115"></script>
+<script src="safari-woods.js?v=08115"></script>
+<script src="safari-ridge.js?v=08115"></script>
+<script src="safari-marsh.js?v=08115"></script>
+<script src="safari-stars.js?v=08115"></script>
+<script src="safari-steps.js?v=08115"></script>
+<script src="safari-trail.js?v=08115"></script>
+<script src="forest-rain.js?v=08115"></script>
+<script src="safari-sky.js?v=08115"></script>
+<script src="safari-watch.js?v=08115"></script>
+<script src="safari-honors.js?v=08115"></script>
+<script src="safari-resume.js?v=08115"></script>
+<script src="safari-route-lab.js?v=08115"></script></body></html>

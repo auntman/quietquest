@@ -304,3 +304,5 @@ main[inert]{visibility:hidden}
 #safariDiploma{width:min(96vw,1040px);padding:14px;border:none;border-radius:14px;background:#fff9e9;color:#203d33}
 #safariDiploma::backdrop{background:#10281fd9}
 #diplomaPicture{width:100%;max-height:67vh;object-fit:contain;margin:10px auto}
+#keeper{background:#e0efdf;color:#214636;padding:8px 12px;border-radius:8px;margin-bottom:8px}
+#keeperMessage.failed{color:#8f2615;font-weight:bold}
