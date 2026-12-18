@@ -66,3 +66,26 @@ for(let mask=0;mask<512;mask++){
  assert.deepEqual(restored,snapshot);
 }
 console.log('PASS proposed 32 IDs, rollback of all 512 classroom catalog subsets');
+
+// One independent world mask for every catalog mask and its complement.
+const project=vm.runInNewContext(fs.readFileSync('tools/safari-projection.js','utf8')+';safariProjection');
+const mapping=Object.fromEntries(links);
+for(let mask=0;mask<512;mask++){
+ const ids=previous.map(o=>o.id);
+ const seen=ids.filter((_,i)=>mask&(1<<i));
+ const catalog=Object.fromEntries(ids.filter(id=>!seen.includes(id)).map(id=>[id,{count:2,first:'2026-12-17T15:00:00Z'}]));
+ const input={format:'QuietQuest-safari-classroom',schema:1,world:{total:seen.length,seen,objects:[]},catalog};
+ const v=project(input,mapping);
+ assert.equal(v.slots.length,48);
+ assert.equal(v.slots.filter(x=>x.record).length,8);
+ assert(v.slots.slice(40).every(x=>x.record===null));
+ assert.equal(v.retained.id,'safari-8');
+ for(const r of [...v.slots.map(x=>x.record).filter(Boolean),v.retained]){
+  assert.equal(r.seen,seen.includes(r.id));
+  assert.equal(r.catalog?.first,catalog[r.id]?.first);
+  assert.equal(r.catalog?.count,catalog[r.id]?.count);
+ }
+}
+assert.throws(()=>project({format:'QQ-safari-lab-3'},mapping));
+assert.throws(()=>project({format:'QuietQuest-safari-classroom',schema:1,catalog:{S01:{}}},mapping));
+console.log('PASS 48-slot projection, separate catalog/world, no bonus inferred')

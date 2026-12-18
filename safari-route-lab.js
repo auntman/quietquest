@@ -242,6 +242,7 @@ if(typeof document!=='undefined'&&['route','linked'].includes(params.get('trial'
  }
  get('labBook').ontoggle=refreshBook;
  get('skyTools').hidden=false;
+ safariWatch();
  const updateSky=safariSky(()=>state.bonus.env);
  const journal=safariJournal(lab,()=>state);
  function refresh(show){

@@ -262,3 +262,35 @@ main[inert]{visibility:hidden}
  55%,94%{opacity:.25;transform:scaleX(1.13)}
 }
 @keyframes croc-glide{0%,15%{translate:0}85%,100%{translate:-9%}}
+
+#watch{margin-top:10px;background:#fffcf1;border:1px solid #dbd0ac;border-radius:12px;padding:10px 14px}
+#watch summary{color:#315540;cursor:pointer;font-weight:700}
+#watchPrompt,#watchResult:not(:empty){margin:8px 0}
+#watchChoices{display:flex;gap:6px}
+#watchChoices button{min-width:56px}
+#scene #wild button.watch-target{outline:3px solid #fff;outline-offset:3px;border-radius:16px;box-shadow:0 0 0 7px #215d50}
+.water #scene img.bird-head{position:absolute;inset:0;visibility:hidden}
+.water #scene [data-species=S14]{--hinge:23% 15%;--cut:0 15%,100% 15%;--edge:100% 18%,0 18%;--dip:-11deg;--cycle:12s}
+.water #scene [data-species=S15]{--hinge:32% 21%;--cut:0 30%,22% 19%,100% 19%;--edge:100% 23%,22% 23%,0 34%;--dip:-12deg;--cycle:17s}
+.water #scene [data-species=S16]{--hinge:36% 10%;--cut:0 39%,25% 13%,30% 10%,100% 10%;--edge:100% 12%,30% 12%,26% 14%,0 45%;--dip:-4deg;--cycle:21s}
+@media(prefers-reduced-motion:no-preference){
+ .water:not(.still) #scene:not(.skyLight) .watch-bird > img:first-child{
+  clip-path:polygon(var(--cut),100% calc(100% - var(--line,0%)),0 calc(100% - var(--line,0%)));
+ }
+ .water:not(.still) #scene:not(.skyLight) .watch-bird img.bird-head{
+  visibility:visible;clip-path:polygon(0 0,100% 0,var(--edge));transform-origin:var(--hinge);
+  animation:bird-look var(--cycle) ease-in-out infinite;
+ }
+ .plain:not(.still) #scene:not(.skyLight) #flock img{animation:follow-leader 9s var(--lag) ease-in-out both,hoof-beat 1.5s var(--lag) ease-in-out 6}
+}
+@keyframes bird-look{0%,15%,54%,100%{transform:none}28%,37%{transform:rotate(var(--dip))}}
+@keyframes follow-leader{
+ 0%{transform:translateX(112%)}
+ 42%{transform:translate(61%,-2%)}
+ 54%{transform:translateX(60%)}
+ 100%{transform:none}
+}
+@keyframes hoof-beat{
+ 0%,50%,100%{translate:0 0}
+ 25%,75%{translate:0 -2.8%}
+}

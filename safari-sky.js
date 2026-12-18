@@ -43,6 +43,8 @@ function safariSky(readEnvironment){
    bank.textContent=['乾季　岸が広がる','移行期　水が増えるころ','雨季　水が岸まで広がる','移行期　水が引くころ'][season]+'（観察用の表現）';
   }
   scene.classList.toggle('skyLight',light.checked);
+  scene.toggleAttribute('data-migration',area==='plain'&&(season===1||season===3));
+  document.dispatchEvent(new Event('safari-season'));
   if(key===previous)return;
   previous=key;
   sky.hidden=dedicated||!time;

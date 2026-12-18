@@ -11,6 +11,11 @@ const waterRoute={
   S15:['クラハシコウ','trail/S15','長いくちばしに何色が見えるかな？','くちばしの黄色い部分が、馬の背に乗せる鞍（くら）に似ているのが名前の由来です。','https://www.miyazaki-city-zoo.jp/animals_t/%E3%82%AF%E3%83%A9%E3%83%8F%E3%82%B7%E3%82%B3%E3%82%A6/'],
   S16:['アフリカハゲコウ','trail/S16','くちばしの下、のどにあるものを探そう。','頭の羽毛が少なく、のどには大きな袋があります。','https://speciesstatus.sanbi.org/taxa/detail/3078/']
  },
+ details:{
+  S14:['頭とくちばし',0,0,.41,.24],
+  S15:['くちばし',0,0,.46,.29],
+  S16:['のどの袋',.14,.05,.31,.43]
+ },
  stops:[
   ['水飲み場','鼻で水をくむ動物と、形の違う角をもつ2種を探そう。',19,[['S12',19,18,22],['S13',43,23,12],['S09',77,18,31]]],
   ['水面の近く','水面に出ている顔を探そう。目と鼻はどこにあるかな？',45,[['S10',26,21,29],['S11',62,29,28],['S15',85,23,11]]],
@@ -28,6 +33,12 @@ const waterRoute={
  ]
 };
 function waterAnimal(b,id){
+ if(['S14','S15','S16'].includes(id)&&['route','linked'].includes(params.get('trial'))){
+  const head=b.firstElementChild.cloneNode();
+  head.className='bird-head';head.alt='';
+  b.append(head);
+  head.decode().then(()=>b.classList.add('watch-bird'),()=>head.remove());
+ }
  if(id==='S09'){
   const pose=new Image();pose.src='assets/safari/trail/drink.webp';pose.className='drink';pose.alt='';
   b.append(pose);

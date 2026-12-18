@@ -89,6 +89,18 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
             page.click('#safariExport')
         saved=json.loads(out.value.path().read_text())
         assert saved==expected and 'history' not in saved and 'avatars' not in saved
+        # Exercise only in this browser test, with the actual classroom export.
+        projection=(Path(__file__).resolve().parents[1]/'tools/safari-projection.js').read_text()
+        preview=page.evaluate("item=>{"+projection+";return safariProjection(checkSafariSnapshot(item),SAFARI_TRAIL_KEYS)}",saved)
+        assert preview['total']==expected['world']['total']
+        assert preview['retained']['catalog']==expected['catalog']['safari-8']
+        assert preview['slots'][0]['record']['objects']==expected['world']['objects']
+        for slot in preview['slots']:
+            record=slot['record']
+            if record:
+                assert record['growth']==expected['world']['safariGrowth'].get(record['id'])
+                assert record['catalog']==expected['catalog'][record['id']]
+        assert page.evaluate('safariSnapshot(p)')==expected
         def load(d):
             page.set_input_files('#safariImport',{'name':'backup.json','mimeType':'application/json','buffer':json.dumps(d).encode()})
             wait_until(page,"!$('safariImportCard').hidden||!!$('safariTransferNote').textContent")

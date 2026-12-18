@@ -6,10 +6,10 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>サファリ観察ルート | QuietQuest</title>
-<link rel="stylesheet" href="safari-trail.css?v=08112">
+<link rel="stylesheet" href="safari-trail.css?v=08113">
 </head>
 <body>
-<header><a href="./?view=demo&amp;theme=safari">← サファリのデモへ</a><span>QuietQuest　試験版 v0.8.112 β</span></header>
+<header><a href="./?view=demo&amp;theme=safari">← サファリのデモへ</a><span>QuietQuest　試験版 v0.8.113 β</span></header>
 <p id="loading" role="status">観察ルートを準備しています…</p>
 <dialog id="fieldZoom" aria-labelledby="fieldZoomTitle">
  <div class="bar"><h2 id="fieldZoomTitle"></h2><button id="fieldClose" autofocus>閉じる</button></div>
@@ -64,6 +64,13 @@
     <img class="grass" src="assets/safari/trail/grass.webp" alt="">
     <img class="rocks" src="assets/safari/trail/rocks.webp" alt="">
    </div>
+   <details id="watch" hidden>
+    <summary id="watchTitle"></summary>
+    <p id="watchPrompt" aria-live="polite"></p>
+    <div class="bar"><div id="watchChoices"></div><button id="watchNext">次の問い</button></div>
+    <p id="watchResult" role="status"></p>
+    <small>手前の動物の位置で答えよう。図鑑や発見回数には加わりません。</small>
+   </details>
    <div id="sequence" hidden>
     <div class="bar"><strong id="phaseLabel"></strong><button id="replay">もう一度見る</button></div>
     <div id="frames" role="group" aria-label="動きを分けて見る"></div>
@@ -98,13 +105,14 @@
  </section>
  <footer>確認用の架空の保護区です。動物の大きさ・配置は観察用の例です。授業の図鑑や獲得記録には加わりません。ページを離れると見本の記録は消えます。</footer>
 </main>
-<script src="safari-water.js?v=08112"></script>
-<script src="safari-woods.js?v=08112"></script>
-<script src="safari-ridge.js?v=08112"></script>
-<script src="safari-marsh.js?v=08112"></script>
-<script src="safari-stars.js?v=08112"></script>
-<script src="safari-steps.js?v=08112"></script>
-<script src="safari-trail.js?v=08112"></script>
-<script src="forest-rain.js?v=08112"></script>
-<script src="safari-sky.js?v=08112"></script>
-<script src="safari-route-lab.js?v=08112"></script></body></html>
+<script src="safari-water.js?v=08113"></script>
+<script src="safari-woods.js?v=08113"></script>
+<script src="safari-ridge.js?v=08113"></script>
+<script src="safari-marsh.js?v=08113"></script>
+<script src="safari-stars.js?v=08113"></script>
+<script src="safari-steps.js?v=08113"></script>
+<script src="safari-trail.js?v=08113"></script>
+<script src="forest-rain.js?v=08113"></script>
+<script src="safari-sky.js?v=08113"></script>
+<script src="safari-watch.js?v=08113"></script>
+<script src="safari-route-lab.js?v=08113"></script></body></html>
