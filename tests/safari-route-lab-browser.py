@@ -105,6 +105,37 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         wait_until(window,"get('labCount').textContent.includes('2回')")
         page.click('#end')
         assert page.evaluate(snap)==before
+        # Second activity. Exercise the teacher tick path, without a microphone
+        # or a real-time wait. A paused tick and long gap must not award.
+        if page.evaluate("source==='none'"):page.click("#manual")
+        page.check("#testMode")
+        page.click('#start')
+        page.click('#pause')
+        page.evaluate("""()=>{
+          run.target=1;lastTick=performance.now()-1000;tick();
+        }""")
+        assert page.evaluate('routeSequence===2 && run.auto===0')
+        page.click('#pause')
+        stats=page.evaluate("""()=>{
+          lastTick=performance.now()-5000;tick();
+          if(run.auto!==0)throw Error('gap award');
+          const r=run;
+          r.remaining=2700;
+          r.target=60;
+          $('sim').value=0;
+          for(let i=0;i<2700 && run;i++){
+            lastTick=performance.now()-1000;
+            tick();
+          }
+          return [r.auto,r.remaining,routeSequence];
+        }""")
+        auto,remaining,sequence=stats
+        assert remaining==0 and auto>0 and sequence==auto+2,stats
+        wait_until(window,f"get('labCount').textContent.includes('　{sequence}回')")
+        assert window.locator('#honorList li[data-earned=true]').count()>=1
+        page.evaluate('lastTick=performance.now()-1000;tick()')
+        assert page.evaluate('routeSequence')==sequence and page.evaluate(snap)==before
+        print('PASS 45 min equivalent, auto / linked total',auto,sequence)
         assert not errors,errors
         browser.close()
         print('PASS independent JSON, teacher sync, storage isolation')
