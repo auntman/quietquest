@@ -707,3 +707,5 @@ main・development の起点 9f2381a を recovery/v0.8.103-beta に保管。学�
 ### ③アクアリウム引継ぎ（着手前の照合）
 
 QuietQuest_aquarium_work_handoff_v0.1(1).zip の破損検査、START_HERE、DECISIONS_AND_CONFLICTS、IMPLEMENTATION_CHECKLIST、同梱画風管理台帳v0.3を確認。採用基準絵03_aquarium.pngは画風の承認。旧11IDと現行の名称・画像参照を tests/aquarium-legacy-ids.cjs で固定し、実ファイル存在を確認。アプリの水槽機能は変更なし。移行時は科学台帳v0.2を優先し、小魚・熱帯魚・ウミガメの同定やサンゴ・アマモ・飾り岩の環境実績を推定しない。実在50・幻想4・特別4と環境記録への正式移行は別工程。
+
+公開追試 d6969a9。独立したChromiumでGitHub Pagesのv0.8.110 βを確認。授業用9枠・親子の専用JSON、上書きと重複の防止、試験JSON・不正データ拒否、保存失敗の模擬と再試行、再読込後の一致と全体バックアップの検証に合格。学校実機は未確認。
