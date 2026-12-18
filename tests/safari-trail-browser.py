@@ -76,6 +76,16 @@ with sync_playwright() as pw:
     page.reload()
     assert page.locator('#entries button:enabled').count()==0
     assert page.evaluate("localStorage.getItem('test-key')")=='original'
+    codes=page.evaluate('Object.values(routes).flatMap(r=>Object.keys(r.guide))')
+    expected={f'{kind}{i:02d}' for kind,count in [('S',40),('F',4),('E',4)] for i in range(1,count+1)}
+    assert len(codes)==48 and set(codes)==expected
+    for code in codes:
+        page.goto(base+'/safari-trail.html?focus='+code)
+        assert page.evaluate('code=>fieldGuide[code][0]===get("animal").textContent && seen.size===1 && seen.has(code)',code),code
+        page.evaluate('get("portrait").decode()')
+    page.goto(base+'/safari-trail.html?focus=constructor')
+    assert page.evaluate('seen.size===0 && area==="plain"')
+    assert page.evaluate("localStorage.getItem('test-key')")=='original'
     assert not errors,errors
     browser.close()
 server.shutdown()

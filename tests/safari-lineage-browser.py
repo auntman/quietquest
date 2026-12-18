@@ -58,6 +58,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         assert page.input_value('#safariStyle')=='adult'
         page.select_option('#safariStyle','lineage')
         page.click('#start')
+        assert page.is_hidden('#safariTrialPanel')
         assert page.is_hidden('#safariPhotos')
         setup_sightings(page)
         page.evaluate("sighting()")
@@ -107,6 +108,21 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         assert picture.value.suggested_filename.endswith(page.evaluate("localDateStamp(new Date(p.worlds.safari.safariGrowth['safari-2'].family.bornAt))")+".png")
         if os.getenv('SAFARI_REVIEW'):
             picture.value.save_as('/tmp/elephant105.png')
+        assert page.evaluate('[p.worlds.safari,p.history,p.catalog]')==expected
+        page.click('[data-tab=catalog]')
+        page.select_option('#catTheme','safari')
+        page.select_option('#catScope','profile')
+        page.click('.safari-record summary')
+        assert '若い個体' in page.inner_text('.safari-record')
+        assert '第2世代' in page.inner_text('.safari-record')
+        with page.expect_popup() as win:
+            page.click('.safari-record a')
+        preview=win.value
+        preview.wait_for_selector('#portrait')
+        assert preview.inner_text('#animal')=='水辺の親子'
+        preview.close()
+        page.select_option('#catScope','all')
+        assert page.locator('.safari-record').count()==0
         assert page.evaluate('[p.worlds.safari,p.history,p.catalog]')==expected
         page.click('[data-tab="data"]')
         with page.expect_download() as backup:

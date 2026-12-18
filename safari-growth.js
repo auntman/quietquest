@@ -150,6 +150,7 @@ function safariRouteGuide(w){
   (visit!=='auto'?' 区域を固定している間は、ほかの区域での誕生はありません。':'');
 }
 function safariGrowthStatus(w){
+ if(safariTrialEnabled)safariTrialPanel();
  safariPhotoOptions(w);
  const panel=$('safariGrowthStatus');
  const familyMode=$('safariStyle').value==='lineage';
@@ -248,4 +249,80 @@ async function saveSafariPhoto(){
   button.disabled=choice.disabled=false;
   if(!current())note.textContent='';
  }
+}
+
+// One-way references only. Never put a trail key into the classroom ID space.
+const SAFARI_TRAIL_KEYS={
+ 'safari-0':'S01','safari-1':'S17','safari-2':'S09','safari-3':'S10',
+ 'safari-4':'S19','safari-5':'S23','safari-6':'S03','safari-7':'S11'
+};
+function safariTrailLink(code,text){
+ const link=el('a','safari-trail-link',text+'（見本・別画面）');
+ link.href='safari-trail.html?focus='+code;
+ link.target='_blank';link.rel='noopener noreferrer';
+ return link;
+}
+// Read-only, profile-scoped birth record. No inference from catalog counts.
+function safariFamilyCard(tile,animal,w){
+ const id=animal.id;
+ if(!Object.hasOwn(SAFARI_NURSERIES,id))return;
+ tile.append(safariTrailLink(SAFARI_TRAIL_KEYS[id],'観察する'));
+ const family=w?.safariGrowth?.[id]?.family;
+ if(!family)return;
+ const area=SAFARI_AREAS.find(a=>a.background===SAFARI_NURSERIES[id]);
+ const stage={calf:'子ども',junior:'若い個体',grown:'おとな'}[safariStage(id,family.seconds)];
+ const card=el('details','safari-record');
+ card.append(el('summary','','親子の記録 ／ 第'+family.generation+'世代'));
+ card.append(el('p','',area.name+'で誕生　'+new Date(family.bornAt).toLocaleString('ja-JP')));
+ const young=el('img','safari-record-young');
+ young.loading='lazy';young.alt=animal.name+'の子どもの見本';young.src=safariJuvenile(id);
+ young.style.cssText='width:100%;height:88px;object-fit:contain';
+ card.append(young,el('p','','子どものころの姿 ／ 現在は'+stage),el('p','muted',SAFARI_FAMILY[id][2]));
+ if(id==='safari-2')card.append(el('p','muted','ゲーム内の誕生記録です。特別観察の獲得にはなりません。'),safariTrailLink('E02','水辺の親子'));
+ tile.append(card);
+}
+
+// Opt-in shadow draw. Never attach a trial result to a world or broadcast state.
+const safariTrials=new WeakMap();
+const safariTrialEnabled=typeof location!=='undefined'&&typeof URLSearchParams!=='undefined'&&new URLSearchParams(location.search).get('safariTrial')==='water';
+function safariTrialPanel(){
+ const panel=$('safariTrialPanel');
+ if(!panel||!safariTrialEnabled)return;
+ panel.hidden=$('safariStyle').value!=='lineage';
+ $('safariTrialMode').disabled=!!run;
+ if(!run||!safariTrials.has(run)){
+  const status=$('safariTrialStatus'),text=run?'観察の機会を待っています。':'活動開始を待っています。';
+  if(status.textContent!==text)status.textContent=text;
+ }
+}
+function safariTrialStep(state,serial,mode,random){
+ if(state.found||!serial||state.serial===serial)return state;
+ const probability=mode==='fixed'&&state.misses>=15?1:
+  mode==='gradual'?Math.min(1,.05+.95*state.misses/15):.05;
+ const found=probability>=1||random()<probability;
+ return {serial,found,tries:state.tries+1,misses:found?0:state.misses+(mode==='off'?0:1)};
+}
+function safariTrialEligible(r,serial){
+ if(run!==r||r.test||r.mode!=='continue'||r.off||r.paused||message?.pause||
+    r.theme!=='safari'||r.discovery?.serial!==serial||stateFor(vol)==='invalid'||
+    $('safariStyle').value!=='lineage'||document.hidden)return false;
+ const family=r.world.safariGrowth?.['safari-2']?.family;
+ return !!family&&r.world.seen.includes('safari-2')&&safariStage('safari-2',family.seconds)!=='grown'&&
+  habitatSelected('safari',r.world.total,$('habitatVisit').value,r.world.total-1)?.background==='water';
+}
+async function safariTrialObserve(r,serial){
+ if(!safariTrialEnabled||!safariTrialEligible(r,serial))return;
+ const previous=safariTrials.get(r)||{tries:0,misses:0};
+ if(previous.found||previous.serial===serial)return;
+ const pair=$('preview').querySelector('.objects[data-alert="none"] .safari-animal[data-id="safari-2"][data-family="pair"]');
+ if(!pair)return;
+ const images=[pair.querySelector('.safari-picture'),pair.querySelector('.safari-young')];
+ if(images.some(i=>!i))return;
+ try{await Promise.all(images.map(i=>i.decode()))}catch{return}
+ if(!safariTrialEligible(r,serial)||!pair.isConnected||pair.closest('.objects')?.dataset.alert!=='none'||
+    images.some(i=>!i.isConnected||!i.naturalWidth||!i.getClientRects().length||getComputedStyle(i).visibility!=='visible'))return;
+ const state=safariTrialStep(safariTrials.get(r)||previous,serial,$('safariTrialMode').value,
+  ()=>crypto.getRandomValues(new Uint32Array(1))[0]/4294967296);
+ safariTrials.set(r,state);
+ $('safariTrialStatus').textContent='有効な観察 '+state.tries+'回 ／ '+(state.found?'試験当選（記録なし）':'今回は見送り');
 }

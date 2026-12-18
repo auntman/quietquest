@@ -205,8 +205,15 @@ get('still').onclick=()=>{
 document.addEventListener('visibilitychange',()=>{if(document.hidden)run(false);safariSteps.sync()});
 window.addEventListener('pagehide',()=>run(false));
 routes.plain.clues=plainClues;
-const requested=new URLSearchParams(location.search).get('area');
-chooseArea(Object.hasOwn(routes,requested)?requested:'plain');
+const params=new URLSearchParams(location.search),requested=params.get('area');
+const focusCode=params.get('focus');
+const focusedArea=Object.keys(routes).find(key=>Object.hasOwn(routes[key].guide,focusCode));
+chooseArea(focusedArea||(Object.hasOwn(routes,requested)?requested:'plain'));
+if(focusedArea){
+ const stop=stops.findIndex(s=>s[3].some(a=>a[0]===focusCode));
+ if(stop>0)visit(stop);
+ inspect(focusCode);
+}
 for(const key of Object.keys(routes))get(key).disabled=false;
 document.querySelector('main').inert=false;
 get('loading').hidden=true;

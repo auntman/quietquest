@@ -16,6 +16,7 @@ function safariJuvenile(id){
  return Object.hasOwn(SAFARI_FAMILY,id)?safariArt(id).replace('.webp','-young.webp'):'';
 }
 function safariIllustrate(node,o,mode,first,position,count){
+ node.dataset.id=o.id;
  if(mode==='pair'&&count<=6){
   const back=Math.ceil(count/2),front=position>=back;
   const span=front?count-back:back;
