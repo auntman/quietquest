@@ -190,3 +190,20 @@ main[inert]{visibility:hidden}
 #fieldZoom{width:min(96vw,155vh,1250px);background:#fffdf5;border:none;border-radius:16px}
 #fieldZoom::backdrop{background:#12251ed9}
 #fieldStage .field-scene{max-width:none;margin:10px auto 0}
+#fieldCards article[hidden]{display:none}
+@media(min-width:900px){#fieldCards:has(article:nth-child(4):not([hidden])){grid-template-columns:repeat(4,1fr)}}
+#labList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:8px 0}
+#labList button{display:grid;justify-items:center;align-content:center;min-height:100px;gap:3px;font-size:.94rem}
+#labList button:disabled{opacity:1;background:#f3f0e8;color:#596258;cursor:default;border-style:dashed}
+#labList img{width:100%;height:72px;object-fit:contain}
+#labList small{color:inherit;font-weight:400}
+#labList button:is([data-entry^="F"],[data-entry^="E"]):enabled,#bonusNotice button{background:#263e59;color:#fff3bd}
+#bonusNotice button{margin:6px 6px 0 0}
+#bonusCount{font-weight:700;color:#214939}
+#bonusSetup p{font-size:.91rem;margin-top:6px}
+
+@media(min-width:740px){#labList{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1310px){#labList{grid-template-columns:repeat(8,minmax(0,1fr))}}
+#labList button[data-entry^="E"]:enabled{background:#33523f;color:#fff4cc}
+#labList button strong{line-height:1.35;text-wrap:balance}
+#labList button{padding-inline:6px}

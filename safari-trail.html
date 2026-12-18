@@ -6,10 +6,10 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>サファリ観察ルート | QuietQuest</title>
-<link rel="stylesheet" href="safari-trail.css?v=08108">
+<link rel="stylesheet" href="safari-trail.css?v=08109">
 </head>
 <body>
-<header><a href="./?view=demo&amp;theme=safari">← サファリのデモへ</a><span>QuietQuest　試験版 v0.8.108 β</span></header>
+<header><a href="./?view=demo&amp;theme=safari">← サファリのデモへ</a><span>QuietQuest　試験版 v0.8.109 β</span></header>
 <p id="loading" role="status">観察ルートを準備しています…</p>
 <dialog id="fieldZoom" aria-labelledby="fieldZoomTitle">
  <div class="bar"><h2 id="fieldZoomTitle"></h2><button id="fieldClose" autofocus>閉じる</button></div>
@@ -28,7 +28,16 @@
    <div id="fieldCards"></div>
    <p id="fieldProgress" role="status"></p>
   </section>
-  <details id="labBook"><summary>巡回で発見した動物を見返す</summary><div id="labList"></div></details>
+  <div id="bonusNotice" role="status"></div>
+  <details id="labBook"><summary id="bonusCount">巡回図鑑</summary><p>未発見の欄には出会える条件を示しています。見本を開いても獲得数は変わりません。</p><div id="labList"></div></details>
+  <details id="bonusSetup"><summary>追加抽選の試験設定　<span id="bonusWeather"></span></summary>
+   <div class="bar">
+    <label>試験条件 <select id="labClimate"><option>自動</option><option>夕方</option><option>夜</option><option>雨上がり</option><option>移行期</option></select></label>
+    <label>幻想の救済 <select id="fantasyHelp"><option>OFF</option><option selected>15回外れた次に確定</option><option>漸増</option></select></label>
+    <label>特別の救済 <select id="specialHelp"><option selected>OFF</option><option>15回外れた次に確定</option><option>漸増</option></select></label>
+   </div>
+   <p id="bonusMiss"></p><p>未発見の候補があるときだけ、通常観察に加えて幻想10％、特別5％で各1回抽選します。条件はゲーム内の試験値で、景色や実際の気候とは別です。OFF中は外れ数を保留します。特別観察の救済は未承認の試験機能です。</p>
+  </details>
   <details id="labFiles"><summary>試験記録の保存・復元とルール</summary>
    <p>対象発見後、同じ区域を再訪するか、同じ区域で次の5回区間に入ると観察場面が開きます。場面を画面内に表示すると達成です。親子は通常観察の例で、誕生や特別観察は記録しません。水飲みを見せるゾウは未発見でも登場します。</p>
    <p>授業のセーブとは別です。閉じると消えます。自動巡回は5回ごとに区域を選びます。区域内5回でLv.2、12回かつ5種でLv.3。星降るサバンナは既発見種の再観察です。下の景色やノートでの見本閲覧は集計しません。専用JSONは最大1万回までの抽選結果を保存します。設定は最後の抽選時点に戻ります。</p>
@@ -83,11 +92,11 @@
  </section>
  <footer>確認用の架空の保護区です。動物の大きさ・配置は観察用の例です。授業の図鑑や獲得記録には加わりません。ページを離れると見本の記録は消えます。</footer>
 </main>
-<script src="safari-water.js?v=08108"></script>
-<script src="safari-woods.js?v=08108"></script>
-<script src="safari-ridge.js?v=08108"></script>
-<script src="safari-marsh.js?v=08108"></script>
-<script src="safari-stars.js?v=08108"></script>
-<script src="safari-steps.js?v=08108"></script>
-<script src="safari-trail.js?v=08108"></script>
-<script src="safari-route-lab.js?v=08108"></script></body></html>
+<script src="safari-water.js?v=08109"></script>
+<script src="safari-woods.js?v=08109"></script>
+<script src="safari-ridge.js?v=08109"></script>
+<script src="safari-marsh.js?v=08109"></script>
+<script src="safari-stars.js?v=08109"></script>
+<script src="safari-steps.js?v=08109"></script>
+<script src="safari-trail.js?v=08109"></script>
+<script src="safari-route-lab.js?v=08109"></script></body></html>

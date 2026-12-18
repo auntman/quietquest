@@ -54,7 +54,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         page.evaluate('get("portrait").decode()')
         page.screenshot(path='/tmp/lab107.png')
         page.click('#labBook summary')
-        page.locator('#labList button').first.click()
+        page.locator('#labList button:enabled').first.click()
         assert '122回' in page.inner_text('#labCount')
         page.click('#plain')
         assert 'trial=route' in page.url

@@ -1,3 +1,7 @@
+# v0.8.109 β — 巡回図鑑と追加抽選
+
+- [サファリ巡回試験](https://auntman.github.io/quietquest/safari-trail.html?trial=route)で実在40種・幻想4種・特別観察4場面を表示。追加抽選・救済・試験JSON復元に対応。授業の抽選と保存形式は維持。
+
 # v0.8.108 β — 巡回の観察目標と景観
 
 - [サファリ巡回試験](https://auntman.github.io/quietquest/safari-trail.html?trial=route)に群れ・水飲み・親子の観察と拡大表示、区域別の発展演出を追加。旧試験JSONは発見履歴を維持し、再訪から観察目標を記録。
