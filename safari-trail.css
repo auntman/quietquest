@@ -207,3 +207,10 @@ main[inert]{visibility:hidden}
 #labList button[data-entry^="E"]:enabled{background:#33523f;color:#fff4cc}
 #labList button strong{line-height:1.35;text-wrap:balance}
 #labList button{padding-inline:6px}
+
+#safariSky,#safariRain{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#safariRain{z-index:8}
+.ridge #scene.dusk[data-sky]:before{display:none}
+#scene[data-sky=night]::after{content:"";position:absolute;inset:0;pointer-events:none;background:#10204632;z-index:7}
+#skyNote{font-size:.9em}
+#skyTools[hidden]{display:none}

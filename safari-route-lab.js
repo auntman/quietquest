@@ -241,10 +241,13 @@ if(typeof document!=='undefined'&&['route','linked'].includes(params.get('trial'
 
  }
  get('labBook').ontoggle=refreshBook;
+ get('skyTools').hidden=false;
+ const updateSky=safariSky(()=>state.bonus.env);
  const journal=safariJournal(lab,()=>state);
  function refresh(show){
   journal.refresh();
   refreshBonus();
+  updateSky();
   refreshBook();
   const s=state;
   get('labCount').textContent='巡回試験　'+s.total+'回 ／ 実在 '+s.size+'種・全40種';
