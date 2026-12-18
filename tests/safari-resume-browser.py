@@ -83,6 +83,13 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         count=w.inner_text('#honorSummary')
         w.close()
         assert page.evaluate(snap)==before
+        original_id=page.evaluate('p.id')
+        page.reload()
+        wait_until(page,'ready')
+        assert page.evaluate('p.id')==original_id
+        page.select_option('#theme','safari')
+        page.evaluate("$('routeLaunch').open=true")
+        page.check('#testMode')
         w=launch()
         assert '18回' in w.inner_text('#keeperMessage')
         assert w.inner_text('#honorSummary')==count
