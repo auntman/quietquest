@@ -738,3 +738,5 @@ QuietQuest_aquarium_work_handoff_v0.1(1).zip の破損検査、START_HERE、DECI
 - 移行準備は開発用 tools/safari-projection.js のみ。検証済みの授業用JSONから既存8種を照合し、黄金の幻獣は別に保持。世界と図鑑を区別し、未対応の枠は空欄。新IDの発行・書き戻し・過去の獲得推定なし。アプリには読み込ませない。
 - ローカル合格。構文、サファリNode全件、Chromium watch・bank・bank-repeat・weather・water・route-lab・journal・bonus・steps・trail・transfer。正誤・図鑑非加算、拡大、軽量・静止・減動、390/1024幅、水辺切替180回、教師連携、保存復元。旧9枠の512通りの世界と補集合の図鑑、模擬授業の書き出しJSONで40個体と親子、初回日時、回数の一致を確認。
 - 未検証は学校端末の長時間負荷・投影時の動きと視認性。次は巡回試験での称号・実績の条件確認と達成証の準備。授業用48枠化、旧ID対応の正式採用、完成判定は教師確認待ち。
+
+公開追試 f7e659c。main・developmentの一致を確認。GitHub PagesでChromiumのwatch試験に合格。浅瀬の頭部表示・拡大・水中透過、全6問の正誤・非加算、移行期と課題時の群れ、軽量・静止・減動、試験外の分離を確認。授業版への称号付与・旧記録の変換なし。
