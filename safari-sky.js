@@ -35,6 +35,14 @@ function safariSky(readEnvironment){
   const salt=scene.classList.contains('salt');
   const key=[area,salt,season,time,weather,light.checked].join('/');
   get('skyNote').textContent=dedicated?'この区域は専用の景色です':sample?'景観見本（抽選条件は変わりません）':env?'直前の観察と連動':'最初の観察から景色が変わります';
+  const bank=get('bankNote');
+  bank.hidden=area!=='water'||!time;
+  if(bank.hidden)delete scene.dataset.bank;
+  else{
+   scene.dataset.bank=['low','rising','high','falling'][season];
+   bank.textContent=['乾季　岸が広がる','移行期　水が増えるころ','雨季　水が岸まで広がる','移行期　水が引くころ'][season]+'（観察用の表現）';
+  }
+  scene.classList.toggle('skyLight',light.checked);
   if(key===previous)return;
   previous=key;
   sky.hidden=dedicated||!time;
@@ -76,7 +84,7 @@ function paintSavanna(c,scale,region,salt,season,time,weather){
   c.fillStyle=color;c.beginPath();c.ellipse(x,y,w,h,0,0,Math.PI*2);c.fill();
  }
  if(!salt){
-  wash(190,350,'#0000',['#d5872350','#93ae4348','#47934182','#bfaf4145'][season]);
+  if(region!=='water')wash(190,350,'#0000',['#d5872350','#93ae4348','#47934182','#bfaf4145'][season]);
   if(land){
    if(wet||weather==='after'){
     for(const [x,y,w] of [[320,362,78],[663,427,118],[489,306,42]]){

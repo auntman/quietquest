@@ -214,3 +214,51 @@ main[inert]{visibility:hidden}
 #scene[data-sky=night]::after{content:"";position:absolute;inset:0;pointer-events:none;background:#10204632;z-index:7}
 #skyNote{font-size:.9em}
 #skyTools[hidden]{display:none}
+
+/* Route trial only. Keep the horizon, blend a second crop across open water. */
+.water #scene[data-bank]::before{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:inherit;background-size:auto var(--bank-size);background-position:center var(--bank-y);
+ mask-image:linear-gradient(transparent 48%,black 65%,black 83%,transparent 92%);
+}
+.water #scene[data-bank]{--bank-size:104%;--bank-y:60%}
+.water #scene[data-bank] [data-species=S10]{--line:50%}
+.water #scene[data-bank] #jeep{bottom:1%}
+.water #scene[data-bank=low]{--bank-size:124%;--bank-y:100%}
+.water #scene[data-bank=high]{--bank-size:108%;--bank-y:52%}
+.water #scene[data-bank=low] [data-species=S10]{--line:45%}
+.water #scene[data-bank=high] [data-species=S10]{--line:55%}
+.water #scene[data-bank=low] [data-species=S11]{--line:38%}
+.water #scene[data-bank=high] [data-species=S11]{--line:45%}
+.water #scene[data-bank=high] :is([data-species=S15],[data-species=S16]){--line:15%}
+.water #scene[data-bank=low] :is([data-species=S15],[data-species=S16]){--line:4%}
+.water #scene[data-bank=low] .wading{bottom:calc(var(--y) + 4%)}
+.water #scene[data-bank=low] [data-species=S09]{bottom:22%}
+.water #scene[data-bank=high] :is([data-species=S09],[data-species=S12],[data-species=S13]){bottom:calc(var(--y) - 2%)}
+.water #scene .surface{display:block;clip-path:inset(0 0 var(--line) 0)}
+.water #scene .submerged{position:absolute;inset:0;clip-path:inset(calc(100% - var(--line)) 0 0 0)}
+.water #scene .wading :is(.surface,.submerged) img{clip-path:none}
+.trunk-ring{
+ position:absolute;left:5%;bottom:7%;width:27%;height:5%;pointer-events:none;
+ border:1px solid #fff9;border-radius:50%;box-shadow:0 2px 0 #38576466;
+}
+@media(prefers-reduced-motion:no-preference){
+ .water:not(.still) #scene:not(.skyLight) .drinking .trunk-ring{animation:trunk-waves 17s infinite}
+ .water:not(.still) #scene:not(.skyLight) .surface img,
+ .water:not(.still) #scene:not(.skyLight) .submerged img{animation:hippo-rise 15s ease-in-out infinite}
+ .water:not(.still) #scene:not(.skyLight) [data-species=S10]:has(.surface) .ripple{animation:hippo-wave 15s infinite}
+ .water:not(.still) #scene:not(.skyLight)[data-bank] [data-species=S11]{animation:croc-glide 16s ease-in-out forwards}
+}
+.water #scene.skyLight :is(.ripple,.drinking img){animation:none}
+@keyframes trunk-waves{
+ 0%,35%,80%,100%{opacity:0;transform:scale(.45)}
+ 40%,84%{opacity:1;transform:scale(.75)}
+ 56%,77%,98%{opacity:0;transform:scale(1.4)}
+}
+@keyframes hippo-rise{0%,23%,84%,100%{transform:none}45%,61%{transform:translateY(-8%)}}
+@keyframes hippo-wave{
+ 0%,23%,65%,100%{opacity:.5;transform:scaleX(.84)}
+ 39%,77%{opacity:1;transform:scaleX(1)}
+ 55%,94%{opacity:.25;transform:scaleX(1.13)}
+}
+@keyframes croc-glide{0%,15%{translate:0}85%,100%{translate:-9%}}

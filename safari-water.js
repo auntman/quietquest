@@ -31,11 +31,24 @@ function waterAnimal(b,id){
  if(id==='S09'){
   const pose=new Image();pose.src='assets/safari/trail/drink.webp';pose.className='drink';pose.alt='';
   b.append(pose);
+  if(['route','linked'].includes(params.get('trial'))){
+   const ring=document.createElement('span');
+   ring.className='trunk-ring';
+   b.append(ring);
+  }
   pose.decode().then(()=>b.classList.add('drinking'),()=>pose.remove());
  }
  if(id==='S10'||id==='S11'||id==='S15'||id==='S16'){
   b.classList.add('wading');
   const below=new Image();below.src=b.firstElementChild.src;below.alt='';below.className='below';b.append(below);
+  // Fixed masks leave the waterline in place while both copies rise together.
+  if(id==='S10'&&['route','linked'].includes(params.get('trial'))){
+   for(const img of [b.firstElementChild,below]){
+    const mask=document.createElement('span');
+    mask.className=img===below?'submerged':'surface';
+    img.replaceWith(mask);mask.append(img);
+   }
+  }
   const ring=document.createElement('span');ring.className='ripple';b.append(ring);
  }
 }
