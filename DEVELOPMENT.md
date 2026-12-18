@@ -727,3 +727,5 @@ QuietQuest_aquarium_work_handoff_v0.1(1).zip の破損検査、START_HERE、DECI
 - 比較画像 docs/safari-review/bank-08112.jpg は左が乾季、右が雨季の雨上がり。上から水飲み場・水面の近く・浅瀬の鳥たち。初回比較で雨季の車が水に入って見えたため手前の岸と車の高さを調整。
 - ローカル合格。構文、サファリNode全件、Chromium bank、weather、water、route-lab、journal、bonus、steps、trail。3地点と4季節、動物要素の維持、カバの上下同期、軽量・静止・減動、試験JSON、復元、教師連携と試験外の水辺を確認。
 - 学校実機、45分投影とGPU負荷は未検証。次は浅瀬の鳥の固有動作・観察課題、授業用48枠の移行準備。正式統合・称号・達成証・完成判定は保留。
+
+公開追試 7362b85。GitHub PagesのChromiumでbank試験に合格。別途ローカルのbank-repeatで1024×600の車窓表示を180回切替。36回ごとに同一地点で5回計測し、景色内の要素23、キャンバス2、波紋3、アニメーション6で一定。メモリ消費と実機負荷の判定は含まない。
