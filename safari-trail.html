@@ -6,14 +6,19 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>サファリ観察ルート | QuietQuest</title>
-<link rel="stylesheet" href="safari-trail.css?v=08113">
+<link rel="stylesheet" href="safari-trail.css?v=08114">
 </head>
 <body>
-<header><a href="./?view=demo&amp;theme=safari">← サファリのデモへ</a><span>QuietQuest　試験版 v0.8.113 β</span></header>
+<header><a href="./?view=demo&amp;theme=safari">← サファリのデモへ</a><span>QuietQuest　試験版 v0.8.114 β</span></header>
 <p id="loading" role="status">観察ルートを準備しています…</p>
 <dialog id="fieldZoom" aria-labelledby="fieldZoomTitle">
  <div class="bar"><h2 id="fieldZoomTitle"></h2><button id="fieldClose" autofocus>閉じる</button></div>
  <div id="fieldStage"></div>
+</dialog>
+<dialog id="safariDiploma" aria-labelledby="diplomaTitle">
+ <div class="bar"><h2 id="diplomaTitle"></h2><button id="diplomaClose" autofocus>閉じる</button></div>
+ <canvas id="diplomaPicture" role="img" aria-labelledby="diplomaTitle" width="1" height="1" hidden></canvas>
+ <div class="bar"><span id="diplomaStatus" role="status"></span><button id="diplomaSave">PNGで保存</button></div>
 </dialog>
 <main inert>
  <section id="lab" hidden>
@@ -29,6 +34,12 @@
    <p id="fieldProgress" role="status"></p>
   </section>
   <div id="bonusNotice" role="status"></div>
+  <details id="honors">
+   <summary id="honorSummary">称号と達成証</summary>
+   <p id="honorNext"></p>
+   <ul id="honorList"></ul>
+   <div class="bar"><small>巡回試験だけの仮の条件です。世界完成には全種収集は不要です。</small><label>達成証の見本 <select id="sampleKind"><option>世界完成</option><option>実在40種</option><option>全48枠</option></select></label><button id="honorSample">見本を見る</button></div>
+  </details>
   <details id="labBook"><summary id="bonusCount">巡回図鑑</summary><p>未発見の欄には出会える条件を示しています。見本を開いても獲得数は変わりません。</p><div id="labList"></div></details>
   <details id="bonusSetup"><summary>追加抽選の試験設定　<span id="bonusWeather"></span></summary>
    <div class="bar">
@@ -105,14 +116,15 @@
  </section>
  <footer>確認用の架空の保護区です。動物の大きさ・配置は観察用の例です。授業の図鑑や獲得記録には加わりません。ページを離れると見本の記録は消えます。</footer>
 </main>
-<script src="safari-water.js?v=08113"></script>
-<script src="safari-woods.js?v=08113"></script>
-<script src="safari-ridge.js?v=08113"></script>
-<script src="safari-marsh.js?v=08113"></script>
-<script src="safari-stars.js?v=08113"></script>
-<script src="safari-steps.js?v=08113"></script>
-<script src="safari-trail.js?v=08113"></script>
-<script src="forest-rain.js?v=08113"></script>
-<script src="safari-sky.js?v=08113"></script>
-<script src="safari-watch.js?v=08113"></script>
-<script src="safari-route-lab.js?v=08113"></script></body></html>
+<script src="safari-water.js?v=08114"></script>
+<script src="safari-woods.js?v=08114"></script>
+<script src="safari-ridge.js?v=08114"></script>
+<script src="safari-marsh.js?v=08114"></script>
+<script src="safari-stars.js?v=08114"></script>
+<script src="safari-steps.js?v=08114"></script>
+<script src="safari-trail.js?v=08114"></script>
+<script src="forest-rain.js?v=08114"></script>
+<script src="safari-sky.js?v=08114"></script>
+<script src="safari-watch.js?v=08114"></script>
+<script src="safari-honors.js?v=08114"></script>
+<script src="safari-route-lab.js?v=08114"></script></body></html>

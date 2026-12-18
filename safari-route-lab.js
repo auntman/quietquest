@@ -330,6 +330,8 @@ function safariJournal(lab,read){
   card.append(label,caption);container.append(card);
   return {card,label,caption};
  });
+ const updateHonors=setupSafariHonors(lab,read);
+ get('safariDiploma').addEventListener('close',resume);
  const viewed=(s,j)=>j===3?s.bonus.pairAt:s.observed[j];
  let owner;
  const zoom=get('fieldZoom');
@@ -350,7 +352,7 @@ function safariJournal(lab,read){
    const j=cards.findIndex(c=>c.scene===node);
    if(j<0)continue;
    requestAnimationFrame(()=>{
-    if(!node.isConnected||owner!==read()||document.hidden||zoom.open||viewed(owner,j))return;
+    if(!node.isConnected||owner!==read()||document.hidden||zoom.open||get('safariDiploma').open||viewed(owner,j))return;
     const rect=node.getBoundingClientRect();
     if(!rect.width||!rect.height||rect.top< -rect.height*.25||rect.bottom>innerHeight+rect.height*.25)return;
     if(![...node.children].every(img=>img.naturalWidth&&img.getClientRects().length&&getComputedStyle(img).visibility==='visible'&&img.checkVisibility?.({opacityProperty:true})!==false))return;
@@ -361,6 +363,7 @@ function safariJournal(lab,read){
   }
  },{threshold:.75});
  function updateStatus(){
+  updateHonors();
   const s=read();
   cards.forEach(({label,card},j)=>{
    label.textContent=titles[j]+(viewed(s,j)?'　観察済み':'');
