@@ -1,3 +1,7 @@
+# v0.8.108 β — 巡回の観察目標と景観
+
+- [サファリ巡回試験](https://auntman.github.io/quietquest/safari-trail.html?trial=route)に群れ・水飲み・親子の観察と拡大表示、区域別の発展演出を追加。旧試験JSONは発見履歴を維持し、再訪から観察目標を記録。
+
 # v0.8.107 β — サファリの40種巡回試験
 
 - [単独試験](https://auntman.github.io/quietquest/safari-trail.html?trial=route)と教師画面の「テスト（記録なし）」から開く連携試験を追加。5区域の発展、隠し区域、未発見優先、レア救済、試験専用JSONに対応。授業の抽選・保存形式は維持。

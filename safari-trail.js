@@ -141,6 +141,7 @@ function visit(index){
   return b;
  }));
  if(area==='special'&&index<2)safariSteps.start(index);
+ if(!get('lab').hidden)document.dispatchEvent(new Event('safari-stop'));
 }
 function waterCutaway(show){
  get('scene').classList.toggle('cutaway',show);

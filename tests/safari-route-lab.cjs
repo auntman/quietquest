@@ -34,7 +34,7 @@ for(let n=2;n<500;n++){
  if(w.last===5)assert.equal(w.size,prior);
  assert.equal(lab.open(w,5),w.total>=100&&w.size>=24);
  if(n===52||n===131){
-  const copy=lab.restore({format:'QQ-safari-lab-1',log:w.log});
+  const copy=lab.restore(lab.exportTrial(w));
   assert.deepEqual(copy,w);
  }
 }
@@ -43,3 +43,36 @@ assert(lab.keys.every((_,a)=>lab.level(w,a)===3));
 assert.equal(w.hits.reduce((a,b)=>a+b),500);
 assert.throws(()=>lab.restore({format:'other',log:[]}));
 console.log('PASS route, gates, levels, rescue, weighted selection, replay');
+// First encounter is insufficient. Restore before seeing the scenes must not grant goals.
+const trip=lab.fresh();
+const draw=(mode='plain')=>lab.step(trip,mode,'off',()=>0);
+for(let i=0;i<5;i++)draw();
+assert(trip.ready.every(x=>x===null));
+draw();
+assert.equal(trip.ready[0].at,6);
+assert.equal(trip.ready[2].subject,0);
+assert(!trip.observed.some(Boolean));
+for(let i=6;i<12;i++)draw();
+draw('water');
+assert.equal(trip.ready[1],null);
+draw();draw('water');
+assert.equal(trip.ready[1].subject,11);
+assert.equal(trip.ready[1].at,15);
+assert.equal(trip.counts[8],0);
+trip.observed.splice(0,3,6,15,7);
+const restored=lab.restore(lab.exportTrial(trip));
+assert.deepEqual(restored,trip);
+assert(!lab.complete(restored));
+for(const bad of [[5,15,7],[6,14,7],[6,16,7],[6,15,-1],[6,15],null]){
+ assert.throws(()=>lab.restore({...lab.exportTrial(trip),observed:bad}));
+}
+const old=lab.restore({format:'QQ-safari-lab-1',log:trip.log});
+assert(!old.ready.some(Boolean)&&!old.observed.some(Boolean));
+assert.equal(old.total,trip.total);
+lab.step(old,'plain','off',()=>0);
+assert.equal(old.ready[0].at,16);
+assert.deepEqual(lab.restore(lab.exportTrial(old)),old);
+assert(!lab.complete(w));
+w.observed=w.ready.map(r=>r.at);
+assert(lab.complete(w));
+console.log('PASS scenes, replay, legacy, completion');
