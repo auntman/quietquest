@@ -37,3 +37,32 @@ for(let mask=0;mask<512;mask++){
  assert.equal(found.length+retained.length,seen.length);
  assert.equal(rows.filter(row=>!row.legacyId&&found.includes(row)).length,0);
 }
+
+// Draft allocation for migration tests only. No application code reads this table.
+// Each row follows the review order. Keep index 8 outside the 40 normal entries.
+const draft=[
+ [0,9,6,10,11,12,13,14],
+ [2,3,7,15,16,17,18,19],
+ [1,20,4,21,22,23,5,24],
+ [25,26,27,28,29,30,31,32],
+ [33,34,35,36,37,38,39,40]
+].flat().map(n=>'safari-'+n);
+assert.equal(new Set(draft).size,40);
+assert(!draft.includes('safari-8'));
+for(const [i,row] of rows.entries()){
+ if(row.legacyId)assert.equal(draft[i],row.legacyId);
+ else assert(Number(draft[i].split('-')[1])>=9);
+}
+vm.runInContext(fs.readFileSync('themes.js','utf8'),ctx);
+const previous=vm.runInContext("items('safari')",ctx);
+assert.equal(previous.length,9);
+assert.equal(previous[8].name,'黄金の幻獣');
+for(let mask=0;mask<512;mask++){
+ const snapshot=Object.fromEntries(previous.filter((_,i)=>mask&(1<<i)).map((o,i)=>[o.id,{count:i+1,first:'2026-12-18T00:00:00.000Z'}]));
+ const expanded=draft.map(id=>snapshot[id]??null);
+ assert(expanded.every((record,i)=>rows[i].legacyId||record===null));
+ const restored=Object.fromEntries(draft.flatMap((id,i)=>expanded[i]?[[id,expanded[i]]]:[]));
+ if(snapshot['safari-8'])restored['safari-8']=snapshot['safari-8'];
+ assert.deepEqual(restored,snapshot);
+}
+console.log('PASS proposed 32 IDs, rollback of all 512 classroom catalog subsets');
