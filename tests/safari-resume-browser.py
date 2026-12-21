@@ -74,6 +74,12 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
           $('sim').value=0;
           for(let i=0;i<18;i++){run.target=1;lastTick=performance.now()-1000;tick()}
         }""")
+        wait_until(w,"get('labCount').textContent.includes('18回')")
+        w.click('#rounds summary')
+        w.click('#archiveRound')
+        assert '活動を終了' in w.inner_text('#roundNote')
+        assert not w.locator('#pastRounds summary').count()
+        w.click('#rounds summary')
         page.click('#end')
         wait_until(w,"get('labCount').textContent.includes('18回')")
         w.locator('#fieldCards').scroll_into_view_if_needed()
