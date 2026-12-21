@@ -39,6 +39,9 @@ for(let seed=1;seed<=100;seed++){
  assert.equal(w.zones.slice(0,5).reduce((t,z)=>t+z.visits,0),w.total);
  assert.equal(w.seen.reduce((t,v)=>t+v,0),w.total);
  assert(w.bonus[1].length<=3);
- outcomes.push([seed,reached,w.size,w.zones[5].visits]);
+ for(const n of [220,500,2000]){
+  run(w,n-w.total);
+  outcomes.push([seed,n,reached,new Set(w.zones.flatMap(z=>z.owned)).size,w.size,w.bonus[0].length,w.bonus[1].length]);
+ }
 }
 console.log(JSON.stringify(outcomes));

@@ -764,3 +764,5 @@ QuietQuest_aquarium_work_handoff_v0.1(1).zip の破損検査、START_HERE、DECI
 ### v0.8.116 β　④昆虫の楽園の独立試験（2026-12-21）
 
 復旧地点 0b67b4b1f9ace7c1f57d2fa1c8c9ba3a72864fee（recovery/v0.8.115-beta）。QuietQuest_insect_work_handoff_v0.1、共通v2.0、個別v1.0を照合。insect-trail.html に6区域、通常候補50、素材34、追加試算、成長見本、試験JSONを追加。授業版のID・育成・保存は維持。Node昆虫・生息地回帰、Chromium insect-trial・insect-legacy・natureに合格。素材、代理判定、残課題と実機未検証の範囲は docs/insect-review/readiness-08116.md に記録。次は訪花と不完全変態。
+
+公開追試 b2da10b。main・developmentの一致、GitHub Pagesの独立試験で6背景、拡大、手動配置、230回の試験JSON、破損拒否、狭幅を確認。追加試算では標準100世界のうち試験対象57枠収集が220回で0、500回で35、2000回で100。全58枠は未実装。次は未達条件に合わせた再訪も比較する。
