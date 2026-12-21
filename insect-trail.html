@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>昆虫の楽園 ｜ QuietQuest</title>
+<link rel="stylesheet" href="insect-trail.css?v=08116">
+</head>
+<body>
+<header><a href="./">← QuietQuest</a><span>開発試験　v0.8.116 β</span></header>
+<main>
+<div class="row"><h1>昆虫の楽園</h1><label><input id="still" type="checkbox"> 静止表示</label></div>
+<p class="fine">観察ルートの試験です。授業の記録には加わりません。閉じる前に試験JSONを保存してください。</p>
+<nav id="areas" aria-label="景観見本"></nav>
+<div class="stage">
+<section>
+ <div id="scene">
+  <img id="land" alt="">
+  <img id="plant" hidden alt="">
+  <img id="second" hidden alt="">
+  <img id="insect" src="assets/insects/trail/white.webp" alt="モンシロチョウの見本">
+  <span id="badge"></span>
+ </div>
+ <div class="row"><h2 id="area"></h2><button id="follow">巡回先に戻る</button></div>
+ <p id="hint"></p>
+</section>
+<section class="paper">
+ <small>観察の記録</small><h2 id="progress"></h2>
+ <p id="last" role="status"></p>
+ <div class="row"><label>巡回先 <select id="route"><option value="-1">自動巡回</option><option value="-2">ランダム</option></select></label>
+ <label>レア救済 <select id="help"><option value="1">20回後に確定</option><option value="2">漸増</option><option value="0">OFF</option></select></label></div>
+ <div class="row"><button id="one">1回観察</button><button id="five">5回進める</button></div>
+ <p id="next"></p><p id="goals" class="fine"></p>
+</section>
+</div>
+<section class="paper" id="life">
+ <div class="row"><h2>モンシロチョウの成長</h2><a href="https://www.kyoiku-shuppan.co.jp/docs/pages/rika/guide/insect/monshirocho.html" target="_blank" rel="noopener noreferrer">資料を見る ↗</a></div>
+ <div id="steps"></div><p id="age"></p>
+ <p class="fine">絵は形を比べるために拡大した見本です。育成時間はゲーム用です。幼虫はアブラナ科の植物の葉を食べます。</p>
+</section>
+<dialog id="zoom"><div class="row"><h2 id="stageName"></h2><button id="close">閉じる</button></div><img id="detail" alt=""></dialog>
+<section class="paper">
+ <div class="row"><h2 id="matTitle"></h2><button id="automatic">自動配置に戻す</button></div>
+ <p id="placement"></p><div id="materials"></div>
+ <p class="fine">素材を押すと配置・回収できます。手動の間は新しい素材を保管します。景色に反映する絵は一部です。素材と種の対応は調査中です。</p>
+</section>
+<details><summary id="album">試験図鑑</summary><div id="ledger"></div><p id="extras"></p></details>
+<details><summary>試験の条件と保存・復元</summary>
+<p>候補名とゲーム上の確率を試す画面です。N・UC・R・SRは現実の希少性を示しません。通常抽選は55・25・15・5％。素材15％、幻想10％、特別5％は別抽選です。未確認の色彩変異は保留しています。</p>
+<p>通常区域は2回、5回と3種、9回と4種、13回と5種と配置2カテゴリで順に発展します。Lv.2〜5と5観察ごとに未取得素材を補います。幻想庭園は2・5・9・13回で発展し、通常発見は別の区域に記録します。</p>
+<p>初回20秒、以降1回60秒の模擬進行です。朝昼夕夜は4回単位、雨上がりは7回ごとの試験条件です。育成・訪花・集団行動・特別観察の判定は試算用です。実際の観察や科学的な生息条件を証明するものではありません。</p>
+<button id="save">試験JSONを保存</button> <label>復元 <input id="load" type="file" accept=".json"></label>
+<p id="message" role="status"></p>
+</details>
+</main>
+<script src="insect-candidates.js?v=08116"></script><script src="insect-trial.js?v=08116"></script><script src="insect-view.js?v=08116"></script>
+</body></html>

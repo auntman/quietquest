@@ -760,3 +760,7 @@ QuietQuest_aquarium_work_handoff_v0.1(1).zip の破損検査、START_HERE、DECI
 - 未検証は学校実機での保持・実時間投影。次は試験記録の整理・世代管理、授業用48枠への移行判断。試験記録は授業用全体バックアップ対象外で、削除・複製・新年度セーブへ自動移動しない。端末交換前は試験JSONを使用。正式承認なし。
 
 公開追試 e3ec91a。GitHub Pagesで独立したChromium環境から教師連携18回、観察・称号・設定・JSONの再開、保存失敗の模擬と再試行、別学級、競合、破損時の保護を確認。教師画面自体の再読込を追加した試験もローカルで合格。学校での再ログイン・端末管理によるデータ保持は未検証。
+
+### v0.8.116 β　④昆虫の楽園の独立試験（2026-12-21）
+
+復旧地点 0b67b4b1f9ace7c1f57d2fa1c8c9ba3a72864fee（recovery/v0.8.115-beta）。QuietQuest_insect_work_handoff_v0.1、共通v2.0、個別v1.0を照合。insect-trail.html に6区域、通常候補50、素材34、追加試算、成長見本、試験JSONを追加。授業版のID・育成・保存は維持。Node昆虫・生息地回帰、Chromium insect-trial・insect-legacy・natureに合格。素材、代理判定、残課題と実機未検証の範囲は docs/insect-review/readiness-08116.md に記録。次は訪花と不完全変態。
