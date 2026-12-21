@@ -1,5 +1,13 @@
 # QuietQuest 実装台帳
 
+## v0.8.123 β　2026-12-21　②記念写真・累計図鑑、③への引継ぎ
+
+- [使い方・総合判定](docs/safari-review/readiness-08123.md) ／ [③の開始点](docs/aquarium-review/start-08123.md)。復旧基準 recovery/v0.8.122-beta（8eac47d7549a806a4840074d0740884b48a46ec7）。
+- 継続の発見は既存ログを再利用。各周の photos、図鑑モードや部分移行の safariCards・safariPhotos48 は追加項目。カメラや外部サービスは不使用。新規画像なし。サファリ項目のないセーブは専用検査を呼ばないよう修正。
+- Chromium の safari-album、class、life、calendar、journal、transfer、lineage、scene、nature、lesson と、aquarium-cards、旧11IDの回帰を確認。旧形式テストは世代履歴だけ欠落した不正データを別に拒否してから、当時存在しなかった写真・暦も除いて復元を確認。
+- 学校実機・正式承認と残る品質点検を継続。次の開発は③の淡水見本から。
+
+
 ## v0.8.122 β　2026-12-21　②サファリの授業用活動暦と総合判定
 
 - [総合判定](docs/safari-review/readiness-08122.md)・[通常40枠の点検](docs/safari-review/audit-08122.md)。共通v2.0、第一期v1.0、サファリ準備パックv0.3内の科学照合台帳v0.1、既存台帳を使用。

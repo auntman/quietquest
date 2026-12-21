@@ -95,6 +95,8 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
             try{SafariClass.restore(copy);return false}catch{}
           }
           const legacy=structuredClone(p.safari48);delete legacy.life;
+          try{SafariClass.restore(legacy);return false}catch{}
+          delete legacy.photos;delete legacy.calendar;
           const old=SafariClass.restore(legacy);
           let rolls=[.82,0];SafariLab.step(old,'water','fixed',()=>rolls.shift()||0);SafariLife.found(old,8,false);
           return old.life.start===13&&old.life.times.length===1&&!old.life.titles[0]&&old.life.families[8][0].at===14;

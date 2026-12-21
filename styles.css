@@ -1195,3 +1195,10 @@ dialog.forest-zoom{width:min(94vw,840px);max-height:94dvh;box-sizing:border-box;
 /* Join the perch to the acacia at the left of the woodland scene. */
 .classScene .savannaPerch{right:24cqw;bottom:7cqh}
 .world .classScene .savannaPerch img:first-child{transform-origin:40% center;transform:scaleX(-1.25)}
+#shotDialog{width:min(94vw,960px);background:#fffef7;color:#153e35;border:0;border-radius:18px}
+#shotDialog::backdrop{background:#102721b5}
+#shotCanvas{max-width:100%;max-height:65vh;object-fit:contain;border-radius:10px}
+#albumShots{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(275px,100%),1fr));margin-bottom:14px}
+#albumShots button{text-align:left;white-space:normal}
+#safariTiles .tile{display:flex;flex-direction:column;align-items:center;gap:5px}
+#safariTiles img{max-width:100%;height:94px;object-fit:contain}

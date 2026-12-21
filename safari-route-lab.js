@@ -424,7 +424,7 @@ function safariJournal(lab,read,changed,classEntries=null){
     if(![...node.children].every(img=>img.naturalWidth&&img.getClientRects().length&&getComputedStyle(img).visibility==='visible'&&img.checkVisibility?.({opacityProperty:true})!==false))return;
     if(j===3)owner.bonus.pairAt=owner.total;else owner.observed[j]=owner.total;
     observer.unobserve(node);
-    updateStatus();changed();
+    updateStatus();changed(j);
    });
   }
  },{threshold:.75});

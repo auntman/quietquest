@@ -65,16 +65,19 @@ const SafariClass=(()=>{
    !Array.isArray(item)||item.length!==2||!Number.isInteger(item[0])||item[0]<1||item[0]>s.total||
    (j&&item[0]<=s.manualLog[j-1][0])||!['random','selected'].includes(item[1])))throw Error('手動獲得記録が不正です');
   SafariLife.restore(s,record.life);
+  SafariAlbum.validatePhotos(record.photos,s);
+  s.photos=structuredClone(record.photos||[]);
   return s;
  }
  function validateProfile(q){
+  SafariAlbum.validate(q);
   if(q?.safari48!==undefined)restore(q.safari48);
   if(q?.safari48Rounds===undefined)return;
   if(!Array.isArray(q.safari48Rounds)||q.safari48Rounds.length>30)throw Error('保管した周が不正です');
   q.safari48Rounds.forEach(restore);
  }
  function save(r){
-  if(!r.test&&r.mode==='continue')p.safari48={version:1,calendar:structuredClone(r.safari48.calendar),life:structuredClone(r.safari48.life),manualLog:structuredClone(r.safari48.manualLog||[]),trial:structuredClone(SafariLab.exportTrial(r.safari48))};
+  if(!r.test&&r.mode==='continue')p.safari48={version:1,photos:structuredClone(r.safari48.photos||[]),calendar:structuredClone(r.safari48.calendar),life:structuredClone(r.safari48.life),manualLog:structuredClone(r.safari48.manualLog||[]),trial:structuredClone(SafariLab.exportTrial(r.safari48))};
  }
  function counts(s){return [...s.counts,...s.bonus.found.map(n=>Number(n>0))]}
  const blank=SafariLab.fresh();
@@ -132,10 +135,12 @@ const SafariClass=(()=>{
   honors??=setupSafariHonors(SafariLab,()=>shown,()=>run?.test?'テスト（記録なし）':run?.safari48&&run.mode!=='continue'?'今回のみ':'授業用 第'+(round.value?Number(round.value)+1:(p?.safari48Rounds?.length||0)+1)+'周');
   honors();
   $('classWatch').hidden=!run?.safari48;
-  if(run?.safari48&&!journal)journal=safariJournal(SafariLab,()=>run?.safari48||blank,()=>{
+  if(run?.safari48&&!journal)journal=safariJournal(SafariLab,()=>run?.safari48||blank,j=>{
+   SafariAlbum.observed(run,j);
    SafariLife.titles(run.safari48);
    honors();
    if(run?.safari48&&!run.test&&run.mode==='continue'){save(run);persist(true)}
+   SafariAlbum.changed();
   },entries);
   journal?.refresh();focus();SafariCalendar.status(shown);
   if(!$('classBook').open)return;
@@ -174,6 +179,7 @@ const SafariClass=(()=>{
   if(manual){r.manual++;(s.manualLog??=[]).push([s.total,chosen?'selected':'random'])}
   else r.auto++;
   SafariLife.found(s,i,manual);
+  SafariAlbum.found(r,i,extra);
   options(s);
   r.world.total=s.total;
   const name=[i,...extra].map(k=>entries[k][0]).join(' ・ ');
@@ -183,6 +189,7 @@ const SafariClass=(()=>{
   r.discovery=filter==='none'||(filter==='rare'&&!extra.length&&SafariLab.levels[i]<2)?null:
    {text:name,serial:s.total,until:performance.now()+($('noticeSeconds').value==='auto'?4200:num('noticeSeconds',2,15,5)*1000)};
   if(!r.test&&r.mode==='continue'){save(r);persist(true)}
+  SafariAlbum.changed();
   book();draw(true);return true;
  }
  // A companion is scenery from already discovered slots, never an award.
@@ -287,5 +294,5 @@ const SafariClass=(()=>{
   scene.replaceChildren(...nodes);
  }
  function progress(s){SafariLife.progress(s,entries)}
- return {focus,progress,reset,options,validateProfile,restore,save,award,frame,render,book};
+ return {entries,zones,backgrounds,focus,progress,reset,options,validateProfile,restore,save,award,frame,render,book};
 })();

@@ -11,6 +11,10 @@ function selectedProfileCopy(source,name){
   if(Object.hasOwn(source,field))target[field]=structuredClone(source[field]);
  }
  if(keys.includes('catalog')||keys.includes('settings'))target.events=structuredClone(source.events||[]);
+ if(keys.includes('catalog')){
+  if(!keys.includes('worlds'))SafariAlbum.transfer(source,target);
+  else for(const k of ['safariCards','safariPhotos48'])if(source[k])target[k]=structuredClone(source[k]);
+ }
  if(!keys.includes('avatars'))delete target.worlds.class;
  return target;
 }
