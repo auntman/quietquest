@@ -56,7 +56,7 @@ const SafariClass=(()=>{
   if(record?.version!==1||t?.format!=='QQ-safari-lab-3'||t.start!==0||t.bonus?.start!==0)
    throw Error('授業用サファリの形式を確認してください');
   const s=SafariLab.restore(t);
-  if(s.log.some(([m,r])=>m!=='auto'||r!=='fixed')||s.bonus.settings.some(n=>n!==1))
+  if(s.log.some(([m])=>m!=='auto'&&!SafariLab.keys.includes(m))||s.bonus.settings.some(n=>n%9!==1))
    throw Error('授業用の巡回設定が不正です');
   s.manualLog=structuredClone(record.manualLog??[]);
   if(!Array.isArray(s.manualLog)||s.manualLog.length>s.total||s.manualLog.some((item,j)=>
@@ -98,13 +98,20 @@ const SafariClass=(()=>{
   finally{modal.close()}
   book();
  };
+ function selection(s){
+  const zone=$('classZone').value;
+  const mode=SafariLab.choices(s,zone).length?zone:'auto';
+  return {mode,area:SafariLab.choices(s,mode)[0],help:$('classHelp').value};
+ }
  function options(s){
-  const area=SafariLab.choices(s,'auto')[0],pool=SafariLab.pool(s,area);
-  const rates=SafariLab.weights(s,pool,'fixed'),select=$('specific'),prev=select.value;
+  const {area,mode,help}=selection(s),pool=SafariLab.pool(s,area);
+  const rates=SafariLab.weights(s,pool,help),select=$('specific'),prev=select.value;
+  $('classNext').textContent='次の区域　'+zones[area]+(mode!==$('classZone').value?'（指定区域は未解放）':'');
   select.replaceChildren(...pool.filter(i=>rates[SafariLab.levels[i]]).map(i=>new Option(zones[area]+'・'+entries[i][0],SafariLab.code(i))));
   if([...select.options].some(o=>o.value===prev))select.value=prev;
  }
  function book(){
+  if(!run?.safari48)$('classNext').textContent='';
   const rounds=p?.safari48Rounds||[],selected=run?'':round.value;
   round.replaceChildren(new Option('現在の周（第'+(rounds.length+1)+'周）',''),...rounds.map((x,i)=>new Option('保管済み 第'+(i+1)+'周・'+x.trial.log.length+'回',String(i))));
   if(selected&&rounds[selected])round.value=selected;
@@ -142,14 +149,15 @@ const SafariClass=(()=>{
  function award(r,manual=false,chosen=null){
   const s=r.safari48;
   if(s.total>=10000){warn('先行版の上限に達しました。記録は保持されます。');return false}
+  const {mode,help}=selection(s);
   let replay=null;
   if(chosen!==null){
-   const area=SafariLab.choices(s,'auto')[0],pool=SafariLab.pool(s,area);
+   const {area,mode,help}=selection(s),pool=SafariLab.pool(s,area);
    const id=pool.find(k=>SafariLab.code(k)===chosen);
-   if(!manual||id===undefined||!SafariLab.weights(s,pool,'fixed')[SafariLab.levels[id]])return false;
-   replay=['auto','fixed',area,id];
+   if(!manual||id===undefined||!SafariLab.weights(s,pool,help)[SafariLab.levels[id]])return false;
+   replay=[mode,help,area,id];
   }
-  const i=SafariLab.step(s,'auto','fixed',Math.random,replay),extra=bonus(s);
+  const i=SafariLab.step(s,mode,help,Math.random,replay,1+9*Number($('classClimate').value)),extra=bonus(s);
   if(manual){r.manual++;(s.manualLog??=[]).push([s.total,chosen?'selected':'random'])}
   else r.auto++;
   options(s);
@@ -163,29 +171,81 @@ const SafariClass=(()=>{
   if(!r.test&&r.mode==='continue'){save(r);persist(true)}
   book();draw(true);return true;
  }
- function frame(s,hide){
+ function frame(s,hide,paused){
   const a=Math.max(0,s.last),ids=hide||!s.total?[]:[s.log.at(-1)[3],...bonus(s)];
   if(ids.includes(45)&&!ids.includes(8))ids.push(8);
-  return {a,ids,total:s.total,size:counts(s).filter(Boolean).length};
+  return {a,ids,paused,env:s.bonus.env,level:SafariLab.level(s,a),age:$('classAge').value,quality:$('safariQuality').value,total:s.total,size:counts(s).filter(Boolean).length};
  }
  function render(q,state){
   const f=state.safariFrame,w=q.querySelector('.world');
   let scene=w.querySelector('.classScene');
   if(!f){scene?.remove();return}
   if(!scene){scene=el('div','classScene');w.prepend(scene)}
-  q.querySelector('.stageLabel').textContent='サファリ · '+zones[f.a]+(state.showCount?' · '+f.size+' / 48':'');
-  const key=JSON.stringify(f);
-  if(scene.dataset.key===key)return;
-  scene.dataset.key=key;
   const sky=f.ids.find(i=>i>=40&&i<44);
-  scene.style.backgroundImage='url('+url(['trail/sunset','trail/stars','trail/rainbow','trail/dawn'][sky-40]||backgrounds[f.a])+')';
-  scene.replaceChildren();
-  for(const i of f.ids){
+  const env=f.a===5||sky!==undefined?null:f.env;
+  const light=f.quality==='light',still=light||f.quality==='still'||state.motion==='still'||state.effect==='off';
+  scene.dataset.quality=f.quality;
+  scene.dataset.time=env?.time||'day';
+  scene.classList.toggle('moving',!still);
+  scene.classList.toggle('frozen',!!f.paused);
+  scene.classList.toggle('retreat',state.forestAlert==='hide');
+  const label=env?['乾季','移行期','雨季','移行期'][env.season]+'・'+
+   ({dawn:'朝',day:'昼',dusk:'夕方',night:'夜'})[env.time]+'・'+
+   ({sun:'晴れ',cloud:'曇り',rain:'雨',after:'雨上がり'})[env.weather]:'';
+  const title='サファリ · '+zones[f.a]+' Lv.'+f.level+(state.showCount?' · '+f.size+' / 48':'');
+  q.querySelector('.stageLabel').textContent=title;
+  const view={a:f.a,ids:f.ids,env,age:f.age,quality:f.quality,level:f.level};
+  const key=JSON.stringify(view),record=JSON.stringify({...view,total:f.total});
+  if(scene.dataset.key!==record)scene.dataset.key=record;
+  if(scene.dataset.view===key)return;
+  scene.dataset.view=key;
+  const salt=f.ids.includes(35),area=SafariLab.keys[f.a];
+  scene.style.backgroundImage='url('+url(['trail/sunset','trail/stars','trail/rainbow','trail/dawn'][sky-40]||(salt?'trail/salt':backgrounds[f.a]))+')';
+  const nodes=[];
+  function layer(cls){
+   const c=el('canvas',cls);c.width=light?640:f.quality==='high'?1280:960;c.height=c.width*9/16;
+   c.setAttribute('aria-hidden','true');nodes.push(c);return c.getContext('2d');
+  }
+  if(env){
+   const ctx=layer('savannaSky');
+   paintSavanna(ctx,ctx.canvas.width/960,area,salt,env.season,env.time,env.weather);
+   nodes.push(el('span','savannaLabel',label));
+  }
+  if(env&&[0,2,3].includes(f.a)&&f.level>=2&&!light){
+   const post=new Image();post.alt='';post.className='savannaPost';
+   post.src=url(f.level===3?'trail/jeep':'trail/post');nodes.push(post);
+  }
+  const subject=f.ids[0];
+  const young=f.ids.length===1&&[0,1,2,8,9,10,16,18,22].includes(subject)&&
+   (subject===1?'trail/gnu-young':entries[subject][1]+'-young');
+  function calf(){
+   const img=new Image();img.src=url(young);img.alt=entries[subject][0]+'の子ども';
+   img.className='savannaAnimal calf';nodes.push(img);
+  }
+  if(young&&f.age==='pair')calf();
+  const ids=f.ids.includes(44)&&!light?[...f.ids,44,44]:f.ids;
+  for(const i of ids){
+   if(young&&f.age==='young'){calf();continue}
    const img=new Image();
    img.alt=entries[i][0];img.dataset.slot=i;
-   img.style.width=(i===45?16:f.ids.length>2?26:36)+'%';
-   img.src=url(entries[i][1]);scene.append(img);
+   img.src=url(i===44&&nodes.at(-1)?.dataset?.slot==='44'?'trail/zebra-step':entries[i][1]);
+   if(i>=13&&i<=15&&!light){
+    const bird=el('span','savannaBird');
+    bird.dataset.species=SafariLab.code(i);
+    bird.style.aspectRatio=['320/391','329/481','360/474'][i-13];
+    const head=img.cloneNode();head.alt='';head.className='birdHead';
+    bird.append(img,head);nodes.push(bird);continue;
+   }
+   img.style.width=(i===45?16:ids.length>3?20:ids.length>2?26:36)+'%';
+   img.className='savannaAnimal';
+   nodes.push(img);
   }
+  if(env?.weather==='rain'){
+   const ctx=layer('savannaRain'),{width,height}=ctx.canvas;
+   const plan=forestRainPlan(['water','marsh'].includes(area)?'stream':'beginning',light?'light':'normal',env.time);
+   for(const front of [false,true])paintForestRain(ctx,plan,0,width,height,front);
+  }
+  scene.replaceChildren(...nodes);
  }
  return {reset,options,validateProfile,restore,save,award,frame,render,book};
 })();
