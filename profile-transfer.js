@@ -1,6 +1,6 @@
 'use strict';
 const TRANSFER_FIELDS={
- catalog:['parkLabCatalog','catalog','eventRecords'], worlds:['parkLab','worlds','forestIdentity','forestArchives','townIdentity','townArchives','farmIdentity','farmArchives','flowersIdentity','flowersArchives'],
+ catalog:['parkLabCatalog','catalog','eventRecords'], worlds:['safari48','safari48Rounds','parkLab','worlds','forestIdentity','forestArchives','townIdentity','townArchives','farmIdentity','farmArchives','flowersIdentity','flowersArchives'],
  avatars:['avatars'], history:['history'], settings:['config','favorites']
 };
 function selectedProfileCopy(source,name){

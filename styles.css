@@ -1112,3 +1112,8 @@ dialog.forest-zoom{width:min(94vw,840px);max-height:94dvh;box-sizing:border-box;
 #fieldZoom::backdrop{background:#12251ed9}
 #fieldStage .field-scene{max-width:none;margin:10px auto 0}
 #fieldCards article[hidden]{display:none}
+#honorList{padding:0;list-style:none}
+#honorList li{display:grid;gap:4px;border-bottom:1px solid #ccd9d1;padding:8px}
+#honorList li[data-earned=true] strong{color:#196044}
+#safariDiploma{width:min(92vw,980px);border:0;border-radius:18px}
+#diplomaPicture{max-width:100%;max-height:65vh;object-fit:contain}

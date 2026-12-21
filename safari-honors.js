@@ -31,18 +31,23 @@ function safariHonors(lab,s){
  return {goals,next,slots,size:s.size,total:s.total};
 }
 
-function setupSafariHonors(lab,read){
+function setupSafariHonors(lab,read,context=null){
+ const get=id=>document.getElementById(id);
+ function button(text,onClick){
+  const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=onClick;return b;
+ }
  const list=get('honorList'),dialog=get('safariDiploma'),canvas=get('diplomaPicture');
  const rows=[],save=get('diplomaSave'),status=get('diplomaStatus');
  let ticket=0,owner,active=-1;
  const names=['世界完成','実在図鑑完成','全48枠達成'];
  async function open(index,sample=false){
   const report=safariHonors(lab,read());
+  report.context=context?.()||'巡回試験';
   if(!sample&&!report.goals[index+7][2])return;
   const token=++ticket;
   active=index;
   canvas.hidden=true;save.disabled=true;save.hidden=sample;
-  get('diplomaTitle').textContent=names[index]+'の達成証'+(sample?'（見本）':'（巡回試験）');
+  get('diplomaTitle').textContent=names[index]+'の達成証'+(sample?'（見本）':'（'+report.context+'）');
   status.textContent='絵を準備しています…';
   dialog.showModal();
   try{
@@ -58,11 +63,12 @@ function setupSafariHonors(lab,read){
    canvas.width=1600;canvas.height=1000;
    paintSafariDiploma(canvas.getContext('2d'),pictures,report,index,sample);
    canvas.hidden=false;save.disabled=false;
-   status.textContent=sample?'デザイン見本です。記録には残りません。':'巡回試験の記録です。授業の実績には加わりません。';
+   status.textContent=sample?'デザイン見本です。記録には残りません。':context?report.context:'巡回試験の記録です。授業の実績には加わりません。';
   }catch{
    if(token===ticket)status.textContent='達成証を表示できませんでした。閉じてからもう一度お試しください。';
   }
  }
+ const reportLabel=()=>context?.()||'巡回試験';
  save.onclick=()=>{
   if(save.disabled||save.hidden||!dialog.open)return;
   const token=ticket;
@@ -72,7 +78,7 @@ function setupSafariHonors(lab,read){
    save.disabled=false;
    if(!blob){status.textContent='画像を作成できませんでした。';return}
    const a=document.createElement('a');
-   a.href=URL.createObjectURL(blob);a.download='QuietQuest-サファリ巡回試験-'+names[active]+'.png';a.click();
+   a.href=URL.createObjectURL(blob);a.download='QuietQuest-サファリ'+reportLabel()+'-'+names[active]+'.png';a.click();
    setTimeout(()=>URL.revokeObjectURL(a.href),1000);
   },'image/png');
  };
@@ -81,7 +87,7 @@ function setupSafariHonors(lab,read){
   ticket++;canvas.width=canvas.height=1;canvas.hidden=true;
  });
  get('honorSample').onclick=()=>open(get('sampleKind').selectedIndex,true);
- if(params.get('honors')==='sample'){
+ if(!context&&params.get('honors')==='sample'){
   get('honors').open=true;
   requestAnimationFrame(()=>get('sampleKind').scrollIntoView({block:'center'}));
  }
@@ -131,7 +137,7 @@ function paintSafariDiploma(c,[sky,first,second],report,i,sample){
  }
  c.restore();
  c.fillStyle=ink;c.fillRect(0,410,1600,68);
- text('Q U I E T Q U E S T     /     S A F A R I      •      '+(sample?'見本':'巡回試験'),455,27,'#fff0cd','sans-serif');
+ text('Q U I E T Q U E S T     /     S A F A R I      •      '+(sample?'見本':report.context||'巡回試験'),455,27,'#fff0cd','sans-serif');
  for(const d of [22,30]){
   c.lineWidth=d===22?4:2;c.strokeStyle='#d2a563';c.strokeRect(d,d,1600-2*d,1000-2*d);
  }

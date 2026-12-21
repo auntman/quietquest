@@ -53,7 +53,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         before=page.evaluate(legacy)
         page.click('#start')
         page.evaluate("Math.random=()=>0;$('sim').value=0;run.target=1;lastTick=performance.now()-1000;tick()")
-        assert page.evaluate('run.auto===1 && !award(true) && run.safari48.total===1')
+        assert page.evaluate('run.auto===1 && !award(true,\'S40\') && run.safari48.total===1')
         for tab in (page,projector):
             wait_until(tab,"document.querySelector('.classScene img')?.naturalWidth>0")
         scene="document.querySelector('.classScene').dataset.key"
@@ -62,7 +62,11 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         page.evaluate('lastTick=performance.now()-5000;tick()')
         assert page.evaluate('run.auto===1')
         page.click('#pause')
-        page.evaluate('for(let j=0;j<35;j++)award()')
+        page.click('#reward')
+        page.select_option('#specific','S01')
+        page.click('#specificGo')
+        assert page.evaluate('run.manual===2 && run.auto===1 && run.safari48.log[2][3]===0')
+        page.evaluate('for(let j=0;j<33;j++)award()')
         page.bring_to_front()
         assert page.evaluate("run.safari48.observed.every(n=>!n)")
         page.click("#classWatch summary")
@@ -107,6 +111,53 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         wait_until(projector, f"JSON.parse(document.querySelector('.classScene').dataset.key).total==={stats[2]}")
         assert page.evaluate('p.safari48.trial.log.length===36')
         assert page.evaluate(legacy)==before
+        page.evaluate("window.realPersist=persist;persist=async()=>false")
+        page.click('#classRestart')
+        assert page.evaluate('p.safari48.trial.log.length===36 && !p.safari48Rounds')
+        page.evaluate('()=>{persist=window.realPersist}')
+        page.click('#classRestart')
+        wait_until(page,"!$('classSaving').open")
+        assert page.evaluate("!p.safari48 && p.safari48Rounds[0].manualLog[1][1]==='selected'")
+        page.select_option('#classRound','0')
+        assert page.evaluate("document.querySelector('#honorList li').dataset.earned==='true'")
+        page.click('#honorSummary')
+        page.click('#honorSample')
+        wait_until(page,"!$('diplomaPicture').hidden")
+        page.click('#diplomaClose')
+        assert page.evaluate("""()=>{
+          $('carry-worlds').checked=false;
+          if(selectedProfileCopy(p,'A').safari48Rounds)return false;
+          $('carry-worlds').checked=true;
+          $('carry-history').checked=false;
+          return selectedProfileCopy(p,'B').safari48Rounds[0].trial.log.length===36
+        }""")
+        page.reload()
+        wait_until(page,'ready')
+        assert page.evaluate('p.safari48Rounds[0].trial.log.length===36 && !p.safari48')
+        page.evaluate("""()=>{
+          let seed=19;const rng=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+          const s=SafariLab.fresh(12);
+          for(let i=0;i<500&&!SafariLab.complete(s);i++){
+            SafariLab.step(s,'auto','fixed',rng);
+            s.ready.forEach((r,j)=>{if(r&&!s.observed[j])s.observed[j]=s.total});
+          }
+          p.safari48={version:1,trial:SafariLab.exportTrial(s)};
+          SafariClass.book();
+        }""")
+        page.click('#honorSummary')
+        page.locator('#honorList button').first.click()
+        wait_until(page,"!$('diplomaPicture').hidden")
+        assert '授業用 第2周' in page.inner_text('#diplomaTitle')
+        with page.expect_download() as out:
+            page.click('#diplomaSave')
+        assert out.value.path().read_bytes()[:4]==bytes([137,80,78,71])
+        page.click('#diplomaClose')
+        with page.expect_download() as backup:
+            page.evaluate("$('partExport').click()")
+        path=backup.value.path()
+        page.set_input_files('#partImport',{'name':'test.json','mimeType':'application/json','buffer':path.read_bytes()})
+        wait_until(page,'data.profiles.length===2')
+        assert page.evaluate("SafariLab.complete(SafariClass.restore(p.safari48)) && p.safari48Rounds[0].manualLog.length===2")
         assert not errors,errors
         print('safari classroom OK')
         browser.close()

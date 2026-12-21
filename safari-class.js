@@ -58,22 +58,72 @@ const SafariClass=(()=>{
   const s=SafariLab.restore(t);
   if(s.log.some(([m,r])=>m!=='auto'||r!=='fixed')||s.bonus.settings.some(n=>n!==1))
    throw Error('授業用の巡回設定が不正です');
+  s.manualLog=structuredClone(record.manualLog??[]);
+  if(!Array.isArray(s.manualLog)||s.manualLog.length>s.total||s.manualLog.some((item,j)=>
+   !Array.isArray(item)||item.length!==2||!Number.isInteger(item[0])||item[0]<1||item[0]>s.total||
+   (j&&item[0]<=s.manualLog[j-1][0])||!['random','selected'].includes(item[1])))throw Error('手動獲得記録が不正です');
   return s;
  }
+ function validateProfile(q){
+  if(q?.safari48!==undefined)restore(q.safari48);
+  if(q?.safari48Rounds===undefined)return;
+  if(!Array.isArray(q.safari48Rounds)||q.safari48Rounds.length>30)throw Error('保管した周が不正です');
+  q.safari48Rounds.forEach(restore);
+ }
  function save(r){
-  if(!r.test&&r.mode==='continue')p.safari48={version:1,trial:structuredClone(SafariLab.exportTrial(r.safari48))};
+  if(!r.test&&r.mode==='continue')p.safari48={version:1,manualLog:structuredClone(r.safari48.manualLog||[]),trial:structuredClone(SafariLab.exportTrial(r.safari48))};
  }
  function counts(s){return [...s.counts,...s.bonus.found.map(n=>Number(n>0))]}
  const blank=SafariLab.fresh();
- let journal;
+ let journal,honors,shown=blank;
+ const round=document.getElementById('classRound'),restart=document.getElementById('classRestart');
+ function reset(){round.value=''}
+ round.onchange=book;
+ restart.onclick=async()=>{
+  if(run||!writable||round.value||!p.safari48?.trial.log.length)return;
+  if((p.safari48Rounds?.length||0)>=30)return warn('保管は30周までです。バックアップ後に別セーブをご利用ください。');
+  if(!confirm('この周の図鑑と称号を保管し、空の周を始めますか？'))return;
+  const target=p,old=target.safari48,rounds=target.safari48Rounds;
+  const modal=$('classSaving');
+  modal.oncancel=e=>e.preventDefault();
+  modal.showModal();
+  try{
+   const snapshot=structuredClone(data),next=snapshot.profiles.find(q=>q.id===target.id);
+   next.safari48Rounds=[...(next.safari48Rounds||[]),next.safari48];
+   delete next.safari48;
+   if(!await persist(true,snapshot))throw Error();
+   target.safari48Rounds=[...(rounds||[]),old];
+   delete target.safari48;
+  }catch{warn('周を保管できなかったため、現在の記録を維持しました。')}
+  finally{modal.close()}
+  book();
+ };
+ function options(s){
+  const area=SafariLab.choices(s,'auto')[0],pool=SafariLab.pool(s,area);
+  const rates=SafariLab.weights(s,pool,'fixed'),select=$('specific'),prev=select.value;
+  select.replaceChildren(...pool.filter(i=>rates[SafariLab.levels[i]]).map(i=>new Option(zones[area]+'・'+entries[i][0],SafariLab.code(i))));
+  if([...select.options].some(o=>o.value===prev))select.value=prev;
+ }
  function book(){
+  const rounds=p?.safari48Rounds||[],selected=run?'':round.value;
+  round.replaceChildren(new Option('現在の周（第'+(rounds.length+1)+'周）',''),...rounds.map((x,i)=>new Option('保管済み 第'+(i+1)+'周・'+x.trial.log.length+'回',String(i))));
+  if(selected&&rounds[selected])round.value=selected;
+  round.disabled=!!run;
+  restart.disabled=!!run||!writable||!!round.value||!p?.safari48?.trial.log.length;
+  const record=round.value?rounds[round.value]:p?.safari48;
+  shown=run?.safari48||(record?restore(record):blank);
+  const manual=shown.manualLog||[],specified=manual.filter(row=>row[1]==='selected').length;
+  $('classTotals').textContent='自動 '+(shown.total-manual.length)+'回　手動抽選 '+(manual.length-specified)+'回　指定 '+specified+'回';
+  honors??=setupSafariHonors(SafariLab,()=>shown,()=>run?.test?'テスト（記録なし）':run?.safari48&&run.mode!=='continue'?'今回のみ':'授業用 第'+(round.value?Number(round.value)+1:(p?.safari48Rounds?.length||0)+1)+'周');
+  honors();
   $('classWatch').hidden=!run?.safari48;
   if(run?.safari48&&!journal)journal=safariJournal(SafariLab,()=>run?.safari48||blank,()=>{
+   honors();
    if(run?.safari48&&!run.test&&run.mode==='continue'){save(run);persist(true)}
   },entries);
   journal?.refresh();
   if(!$('classBook').open)return;
-  const s=run?.safari48||(p?.safari48?restore(p.safari48):SafariLab.fresh());
+  const s=shown;
   const list=$('classList');
   list.replaceChildren();
   counts(s).forEach((n,i)=>{
@@ -89,13 +139,23 @@ const SafariClass=(()=>{
  }
  document.getElementById('classBook').ontoggle=book;
  function bonus(s){return s.bonus.found.flatMap((n,i)=>n&&n===s.total?[40+i]:[])}
- function award(r){
+ function award(r,manual=false,chosen=null){
   const s=r.safari48;
   if(s.total>=10000){warn('先行版の上限に達しました。記録は保持されます。');return false}
-  const i=SafariLab.step(s,'auto','fixed'),extra=bonus(s);
-  r.auto++;r.world.total=s.total;
+  let replay=null;
+  if(chosen!==null){
+   const area=SafariLab.choices(s,'auto')[0],pool=SafariLab.pool(s,area);
+   const id=pool.find(k=>SafariLab.code(k)===chosen);
+   if(!manual||id===undefined||!SafariLab.weights(s,pool,'fixed')[SafariLab.levels[id]])return false;
+   replay=['auto','fixed',area,id];
+  }
+  const i=SafariLab.step(s,'auto','fixed',Math.random,replay),extra=bonus(s);
+  if(manual){r.manual++;(s.manualLog??=[]).push([s.total,chosen?'selected':'random'])}
+  else r.auto++;
+  options(s);
+  r.world.total=s.total;
   const name=[i,...extra].map(k=>entries[k][0]).join(' ・ ');
-  r.recent.unshift({name,emoji:'',rarity:SafariLab.levels[i],rarityLabel:zones[s.last],manual:false});
+  r.recent.unshift({name,emoji:'',rarity:SafariLab.levels[i],rarityLabel:zones[s.last],manual});
   r.recent.length=Math.min(5,r.recent.length);
   const filter=$('noticeFilter').value;
   r.discovery=filter==='none'||(filter==='rare'&&!extra.length&&SafariLab.levels[i]<2)?null:
@@ -127,5 +187,5 @@ const SafariClass=(()=>{
    img.src=url(entries[i][1]);scene.append(img);
   }
  }
- return {restore,save,award,frame,render,book};
+ return {reset,options,validateProfile,restore,save,award,frame,render,book};
 })();

@@ -166,7 +166,7 @@ const SafariLab=(()=>{
   }
   return next;
  }
- return {candidates,drawBonus,complete,exportTrial,keys,gates,levels,code,fresh,open,level,choices,weights,step,restore};
+ return {candidates,drawBonus,complete,exportTrial,keys,gates,levels,code,fresh,open,level,choices,pool,weights,step,restore};
 })();
 
 if(typeof document!=='undefined'&&document.getElementById('labMode')&&['route','linked'].includes(params.get('trial'))){
