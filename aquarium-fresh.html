@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ミナミメダカの水辺｜QuietQuest</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;padding:2vh 3vw;background:#edf5f1;color:#123d40;max-width:1200px;font:16px/1.6 system-ui,sans-serif}
+header,nav,section{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+a{color:#176366}
+h1{margin:0;font-size:clamp(22px,3vw,36px);letter-spacing:.06em}
+small,footer{font-size:14px;color:#406365}
+figure{margin:12px 0;position:relative;overflow:hidden;border-radius:18px;background:#08525b;box-shadow:0 8px 22px #00333422}
+#water{width:100%;display:block;aspect-ratio:16/9;object-fit:cover}
+#pond{position:absolute;inset:0;width:100%;height:100%}
+button,select{font:inherit;color:inherit;background:white;border:1px solid #b3ceca;padding:.52em .96em;border-radius:24px;cursor:pointer}
+[aria-pressed=true]{background:#085858;color:white;border-color:#085858}
+section{background:white;border-radius:18px;padding:12px 20px;margin:12px 0;justify-content:start}
+section svg{width:clamp(110px,23vw,220px);border-radius:12px;background:linear-gradient(#11888d,#064958)}
+p{margin:0;flex:1;min-width:200px}
+strong{display:block;font-size:1.16em}
+@media(max-width:560px){button,select{padding:.45em .68em}section svg{margin:auto}}
+</style>
+<header><div><small>QuietQuest　/　淡水の観察見本　</small><h1>ミナミメダカの水辺</h1></div><a href="./?view=demo&amp;theme=aquarium">水槽デモへ</a></header>
+<figure>
+<img id="water" src="assets/aquarium/stream.webp?v=08124" alt="">
+<svg id="pond" viewBox="0 0 960 540" role="img" aria-label="水面近くを泳ぐミナミメダカ">
+<defs>
+<linearGradient id="silver" x2="0" y2="1">
+<stop stop-color="#443e29"/><stop offset=".22" stop-color="#a1986b"/><stop offset=".46" stop-color="#eaf9df"/>
+<stop offset=".57" stop-color="#97b9b5"/><stop offset=".82" stop-color="#fffadc"/><stop offset="1" stop-color="#b9b89a"/>
+</linearGradient>
+<linearGradient id="leaf"><stop stop-color="#164f36"/><stop offset=".42" stop-color="#739d32"/><stop offset=".51" stop-color="#d2dc63"/><stop offset="1" stop-color="#2b814d"/></linearGradient>
+<radialGradient id="roe" cx=".38" cy=".35" r=".66"><stop stop-color="#fffdd9" stop-opacity=".35"/><stop offset=".7" stop-color="#edc24c" stop-opacity=".55"/><stop offset="1" stop-color="#ffe8a2"/></radialGradient>
+<g id="eye"><circle r="6" fill="#eddf9e" stroke="#48513f"/><circle r="4.4" fill="#111d24"/><circle cx="1" cy="-2" r="1.5" fill="white"/></g>
+<g id="tail" fill="#e5dc9e" fill-opacity=".58" stroke="#fff6be" stroke-opacity=".7">
+<path d="M36 24 Q20 21 6 13 Q1 27 6 41 L36 32Z"/>
+<path d="M7 18L35 26 5 25M6 31L35 29 7 37" fill="none"/>
+</g>
+<g id="adult">
+<use href="#tail"/>
+<path fill="#eee5a4" fill-opacity=".64" stroke="#f4ecd0" d="M71 18Q63 3 41 7L51 21M50 34L39 45Q66 49 89 40L87 36M94 38L84 48L107 39"/>
+<path fill="url(#silver)" stroke="#4a5a46" d="M31 23C67 22 91 8 137 14L155 14L151 18L157 17Q151 33 116 39C87 44 64 32 31 32Z"/>
+<path stroke="#5c5341" fill="none" d="M152 18L142 21M124 15Q112 28 127 35M38 27Q79 26 110 22" stroke-opacity=".6"/>
+<path stroke="#665335" stroke-width="3" stroke-dasharray="1 5" d="M53 22L112 15"/>
+<path fill="#efdc96" fill-opacity=".58" stroke="#fff4bf" d="M116 26Q104 24 90 35Q106 40 116 26"/>
+<use href="#eye" x="135" y="22"/>
+</g>
+<g id="fry">
+<use href="#tail" transform="translate(6 9) scale(.8 .65)"/>
+<path fill="#d5f3dd" fill-opacity=".5" stroke="#e9ffed" d="M31 25Q81 23 109 18Q124 13 147 16L155 15Q145 33 115 34L31 30Z"/>
+<path stroke="#aca376" stroke-width="2" d="M32 27L122 22"/>
+<path fill="url(#silver)" d="M93 27Q110 35 126 29Q116 22 93 27"/>
+<use href="#eye" x="135" y="22"/>
+</g>
+<g id="egg"><circle r="12" fill="url(#roe)" stroke="#fffade"/><circle cx="-4" cy="-5" r="2.6" fill="white"/><circle cx="3" cy="4" r="4" fill="#ffe49c" opacity=".7"/></g>
+<g id="eggs">
+<path fill="none" stroke="#fff9cf" d="M40 2Q38 19 60 21M70 38Q51 12 49 4M90 17L55 4M113 33L68 7"/>
+<use href="#egg" x="59" y="21"/><use href="#egg" x="81" y="38"/><use href="#egg" x="90" y="15"/><use href="#egg" x="112" y="33"/>
+</g>
+<path id="blade" fill="url(#leaf)" d="M0 0C-50 -165 60 -206 0 -380C111 -237 -13 -124 22 0Z"/>
+</defs>
+<g id="school"></g>
+<g transform="translate(123 570)">
+<use href="#blade" transform="rotate(-17)"/><use href="#blade" transform="rotate(7) scale(1 1.27)"/>
+<use href="#blade" transform="rotate(36) scale(1.2 .74)"/>
+<use href="#blade" transform="rotate(-43) scale(1 .6)"/>
+</g>
+<use id="cluster" href="#eggs" transform="translate(122 285) rotate(-26) scale(1.35)"/>
+</svg></figure>
+<nav aria-label="成長を見比べる"><div>
+<button data-id="eggs">卵</button>
+<button data-id="fry">稚魚</button>
+<button data-id="adult">成魚</button>
+</div><select id="quality" aria-label="表示"><option>通常</option><option>軽量</option><option>静止</option></select></nav>
+<section><svg viewBox="0 -6 160 66" aria-label="拡大見本"><use id="detail"/></svg>
+<p aria-live="polite"><strong id="question"></strong><span id="note"></span></p></section>
+<footer>開発中の見本です。大きさや数は観察用に調整しています。授業の記録には残りません。<br>
+資料　<a href="https://www.knsk-osaka.jp/zukan/zukan_database/tansui/8450b2c298b2683/9950b6e7394c5f6.html" rel="noreferrer">大阪府立環境農林水産総合研究所「メダカ」</a></footer>
+<script src="aquarium-fresh.js?v=08124"></script>
+</html>
