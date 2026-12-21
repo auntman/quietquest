@@ -1,45 +1,45 @@
 'use strict';
 const SafariClass=(()=>{
- const entries=[["シマウマ", "zebra"],
-  ["オグロヌー", "trail/S02"],
-  ["ライオン", "lion"],
-  ["チーター", "trail/S04"],
-  ["トムソンガゼル", "trail/S05"],
-  ["ダチョウ", "trail/S06"],
-  ["イボイノシシ", "trail/S07"],
-  ["ブチハイエナ", "trail/S08"],
-  ["ゾウ", "elephant"],
-  ["カバ", "hippo"],
-  ["ワニ", "crocodile"],
-  ["アフリカスイギュウ", "trail/S12"],
-  ["ウォーターバック", "trail/S13"],
-  ["サンショクウミワシ", "trail/S14"],
-  ["クラハシコウ", "trail/S15"],
-  ["アフリカハゲコウ", "trail/S16"],
-  ["キリン", "giraffe"],
-  ["インパラ", "trail/S18"],
-  ["サイ", "rhino"],
-  ["サバンナモンキー", "trail/S20"],
-  ["ホロホロチョウ", "trail/S21"],
-  ["ライラックニシブッポウソウ", "trail/S22"],
-  ["ヒョウ", "leopard"],
-  ["リカオン", "trail/S24"],
-  ["ケープハイラックス", "trail/S25"],
-  ["クリップスプリンガー", "trail/S26"],
-  ["アヌビスヒヒ", "trail/S27"],
-  ["セグロジャッカル", "trail/S28"],
-  ["ラーテル", "trail/S29"],
-  ["ツチブタ", "trail/S30"],
-  ["アフリカタテガミヤマアラシ", "trail/S31"],
-  ["シロエリハゲワシ", "trail/S32"],
-  ["シタツンガ", "trail/S33"],
-  ["レッチュエ", "trail/S34"],
-  ["アフリカヘラサギ", "trail/S35"],
-  ["オオフラミンゴ", "trail/S36"],
-  ["ホオジロカンムリヅル", "trail/S37"],
-  ["ハシビロコウ", "trail/S38"],
-  ["アフリカレンカク", "trail/S39"],
-  ["シュモクドリ", "trail/S40"],
+ const entries=[["シマウマ", "zebra", "顔と足のしまは、同じ向きに走っているかな？"],
+  ["オグロヌー", "trail/S02", "肩の高さと、角が曲がる向きを見てみよう。"],
+  ["ライオン", "lion", "顔のまわりの毛と、尾の先の毛を比べよう。"],
+  ["チーター", "trail/S04", "目から口もとに向かう黒い線を探そう。"],
+  ["トムソンガゼル", "trail/S05", "背中からおなかまで、何色が並んでいるかな？"],
+  ["ダチョウ", "trail/S06", "黒い羽と白い羽の場所を見比べよう。"],
+  ["イボイノシシ", "trail/S07", "鼻の横で上に曲がっているのは何だろう？"],
+  ["ブチハイエナ", "trail/S08", "肩から腰へ、背中の線をなぞってみよう。"],
+  ["ゾウ", "elephant", "水をくむときと、口に運ぶときの鼻の先を比べよう。"],
+  ["カバ", "hippo", "水から顔を出したとき、どこが見えているかな？"],
+  ["ワニ", "crocodile", "目と鼻の穴を見つけよう。背中の表面はどんな形かな？"],
+  ["アフリカスイギュウ", "trail/S12", "頭の真ん中から角の先まで、指でたどってみよう。"],
+  ["ウォーターバック", "trail/S13", "おしりにある白い模様は、どんな形に見えるかな？"],
+  ["サンショクウミワシ", "trail/S14", "頭、胸、おなか、翼の色を見比べよう。"],
+  ["クラハシコウ", "trail/S15", "長いくちばしに何色が見えるかな？"],
+  ["アフリカハゲコウ", "trail/S16", "くちばしの下、のどにあるものを探そう。"],
+  ["キリン", "giraffe", "長い首の下と脚で、模様の大きさはどう変わるかな？"],
+  ["インパラ", "trail/S18", "角の先から頭まで、指で曲線をたどろう。"],
+  ["サイ", "rhino", "大きい角と小さい角は、どちらが鼻の先に近いかな？"],
+  ["サバンナモンキー", "trail/S20", "顔のまわりと胸の毛を見比べよう。"],
+  ["ホロホロチョウ", "trail/S21", "小さな白い点を探そう。頭の上には何が見えるかな？"],
+  ["ライラックニシブッポウソウ", "trail/S22", "胸からおなかまでの色の変化を探そう。"],
+  ["ヒョウ", "leopard", "体の横の黒い模様を見よう。中は何色かな？"],
+  ["リカオン", "trail/S24", "大きな耳としっぽの先を探そう。"],
+  ["ケープハイラックス", "trail/S25", "小さな耳はどこにあるかな？"],
+  ["クリップスプリンガー", "trail/S26", "足の先が岩にふれるところを見てみよう。"],
+  ["アヌビスヒヒ", "trail/S27", "顔の横から肩まで、毛の長さを見比べよう。"],
+  ["セグロジャッカル", "trail/S28", "背中の黒い部分はどこまで続くかな？"],
+  ["ラーテル", "trail/S29", "前足のつめはどんな形かな？"],
+  ["ツチブタ", "trail/S30", "耳と鼻の先を見比べよう。"],
+  ["アフリカタテガミヤマアラシ", "trail/S31", "首の毛と背中の針を見比べよう。"],
+  ["シロエリハゲワシ", "trail/S32", "白いえりのように見えるのはどの部分かな？"],
+  ["シタツンガ", "trail/S33", "角のねじれを下から上までたどろう。"],
+  ["レッチュエ", "trail/S34", "シタツンガと角の曲がり方を比べよう。"],
+  ["アフリカヘラサギ", "trail/S35", "くちばしの先はどこから広がるかな？"],
+  ["オオフラミンゴ", "trail/S36", "くちばしはどちらに曲がっているかな？"],
+  ["ホオジロカンムリヅル", "trail/S37", "金色のかんむりの下は何色かな？"],
+  ["ハシビロコウ", "trail/S38", "くちばしの先の曲がり方を見よう。"],
+  ["アフリカレンカク", "trail/S39", "足の指はどこまで広がっているかな？"],
+  ["シュモクドリ", "trail/S40", "頭の後ろの羽とくちばしの向きを比べよう。"],
   ["黄金のライオン", "trail/F01"],
   ["星紋のシマウマ", "trail/F02"],
   ["虹角のレイヨウ", "trail/F03"],
@@ -55,8 +55,10 @@ const SafariClass=(()=>{
   const t=record?.trial;
   if(record?.version!==1||t?.format!=='QQ-safari-lab-3'||t.start!==0||t.bonus?.start!==0)
    throw Error('授業用サファリの形式を確認してください');
-  const s=SafariLab.restore(t);
-  if(s.log.some(([m])=>m!=='auto'&&!SafariLab.keys.includes(m))||s.bonus.settings.some(n=>n%9!==1))
+  SafariCalendar.validate(record.calendar,t.log?.length);
+  const s=SafariLab.restore(t,record.calendar);
+  if(record.calendar)s.calendar=structuredClone(record.calendar);
+  if(s.log.some(([m])=>m!=='auto'&&!SafariLab.keys.includes(m))||s.bonus.settings.some((n,i)=>i<(record.calendar?.start??s.total)?n%9!==1:n>=9))
    throw Error('授業用の巡回設定が不正です');
   s.manualLog=structuredClone(record.manualLog??[]);
   if(!Array.isArray(s.manualLog)||s.manualLog.length>s.total||s.manualLog.some((item,j)=>
@@ -72,7 +74,7 @@ const SafariClass=(()=>{
   q.safari48Rounds.forEach(restore);
  }
  function save(r){
-  if(!r.test&&r.mode==='continue')p.safari48={version:1,life:structuredClone(r.safari48.life),manualLog:structuredClone(r.safari48.manualLog||[]),trial:structuredClone(SafariLab.exportTrial(r.safari48))};
+  if(!r.test&&r.mode==='continue')p.safari48={version:1,calendar:structuredClone(r.safari48.calendar),life:structuredClone(r.safari48.life),manualLog:structuredClone(r.safari48.manualLog||[]),trial:structuredClone(SafariLab.exportTrial(r.safari48))};
  }
  function counts(s){return [...s.counts,...s.bonus.found.map(n=>Number(n>0))]}
  const blank=SafariLab.fresh();
@@ -111,6 +113,10 @@ const SafariClass=(()=>{
   select.replaceChildren(...pool.filter(i=>rates[SafariLab.levels[i]]).map(i=>new Option(zones[area]+'・'+entries[i][0],SafariLab.code(i))));
   if([...select.options].some(o=>o.value===prev))select.value=prev;
  }
+ function focus(){
+  const value=$('classFocus').value;
+  [...$('fieldCards').children].forEach((card,i)=>card.classList.toggle('classFocus',String(i)===value));
+ }
  function book(){
   if(!run?.safari48)$('classNext').textContent='';
   const rounds=p?.safari48Rounds||[],selected=run?'':round.value;
@@ -131,7 +137,7 @@ const SafariClass=(()=>{
    honors();
    if(run?.safari48&&!run.test&&run.mode==='continue'){save(run);persist(true)}
   },entries);
-  journal?.refresh();
+  journal?.refresh();focus();SafariCalendar.status(shown);
   if(!$('classBook').open)return;
   const s=shown;
   const list=$('classList'),addRecord=SafariLife.records(s);
@@ -143,6 +149,7 @@ const SafariClass=(()=>{
     const img=new Image(54,40);
     img.loading='lazy';img.alt='';img.style.objectFit='contain';img.src=url(entries[i][1]);
     row.prepend(img);
+    if(entries[i][2])row.append(el('small','',entries[i][2]));
     addRecord(i,row);
    }
    list.append(row);
@@ -161,7 +168,9 @@ const SafariClass=(()=>{
    if(!manual||id===undefined||!SafariLab.weights(s,pool,help)[SafariLab.levels[id]])return false;
    replay=[mode,help,area,id];
   }
-  const i=SafariLab.step(s,mode,help,Math.random,replay,1+9*Number($('classClimate').value)),extra=bonus(s);
+  const sky=SafariCalendar.current(s),setting=Number($('classFantasy').value)+3*Number($('classSpecial').value);
+  const i=SafariLab.step(s,mode,help,Math.random,replay,setting,sky),extra=bonus(s);
+  s.calendar.scenes.push(SafariCalendar.encode(sky));
   if(manual){r.manual++;(s.manualLog??=[]).push([s.total,chosen?'selected':'random'])}
   else r.auto++;
   SafariLife.found(s,i,manual);
@@ -176,10 +185,13 @@ const SafariClass=(()=>{
   if(!r.test&&r.mode==='continue'){save(r);persist(true)}
   book();draw(true);return true;
  }
+ // A companion is scenery from already discovered slots, never an award.
+ const neighbours={0:[1,4],1:[0,4],4:[0,1],8:[11,12],11:[8,12],12:[11,8],14:[15],15:[14],16:[17],17:[16],32:[33],33:[32],36:[39],39:[36]};
  function frame(s,hide,paused){
   const a=Math.max(0,s.last),ids=hide||!s.total?[]:[s.log.at(-1)[3],...bonus(s)];
   if(ids.includes(45)&&!ids.includes(8))ids.push(8);
-  return {a,ids,paused,env:s.bonus.env,level:SafariLab.level(s,a),...SafariLife.view(s,ids[0]),quality:$('safariQuality').value,total:s.total,size:counts(s).filter(Boolean).length};
+  const mate=ids.length===1&&a!==5?neighbours[ids[0]]?.find(i=>s.counts[i]):undefined;
+  return {a,ids,mate,paused,env:SafariCalendar.current(s),level:SafariLab.level(s,a),...SafariLife.view(s,ids[0]),quality:$('safariQuality').value,total:s.total,size:counts(s).filter(Boolean).length};
  }
  function render(q,state){
   const f=state.safariFrame,w=q.querySelector('.world');
@@ -199,7 +211,7 @@ const SafariClass=(()=>{
    ({sun:'晴れ',cloud:'曇り',rain:'雨',after:'雨上がり'})[env.weather]:'';
   const title='サファリ · '+zones[f.a]+' Lv.'+f.level+(state.showCount?' · '+f.size+' / 48':'');
   q.querySelector('.stageLabel').textContent=title+(f.generation&&f.ids.length===1?' · 第'+f.generation+'世代':'');
-  const view={a:f.a,ids:f.ids,env,age:f.age,phase:f.phase,quality:f.quality,level:f.level};
+  const view={a:f.a,ids:f.ids,mate:f.mate,env,age:f.age,phase:f.phase,quality:f.quality,level:f.level};
   const key=JSON.stringify(view),record=JSON.stringify({...view,total:f.total});
   if(scene.dataset.key!==record)scene.dataset.key=record;
   if(scene.dataset.view===key)return;
@@ -216,11 +228,22 @@ const SafariClass=(()=>{
    paintSavanna(ctx,ctx.canvas.width/960,area,salt,env.season,env.time,env.weather);
    nodes.push(el('span','savannaLabel',label));
   }
-  if(env&&[0,2,3].includes(f.a)&&f.level>=2&&!light){
+  if(env&&!f.ids.includes(21)&&[0,2,3].includes(f.a)&&f.level>=2&&!light){
    const post=new Image();post.alt='';post.className='savannaPost';
    post.src=url(f.level===3?'trail/jeep':'trail/post');nodes.push(post);
   }
   const subject=f.ids[0];
+  if(!light&&env&&f.mate!==undefined&&f.age==='adult'){
+   const mate=new Image();mate.className='savannaMate';mate.alt=entries[f.mate][0];mate.src=url(entries[f.mate][1]);nodes.push(mate);
+  }
+  if(!light&&env&&subject!==undefined){
+   const accent=([24,25].includes(subject)?'rocks':[0,1,4,6,17,18,32].includes(subject)?'grass':'');
+   if(accent){
+    const img=new Image();img.src=url('trail/'+accent);img.className='savannaEdge '+accent;img.alt='';nodes.push(img);
+   }
+   if([8,9,10,11,12,14,15,32,33,34,35,36,37,39].includes(subject)&&[1,4].includes(f.a))nodes.push(el('span','savannaWake'));
+   if(subject===38)nodes.push(el('span','savannaLeaf'));
+  }
   const young=f.ids.length===1&&SafariLife.species.includes(subject)&&
    (subject===1?'trail/gnu-young':entries[subject][1]+'-young');
   function calf(){
@@ -234,6 +257,17 @@ const SafariClass=(()=>{
    const img=new Image();
    img.alt=entries[i][0];img.dataset.slot=i;
    img.src=url(i===44&&nodes.at(-1)?.dataset?.slot==='44'?'trail/zebra-step':entries[i][1]);
+   if((i===21||i===8&&f.a===1&&f.age==='adult'&&!light)&&ids.length===1){
+    const actor=el('span',i===21?'savannaPerch':'savannaDrink');
+    const layer=new Image();layer.alt='';
+    if(i===21){
+     layer.src=url('trail/branch');actor.append(layer,img);
+    }else{
+     layer.src=url('trail/drink');actor.append(img,layer);
+     layer.decode().then(()=>actor.classList.add('loaded'),()=>layer.remove());
+    }
+    nodes.push(actor);continue;
+   }
    if(i>=13&&i<=15&&!light){
     const bird=el('span','savannaBird');
     bird.dataset.species=SafariLab.code(i);
@@ -253,5 +287,5 @@ const SafariClass=(()=>{
   scene.replaceChildren(...nodes);
  }
  function progress(s){SafariLife.progress(s,entries)}
- return {progress,reset,options,validateProfile,restore,save,award,frame,render,book};
+ return {focus,progress,reset,options,validateProfile,restore,save,award,frame,render,book};
 })();

@@ -17,10 +17,11 @@ function safariHonors(lab,s){
   ['野生動物博士','実在の動物を40種発見する',s.size===40],
   ['伝説の探検家','図鑑の全48枠を集める',slots===48]
  ];
+ const [visits,kinds]=lab.targets(s);
  let next;
  if(!goals[7][2]){
   const i=lab.keys.findIndex((_,j)=>!developed(j));
-  if(i<5&&i>=0)next=['草原','水辺','林','岩山','湿地'][i]+'を育てよう。観察 '+Math.min(s.hits[i],12)+' / 12回、発見 '+Math.min(s.types[i],5)+' / 5種';
+  if(i<5&&i>=0)next=['草原','水辺','林','岩山','湿地'][i]+'を育てよう。観察 '+Math.min(s.hits[i],visits)+' / '+visits+'回、発見 '+Math.min(s.types[i],kinds)+' / '+kinds+'種';
   else if(i===5)next=lab.open(s,5)?'星の拠点を完成させよう。あと'+(3-s.hits[5])+'回':'星の区域を開こう。通算100回と実在24種が目標だよ。';
   else next=['草原で群れ','水辺で水飲み','草原で親子'][s.observed.findIndex(n=>!n)]+'の場面を観察しよう。';
  }else if(s.size<40){

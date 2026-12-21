@@ -11,10 +11,12 @@ const SafariLab=(()=>{
   bonus:{seed,start:0,settings:[],found:Array(8).fill(0),misses:[0,0],pairAt:0,pair:null},hits:Array(6).fill(0),counts:Array(40).fill(0),types:Array(5).fill(0),
   start:0,ready:[null,null,null],observed:[0,0,0],total:0,size:0,last:-1,left:0,mode:'auto',misses:0,log:[]});
  function open(s,i){return s.total>=gates[i]&&(i!==5||s.size>=24)}
+ function targets(s){return s.pace==='short'?[8,4]:s.pace==='deep'?[16,6]:[12,5]}
  function level(s,i){
   if(!open(s,i))return 0;
   if(i===5)return s.hits[i]>=3?3:1;
-  return s.hits[i]>=12&&s.types[i]>=5?3:s.hits[i]>=5?2:1;
+  const [hits,types]=targets(s);
+  return s.hits[i]>=hits&&s.types[i]>=types?3:s.hits[i]>=5?2:1;
  }
  function choices(s,mode){
   const ids=keys.map((_,i)=>i).filter(i=>open(s,i));
@@ -92,11 +94,11 @@ const SafariLab=(()=>{
    b.misses[group]=0;
   }else if(mode!==0)b.misses[group]++;
  }
- function extra(s,setting){
+ function extra(s,setting,sky){
   const b=s.bonus,n=s.total;
   if(n<=b.start)return;
   b.settings.push(setting);
-  b.env=environment(s,Math.floor(setting/9));
+  b.env=sky??environment(s,Math.floor(setting/9));
   const valid=candidates(s,b.env);
   for(let group=0;group<2;group++){
    const mode=group?Math.floor(setting/3)%3:setting%3;
@@ -107,7 +109,7 @@ const SafariLab=(()=>{
   const {seed,start,settings,pairAt}=s.bonus;
   return {format:'QQ-safari-lab-3',bonus:{seed,start,settings,pairAt},log:s.log,start:s.start,observed:s.observed};
  }
- function step(s,mode,rescue,rng=Math.random,replay=null,setting=1){
+ function step(s,mode,rescue,rng=Math.random,replay=null,setting=1,sky=null){
   if(!Number.isInteger(setting)||setting<0||setting>=45)throw Error('追加抽選の設定が不正です');
   if(s.total>=10000||!['fixed','off','ramp'].includes(rescue))throw Error('試験の上限または設定を確認してください');
   const areas=choices(s,mode);
@@ -132,10 +134,10 @@ const SafariLab=(()=>{
   if(!s.counts[i]++){s.size++;s.types[a]++}
   if(rescue!=='off'&&(rates[2]||rates[3]))s.misses=levels[i]>=2?0:s.misses+1;
   s.log.push([mode,rescue,a,i]);
-  extra(s,setting);
+  extra(s,setting,sky);
   return i;
  }
- function restore(data){
+ function restore(data,calendar=null){
   const legacy=data?.format==='QQ-safari-lab-1';
   const v3=data?.format==='QQ-safari-lab-3';
   if((!legacy&&!v3&&data?.format!=='QQ-safari-lab-2')||!Array.isArray(data.log)||data.log.length>10000)throw Error('試験記録ではありません');
@@ -145,13 +147,14 @@ const SafariLab=(()=>{
     !Array.isArray(b.settings)||b.settings.length!==data.log.length-b.start||
     !Number.isInteger(b.pairAt)||b.pairAt<0||b.pairAt>data.log.length)throw Error('追加抽選記録が不正です');
   const next=fresh(b.seed);
+  if(calendar)next.pace=calendar.pace;
   next.bonus.start=b.start;
   next.start=legacy?data.log.length:data.start;
   if(next.start>next.bonus.start||!b.settings.every(n=>Number.isInteger(n)&&n>=0&&n<45))throw Error('試験開始位置または設定が不正です');
   if(!Number.isInteger(next.start)||next.start<0||next.start>data.log.length)throw Error('開始位置が不正です');
   for(const row of data.log){
    if(!Array.isArray(row)||row.length!==4)throw Error('記録が不正です');
-   step(next,row[0],row[1],null,row,b.settings[next.total-b.start]);
+   step(next,row[0],row[1],null,row,b.settings[next.total-b.start],calendar&&next.total>=calendar.start?SafariCalendar.decode(calendar.scenes[next.total-calendar.start]):null);
    if(next.total===b.pairAt){
     if(!next.bonus.pair)throw Error('親子の表示時点が不正です');
     next.bonus.pairAt=next.total;
@@ -166,7 +169,7 @@ const SafariLab=(()=>{
   }
   return next;
  }
- return {candidates,drawBonus,complete,exportTrial,keys,gates,levels,code,fresh,open,level,choices,pool,weights,step,restore};
+ return {targets,sample,candidates,drawBonus,complete,exportTrial,keys,gates,levels,code,fresh,open,level,choices,pool,weights,step,restore};
 })();
 
 if(typeof document!=='undefined'&&document.getElementById('labMode')&&['route','linked'].includes(params.get('trial'))){

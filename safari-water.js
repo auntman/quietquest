@@ -4,7 +4,7 @@ const waterRoute={
  guide:{
   S09:['ゾウ','elephant','水をくむときと、口に運ぶときの鼻の先を比べよう。','鼻で水を吸い上げ、口に入れて飲みます。鼻の奥からそのまま飲むわけではありません。','https://animals.sandiegozoo.org/animals/elephant'],
   S10:['カバ','hippo','水から顔を出したとき、どこが見えているかな？','目や耳、鼻の穴が頭の上の方にあります。体の大部分が水の中でも、周りの様子を確かめられます。','https://animals.sandiegozoo.org/animals/hippo'],
-  S11:['ワニ','crocodile','目と鼻の穴を見つけよう。背中の表面はどんな形かな？','ワニの仲間は頭の上の方に目や鼻の穴があります。水面から少しだけ顔を出せます。','https://animals.sandiegozoo.org/animals/slender-snouted-crocodile'],
+  S11:['ワニ','crocodile','目と鼻の穴を見つけよう。背中の表面はどんな形かな？','ワニの仲間は頭の上の方に目や鼻の穴があります。水面から少しだけ顔を出せます。','https://www.noahsarkzoofarm.co.uk/our-zoo/animals/nile-crocodile/'],
   S12:['アフリカスイギュウ','trail/S12','頭の真ん中から角の先まで、指でたどってみよう。','がっしりした体と重い角をもちます。オスにもメスにも角があります。','https://animaldiversity.org/accounts/Syncerus_caffer/'],
   S13:['ウォーターバック','trail/S13','おしりにある白い模様は、どんな形に見えるかな？','角が生えるのはオスです。この絵ではおしりに輪のような白い模様があります。','https://animaldiversity.org/accounts/Kobus_ellipsiprymnus/'],
   S14:['サンショクウミワシ','trail/S14','頭、胸、おなか、翼の色を見比べよう。','成鳥は頭や胸、尾が白く、体は茶色で翼は黒っぽい色です。','https://www.birdlife.org.za/red-data-book/red-list/african-fish-eagle/'],

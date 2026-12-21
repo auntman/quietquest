@@ -1160,3 +1160,38 @@ dialog.forest-zoom{width:min(94vw,840px);max-height:94dvh;box-sizing:border-box;
 .classScene.moving .savannaBird:after{content:"";position:absolute;bottom:-1%;left:20%;width:64%;height:3%;border-radius:50%;background:#25251a45;z-index:-1}
 .classScene[data-time=night]:not([data-quality=light]) :is(.savannaBird,.savannaAnimal){filter:brightness(.89) saturate(.85)}
 #classList>div{flex-wrap:wrap}#classList small{flex-basis:100%;font-size:.8em;margin-bottom:8px}#classFamilies summary{padding:6px}
+
+#fieldCards .classFocus{outline:3px solid #ae7526;outline-offset:2px}
+.world .classScene .savannaMate{position:absolute;right:9%;bottom:27%;width:21%;height:29%;z-index:-1}
+.world .classScene .savannaEdge{position:absolute;bottom:1%;width:32%;height:20%;left:13%;object-position:right bottom}
+.world .classScene .rocks{left:32%;width:36%;bottom:0;z-index:-1}
+.savannaPerch,.savannaDrink{position:relative;flex:none}
+.savannaPerch{height:min(37%,24cqw);aspect-ratio:449/447;margin-bottom:8cqh}
+.savannaDrink{height:min(58%,32cqw);aspect-ratio:4/3}
+.world .classScene :is(.savannaPerch,.savannaDrink) img{position:absolute;inset:0;width:100%;height:100%}
+.world .classScene .savannaPerch img:first-child{width:230%;left:-46%;top:-12%;height:auto}
+.savannaDrink img:nth-child(2){opacity:0}
+.savannaWake,.savannaLeaf{position:absolute;bottom:5%;width:23%;height:4%;border-radius:50%;border:1px solid #f1ffffba;box-shadow:0 1px 0 #254c6055;z-index:-1}
+.savannaLeaf{width:17%;height:5%;background:linear-gradient(12deg,#53682d,#a5b461);border-color:#c8dd8e}
+.classScene.retreat :is(.savannaMate,.savannaDrink,.savannaPerch,.savannaWake){visibility:hidden}
+@media(prefers-reduced-motion:no-preference){
+ .classScene.moving .savannaMate{animation:qqWatch 14s ease-in-out infinite;transform-origin:center bottom}
+ .classScene.moving .savannaWake{animation:qqRipples 5s ease-out infinite}
+ .classScene.moving .savannaDrink.loaded img:first-child{animation:qqLower 17s infinite}
+ .classScene.moving .savannaDrink.loaded img:nth-child(2){animation:qqRaise 17s infinite}
+ .classScene.moving .savannaPerch img:last-child{transform-origin:50% 94%;animation:qqWatch 8s ease-in-out infinite}
+ .classScene.moving :is([data-slot="4"],[data-slot="17"],[data-slot="25"],[data-slot="33"]){animation:qqBound 16s ease-out infinite}
+ .classScene.moving :is([data-slot="3"],[data-slot="7"],[data-slot="19"],[data-slot="22"],[data-slot="24"],[data-slot="26"],[data-slot="31"],[data-slot="36"]){animation:qqWatch 18s ease-in-out infinite}
+ .classScene.moving :is([data-slot="11"],[data-slot="12"],[data-slot="18"],[data-slot="28"],[data-slot="29"],[data-slot="32"],[data-slot="39"]){animation:qqGraze 19s ease-in-out infinite}
+ .classScene.moving :is([data-slot="23"],[data-slot="27"],[data-slot="30"]){animation:qqStep 15s ease-in-out infinite}
+ .classScene.moving [data-slot="35"]{animation:qqSway 9s ease-in-out infinite}
+}
+@keyframes qqRaise{0%,55%,80%,100%{opacity:0}57%,78%{opacity:1}}
+@keyframes qqLower{0%,55%,80%,100%{opacity:1}57%,78%{opacity:0}}
+@keyframes qqRipples{from{opacity:.9;transform:scale(.65)}to{opacity:0;transform:scale(1.4)}}
+@keyframes qqWatch{0%,30%,54%,100%{transform:none}36%,46%{transform:rotate(1.6deg) scaleY(1.025)}}
+@keyframes qqBound{0%,30%,36%,100%{transform:none}31%,35%{transform:scaleY(.97)}33%{transform:translateY(-4%)}}
+@keyframes qqSway{0%,100%{transform:none}50%{transform:rotate(-2deg)}}
+/* Join the perch to the acacia at the left of the woodland scene. */
+.classScene .savannaPerch{right:24cqw;bottom:7cqh}
+.world .classScene .savannaPerch img:first-child{transform-origin:40% center;transform:scaleX(-1.25)}
