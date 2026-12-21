@@ -44,6 +44,7 @@ function setupSafariHonors(lab,read,context=null){
   const report=safariHonors(lab,read());
   report.context=context?.()||'巡回試験';
   if(!sample&&!report.goals[index+7][2])return;
+  if(context&&!sample)report.when=read().life?.titles[index+7];
   const token=++ticket;
   active=index;
   canvas.hidden=true;save.disabled=true;save.hidden=sample;
@@ -107,6 +108,11 @@ function setupSafariHonors(lab,read,context=null){
     list.append(row);rows[i]={row,label,view};
    }
    const {row,label,view}=rows[i];
+   if(context){
+    const stamp=s.life?.titles[i];
+    label.title=earned?SafariLife.fmt(stamp):'';
+    row.querySelector('span').textContent=condition+(earned?'　達成 '+label.title:'');
+   }
    if(row.dataset.earned===String(earned))return;
    row.dataset.earned=earned;
    label.textContent=(earned?'達成　':'未達　')+title;
@@ -141,6 +147,7 @@ function paintSafariDiploma(c,[sky,first,second],report,i,sample){
  for(const d of [22,30]){
   c.lineWidth=d===22?4:2;c.strokeStyle='#d2a563';c.strokeRect(d,d,1600-2*d,1000-2*d);
  }
+ if(report.when)text('達成 '+SafariLife.fmt(report.when),970,25,ink,'sans-serif');
  text('達　成　証',565,53,gold);
  text(report.goals[7+i][0],695,102);
  text(['すべての区域を育て、群れ・水飲み・親子の姿を観察しました。','サファリにすむ実在の動物40種を発見しました。','実在・幻想・特別観察の全48枠を集めました。'][i],786,39);

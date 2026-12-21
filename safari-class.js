@@ -62,6 +62,7 @@ const SafariClass=(()=>{
   if(!Array.isArray(s.manualLog)||s.manualLog.length>s.total||s.manualLog.some((item,j)=>
    !Array.isArray(item)||item.length!==2||!Number.isInteger(item[0])||item[0]<1||item[0]>s.total||
    (j&&item[0]<=s.manualLog[j-1][0])||!['random','selected'].includes(item[1])))throw Error('手動獲得記録が不正です');
+  SafariLife.restore(s,record.life);
   return s;
  }
  function validateProfile(q){
@@ -71,7 +72,7 @@ const SafariClass=(()=>{
   q.safari48Rounds.forEach(restore);
  }
  function save(r){
-  if(!r.test&&r.mode==='continue')p.safari48={version:1,manualLog:structuredClone(r.safari48.manualLog||[]),trial:structuredClone(SafariLab.exportTrial(r.safari48))};
+  if(!r.test&&r.mode==='continue')p.safari48={version:1,life:structuredClone(r.safari48.life),manualLog:structuredClone(r.safari48.manualLog||[]),trial:structuredClone(SafariLab.exportTrial(r.safari48))};
  }
  function counts(s){return [...s.counts,...s.bonus.found.map(n=>Number(n>0))]}
  const blank=SafariLab.fresh();
@@ -121,17 +122,19 @@ const SafariClass=(()=>{
   shown=run?.safari48||(record?restore(record):blank);
   const manual=shown.manualLog||[],specified=manual.filter(row=>row[1]==='selected').length;
   $('classTotals').textContent='自動 '+(shown.total-manual.length)+'回　手動抽選 '+(manual.length-specified)+'回　指定 '+specified+'回';
+  progress(shown);
   honors??=setupSafariHonors(SafariLab,()=>shown,()=>run?.test?'テスト（記録なし）':run?.safari48&&run.mode!=='continue'?'今回のみ':'授業用 第'+(round.value?Number(round.value)+1:(p?.safari48Rounds?.length||0)+1)+'周');
   honors();
   $('classWatch').hidden=!run?.safari48;
   if(run?.safari48&&!journal)journal=safariJournal(SafariLab,()=>run?.safari48||blank,()=>{
+   SafariLife.titles(run.safari48);
    honors();
    if(run?.safari48&&!run.test&&run.mode==='continue'){save(run);persist(true)}
   },entries);
   journal?.refresh();
   if(!$('classBook').open)return;
   const s=shown;
-  const list=$('classList');
+  const list=$('classList'),addRecord=SafariLife.records(s);
   list.replaceChildren();
   counts(s).forEach((n,i)=>{
    const id=i<40?SafariLab.code(i):(i<44?'F0'+(i-39):'E0'+(i-43));
@@ -140,6 +143,7 @@ const SafariClass=(()=>{
     const img=new Image(54,40);
     img.loading='lazy';img.alt='';img.style.objectFit='contain';img.src=url(entries[i][1]);
     row.prepend(img);
+    addRecord(i,row);
    }
    list.append(row);
   });
@@ -160,6 +164,7 @@ const SafariClass=(()=>{
   const i=SafariLab.step(s,mode,help,Math.random,replay,1+9*Number($('classClimate').value)),extra=bonus(s);
   if(manual){r.manual++;(s.manualLog??=[]).push([s.total,chosen?'selected':'random'])}
   else r.auto++;
+  SafariLife.found(s,i,manual);
   options(s);
   r.world.total=s.total;
   const name=[i,...extra].map(k=>entries[k][0]).join(' ・ ');
@@ -174,7 +179,7 @@ const SafariClass=(()=>{
  function frame(s,hide,paused){
   const a=Math.max(0,s.last),ids=hide||!s.total?[]:[s.log.at(-1)[3],...bonus(s)];
   if(ids.includes(45)&&!ids.includes(8))ids.push(8);
-  return {a,ids,paused,env:s.bonus.env,level:SafariLab.level(s,a),age:$('classAge').value,quality:$('safariQuality').value,total:s.total,size:counts(s).filter(Boolean).length};
+  return {a,ids,paused,env:s.bonus.env,level:SafariLab.level(s,a),...SafariLife.view(s,ids[0]),quality:$('safariQuality').value,total:s.total,size:counts(s).filter(Boolean).length};
  }
  function render(q,state){
   const f=state.safariFrame,w=q.querySelector('.world');
@@ -193,8 +198,8 @@ const SafariClass=(()=>{
    ({dawn:'朝',day:'昼',dusk:'夕方',night:'夜'})[env.time]+'・'+
    ({sun:'晴れ',cloud:'曇り',rain:'雨',after:'雨上がり'})[env.weather]:'';
   const title='サファリ · '+zones[f.a]+' Lv.'+f.level+(state.showCount?' · '+f.size+' / 48':'');
-  q.querySelector('.stageLabel').textContent=title;
-  const view={a:f.a,ids:f.ids,env,age:f.age,quality:f.quality,level:f.level};
+  q.querySelector('.stageLabel').textContent=title+(f.generation&&f.ids.length===1?' · 第'+f.generation+'世代':'');
+  const view={a:f.a,ids:f.ids,env,age:f.age,phase:f.phase,quality:f.quality,level:f.level};
   const key=JSON.stringify(view),record=JSON.stringify({...view,total:f.total});
   if(scene.dataset.key!==record)scene.dataset.key=record;
   if(scene.dataset.view===key)return;
@@ -216,10 +221,10 @@ const SafariClass=(()=>{
    post.src=url(f.level===3?'trail/jeep':'trail/post');nodes.push(post);
   }
   const subject=f.ids[0];
-  const young=f.ids.length===1&&[0,1,2,8,9,10,16,18,22].includes(subject)&&
+  const young=f.ids.length===1&&SafariLife.species.includes(subject)&&
    (subject===1?'trail/gnu-young':entries[subject][1]+'-young');
   function calf(){
-   const img=new Image();img.src=url(young);img.alt=entries[subject][0]+'の子ども';
+   const img=new Image();img.src=url(f.phase==='junior'?'trail/elephant-juvenile':young);img.alt=entries[subject][0]+(f.phase==='junior'?'の若い個体':'の子ども');
    img.className='savannaAnimal calf';nodes.push(img);
   }
   if(young&&f.age==='pair')calf();
@@ -247,5 +252,6 @@ const SafariClass=(()=>{
   }
   scene.replaceChildren(...nodes);
  }
- return {reset,options,validateProfile,restore,save,award,frame,render,book};
+ function progress(s){SafariLife.progress(s,entries)}
+ return {progress,reset,options,validateProfile,restore,save,award,frame,render,book};
 })();

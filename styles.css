@@ -1159,3 +1159,4 @@ dialog.forest-zoom{width:min(94vw,840px);max-height:94dvh;box-sizing:border-box;
 .world .classScene .calf:only-of-type{width:36%;height:48%}
 .classScene.moving .savannaBird:after{content:"";position:absolute;bottom:-1%;left:20%;width:64%;height:3%;border-radius:50%;background:#25251a45;z-index:-1}
 .classScene[data-time=night]:not([data-quality=light]) :is(.savannaBird,.savannaAnimal){filter:brightness(.89) saturate(.85)}
+#classList>div{flex-wrap:wrap}#classList small{flex-basis:100%;font-size:.8em;margin-bottom:8px}#classFamilies summary{padding:6px}
