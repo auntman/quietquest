@@ -292,12 +292,57 @@ if(typeof document!=='undefined'&&['route','linked'].includes(params.get('trial'
      m?.type!=='QQ-route-107'||!Number.isSafeInteger(m.step)||m.step<=sequence)return;
   sequence=m.step;if(keeper)keeper.receive();else advance(1);
  });
+ let history=[];
+ function downloadTrial(data,name){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
+  a.download='QuietQuest-safari-'+name+'.json';a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+ }
+ function restoreHistory(list){
+  if(!Array.isArray(list)||list.length>20)throw Error();
+  const keys=new Set(),cards=[],records=[];
+  for(const [index,item] of list.entries()){
+   if(item?.format!=='QQ-safari-lab-3'||!item.log?.length)throw Error();
+   const past=lab.restore(item),record=lab.exportTrial(past);
+   const key=JSON.stringify(record);
+   if(keys.has(key))throw Error();
+   keys.add(key);records.push(record);
+   const card=document.createElement('details'),title=document.createElement('summary');
+   const report=safariHonors(lab,past);
+   title.textContent=(index+1)+'周目　'+past.total+'回 ／ 図鑑 '+report.slots+'枠'+(lab.complete(past)?' ／ 世界完成':'');
+   const labels=document.createElement('p'),book=document.createElement('p');
+   labels.textContent='称号　'+report.goals.filter(g=>g[2]).map(g=>g[0]).join('・');
+   const found=past.counts.flatMap((n,i)=>n?[routes[lab.keys[Math.floor(i/8)]].guide[lab.code(i)][0]+' ×'+n]:[]);
+   past.bonus.found.forEach((n,i)=>{if(n)found.push(guideFor(i)[0])});
+   book.textContent=found.join(' ／ ');
+   card.append(title,labels,book,button('この周の試験JSONを保存',()=>downloadTrial(record,'round-'+(index+1))));
+   cards.push(card);
+  }
+  history=records;
+  get('pastRounds').replaceChildren(...cards);
+  get('roundSummary').textContent='保管・周回・年度引継ぎ　保管 '+records.length+'件';
+ }
+ const archive={list:()=>history,restore:restoreHistory};
+ get('saveRounds').onclick=()=>downloadTrial({format:'QQ-safari-rounds-1',archive:history,trial:lab.exportTrial(state)},'rounds');
+ get('archiveRound').onclick=()=>{
+  const out=get('roundNote');
+  let allowed=!linked;
+  try{if(linked)allowed=window.opener?.safariCanArchive(window)}catch{}
+  if(!allowed||keeper&&!keeper.available()){out.textContent='活動を終了し、端末の保存完了後に操作してください。';return}
+  if(!state.total||history.length>=20){out.textContent=state.total?'保管上限20件です。引継ぎJSONを保存してください。':'観察してから保管してください。';return}
+  if(!confirm('現在の巡回試験を保管し、発見0回から始めますか？ 授業の記録は変わりません。'))return;
+  try{
+   restoreHistory([...history,lab.exportTrial(state)]);
+   const settings=['auto',rescue.value,get('labClimate').value,get('fantasyHelp').value,get('specialHelp').value];
+   applyRecord(lab.fresh(crypto.getRandomValues(new Uint32Array(1))[0]),settings);
+   chooseArea('plain');keeper?.save();
+   out.textContent=keeper?'端末の保存状態を確認してください。':'閉じる前に引継ぎJSONを保存してください。';
+  }catch{out.textContent='保管できません。同一記録や保存状態を確認してください。'}
+ };
  get('labSave').onclick=()=>{
   try{
-   const a=document.createElement('a');
-   a.href=URL.createObjectURL(new Blob([JSON.stringify(lab.exportTrial(state))],{type:'application/json'}));
-   a.download='QuietQuest-safari-trial-'+state.total+'.json';a.click();
-   setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+   downloadTrial(lab.exportTrial(state),'trial-'+state.total);
   }catch{note.textContent='保存できませんでした。記録は画面に残っています。'}
  };
  function applyRecord(next,settings){
@@ -314,12 +359,17 @@ if(typeof document!=='undefined'&&['route','linked'].includes(params.get('trial'
   const file=e.target.files[0];e.target.value='';if(!file)return;
   const before=state,total=before.total;
   try{
-   if(file.size>700000)throw Error();
-   const data=JSON.parse(await file.text()),next=lab.restore(data);
+   if(file.size>15000000)throw Error();
+   const input=JSON.parse(await file.text()),bundle=input?.format==='QQ-safari-rounds-1';
+   const data=bundle?input.trial:input,next=lab.restore(data);
+   if(bundle&&(total||history.length||data.format!=='QQ-safari-lab-3')){
+    note.textContent='引継ぎは保管記録のない空の試験で行ってください。';return;
+   }
    if(before!==state||total!==state.total){note.textContent='観察が進みました。停止中に再度お試しください。';return}
    if(keeper&&!keeper.canImport()){note.textContent='端末の試験記録を保護するため、空の試験にだけ読み込めます。';return}
    if(total&&!confirm('現在の試験記録を読み込んだ記録に置き換えますか？'))return;
    if(data.format!=='QQ-safari-lab-3')next.bonus.seed=crypto.getRandomValues(new Uint32Array(1))[0];
+   if(bundle)restoreHistory(input.archive);
    applyRecord(next);keeper?.save();note.textContent='試験記録を復元しました。'+(data.format==='QQ-safari-lab-1'?'以前の観察目標は推定せず、次の再訪から記録します。':'');
   }catch{note.textContent='試験記録を読み込めません。現在の記録は維持しています。'}
  };
@@ -328,7 +378,7 @@ if(typeof document!=='undefined'&&['route','linked'].includes(params.get('trial'
   note.textContent='保存先を確認中です。';
   let slot;
   try{slot=window.opener?.safariTrialSlot(window)}catch{}
-  keeper=openSafariKeeper(slot,lab,()=>state,applyRecord,advance);
+  keeper=openSafariKeeper(slot,lab,()=>state,applyRecord,advance,archive);
  }
 }
 

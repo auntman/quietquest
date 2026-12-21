@@ -134,6 +134,16 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         wait_until(w,"get('labNote').textContent.includes('復元')")
         saved(w)
         assert w.inner_text('#honorSummary')==count
+        w.click('#rounds summary')
+        w.click('#archiveRound')
+        saved(w)
+        assert '　0回' in w.inner_text('#labCount')
+        w.close()
+        w=launch()
+        w.click('#rounds summary')
+        w.click('#pastRounds summary')
+        assert '18回' in w.inner_text('#pastRounds')
+        assert '　0回' in w.inner_text('#labCount')
         # Simulate another window committing after our read, then a damaged log.
         def change_record(operation):
             return w.evaluate("""async op=>{
@@ -148,7 +158,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
                 req.onsuccess=()=>{
                   const value=req.result;
                   if(op==='other'){value.revision++;value.settings[1]='fixed'}
-                  if(op==='damage')value.trial.log[0][3]=300;
+                  if(op==='damage')value.archive[0].log[0][3]=300;
                   if(op!=='read')store.put(value,slot)
                 };
                 tx.oncomplete=()=>{db.close();resolve(req.result)};

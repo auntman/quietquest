@@ -6,10 +6,10 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>サファリ観察ルート | QuietQuest</title>
-<link rel="stylesheet" href="safari-trail.css?v=08116">
+<link rel="stylesheet" href="safari-trail.css?v=08117">
 </head>
 <body>
-<header><a href="./?view=demo&amp;theme=safari">← サファリのデモへ</a><span>QuietQuest　試験版 v0.8.116 β</span></header>
+<header><a href="./?view=demo&amp;theme=safari">← サファリのデモへ</a><span>QuietQuest　試験版 v0.8.117 β</span></header>
 <p id="loading" role="status">観察ルートを準備しています…</p>
 <dialog id="fieldZoom" aria-labelledby="fieldZoomTitle">
  <div class="bar"><h2 id="fieldZoomTitle"></h2><button id="fieldClose" autofocus>閉じる</button></div>
@@ -49,6 +49,13 @@
     <label>特別の救済 <select id="specialHelp"><option selected>OFF</option><option>15回外れた次に確定</option><option>漸増</option></select></label>
    </div>
    <p id="bonusMiss"></p><p>未発見の候補があるときだけ、通常観察に加えて幻想10％、特別5％で各1回抽選します。条件はゲーム内の試験値です。実際の雨季や動物の移動は地域によって異なります。OFF中は外れ数を保留します。特別観察の救済は未承認の試験機能です。</p>
+  </details>
+  <details id="rounds"><summary id="roundSummary">保管・周回・年度引継ぎ</summary>
+   <p>現在の記録を保管し、草原から新しく始めます。過去の図鑑と称号は下で見返せます。授業用の記録には加わりません。</p>
+   <button id="archiveRound">保管して次の周回へ</button>
+   <button id="saveRounds">引継ぎJSONを保存</button>
+   <p>次年度は空の巡回試験で「試験記録の保存・復元とルール」から引継ぎJSONを読み込んでください。通常の試験JSONは今の周回だけを保存します。</p>
+   <p id="roundNote" role="status"></p><div id="pastRounds"></div>
   </details>
   <details id="labFiles"><summary>試験記録の保存・復元とルール</summary>
    <p>対象発見後、同じ区域を再訪するか、同じ区域で次の5回区間に入ると観察場面が開きます。場面を画面内に表示すると達成です。親子は通常観察の例で、誕生や特別観察は記録しません。水飲みを見せるゾウは未発見でも登場します。</p>
@@ -117,16 +124,16 @@
  </section>
  <footer>確認用の架空の保護区です。動物の大きさ・配置は観察用の例です。授業の図鑑や獲得記録には加わりません。ページを離れると見本の記録は消えます。</footer>
 </main>
-<script src="safari-water.js?v=08116"></script>
-<script src="safari-woods.js?v=08116"></script>
-<script src="safari-ridge.js?v=08116"></script>
-<script src="safari-marsh.js?v=08116"></script>
-<script src="safari-stars.js?v=08116"></script>
-<script src="safari-steps.js?v=08116"></script>
-<script src="safari-trail.js?v=08116"></script>
-<script src="forest-rain.js?v=08116"></script>
-<script src="safari-sky.js?v=08116"></script>
-<script src="safari-watch.js?v=08116"></script>
-<script src="safari-honors.js?v=08116"></script>
-<script src="safari-resume.js?v=08116"></script>
-<script src="safari-route-lab.js?v=08116"></script></body></html>
+<script src="safari-water.js?v=08117"></script>
+<script src="safari-woods.js?v=08117"></script>
+<script src="safari-ridge.js?v=08117"></script>
+<script src="safari-marsh.js?v=08117"></script>
+<script src="safari-stars.js?v=08117"></script>
+<script src="safari-steps.js?v=08117"></script>
+<script src="safari-trail.js?v=08117"></script>
+<script src="forest-rain.js?v=08117"></script>
+<script src="safari-sky.js?v=08117"></script>
+<script src="safari-watch.js?v=08117"></script>
+<script src="safari-honors.js?v=08117"></script>
+<script src="safari-resume.js?v=08117"></script>
+<script src="safari-route-lab.js?v=08117"></script></body></html>

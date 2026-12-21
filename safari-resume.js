@@ -1,6 +1,6 @@
 'use strict';
 // Opt-in linked trial only. No student data, classroom writes or shared save schema.
-function openSafariKeeper(slot,lab,read,apply,advance){
+function openSafariKeeper(slot,lab,read,apply,advance,archive){
  const message=get('keeperMessage'),retry=get('keeperRetry');
  const inputs=['labMode','labRescue','labClimate','fantasyHelp','specialHelp','labLoad','labSave'];
  let db,revision=0,ready=false,dirty=false,busy=false,blocked=false;
@@ -19,7 +19,7 @@ function openSafariKeeper(slot,lab,read,apply,advance){
   if(busy)return;
   busy=true;dirty=false;
   status('端末に保存中です。');
-  const record={version:1,revision:revision+1,trial:lab.exportTrial(read()),
+  const record={version:1,revision:revision+1,archive:archive.list(),trial:lab.exportTrial(read()),
    settings:inputs.slice(0,5).map(id=>get(id).value),light:get('skyLight').checked};
   // Clone the mutable log at the same point as the controls.
   const snapshot=structuredClone(record);
@@ -62,6 +62,7 @@ function openSafariKeeper(slot,lab,read,apply,advance){
      if(![...select.options].some(o=>o.value===value))throw Error();
      if(i===0&&!lab.choices(next,value).length)throw Error();
     });
+    archive.restore(saved.archive===undefined?[]:saved.archive);
     revision=saved.revision;
     get('skyLight').checked=saved.light;
     apply(next,saved.settings);
@@ -92,6 +93,6 @@ function openSafariKeeper(slot,lab,read,apply,advance){
    req.onerror=failLoad;
   };
  }catch{failLoad()}
- return {save,receive(){if(blocked)return;if(!ready){queue++;return}advance(1)},
+ return {save,available:()=>ready&&!blocked&&!busy&&!dirty,receive(){if(blocked)return;if(!ready){queue++;return}advance(1)},
   canImport(){return ready&&!blocked&&!busy&&!dirty&&!read().total}};
 }
