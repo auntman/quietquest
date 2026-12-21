@@ -1,5 +1,5 @@
 'use strict';
-// Candidate ordinals only. Neither the log nor its keys enter a classroom profile.
+// Candidate ordinals only. Trial and classroom use separate records.
 const SafariLab=(()=>{
  const gates=[0,12,28,48,72,100],keys=['plain','water','woods','ridge','marsh','stars'];
  const levels=[
@@ -169,7 +169,7 @@ const SafariLab=(()=>{
  return {candidates,drawBonus,complete,exportTrial,keys,gates,levels,code,fresh,open,level,choices,weights,step,restore};
 })();
 
-if(typeof document!=='undefined'&&['route','linked'].includes(params.get('trial'))){
+if(typeof document!=='undefined'&&document.getElementById('labMode')&&['route','linked'].includes(params.get('trial'))){
  const lab=SafariLab,linked=params.get('trial')==='linked';
  const mode=get('labMode'),rescue=get('labRescue'),note=get('labNote');
  let state=lab.fresh(crypto.getRandomValues(new Uint32Array(1))[0]),sequence=0;
@@ -383,7 +383,8 @@ if(typeof document!=='undefined'&&['route','linked'].includes(params.get('trial'
 }
 
 // One observer for three small scenes. Reading the notebook never calls step().
-function safariJournal(lab,read,changed){
+function safariJournal(lab,read,changed,classEntries=null){
+ const get=id=>document.getElementById(id);
  const titles=['群れ','水飲み','親子','水辺の親子（抽選準備）'],container=get('fieldCards');
  const cards=titles.map(title=>{
   const card=document.createElement('article'),label=document.createElement('strong');
@@ -392,8 +393,8 @@ function safariJournal(lab,read,changed){
   card.append(label,caption);container.append(card);
   return {card,label,caption};
  });
- const updateHonors=setupSafariHonors(lab,read);
- get('safariDiploma').addEventListener('close',resume);
+ const updateHonors=classEntries?()=>{}:setupSafariHonors(lab,read);
+ get('safariDiploma')?.addEventListener('close',resume);
  const viewed=(s,j)=>j===3?s.bonus.pairAt:s.observed[j];
  let owner;
  const zoom=get('fieldZoom');
@@ -414,7 +415,7 @@ function safariJournal(lab,read,changed){
    const j=cards.findIndex(c=>c.scene===node);
    if(j<0)continue;
    requestAnimationFrame(()=>{
-    if(!node.isConnected||owner!==read()||document.hidden||zoom.open||get('safariDiploma').open||viewed(owner,j))return;
+    if(!node.isConnected||owner!==read()||document.hidden||zoom.open||get('safariDiploma')?.open||viewed(owner,j))return;
     const rect=node.getBoundingClientRect();
     if(!rect.width||!rect.height||rect.top< -rect.height*.25||rect.bottom>innerHeight+rect.height*.25)return;
     if(![...node.children].every(img=>img.naturalWidth&&img.getClientRects().length&&getComputedStyle(img).visibility==='visible'&&img.checkVisibility?.({opacityProperty:true})!==false))return;
@@ -441,7 +442,7 @@ function safariJournal(lab,read,changed){
   el.className='field-scene';el.dataset.goal=j;
   c.scene=el;
   const i=record.subject,key=lab.keys[Math.floor(i/8)];
-  const [name,art]=routes[key].guide[lab.code(i)];
+  const [name,art]=classEntries?.[i]??routes[key].guide[lab.code(i)];
   const walk=i===0?'trail/zebra-step':'trail/gnu-step';
   function add(path,alt,x,y,w){
    const pic=new Image();pic.alt=alt;
@@ -469,7 +470,8 @@ function safariJournal(lab,read,changed){
    if(!viewed(s,j))observer.observe(el);
   }).catch(()=>{
    if(!el.isConnected)return;
-   el.replaceWith(button('場面を再読込',()=>scene(j,record)));
+   const retry=document.createElement('button');
+   retry.textContent='場面を再読込';retry.onclick=()=>scene(j,record);el.replaceWith(retry);
   });
  }
  function resume(){
@@ -504,6 +506,7 @@ function safariJournal(lab,read,changed){
   landscape();
  }
  function landscape(){
+  if(classEntries)return;
   const i=lab.keys.indexOf(area);
   const scene=get('scene');
   if(i<0||i>4){delete scene.dataset.development;return}
