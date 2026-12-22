@@ -1,7 +1,41 @@
 'use strict';
 const byId = id => document.getElementById(id);
 let tank=null;
+const params=new URLSearchParams(location.search);
+const tropical=params.has('tropical')&&!params.has('screen');
+const extra=tropical?['neon','cardinal']:['aburahaya','oikawa-eggs','kawamutsu-eggs','dojo-eggs','tamoroko-eggs'];
+byId('water').src='assets/aquarium/'+(tropical?'tropical':'stream')+'.webp?v=08130';
+if(tropical){
+  document.title='熱帯淡水の世界｜QuietQuest';
+  document.querySelector('h1').textContent='熱帯淡水の世界';
+  document.querySelector('header small').textContent='QuietQuest　/　熱帯淡水の観察見本';
+  byId('switchTank').textContent='日本の淡水に戻る';
+  byId('switchTank').href='./aquarium-fresh.html';
+  byId('species').replaceChildren(new Option('２種を見比べる','all'),new Option('ネオンテトラ','neon'),new Option('カージナルテトラ','cardinal'));
+  document.querySelector('details').hidden=true;
+  for(const id of ['shore','weed'])byId(id).style.display='none';
+}
+if(!tropical)for(const node of document.querySelectorAll('[data-fresh]'))node.setAttribute('href',node.dataset.fresh);
+for(const id of extra){
+  const art=document.createElementNS('http://www.w3.org/2000/svg','image');
+  art.id=id;art.setAttribute('width','160');art.setAttribute('height','54');
+  art.setAttribute('href','assets/aquarium/'+id+'.webp?v=08130');
+  document.querySelector('#pond defs').append(art);
+}
+let lastMeal=-Infinity, mealStart=-Infinity;
+const particles=Array.from({length:8},()=>{
+  const part=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  part.setAttribute('r','3.5');byId('meal').append(part);return part;
+});
+byId('feedDemo').onclick=()=>{
+  if(performance.now()-lastMeal<12000){byId('status').textContent='少し待ってから試そう。';return}
+  lastMeal=performance.now();mealStart=clock;draw();
+  byId('status').textContent='餌をあげました。静止・減動中は動きません。';
+};
 const notes = {
+  aburahaya:['体の側面をじっくり見てみよう','黒っぽい筋と細かな斑点が目印です。流れのゆるい場所で群れることがあります。','アブラハヤの群れ'],
+  neon:['赤い模様はどこから始まるかな？','背中側の青い線と、尾に近い側の赤い部分に注目しよう。','ネオンテトラ'],
+  cardinal:['赤い帯はどこまで続くかな？','ネオンテトラと比べると、赤い帯が頭の近くまで伸びています。','カージナルテトラ'],
   ayu:['石の表面で何をしているかな？','川の石に付いた藻類を食べます。川と海を行き来するアユの、川での姿を紹介しています。','岩の近くのアユ'],
   tamoroko:['水草の近くを探してみよう','川岸の流れがゆるいところや、ため池の水草の中などにすみます。','タモロコの群れ'],
   young:['成魚とどこが違って見えるかな？','成魚と切り替えて、目と体の大きさを比べよう。稚魚の姿はイメージです。','稚魚の観察見本'],
@@ -14,6 +48,7 @@ const notes = {
   fry:['目と体の大きさを比べよう','成魚の絵と切り替えて、目の後ろから尾までの体の太さを見比べよう。','水面近くの稚魚'],
   adult:['どの深さを泳いでいるかな？','水面に近いところで群れをつくります。口が向いている方向にも注目しよう。','水面近くを泳ぐミナミメダカ']
 };
+if(tropical)notes.all=['２種の赤い帯を見比べよう','上はネオンテトラ、下はカージナルテトラ。頭の近くまで赤いのはどちらかな？','熱帯淡水のテトラ２種'];
 const svgNode = tag=>document.createElementNS('http://www.w3.org/2000/svg',tag);
 function swimmer(){
   const group=svgNode('g');
@@ -45,16 +80,26 @@ const quality = byId('quality');
 let level = 2;
 let stage = 'adult', clock = 0, timer, previous;
 // Each lane is a viewing aid, not a fixed biological depth.
-const river = ['oikawa','kawamutsu','dojo','tamoroko','ayu'].flatMap(id =>
-  Array.from({length:['dojo','ayu'].includes(id) ? 1 : 3}, (_,i) => {
+const river = (tropical?['neon','cardinal']:['oikawa','kawamutsu','dojo','tamoroko','ayu','aburahaya']).flatMap(id =>
+  Array.from({length:tropical?6:['dojo','ayu'].includes(id) ? 1 : 3}, (_,i) => {
     const el = swimmer();
-    skin(el,id);
+    el.dataset.kind=id;skin(el,id);
     byId('river').append(el);
     return {id,i,el};
   }));
 // Closed routes projected onto a side view. The derivative sets the heading.
 const occupied=[];
 function pose(el,x,y,vx,vy,depth,size){
+  const since=clock-mealStart;
+  if(since>=0&&since<6.5&&el.dataset.kind!=='ayu'&&!motion.matches&&quality.selectedIndex!==2){
+    const amount=Math.sin(Math.PI*since/6.5)**2;
+    const bottom=el.dataset.kind==='dojo';
+    const target=bottom?465:Math.min(el.dataset.kind?350:128,40+since*59);
+    const reach=bottom ? .36 : .48;
+    x+=(490-x)*amount*reach;
+    y+=(target-y)*amount*reach;
+    if(amount>.65)vx=Math.sign(490-x||1)*Math.max(22,Math.abs(vx));
+  }
   // Separate nearby projected bodies, easing the correction over several frames.
   let offset=0;
   for(const other of occupied){
@@ -78,13 +123,19 @@ function pose(el,x,y,vx,vy,depth,size){
 function swim(light){
   for(const {id,i,el} of river){
     const age=tank?tank.levels[id]:level;
-    const visible = age>0 && (stage === id || stage === 'all') && (!light || !i) && (stage!=='all'||id!=='tamoroko'||i<2);
+    const visible = age>0 && (stage === id || (stage === 'all' && id!=='aburahaya')) && (!light || i<(tropical?3:1)) && (stage!=='all'||id!=='tamoroko'||i<2);
     el.style.display = visible ? '' : 'none';
     if(!visible) continue;
     const size = ((stage === 'all' ? 1 : 1.26) - i*.08)*(age===1 ? .58 : 1);
     if(id==='kawamutsu' && i===2)el.style.opacity='';
     const active=!light && !motion.matches && quality.selectedIndex===0;
     flex(el,clock*(id==='oikawa'?10:7)-i*.86,active ? (id==='dojo' && clock%12>9 ? 0 : 1) : 0);
+    if(tropical||id==='aburahaya'){
+      const a=clock*.28-i*.37+(id==='cardinal'?2:0);
+      const center=stage==='all'?(id==='neon'?126:318):224;
+      pose(el,482+248*Math.sin(a),center+36*Math.sin(2*a)+i*18,81*Math.cos(a),20*Math.cos(2*a),Math.cos(a),size*.76);
+      continue;
+    }
     if(id==='tamoroko'){
       // Slow down on entry into the left foreground leaves.
       const a=clock*.32-i*.7;
@@ -123,12 +174,19 @@ function swim(light){
 }
 function draw(){
   occupied.length=0;
+  const elapsed=clock-mealStart;
+  const falling=elapsed>=0&&elapsed<6.5&&!motion.matches&&quality.selectedIndex!==2;
+  byId('meal').style.display=falling?'':'none';
+  if(falling)particles.forEach((dot,i)=>{
+    dot.setAttribute('cx',450+22*(i%4)+12*Math.sin(elapsed+i));
+    dot.setAttribute('cy',Math.min(466,30+elapsed*(48+6*i)));
+  });
   if(tank?.rank===5 && !tank.paused && !tank.quality && !motion.matches)
     byId('bubbles').setAttribute('transform','translate('+5*Math.sin(clock)+' '+(-16*Math.sin(clock*.55))+')');
   const light = quality.selectedIndex === 1;
   swim(light);
   fish.forEach((el,i) => {
-    const visible = (!tank||tank.levels.medaka>0) && (stage === 'all' ? i < (light ? 2 : 3) : ['adult','fry'].includes(stage) && (!light || i < 4));
+    const visible = !tropical && (!tank||tank.levels.medaka>0) && (stage === 'all' ? i < (light ? 2 : 3) : ['adult','fry'].includes(stage) && (!light || i < 4));
     el.style.display = visible ? '' : 'none';
     if (!visible) return;
     flex(el,clock*9-i*1.13,!light&&!motion.matches&&quality.selectedIndex===0 ? .78 : 0);
@@ -157,25 +215,31 @@ function restart(){
 const buttons = document.querySelectorAll('[data-id]');
 function choose(id){
   const species=byId('species').value;
+  mealStart=-Infinity;
+  byId('feedDemo').hidden=id==='eggs'||species==='ayu';
   level = id==='eggs'?0:id==='fry'?1:2;
   const medaka=species==='medaka';
   stage = medaka?id:species;
-  const art=level===0?(medaka?'eggs':'commonEggs'):medaka?id:species+(level===1?'-young':'');
+  const art=level===0?(medaka?'eggs':species+'-eggs'):medaka?id:species+(level===1?'-young':'');
   for(const r of river)skin(r.el,r.id+(level===1?'-young':''));
   const labelId=level===0&&!medaka?'model':level===1&&!medaka?'young':stage;
   byId('saveCard').hidden = id==='all';
   byId('status').textContent = '';
-  byId('nursery').style.display = id==='eggs' && medaka ? '' : 'none';
-  byId('stages').hidden = ['all','ayu'].includes(species);
-  byId('bed').style.display = ['all','dojo'].includes(stage) && level>0 ? '' : 'none';
+
+  byId('stages').hidden = ['all','ayu','aburahaya','neon','cardinal'].includes(species);
+  byId('bed').style.display = !tropical && ['all','dojo'].includes(stage) && level>0 ? '' : 'none';
   byId('detail').parentNode.style.display = id === 'all' ? 'none' : '';
   for(const button of buttons) button.setAttribute('aria-pressed',button.dataset.id === ['eggs','fry','adult'][level]);
-  const [question,note,label] = notes[labelId];
+  const locations={dojo:'水草の葉',tamoroko:'水辺の根',oikawa:'砂や小石',kawamutsu:'川底の石'};
+  const [question,note,label] = labelId==='model'?['卵のまわりに何が見えるかな？',locations[species]+'と卵を描いた拡大イメージです。卵の数や大きさは観察用です。','卵の観察イメージ']:notes[labelId];
+  const pos={medaka:[122,285],dojo:[145,302],tamoroko:[138,400],oikawa:[307,451],kawamutsu:[574,446]};
+  const [x,y]=pos[species]||[122,285];
+  byId('cluster').setAttribute('transform',medaka?'translate(122 285) rotate(-26) scale(1.35)':'translate('+x+' '+y+') scale(1.85)');
   byId('question').textContent = question;
   byId('note').textContent = note;
   byId('pond').setAttribute('aria-label',label);
   byId('detail').setAttribute('href','#'+art);
-  byId('cluster').setAttribute('href',medaka?'#eggs':'#commonEggs');
+  if(level===0)byId('cluster').setAttribute('href',medaka?'#eggs':'#'+species+'-eggs');
   byId('cluster').style.display = id === 'eggs' ? '' : 'none';
   for(const el of fish)skin(el,id==='fry'?'fry':'adult');
   restart();
@@ -187,8 +251,8 @@ document.addEventListener('visibilitychange',restart);
 byId('species').onchange = e => choose(e.target.value === 'medaka' ? 'adult' : e.target.value);
 byId('species').onchange({target:byId('species')});
 
-const params=new URLSearchParams(location.search);
-if(['medaka','oikawa','kawamutsu','dojo','tamoroko','ayu'].includes(params.get('fish'))){
+
+if(!tropical&&['medaka','oikawa','kawamutsu','dojo','tamoroko','ayu'].includes(params.get('fish'))){
   byId('species').value=params.get('fish');
   choose(params.get('fish')==='ayu'?'adult':['eggs','fry','adult'][params.get('level')]||'adult');
   document.querySelector('details').hidden=true;
@@ -200,6 +264,7 @@ if(params.has('screen')){
   const eggs=svgNode('g');
   byId('pond').append(eggs);
   window.applyTank=state=>{
+    if(state.meal&&state.meal!==tank?.meal)mealStart=clock;
     tank=state;
     byId('habitatRewards').removeAttribute('display');
     for(const item of document.querySelectorAll('[data-rank]'))
@@ -212,8 +277,9 @@ if(params.has('screen')){
     for(const [id,age] of Object.entries(tank.levels)){
       if(age!==0)continue;
       const icon=svgNode('use');
-      icon.setAttribute('href',id==='medaka'?'#eggs':'#commonEggs');
-      icon.setAttribute('transform','translate('+(73+i*37)+' '+(301+i*39)+') scale(.78)');
+      icon.setAttribute('href',id==='medaka'?'#eggs':'#'+id+'-eggs');
+      const [x,y]={medaka:[112,260],dojo:[75,355],tamoroko:[164,405],oikawa:[320,463],kawamutsu:[555,453]}[id];
+      icon.setAttribute('transform','translate('+x+' '+y+') scale(1.12)');
       eggs.append(icon);
       i++;
     }

@@ -70,6 +70,16 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         page.evaluate("run.paused=false;FreshTank.grow(run,1);draw(true)")
         for tab in [page,proj]:
             wait_until(tab,"document.querySelector('.freshViewport').contentDocument?.defaultView?.eval('tank.levels.medaka===1')")
+        page.click('#feedTank')
+        wait_until(proj,"document.querySelector('.freshViewport').contentDocument?.defaultView?.eval('tank.meal===1')")
+        page.click('#feedTank')
+        assert page.evaluate('run.feedNumber===1')
+        assert page.evaluate('''()=>{
+          run.fedAt=-Infinity;
+          run.feedElapsed=299;
+          FreshTank.grow(run,1);
+          return run.feedNumber===2 && run.world.total===0;
+        }''')
         page.evaluate("FreshTank.grow(run,3600);award(false);draw(true)")
         wait_until(proj,"document.querySelector('.freshViewport').contentDocument?.defaultView?.eval('tank.levels.dojo===2')")
         assert page.evaluate("""()=>{

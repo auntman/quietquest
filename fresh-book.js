@@ -50,7 +50,7 @@
   refresh();
   byId('record').onclick = ()=>{
     const id = selector.value;
-    if(id==='ayu'){info.textContent='アユは成魚の観察のみです。';return;}
+    if(['ayu','aburahaya'].includes(id)){info.textContent='この魚は成魚の観察のみです。';return;}
     if(!Object.hasOwn(names,id)){info.textContent='１種を選んでください。';return;}
     try {
       const data = read();
@@ -67,21 +67,13 @@
   };
   async function artwork(id){
     const img = new Image();
-    if(id==='commonEggs'){
-      const svg = byId('pond').cloneNode(true);
-      svg.querySelectorAll('image').forEach(node=>node.remove());
-      svg.replaceChildren(svg.querySelector('defs'),byId('detail').cloneNode(true));
-      svg.setAttribute('viewBox','0 -6 160 66');
-      svg.setAttribute('width','960');
-      svg.setAttribute('height','396');
-      img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg));
-    }else img.src=byId(id).getAttribute('href');
+    img.src=byId(id).getAttribute('href');
     await img.decode();
     return img;
   }
   byId('saveCard').onclick = async function(){
     const id = byId('detail').getAttribute('href').slice(1);
-    const name = (selector.value==='ayu'?'アユ':names[selector.value])+'　'+levels[level];
+    const name = (names[selector.value]||selector.selectedOptions[0].textContent.split('（')[0])+'　'+levels[level];
     const ask=byId('question').textContent, note=byId('note').textContent;
     this.disabled=true;
     try{
@@ -99,7 +91,7 @@
       g.drawImage(image,720-image.width*r/2,365-image.height*r/2,image.width*r,image.height*r);
       g.fillStyle='#09484c';
       g.font='bold 50px sans-serif';g.fillText(name,60,72);
-      g.font='30px sans-serif';g.fillText('QuietQuest   /   淡水の観察',953,68,425);
+      g.font='30px sans-serif';g.fillText(tropical?'QuietQuest   /   熱帯淡水':'QuietQuest   /   淡水の観察',953,68,425);
       g.font='bold 42px sans-serif';g.fillText(ask,60,702,1320);
       g.font='34px sans-serif';
       let line='',y=771;

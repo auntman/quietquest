@@ -113,5 +113,31 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0), functools.partial(Handler,
         p.locator('details').evaluate('e=>e.open=true')
         p.click('#record')
         assert p.evaluate('key=>localStorage.getItem(key)',key)=='bad'
+        p.select_option('#species','aburahaya')
+        assert p.locator('#detail').get_attribute('href')=='#aburahaya'
+        with p.expect_download(timeout=9000) as png:
+            p.click('#saveCard')
+        assert 'アブラハヤ' in png.value.suggested_filename
+        p.click('#switchTank')
+        p.wait_for_function("document.querySelector('#water').naturalWidth>0")
+        assert p.locator('#river > g:not([style*=none])').count()==12
+        assert p.locator('#school > g:not([style*=none])').count()==0
+        p.click('#feedDemo')
+        assert p.locator('#meal circle').count()==8
+        assert p.locator('#meal').bounding_box()
+        p.click('#feedDemo')
+        assert '待って' in p.inner_text('#status')
+        for species in ['neon','cardinal']:
+            p.select_option('#species',species)
+            assert p.locator('#detail').get_attribute('href')=='#'+species
+            with p.expect_download(timeout=9000) as png:
+                p.click('#saveCard')
+            assert png.value.path().stat().st_size>80000
+        p.select_option('#quality',label='軽量')
+        assert p.locator('#river > g:not([style*=none])').count()==3
+        p.select_option('#quality',label='静止')
+        before=poses()
+        p.wait_for_timeout(200)
+        assert before==poses()
         assert not errors,errors
-        print('PASS freshwater, 16 cards, trial growth and corrupt record protection',url)
+        print('PASS freshwater, 19 cards, tropical, trial growth and corrupt record protection',url)

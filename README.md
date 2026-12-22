@@ -1,5 +1,7 @@
 # QuietQuest
 
+開発再開時は [共通の第0工程・完成判定](docs/quality.md)、[素材管理台帳](docs/assets.tsv)、[最新の開発記録](DEVELOPMENT.md) を参照。
+
 教員向けの学習支援Webアプリ（開発中）。
 
 - 音量に応じたゲーム進行、タイマー、教師コメント、投影機能。
