@@ -33,11 +33,14 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0), functools.partial(Handler,
         response=p.goto(url+'aquarium-fresh.html?t='+str(time.time_ns()))
         assert response.ok, response.status
         assert p.evaluate('document.querySelector("#water").naturalWidth') == 1504
+        tail = p.locator('#school > g').first.locator('use').last
+        tail_before = tail.get_attribute('transform')
         def pose():
-            return p.locator('#school use').first.get_attribute('transform')
+            return p.locator('#school > g').first.get_attribute('transform')
         before=pose()
         p.wait_for_timeout(300)
         assert before != pose()
+        assert tail_before != tail.get_attribute('transform')
         for width in [1366,360]:
             p.set_viewport_size(dict(width=width,height=768))
             for stage in ['eggs','fry','adult']:
@@ -47,7 +50,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0), functools.partial(Handler,
                 assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
                 for mode,count in [('通常',7),('軽量',4),('静止',7)]:
                     p.select_option('#quality',label=mode)
-                    assert p.locator('#school use:visible').count()==(0 if stage=='eggs' else count)
+                    assert p.locator('#school > g:not([style*=none])').count()==(0 if stage=='eggs' else count)
                 before=pose()
                 p.wait_for_timeout(160)
                 assert pose()==before
@@ -56,20 +59,20 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0), functools.partial(Handler,
         before=pose()
         p.wait_for_timeout(250)
         assert pose()==before
-        for species,total in [('all',7),('dojo',1),('oikawa',3),('kawamutsu',3)]:
+        for species,total in [('all',9),('tamoroko',3),('dojo',1),('oikawa',3),('kawamutsu',3)]:
             p.select_option('#species',species)
-            assert p.locator('#river use:visible').count()==total
+            assert p.locator('#river > g:not([style*=none])').count()==total
             assert bool(p.locator('#bed').bounding_box())==(species in ['all','dojo'])
             assert bool(p.locator('#detail').bounding_box())==(species!='all')
-            assert not p.locator('#stages').is_visible()
+            assert p.locator('#stages').is_visible()==(species!='all')
             p.select_option('#quality',label='軽量')
-            assert p.locator('#river use:visible').count()==(3 if species=='all' else 1)
+            assert p.locator('#river > g:not([style*=none])').count()==(4 if species=='all' else 1)
             p.select_option('#quality',label='静止')
             p.select_option('#quality',label='通常')
             assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
         p.select_option('#species','all')
         def poses():
-            return p.eval_on_selector_all('#river use','els=>els.map(e=>e.getAttribute("transform"))')
+            return p.eval_on_selector_all('#river > g:not([style*=none])','els=>els.map(e=>e.getAttribute("transform"))')
         still=poses()
         p.wait_for_timeout(260)
         assert poses()==still
@@ -86,25 +89,24 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0), functools.partial(Handler,
         key='quietquest.trial.fresh.v1'
         p.evaluate("localStorage.setItem('legacy','intact')")
         p.click('summary')
-        for species in ['medaka','oikawa','kawamutsu','dojo']:
+        for species in ['medaka','oikawa','kawamutsu','dojo','tamoroko']:
             p.select_option('#species',species)
             for n in range(3):
                 p.click('#record')
-                if species=='medaka' or n==2:
-                    with p.expect_download(timeout=9000) as png:
-                        p.click('#saveCard')
-                    blob=png.value.path().read_bytes()
-                    assert blob.startswith(b'\x89PNG') and len(blob)>80000
-                    if species=='medaka':
-                        Path('/tmp/medaka'+str(n)+'.png').write_bytes(blob)
-                    p.wait_for_timeout(400)
+                with p.expect_download(timeout=9000) as png:
+                    p.click('#saveCard')
+                blob=png.value.path().read_bytes()
+                assert blob.startswith(b'\x89PNG') and len(blob)>80000
+                if species=='medaka':
+                    Path('/tmp/medaka'+str(n)+'.png').write_bytes(blob)
+                p.wait_for_timeout(400)
         p.reload()
-        assert '4 / 4' in p.inner_text('#total')
-        assert p.locator('#book button').filter(has_text='成魚・3回').count()==4, p.text_content('#book')
+        assert '5 / 5' in p.inner_text('#total')
+        assert p.locator('#book button').filter(has_text='成魚・3回').count()==5, p.text_content('#book')
         assert p.evaluate("localStorage.legacy")=='intact'
         p.evaluate("key=>localStorage.setItem(key,'bad')", key)
         p.locator('details').evaluate('e=>e.open=true')
         p.click('#record')
         assert p.evaluate('key=>localStorage.getItem(key)',key)=='bad'
         assert not errors,errors
-        print('PASS freshwater, six cards, trial growth and corrupt record protection',url)
+        print('PASS freshwater, 15 cards, trial growth and corrupt record protection',url)

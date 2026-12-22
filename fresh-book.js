@@ -1,7 +1,7 @@
 'use strict';
 (() => {
   const key = 'quietquest.trial.fresh.v1';
-  const names = {medaka:'ミナミメダカ',oikawa:'オイカワ',kawamutsu:'カワムツ',dojo:'ドジョウ'};
+  const names = {medaka:'ミナミメダカ',oikawa:'オイカワ',kawamutsu:'カワムツ',dojo:'ドジョウ',tamoroko:'タモロコ'};
   const levels = ['卵','稚魚','成魚'];
   const stages = ['eggs','fry','adult'];
   const selector = byId('species');
@@ -20,10 +20,10 @@
   }
   function view(id,row){
     selector.value = id;
-    choose(id==='medaka' ? stages[row ? row.steps.length-1 : 2] : id);
+    choose(stages[row ? row.steps.length-1 : 2]);
   }
   function display(data){
-    byId('total').textContent = Object.keys(data).length+' / 4種';
+    byId('total').textContent = Object.keys(data).length+' / 5種';
     const list = byId('book');
     list.replaceChildren();
     for(const [id,name] of Object.entries(names)){
@@ -78,9 +78,9 @@
     return img;
   }
   byId('saveCard').onclick = async function(){
-    const id = stage;
-    const name = names[selector.value]+(stages.includes(id) ? '　'+levels[stages.indexOf(id)] : '');
-    const [ask,note] = notes[id];
+    const id = byId('detail').getAttribute('href').slice(1);
+    const name = names[selector.value]+'　'+levels[level];
+    const ask=byId('question').textContent, note=byId('note').textContent;
     this.disabled=true;
     try{
       const image=await artwork(id);

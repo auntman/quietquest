@@ -1,27 +1,52 @@
 'use strict';
 const byId = id => document.getElementById(id);
 const notes = {
+  tamoroko:['水草の近くを探してみよう','川岸の流れがゆるいところや、ため池の水草の中などにすみます。','タモロコの群れ'],
+  young:['成魚とどこが違って見えるかな？','成魚と切り替えて、目と体の大きさを比べよう。稚魚の姿はイメージです。','稚魚の観察見本'],
+  model:['卵から何が生まれるかな？','卵は共通の模式図です。次の段階に切り替えてみよう。','卵の模式図'],
   oikawa:['赤みのある模様はいくつ見える？','体の横に短い模様が並んでいます。カワムツと切り替えて比べよう。','オイカワの群れ'],
   kawamutsu:['太い帯はどこまで続くかな？','体の横を１本の太い帯が通ります。流れのゆるい淵などにすんでいます。','カワムツの群れ'],
   dojo:['口のまわりに何があるかな？','口ひげに注目。水底でじっとしたり、やわらかい泥に潜ったりします。','泥のそばのドジョウ'],
-  all:['水面から水底まで、４種を探そう','ミナミメダカ、赤い模様のオイカワ、太い帯のカワムツ、底のドジョウ。上のメニューで１種ずつ拡大できます。','４種の観察用配置'],
+  all:['水面から水底まで、５種を探そう','ミナミメダカ、赤い模様のオイカワ、太い帯のカワムツ、水草の近くのタモロコ、底のドジョウ。上のメニューで１種ずつ拡大できます。','５種の観察用配置'],
   eggs:['卵はどこに付いているかな？','葉のそばにある丸い粒を探そう。メダカは水草などに卵を付けます。','水草に付いたミナミメダカの卵'],
   fry:['目と体の大きさを比べよう','成魚の絵と切り替えて、目の後ろから尾までの体の太さを見比べよう。','水面近くの稚魚'],
   adult:['どの深さを泳いでいるかな？','水面に近いところで群れをつくります。口が向いている方向にも注目しよう。','水面近くを泳ぐミナミメダカ']
 };
+const svgNode = tag=>document.createElementNS('http://www.w3.org/2000/svg',tag);
+function swimmer(){
+  const group=svgNode('g');
+  for(const mask of ['head','mid','tail']){
+    const part=svgNode('use');
+    part.setAttribute('clip-path','url(#'+mask+'Mask)');
+    group.append(part);
+  }
+  return group;
+}
+function skin(group,id){
+  for(const part of group.children)part.setAttribute('href','#'+id);
+}
+function flex(group,beat,power){
+  if(!power && group.atRest)return;
+  group.atRest=!power;
+  const mid=power*.085*Math.sin(beat);
+  const tail=power*.24*Math.sin(beat-.85);
+  group.children[1].setAttribute('transform','matrix(1 '+mid+' 0 1 0 '+(-67*mid)+')');
+  group.children[2].setAttribute('transform','matrix(1 '+tail+' 0 1 0 '+(-36*mid-31*tail)+')');
+}
 const fish = Array.from({length:7}, () => {
-  const el = document.createElementNS('http://www.w3.org/2000/svg','use');
+  const el = swimmer();
   byId('school').append(el);
   return el;
 });
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const quality = byId('quality');
+let level = 2;
 let stage = 'adult', clock = 0, timer, previous;
 // Each lane is a viewing aid, not a fixed biological depth.
-const river = ['oikawa','kawamutsu','dojo'].flatMap(id =>
+const river = ['oikawa','kawamutsu','dojo','tamoroko'].flatMap(id =>
   Array.from({length:id === 'dojo' ? 1 : 3}, (_,i) => {
-    const el = document.createElementNS('http://www.w3.org/2000/svg','use');
-    el.setAttribute('href','#'+id);
+    const el = swimmer();
+    skin(el,id);
     byId('river').append(el);
     return {id,i,el};
   }));
@@ -36,10 +61,17 @@ function pose(el,x,y,vx,vy,depth,size){
 }
 function swim(light){
   for(const {id,i,el} of river){
-    const visible = (stage === id || stage === 'all') && (!light || !i);
+    const visible = level>0 && (stage === id || stage === 'all') && (!light || !i) && (stage!=='all'||id!=='tamoroko'||i<2);
     el.style.display = visible ? '' : 'none';
     if(!visible) continue;
-    const size = (stage === 'all' ? 1 : 1.26) - i*.08;
+    const size = ((stage === 'all' ? 1 : 1.26) - i*.08)*(level===1 ? .58 : 1);
+    const active=!light && !motion.matches && quality.selectedIndex===0;
+    flex(el,clock*(id==='oikawa'?10:7)-i*.86,active ? (id==='dojo' && clock%12>9 ? 0 : 1) : 0);
+    if(id==='tamoroko'){
+      const t=clock*.32-i*.7;
+      pose(el,340+134*Math.sin(t),300+i*45+35*Math.cos(t),43*Math.cos(t),-11*Math.sin(t),Math.cos(t),size*.76);
+      continue;
+    }
     if(id === 'dojo'){
       // Pause at each end of the search before surfacing from the mud.
       const t = clock%24;
@@ -56,13 +88,14 @@ function swim(light){
     const fast = id === 'oikawa';
     const rate = fast ? .34 : .23;
     const t = clock*rate + (fast ? 0 : 2) - i*.58;
-    const a = t+.19*Math.sin(2*t);
-    const speed = rate*(1+.38*Math.cos(2*t));
+    const a = t+.19*Math.sin(2*t)+.09*Math.sin(t*3+i);
+    const speed = rate*(1+.38*Math.cos(2*t)+.27*Math.cos(t*3+i));
     const depth = Math.cos(a);
     const height = stage==='all' ? 26 : fast ? 96 : 80;
     const arc = (fast ? 2 : 1)*a+i*.15;
     const y = (stage==='all' ? (fast ? 182 : 326) : 209)+i*44+height*Math.sin(arc);
-    pose(el,535+260*Math.sin(a),y,260*depth*speed,
+    const narrow = stage==='all' && !fast;
+    pose(el,(narrow?665:535)+(narrow?160:260)*Math.sin(a),y,(narrow?160:260)*depth*speed,
       height*Math.cos(arc)*speed*(fast ? 2 : 1),depth,size);
   }
 }
@@ -73,6 +106,7 @@ function draw(){
     const visible = (stage === 'all' ? i < (light ? 2 : 3) : ['adult','fry'].includes(stage) && (!light || i < 4));
     el.style.display = visible ? '' : 'none';
     if (!visible) return;
+    flex(el,clock*9-i*1.13,!light&&!motion.matches&&quality.selectedIndex===0 ? .78 : 0);
     const phase = clock * .21 + [0,.44,-.37,.21,-.18,.63,-.62][i];
     const dx = Math.cos(phase);
     const x = 530 + (271 - i*6)*Math.sin(phase);
@@ -86,7 +120,7 @@ function draw(){
 function restart(){
   clearInterval(timer);
   draw();
-  if(document.hidden || motion.matches || quality.selectedIndex === 2 || stage === 'eggs') return;
+  if(document.hidden || motion.matches || quality.selectedIndex === 2 || level===0) return;
   previous = performance.now();
   timer = setInterval(() => {
     const now = performance.now();
@@ -97,21 +131,27 @@ function restart(){
 }
 const buttons = document.querySelectorAll('[data-id]');
 function choose(id){
-  stage = id;
+  const species=byId('species').value;
+  level = id==='eggs'?0:id==='fry'?1:2;
+  const medaka=species==='medaka';
+  stage = medaka?id:species;
+  const art=level===0?'eggs':medaka?id:species+(level===1?'-young':'');
+  for(const r of river)skin(r.el,r.id+(level===1?'-young':''));
+  const labelId=level===0&&!medaka?'model':level===1&&!medaka?'young':stage;
   byId('saveCard').hidden = id==='all';
   byId('status').textContent = '';
-  byId('nursery').style.display = id==='eggs' ? '' : 'none';
-  byId('stages').hidden = byId('species').value !== 'medaka';
-  byId('bed').style.display = ['all','dojo'].includes(id) ? '' : 'none';
+  byId('nursery').style.display = id==='eggs' && medaka ? '' : 'none';
+  byId('stages').hidden = species==='all';
+  byId('bed').style.display = ['all','dojo'].includes(stage) && level>0 ? '' : 'none';
   byId('detail').parentNode.style.display = id === 'all' ? 'none' : '';
-  for(const button of buttons) button.setAttribute('aria-pressed',button.dataset.id === id);
-  const [question,note,label] = notes[id];
+  for(const button of buttons) button.setAttribute('aria-pressed',button.dataset.id === ['eggs','fry','adult'][level]);
+  const [question,note,label] = notes[labelId];
   byId('question').textContent = question;
   byId('note').textContent = note;
   byId('pond').setAttribute('aria-label',label);
-  byId('detail').setAttribute('href','#'+id);
+  byId('detail').setAttribute('href','#'+art);
   byId('cluster').style.display = id === 'eggs' ? '' : 'none';
-  for(const el of fish) el.setAttribute('href',id === 'fry' ? '#fry' : '#adult');
+  for(const el of fish)skin(el,id==='fry'?'fry':'adult');
   restart();
 }
 for(const button of buttons) button.onclick = () => choose(button.dataset.id);
@@ -120,3 +160,10 @@ motion.addEventListener('change',restart);
 document.addEventListener('visibilitychange',restart);
 byId('species').onchange = e => choose(e.target.value === 'medaka' ? 'adult' : e.target.value);
 byId('species').onchange({target:byId('species')});
+
+const params=new URLSearchParams(location.search);
+if(['medaka','oikawa','kawamutsu','dojo','tamoroko'].includes(params.get('fish'))){
+  byId('species').value=params.get('fish');
+  choose(['eggs','fry','adult'][params.get('level')]||'adult');
+  document.querySelector('details').hidden=true;
+}
