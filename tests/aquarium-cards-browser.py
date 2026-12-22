@@ -53,6 +53,8 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
                 assert src.endswith(area+('' if light=='day' else '-'+light)+'.webp'),src
         for i in range(11):
             page.select_option('#demoTankAnimal','aquarium-'+str(i))
+            # Avoid a burst of automatic downloads in Chromium.
+            page.wait_for_timeout(350)
             with page.expect_download() as png:
                 page.click('#demoTankPanel button')
             assert png.value.path().read_bytes().startswith(b'\x89PNG')

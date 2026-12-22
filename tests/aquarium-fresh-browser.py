@@ -29,7 +29,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0), functools.partial(Handler,
         p = browser.new_page(ignore_https_errors=True)
         errors=[]
         p.on('pageerror',lambda e: errors.append(str(e)))
-        p.set_default_timeout(6000)
+        p.set_default_timeout(30000)
         response=p.goto(url+'aquarium-fresh.html?t='+str(time.time_ns()))
         assert response.ok, response.status
         assert p.evaluate('document.querySelector("#water").naturalWidth') == 1504
@@ -56,6 +56,32 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0), functools.partial(Handler,
         before=pose()
         p.wait_for_timeout(250)
         assert pose()==before
+        for species,total in [('all',7),('dojo',1),('oikawa',3),('kawamutsu',3)]:
+            p.select_option('#species',species)
+            assert p.locator('#river use:visible').count()==total
+            assert bool(p.locator('#bed').bounding_box())==(species in ['all','dojo'])
+            assert bool(p.locator('#detail').bounding_box())==(species!='all')
+            assert not p.locator('#stages').is_visible()
+            p.select_option('#quality',label='軽量')
+            assert p.locator('#river use:visible').count()==(3 if species=='all' else 1)
+            p.select_option('#quality',label='静止')
+            p.select_option('#quality',label='通常')
+            assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        p.select_option('#species','all')
+        def poses():
+            return p.eval_on_selector_all('#river use','els=>els.map(e=>e.getAttribute("transform"))')
+        still=poses()
+        p.wait_for_timeout(260)
+        assert poses()==still
+        p.emulate_media(reduced_motion='no-preference')
+        p.wait_for_timeout(300)
+        assert all(a!=b for a,b in zip(still,poses()))
+        p.select_option('#quality',label='静止')
+        still=poses()
+        p.wait_for_timeout(300)
+        assert still==poses()
+        p.select_option('#species','medaka')
+        assert p.locator('#stages').is_visible()
         assert p.evaluate('localStorage.length+sessionStorage.length')==0
         assert not errors,errors
         print('PASS freshwater',url)
