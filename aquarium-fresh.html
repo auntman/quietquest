@@ -20,6 +20,13 @@ section svg{width:clamp(110px,23vw,220px);border-radius:12px;background:linear-g
 p{margin:0;flex:1;min-width:200px}
 strong{display:block;font-size:1.16em}
 @media(max-width:560px){button,select{padding:.45em .68em}section svg{margin:auto}}
+[hidden]{display:none!important}
+#book{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+#book button{text-align:left;border-radius:12px;padding:14px}
+#book small{display:block}
+details{margin:16px 0;background:#daeae4;padding:14px;border-radius:16px}
+summary{cursor:pointer;font-weight:bold}
+#record{background:#075f5a;color:white}
 </style>
 <header><div><small>QuietQuest　/　淡水の観察見本　</small><h1>淡水魚の水辺</h1></div><a href="./?view=demo&amp;theme=aquarium">水槽デモへ</a></header>
 <nav style="margin-top:10px"><label>観察する魚　<select id="species">
@@ -27,7 +34,7 @@ strong{display:block;font-size:1.16em}
 <option value="kawamutsu">カワムツ</option><option value="dojo">ドジョウ</option>
 <option value="all">４種を見比べる</option></select></label></nav>
 <figure>
-<img id="water" src="assets/aquarium/stream.webp?v=08125" alt="">
+<img id="water" src="assets/aquarium/stream.webp?v=08126" alt="">
 <svg id="pond" viewBox="0 0 960 540" role="img" aria-label="水面近くを泳ぐミナミメダカ">
 <defs>
 <linearGradient id="silver" x2="0" y2="1">
@@ -69,14 +76,16 @@ strong{display:block;font-size:1.16em}
 <path stroke="#eadbac" stroke-linecap="round" d="M4 5h2M18 11h4M36 2h3"/>
 </pattern>
 <path id="bank" d="M204 540Q308 483 397 493T572 489Q693 474 793 540Z"/>
-<image id="oikawa" width="160" height="54" href="assets/aquarium/oikawa.webp?v=08125"/>
-<image id="kawamutsu" width="160" height="54" href="assets/aquarium/kawamutsu.webp?v=08125"/>
-<image id="dojo" width="160" height="54" href="assets/aquarium/dojo.webp?v=08125"/>
+<image id="oikawa" width="160" height="54" href="assets/aquarium/oikawa.webp?v=08126"/>
+<image id="kawamutsu" width="160" height="54" href="assets/aquarium/kawamutsu.webp?v=08126"/>
+<image id="dojo" width="160" height="54" href="assets/aquarium/dojo.webp?v=08126"/>
 </defs>
+<image href="assets/aquarium/rocks.webp" x="675" y="290" width="310" height="250" preserveAspectRatio="xMidYMax meet"/>
 <g id="school"></g>
 <g id="river"></g>
 <g id="bed"><use href="#bank" fill="url(#mud)"/><use href="#bank" fill="url(#grain)" opacity=".44"/></g>
-<g transform="translate(123 570)">
+<image href="assets/aquarium/reeds.webp" x="-25" y="170" width="313" height="390" preserveAspectRatio="xMidYMax meet"/>
+<g id="nursery" transform="translate(123 570)">
 <use href="#blade" transform="rotate(-17)"/><use href="#blade" transform="rotate(7) scale(1 1.27)"/>
 <use href="#blade" transform="rotate(36) scale(1.2 .74)"/>
 <use href="#blade" transform="rotate(-43) scale(1 .6)"/>
@@ -89,8 +98,14 @@ strong{display:block;font-size:1.16em}
 <button data-id="adult">成魚</button>
 </div><select id="quality" aria-label="表示"><option>通常</option><option>軽量</option><option>静止</option></select></nav>
 <section><svg viewBox="0 -6 160 66" aria-label="拡大見本"><use id="detail"/></svg>
-<p aria-live="polite"><strong id="question"></strong><span id="note"></span></p></section>
+<p aria-live="polite"><strong id="question"></strong><span id="note"></span></p><button id="saveCard">観察カードを保存（PNG）</button></section>
+<div id="status" role="status"></div>
+<details><summary>淡水の育成・図鑑（試験用）　<span id="total"></span></summary>
+<p>魚を選んで記録すると、卵 → 稚魚 → 成魚の順に試せます。実際の成長日数や授業の獲得条件とは異なります。メダカ以外の絵は成魚の見本です。記録はこのブラウザの試験図鑑にだけ保存します。</p>
+<nav style="margin:12px 0"><button id="record">選んだ魚の観察を記録</button><span id="feedback" role="status"></span></nav>
+<div id="book"></div></details>
 <footer>開発中の見本です。泳ぐ位置や大きさ、数は観察用に調整しています。授業の記録には残りません。<br>
 資料　<a href="https://www.knsk-osaka.jp/zukan/zukan_database/tansui/8450b2c298b2683/9950b6e7394c5f6.html" rel="noreferrer">大阪府立環境農林水産総合研究所「メダカ」</a> ・ <a rel="noreferrer" href="https://www.qsr.mlit.go.jp/chikugo/siryo/02-kawa/01_chikugo/gyorui/oikawa.html">国交省 オイカワ</a> ・ <a rel="noreferrer" href="https://www.cgr.mlit.go.jp/kurayoshi/river/mizube/zukan/s02.htm">カワムツ</a> ・ <a rel="noreferrer" href="https://www.pref.gunma.jp/page/20812.html">群馬県 ドジョウ類</a></footer>
-<script src="aquarium-fresh.js?v=08125"></script>
+<script src="aquarium-fresh.js?v=08126"></script>
+<script src="fresh-book.js?v=08126"></script>
 </html>

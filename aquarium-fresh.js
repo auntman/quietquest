@@ -25,23 +25,45 @@ const river = ['oikawa','kawamutsu','dojo'].flatMap(id =>
     byId('river').append(el);
     return {id,i,el};
   }));
+// Closed routes projected onto a side view. The derivative sets the heading.
+function pose(el,x,y,vx,vy,depth,size){
+  const dir = vx < 0 ? -1 : 1;
+  const angle = Math.atan2(vy*dir,Math.abs(vx)+24)*180/Math.PI;
+  const scale = size*(.84+.16*depth);
+  const width = dir*scale*(.31+.69*Math.tanh(Math.abs(vx)/28));
+  el.setAttribute('opacity',.88+.12*depth);
+  el.setAttribute('transform', 'translate('+x+' '+y+') rotate('+angle+') scale('+width+' '+scale+') translate(-80 -27)');
+}
 function swim(light){
   for(const {id,i,el} of river){
     const visible = (stage === id || stage === 'all') && (!light || !i);
     el.style.display = visible ? '' : 'none';
     if(!visible) continue;
-    const bottom = id === 'dojo';
+    const size = (stage === 'all' ? 1 : 1.26) - i*.08;
+    if(id === 'dojo'){
+      // Pause at each end of the search before surfacing from the mud.
+      const t = clock%24;
+      const u = Math.min(1,(t%12)/9);
+      const dir = t<12 ? 1 : -1;
+      const dip = Math.max(Math.sin(Math.PI*u/2)**10,Math.max(0,1-u*6));
+      const x = 510 - dir*97*Math.cos(Math.PI*u);
+      const y = 463 + 24*dip + 4*Math.cos(6*Math.PI*u);
+      const turn = Math.max(0,(t%12-10)/2);
+      const face = Math.tanh((.5-turn)*6);
+      pose(el,x,y,dir*face*53,4+12*dip,1,size);
+      continue;
+    }
     const fast = id === 'oikawa';
-    const phase = (bottom ? .22*clock + .11*Math.sin(2*clock) : clock*(fast ? .34 : .22)) + (fast ? 0 : 2) + i*.53;
-    const turn = Math.cos(phase);
-    const dir = turn < 0 ? -1 : 1;
-    const size = (stage === 'all' ? 1 : 1.26) - i*.1;
-    const x = bottom ? 510 + 94*Math.sin(phase) : 542 + 263*Math.sin(phase);
-    const dip = Math.max(0, -Math.cos(phase*2)) ** 5;
-    const y = bottom ? 466 + 23*dip : (fast ? 179 : 316) + i*43 + 8*Math.sin(phase*3);
-    const angle = bottom ? dir*(3+7*dip) : 3*Math.sin(phase*6);
-    const sx = dir*size*Math.max(.24,Math.abs(Math.tanh(turn*7)));
-    el.setAttribute('transform', 'translate('+x+' '+y+') rotate('+angle+') scale('+sx+' '+size+') translate(-80 -27)');
+    const rate = fast ? .34 : .23;
+    const t = clock*rate + (fast ? 0 : 2) - i*.58;
+    const a = t+.19*Math.sin(2*t);
+    const speed = rate*(1+.38*Math.cos(2*t));
+    const depth = Math.cos(a);
+    const height = stage==='all' ? 26 : fast ? 96 : 80;
+    const arc = (fast ? 2 : 1)*a+i*.15;
+    const y = (stage==='all' ? (fast ? 182 : 326) : 209)+i*44+height*Math.sin(arc);
+    pose(el,535+260*Math.sin(a),y,260*depth*speed,
+      height*Math.cos(arc)*speed*(fast ? 2 : 1),depth,size);
   }
 }
 function draw(){
@@ -54,12 +76,11 @@ function draw(){
     const phase = clock * .21 + [0,.44,-.37,.21,-.18,.63,-.62][i];
     const dx = Math.cos(phase);
     const x = 530 + (271 - i*6)*Math.sin(phase);
-    const y = (stage === 'all' ? 48 : 69) + [2,61,82,120,39,18,135][i] + 7*Math.sin(phase*4+i);
-    const size = (stage === 'fry' ? .39 : .84) * (1 - i*.047);
-    const facing = (dx < 0 ? -1 : 1) * Math.max(.19, Math.abs(Math.tanh(dx*8)));
-    el.setAttribute('opacity',1-i*.043);
-    el.setAttribute('transform', 'translate('+x+' '+y+') rotate('+(3*Math.sin(clock*3+i))+') scale('+
-      size*(facing || .01)+' '+size+') translate(-80 -26)');
+    const h = stage==='all' ? 12 : 25;
+    const arc = phase*2+i*.2;
+    const y = (stage==='all' ? 51 : 74)+[2,61,82,120,39,18,135][i]+h*Math.sin(arc);
+    pose(el,x,y,(271-i*6)*dx*.21,.42*h*Math.cos(arc),dx,
+      (stage==='fry' ? .39 : .84)*(1-i*.047));
   });
 }
 function restart(){
@@ -77,6 +98,9 @@ function restart(){
 const buttons = document.querySelectorAll('[data-id]');
 function choose(id){
   stage = id;
+  byId('saveCard').hidden = id==='all';
+  byId('status').textContent = '';
+  byId('nursery').style.display = id==='eggs' ? '' : 'none';
   byId('stages').hidden = byId('species').value !== 'medaka';
   byId('bed').style.display = ['all','dojo'].includes(id) ? '' : 'none';
   byId('detail').parentNode.style.display = id === 'all' ? 'none' : '';

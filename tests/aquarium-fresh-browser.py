@@ -83,5 +83,28 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0), functools.partial(Handler,
         p.select_option('#species','medaka')
         assert p.locator('#stages').is_visible()
         assert p.evaluate('localStorage.length+sessionStorage.length')==0
+        key='quietquest.trial.fresh.v1'
+        p.evaluate("localStorage.setItem('legacy','intact')")
+        p.click('summary')
+        for species in ['medaka','oikawa','kawamutsu','dojo']:
+            p.select_option('#species',species)
+            for n in range(3):
+                p.click('#record')
+                if species=='medaka' or n==2:
+                    with p.expect_download(timeout=9000) as png:
+                        p.click('#saveCard')
+                    blob=png.value.path().read_bytes()
+                    assert blob.startswith(b'\x89PNG') and len(blob)>80000
+                    if species=='medaka':
+                        Path('/tmp/medaka'+str(n)+'.png').write_bytes(blob)
+                    p.wait_for_timeout(400)
+        p.reload()
+        assert '4 / 4' in p.inner_text('#total')
+        assert p.locator('#book button').filter(has_text='成魚・3回').count()==4, p.text_content('#book')
+        assert p.evaluate("localStorage.legacy")=='intact'
+        p.evaluate("key=>localStorage.setItem(key,'bad')", key)
+        p.locator('details').evaluate('e=>e.open=true')
+        p.click('#record')
+        assert p.evaluate('key=>localStorage.getItem(key)',key)=='bad'
         assert not errors,errors
-        print('PASS freshwater',url)
+        print('PASS freshwater, six cards, trial growth and corrupt record protection',url)
