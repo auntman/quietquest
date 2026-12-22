@@ -734,9 +734,9 @@ farm	docs/farm-review/v0833-demo.webp	86774	301a854663f849b7a2d5c36bba22dccd9515
 farm	docs/farm-review/v0833-memorial.webp	203516	2797f60c264fe3db034c2b08e5c3b7401113828e9b1de154602ce1b89f04ab8e	参考画像・イメージ画像	資料用
 farm	docs/farm-review/v0835-spring.webp	119682	a02eee7e3205e0cb77a65fe1d02c7505ec6dcae6aed4f1fc066a03509647004a	参考画像・イメージ画像	資料用
 farm	docs/farm-review/v0835-winter.webp	107348	de29a3a4e4287d9366af01c70b7c499c08dcd560f01ae6a054013ea5e559180d	参考画像・イメージ画像	資料用
-共通	docs/flower-review/v0842-spring.webp	233276	c865a62e48ed8313ae2c60bc9c3b9cc907d2bf9e84c88e696cede245f278b497	参考画像・イメージ画像	資料用
-共通	docs/flower-review/v0843-mixed.webp	251342	c07a1f3598af39d81ccf862ae5c890bf6c43f10013ac7d3af2bc6593e69a7fda	参考画像・イメージ画像	資料用
-共通	docs/flower-review/v0846-sunflower.webp	70842	b5303ed68f91d8d98388a3c2ec999434b977eb1452cd527a1eaddff13bca923f	参考画像・イメージ画像	資料用
+flowers	docs/flower-review/v0842-spring.webp	233276	c865a62e48ed8313ae2c60bc9c3b9cc907d2bf9e84c88e696cede245f278b497	参考画像・イメージ画像	資料用
+flowers	docs/flower-review/v0843-mixed.webp	251342	c07a1f3598af39d81ccf862ae5c890bf6c43f10013ac7d3af2bc6593e69a7fda	参考画像・イメージ画像	資料用
+flowers	docs/flower-review/v0846-sunflower.webp	70842	b5303ed68f91d8d98388a3c2ec999434b977eb1452cd527a1eaddff13bca923f	参考画像・イメージ画像	資料用
 forest	docs/forest-review/atmosphere-08104.jpg	439785	e4f88c7f28b8635d32ac805e7193c211db252d14881d97f680465c542a5b3208	参考画像・イメージ画像	資料用
 forest	docs/forest-review/beginning-0890.jpg	147171	583ec189cc01d28c542299d06de6cd6de3fbc0b7be0b9c3ad01002c214c6c98c	参考画像・イメージ画像	資料用
 forest	docs/forest-review/birds86.webp	395958	aab4f898bc676ae2cd01313792643d2962ebb2bce17059f8cc299b1da4f190d8	参考画像・イメージ画像	資料用
@@ -785,7 +785,7 @@ forest	docs/forest-review/wings-0875.webp	118100	a67c17fc96cb26e2d074bd99afd15e8
 forest	docs/forest-review/winterfloor84.webp	132702	e7ae1e5a79c95aa3cb084cfe1c9c84142073565f4badb240fa9a3abc9d84cb13	参考画像・イメージ画像	資料用
 forest	docs/forest-review/young89.jpg	55822	b9d2a16d4476943a66581775c07ac285021a00211df1c4e8e1151377aa529a3d	参考画像・イメージ画像	資料用
 forest	docs/forest-review/zoom80.webp	62222	a02cbc8234e6b4e67ce34d5df6fe319ed8b9abd98aa07bdbf2db7c8630ce6be3	参考画像・イメージ画像	資料用
-共通	docs/insect-review/trial-08116.jpg	150557	0d7946007b82e35249abff57328a88636baeebe240a878bb75330a078fe7f451	参考画像・イメージ画像	資料用
+insects	docs/insect-review/trial-08116.jpg	150557	0d7946007b82e35249abff57328a88636baeebe240a878bb75330a078fe7f451	参考画像・イメージ画像	資料用
 kingdom	docs/kingdom-review/river.webp	357234	bd635dac33bd949dc8bb9b7c21e8b74f164c9fa283edc951d8860ac9a711b1d6	参考画像・イメージ画像	資料用
 park	docs/park-review/day.webp	176886	47062e28c6e878533830d611209c8dd56969c8fdd62e14deda4fd3d791a43789	参考画像・イメージ画像	資料用
 park	docs/park-review/lesson-night.webp	264520	5d937ae7dfe02172518389fd896586193a495e8f1676b9419aab2c42ceb735b4	参考画像・イメージ画像	資料用

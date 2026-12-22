@@ -27,6 +27,7 @@ for p in sorted(Path('.').rglob('*')):
  if p.suffix.lower() not in {'.webp','.jpg','.jpeg','.png','.svg','.gif','.avif'} or not p.is_file() or p.parts[0] in ('.git','node_modules'):continue
  t=p.parts[1].split('-')[0] if len(p.parts)>1 else '共通'
  if t=='gallery':t=p.stem
+ if p.parts[0]=='docs':t={'flower':'flowers','insect':'insects'}.get(t,t)
  if t not in ids:t='共通'
  ref=p.parts[0]=='docs'
  state=states[1] if ref else states[2]
@@ -53,7 +54,5 @@ if args.write:
 elif register.read_text()!=out:sys.exit('未登録または変更あり。第0工程を再確認し --write')
 print(Counter(r[4] for r in rows),sum(int(r[2]) for r in rows))
 if args.release:
- if args.release not in ids:sys.exit('unknown theme')
- pending=[r for r in rows if r[0]==args.release and r[4] not in [states[1],states[5]]]
- if pending:sys.exit('正式採用の証跡待ち '+str(len(pending))+'件')
- print('素材のみ通過。完成判定は別途必要')
+ import subprocess
+ sys.exit(subprocess.call([sys.executable,'tools/quality-check.py','--release',args.release]))
