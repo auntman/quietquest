@@ -10,7 +10,7 @@ const notes = {
   kawamutsu:['太い帯はどこまで続くかな？','体の横を１本の太い帯が通ります。流れのゆるい淵などにすんでいます。','カワムツの群れ'],
   dojo:['口のまわりに何があるかな？','口ひげに注目。水底でじっとしたり、やわらかい泥に潜ったりします。','泥のそばのドジョウ'],
   all:['水面から水底まで、６種を探そう','ミナミメダカ、赤い模様のオイカワ、太い帯のカワムツ、水草の近くのタモロコ、底のドジョウ、岩場のアユ。上のメニューで１種ずつ拡大できます。','６種の観察用配置'],
-  eggs:['卵はどこに付いているかな？','葉のそばにある丸い粒を探そう。メダカは水草などに卵を付けます。','水草に付いたミナミメダカの卵'],
+  eggs:['丸い卵から何が伸びているかな？','細い糸に注目しよう。メダカはこの糸で水草などに卵を付けます。','水草に付いたミナミメダカの卵'],
   fry:['目と体の大きさを比べよう','成魚の絵と切り替えて、目の後ろから尾までの体の太さを見比べよう。','水面近くの稚魚'],
   adult:['どの深さを泳いでいるかな？','水面に近いところで群れをつくります。口が向いている方向にも注目しよう。','水面近くを泳ぐミナミメダカ']
 };
@@ -123,6 +123,8 @@ function swim(light){
 }
 function draw(){
   occupied.length=0;
+  if(tank?.rank===5 && !tank.paused && !tank.quality && !motion.matches)
+    byId('bubbles').setAttribute('transform','translate('+5*Math.sin(clock)+' '+(-16*Math.sin(clock*.55))+')');
   const light = quality.selectedIndex === 1;
   swim(light);
   fish.forEach((el,i) => {
@@ -158,7 +160,7 @@ function choose(id){
   level = id==='eggs'?0:id==='fry'?1:2;
   const medaka=species==='medaka';
   stage = medaka?id:species;
-  const art=level===0?'eggs':medaka?id:species+(level===1?'-young':'');
+  const art=level===0?(medaka?'eggs':'commonEggs'):medaka?id:species+(level===1?'-young':'');
   for(const r of river)skin(r.el,r.id+(level===1?'-young':''));
   const labelId=level===0&&!medaka?'model':level===1&&!medaka?'young':stage;
   byId('saveCard').hidden = id==='all';
@@ -173,6 +175,7 @@ function choose(id){
   byId('note').textContent = note;
   byId('pond').setAttribute('aria-label',label);
   byId('detail').setAttribute('href','#'+art);
+  byId('cluster').setAttribute('href',medaka?'#eggs':'#commonEggs');
   byId('cluster').style.display = id === 'eggs' ? '' : 'none';
   for(const el of fish)skin(el,id==='fry'?'fry':'adult');
   restart();
@@ -198,15 +201,18 @@ if(params.has('screen')){
   byId('pond').append(eggs);
   window.applyTank=state=>{
     tank=state;
+    byId('habitatRewards').removeAttribute('display');
+    for(const item of document.querySelectorAll('[data-rank]'))
+      item.style.display=state.rank>=Number(item.dataset.rank)?'':'none';
     quality.selectedIndex=state.quality;
     for(const item of river)skin(item.el,item.id+(tank.levels[item.id]===1?'-young':''));
     for(const el of fish)skin(el,tank.levels.medaka===1?'fry':'adult');
     eggs.replaceChildren();
     let i=0;
-    for(const age of Object.values(tank.levels)){
+    for(const [id,age] of Object.entries(tank.levels)){
       if(age!==0)continue;
       const icon=svgNode('use');
-      icon.setAttribute('href','#eggs');
+      icon.setAttribute('href',id==='medaka'?'#eggs':'#commonEggs');
       icon.setAttribute('transform','translate('+(73+i*37)+' '+(301+i*39)+') scale(.78)');
       eggs.append(icon);
       i++;

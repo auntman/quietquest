@@ -40,7 +40,7 @@ html.tank,html.tank body{margin:0;padding:0;width:100%;height:100%;max-width:non
 <option value="kawamutsu">カワムツ</option><option value="dojo">ドジョウ</option>
 <option value="tamoroko">タモロコ</option><option value="ayu">アユ（成魚）</option><option value="all">６種を見比べる</option></select></label></nav>
 <figure>
-<img id="water" src="assets/aquarium/stream.webp?v=08128" alt="">
+<img id="water" src="assets/aquarium/stream.webp?v=08129" alt="">
 <svg id="pond" viewBox="0 0 960 540" role="img" aria-label="水面近くを泳ぐミナミメダカ">
 <defs>
 <linearGradient id="silver" x2="0" y2="1">
@@ -54,24 +54,11 @@ html.tank,html.tank body{margin:0;padding:0;width:100%;height:100%;max-width:non
 <path d="M36 24 Q20 21 6 13 Q1 27 6 41 L36 32Z"/>
 <path d="M7 18L35 26 5 25M6 31L35 29 7 37" fill="none"/>
 </g>
-<g id="adult">
-<use href="#tail"/>
-<path fill="#eee5a4" fill-opacity=".64" stroke="#f4ecd0" d="M71 18Q63 3 41 7L51 21M50 34L39 45Q66 49 89 40L87 36M94 38L84 48L107 39"/>
-<path fill="url(#silver)" stroke="#4a5a46" d="M31 23C67 22 91 8 137 14L155 14L151 18L157 17Q151 33 116 39C87 44 64 32 31 32Z"/>
-<path stroke="#5c5341" fill="none" d="M152 18L142 21M124 15Q112 28 127 35M38 27Q79 26 110 22" stroke-opacity=".6"/>
-<path stroke="#665335" stroke-width="3" stroke-dasharray="1 5" d="M53 22L112 15"/>
-<path fill="#efdc96" fill-opacity=".58" stroke="#fff4bf" d="M116 26Q104 24 90 35Q106 40 116 26"/>
-<use href="#eye" x="135" y="22"/>
-</g>
-<g id="fry">
-<use href="#tail" transform="translate(6 9) scale(.8 .65)"/>
-<path fill="#d5f3dd" fill-opacity=".5" stroke="#e9ffed" d="M31 25Q81 23 109 18Q124 13 147 16L155 15Q145 33 115 34L31 30Z"/>
-<path stroke="#aca376" stroke-width="2" d="M32 27L122 22"/>
-<path fill="url(#silver)" d="M93 27Q110 35 126 29Q116 22 93 27"/>
-<use href="#eye" x="135" y="22"/>
-</g>
+<image id="adult" href="assets/aquarium/medaka-adult.webp?v=08129" width="160" height="54"/>
+<image id="fry" href="assets/aquarium/medaka-fry.webp?v=08129" width="160" height="54"/>
+<image id="eggs" href="assets/aquarium/medaka-eggs.webp?v=08129" width="160" height="54"/>
 <g id="egg"><circle r="12" fill="url(#roe)" stroke="#fffade"/><circle cx="-4" cy="-5" r="2.6" fill="white"/><circle cx="3" cy="4" r="4" fill="#ffe49c" opacity=".7"/></g>
-<g id="eggs">
+<g id="commonEggs">
 <path fill="none" stroke="#fff9cf" d="M40 2Q38 19 60 21M70 38Q51 12 49 4M90 17L55 4M113 33L68 7"/>
 <use href="#egg" x="59" y="21"/><use href="#egg" x="81" y="38"/><use href="#egg" x="90" y="15"/><use href="#egg" x="112" y="33"/>
 </g>
@@ -82,19 +69,32 @@ html.tank,html.tank body{margin:0;padding:0;width:100%;height:100%;max-width:non
 <path stroke="#eadbac" stroke-linecap="round" d="M4 5h2M18 11h4M36 2h3"/>
 </pattern>
 <path id="bank" d="M204 540Q308 483 397 493T572 489Q693 474 793 540Z"/>
-<image id="oikawa" width="160" height="54" href="assets/aquarium/oikawa.webp?v=08128"/>
-<image id="kawamutsu" width="160" height="54" href="assets/aquarium/kawamutsu.webp?v=08128"/>
-<image id="dojo" width="160" height="54" href="assets/aquarium/dojo.webp?v=08128"/>
-<image id="tamoroko" width="160" height="54" href="assets/aquarium/tamoroko.webp?v=08128"/>
-<image id="tamoroko-young" width="160" height="54" href="assets/aquarium/tamoroko-young.webp?v=08128"/>
-<image id="oikawa-young" width="160" height="54" href="assets/aquarium/oikawa-young.webp?v=08128"/>
-<image id="kawamutsu-young" width="160" height="54" href="assets/aquarium/kawamutsu-young.webp?v=08128"/>
-<image id="dojo-young" width="160" height="54" href="assets/aquarium/dojo-young.webp?v=08128"/>
+<image id="oikawa" width="160" height="54" href="assets/aquarium/oikawa.webp?v=08129"/>
+<image id="kawamutsu" width="160" height="54" href="assets/aquarium/kawamutsu.webp?v=08129"/>
+<image id="dojo" width="160" height="54" href="assets/aquarium/dojo.webp?v=08129"/>
+<image id="tamoroko" width="160" height="54" href="assets/aquarium/tamoroko.webp?v=08129"/>
+<image id="tamoroko-young" width="160" height="54" href="assets/aquarium/tamoroko-young.webp?v=08129"/>
+<image id="oikawa-young" width="160" height="54" href="assets/aquarium/oikawa-young.webp?v=08129"/>
+<image id="kawamutsu-young" width="160" height="54" href="assets/aquarium/kawamutsu-young.webp?v=08129"/>
+<image id="dojo-young" width="160" height="54" href="assets/aquarium/dojo-young.webp?v=08129"/>
 <clipPath id="headMask"><rect x="67" y="-10" width="100" height="80"/></clipPath>
 <clipPath id="midMask"><rect x="31" y="-10" width="37" height="80"/></clipPath>
 <clipPath id="tailMask"><rect x="-5" y="-10" width="37" height="80"/></clipPath>
-<image id="ayu" width="160" height="54" href="assets/aquarium/ayu.webp?v=08128"/></defs>
+<image id="ayu" width="160" height="54" href="assets/aquarium/ayu.webp?v=08129"/></defs>
 <image href="assets/aquarium/rocks.webp" x="675" y="290" width="310" height="250" preserveAspectRatio="xMidYMax meet"/>
+<g id="habitatRewards" display="none" pointer-events="none">
+<image data-rank="2" href="assets/aquarium/reeds.webp" opacity=".87" transform="translate(966 302) scale(-1 1)" width="203" height="218" preserveAspectRatio="xMidYMax meet"/>
+<image data-rank="3" href="assets/aquarium/rocks.webp" x="104" y="395" width="224" height="146" preserveAspectRatio="xMidYMax meet"/>
+<g data-rank="4" fill="url(#sunshaft)">
+<linearGradient id="sunshaft" x2="0" y2="1"><stop stop-color="#fffdd4" stop-opacity=".32"/><stop offset="1" stop-color="#fffdd4" stop-opacity="0"/></linearGradient>
+<radialGradient id="softLight"><stop stop-color="#fffeda" stop-opacity=".22"/><stop offset="1" stop-color="#fffeda" stop-opacity="0"/></radialGradient>
+<g fill="url(#softLight)"><ellipse rx="72" ry="448" transform="translate(530 94) rotate(36)"/>
+<ellipse rx="34" ry="420" transform="translate(636 125) rotate(26)"/>
+<ellipse rx="50" ry="424" transform="translate(755 74) rotate(12)"/></g>
+</g>
+<g data-rank="5" id="bubbles" fill="#dcffff" fill-opacity=".12" stroke="#dcffff" stroke-opacity=".75">
+<circle r="6" cx="828" cy="360"/><circle r="3" cx="818" cy="335"/><circle r="5" cx="840" cy="300"/><circle r="4" cx="826" cy="270"/><circle r="7" cx="834" cy="224"/><circle r="3" cx="831" cy="193"/><circle r="5" cx="820" cy="150"/>
+</g></g>
 <g id="school"></g>
 <g id="river"></g>
 <g id="bed"><use href="#bank" fill="url(#mud)"/><use href="#bank" fill="url(#grain)" opacity=".44"/></g>
@@ -115,11 +115,11 @@ html.tank,html.tank body{margin:0;padding:0;width:100%;height:100%;max-width:non
 <p aria-live="polite"><strong id="question"></strong><span id="note"></span></p><button id="saveCard">観察カードを保存（PNG）</button></section>
 <div id="status" role="status"></div>
 <details><summary>淡水の育成・図鑑（試験用）　<span id="total"></span></summary>
-<p>魚を選んで記録すると、卵 → 稚魚 → 成魚の順に試せます。実際の成長日数や授業の獲得条件とは異なります。卵は共通の模式図、稚魚の体色や形は観察用のイメージです。記録はこのブラウザの試験図鑑にだけ保存します。</p>
+<p>魚を選んで記録すると、卵 → 稚魚 → 成魚の順に試せます。実際の成長日数や授業の獲得条件とは異なります。メダカ以外の卵は共通の模式図、稚魚の体色や形は観察用のイメージです。記録はこのブラウザの試験図鑑にだけ保存します。</p>
 <nav style="margin:12px 0"><button id="record">選んだ魚の観察を記録</button><span id="feedback" role="status"></span></nav>
 <div id="book"></div></details>
-<footer>開発中の見本です。卵は共通の模式図です。稚魚の姿はイメージです。泳ぐ位置や大きさ、数は観察用に調整しています。授業の記録には残りません。<br>
-資料　<a href="https://www.knsk-osaka.jp/zukan/zukan_database/tansui/8450b2c298b2683/9950b6e7394c5f6.html" rel="noreferrer">大阪府立環境農林水産総合研究所「メダカ」</a> ・ <a rel="noreferrer" href="https://www.qsr.mlit.go.jp/chikugo/siryo/02-kawa/01_chikugo/gyorui/oikawa.html">国交省 オイカワ</a> ・ <a rel="noreferrer" href="https://www.cgr.mlit.go.jp/kurayoshi/river/mizube/zukan/s02.htm">カワムツ</a> ・ <a rel="noreferrer" href="https://www.pref.gunma.jp/page/20812.html">群馬県 ドジョウ類</a> ・ <a rel="noreferrer" href="https://www.knsk-osaka.jp/zukan/zukan_database/tansui/3550b2c2834a2d4/4250b70ce5c2e4d.html">環農水研 タモロコ</a> ・ <a rel="noreferrer" href="https://www.pref.okayama.lg.jp/page/detail-31289.html">岡山県 アユ</a></footer>
-<script src="aquarium-fresh.js?v=08128"></script>
-<script src="fresh-book.js?v=08128"></script>
+<footer>開発中の見本です。メダカ以外の卵は共通の模式図です。稚魚の姿はイメージです。泳ぐ位置や大きさ、数は観察用に調整しています。授業の記録には残りません。<br>
+資料　<a href="https://www.knsk-osaka.jp/zukan/zukan_database/tansui/8450b2c298b2683/9950b6e7394c5f6.html" rel="noreferrer">大阪府立環境農林水産総合研究所「メダカ」</a> ・ <a rel="noreferrer" href="https://www.qsr.mlit.go.jp/chikugo/siryo/02-kawa/01_chikugo/gyorui/oikawa.html">国交省 オイカワ</a> ・ <a rel="noreferrer" href="https://www.cgr.mlit.go.jp/kurayoshi/river/mizube/zukan/s02.htm">カワムツ</a> ・ <a rel="noreferrer" href="https://www.pref.gunma.jp/page/20812.html">群馬県 ドジョウ類</a> ・ <a rel="noreferrer" href="https://www.knsk-osaka.jp/zukan/zukan_database/tansui/3550b2c2834a2d4/4250b70ce5c2e4d.html">環農水研 タモロコ</a> ・ <a rel="noreferrer" href="https://www.pref.okayama.lg.jp/page/detail-31289.html">岡山県 アユ</a> ・ <a href="https://gakusyu.shizuoka-c.ed.jp/science/shou_5/seimei_chikyu/medaka/medaka53.html" rel="noreferrer">静岡県 メダカの卵</a> ・ <a href="https://medakanogakko.jp/dictionary/minamimedaka/" rel="noreferrer">岡山市 ミナミメダカ</a></footer>
+<script src="aquarium-fresh.js?v=08129"></script>
+<script src="fresh-book.js?v=08129"></script>
 </html>

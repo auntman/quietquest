@@ -67,7 +67,7 @@
   };
   async function artwork(id){
     const img = new Image();
-    if(stages.includes(id)){
+    if(id==='commonEggs'){
       const svg = byId('pond').cloneNode(true);
       svg.querySelectorAll('image').forEach(node=>node.remove());
       svg.replaceChildren(svg.querySelector('defs'),byId('detail').cloneNode(true));

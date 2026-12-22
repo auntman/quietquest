@@ -64,6 +64,17 @@ const FreshTank=(()=>{
       }
     }
   }
+  // Derived from successful automatic encounters only, including older records.
+  function progress(rows){
+    const auto=Object.values(rows).filter(row=>row.auto>0);
+    const count=auto.reduce((n,row)=>n+row.auto,0);
+    const goals=[[2,1],[5,3],[9,4],[13,5]];
+    const index=goals.filter(([n,k])=>count>=n&&auto.length>=k).length;
+    const next=goals[index];
+    const rewards=['水草の茂み','川石','水中の光','泡の柱'];
+    return {rank:index+1,count,kinds:auto.length,items:rewards.slice(0,index),
+      next:next?'次は「'+rewards[index]+'」　自動発見 '+next[0]+'回・'+next[1]+'種':'水槽の発展目標を達成'};
+  }
   function show(t){
     const box=$('freshTankBook');
     const rows=t?.rows||{};
@@ -71,6 +82,11 @@ const FreshTank=(()=>{
     if(box.dataset.key===key)return;
     box.dataset.key=key;
     box.replaceChildren('淡水水槽　'+Object.keys(rows).length+' / 6種');
+    const status=progress(rows);
+    const note=document.createElement('p');
+    note.textContent='水槽 Lv.'+status.rank+'　自動発見 '+status.count+'回・'+status.kinds+'種 ／ '+status.next;
+    box.append(note);
+    if(status.items.length)box.append('獲得した景観　'+status.items.join('・'));
     for(const [id,r] of Object.entries(rows)){
       const a=document.createElement('a');
       a.href='./aquarium-fresh.html?fish='+id+'&level='+level(id,r);
@@ -83,7 +99,7 @@ const FreshTank=(()=>{
   }
   function frame(r,hide,active){
     const rows=r.world.freshTank1?.rows||{};
-    return {count:Object.values(rows).reduce((sum,row)=>sum+row.auto+row.manual,0),kinds:Object.keys(rows).length,levels:hide?{}:Object.fromEntries(Object.entries(rows).map(([id,row])=>[id,level(id,row)])),paused:!active};
+    return {rank:progress(rows).rank,count:Object.values(rows).reduce((sum,row)=>sum+row.auto+row.manual,0),kinds:Object.keys(rows).length,levels:hide?{}:Object.fromEntries(Object.entries(rows).map(([id,row])=>[id,level(id,row)])),paused:!active};
   }
   function render(world,s){
     let f=world.querySelector('.freshViewport');
@@ -94,7 +110,7 @@ const FreshTank=(()=>{
       f.title='淡水の水槽';
       f.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;background:#07535b';
       f.onload=()=>f.contentDocument?.defaultView?.applyTank?.(f.snapshot);
-      f.src='./aquarium-fresh.html?screen=1&v=08128';
+      f.src='./aquarium-fresh.html?screen=1&v=08129';
       world.append(f);
     }
     const state={...s.freshFrame,quality:s.motion==='still'?2:s.habitatQuality==='light'?1:s.habitatQuality==='still'?2:0};
@@ -103,7 +119,7 @@ const FreshTank=(()=>{
       f.dataset.key=key;f.snapshot=state;
       f.contentDocument?.defaultView?.applyTank?.(state);
     }
-    world.querySelector('.stageLabel')?.replaceChildren('淡水の水槽');
+    world.querySelector('.stageLabel')?.replaceChildren('淡水の水槽 Lv.'+s.freshFrame.rank);
   }
-  return {check,pick,options,awardFish,grow,show,frame,render};
+  return {progress,check,pick,options,awardFish,grow,show,frame,render};
 })();

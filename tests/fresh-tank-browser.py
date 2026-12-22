@@ -61,7 +61,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         }""")
         for tab in [page,proj]:
             tab.wait_for_selector('.freshViewport',timeout=15000)
-            wait_until(tab,"document.querySelector('.freshViewport').contentDocument?.defaultView?.eval('tank?.levels.ayu===2')")
+            wait_until(tab,"document.querySelector('.freshViewport').contentDocument?.defaultView?.eval('typeof applyTank===typeof Object && tank?.levels.ayu===2')")
         page.evaluate("""()=>{
           FreshTank.grow(run,1799);
           run.paused=true; FreshTank.grow(run,60);draw(true)
@@ -86,6 +86,20 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
           bad.profiles[0].worlds.aquarium.freshTank1.rows.medaka.age=-1;
           try{validate(bad);return false}catch{return true}
         }''')
+        assert page.evaluate("""()=>{
+          const rows=run.world.freshTank1.rows;
+          if(FreshTank.progress(rows).rank!==1)return false;
+          return [[2,1,2],[5,2,2],[5,3,3],[9,4,4],[13,4,4],[13,5,5]].every(([n,k,v])=>{
+            const sample=Object.fromEntries(Object.keys(rows).slice(0,k).map((id,i)=>[id,{auto:i?1:n-k+1}]));
+            return FreshTank.progress(sample).rank===v;
+          })
+        }""")
+        page.evaluate("""()=>{
+          Object.values(run.world.freshTank1.rows).forEach(r=>r.auto=3);
+          draw(true)
+        }""")
+        wait_until(proj,"document.querySelector('.freshViewport').contentDocument.querySelector('#bubbles').style.display===''")
+        assert proj.evaluate("document.querySelector('.freshViewport').contentDocument.querySelector('#adult').getAttribute('href').includes('medaka-adult.webp')")
         proj.screenshot(path="/tmp/projection.png")
         page.click('#end')
         wait_until(page,'!run')
