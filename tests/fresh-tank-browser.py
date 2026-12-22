@@ -1,0 +1,104 @@
+"""Check aquarium scenes, cards and discovery filtering."""
+import functools
+import http.server
+import mimetypes
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import threading
+import time
+from urllib.parse import urlsplit
+
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class Handler(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+def wait_until(page, predicate):
+    deadline = time.monotonic() + 8
+    while time.monotonic() < deadline:
+        if page.evaluate(predicate):
+            return
+        page.wait_for_timeout(40)
+    raise AssertionError(predicate)
+
+
+
+with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler, directory=ROOT)) as server:
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    url = f'http://127.0.0.1:{server.server_port}/'
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM') or shutil.which('chromium'),args=['--no-sandbox'])
+        page = browser.new_context().new_page()
+        errors = []
+        page.on('pageerror',lambda e:errors.append(str(e)))
+        page.on('response',lambda r:errors.append(r.url) if r.status>=400 else None)
+        page.set_default_timeout(8000)
+        page.goto(url)
+        page.on('dialog',lambda d:d.accept())
+        page.click('#manual')
+        page.select_option('#theme','aquarium')
+        page.select_option('#mode','continue')
+        page.locator('#aquariumReview').evaluate("e=>e.open=true")
+        page.check('#freshTank')
+        proj=page.context.new_page()
+        proj.on('pageerror',lambda e:errors.append(str(e)))
+        proj.goto(url+'?view=project')
+        page.click('#start')
+        page.select_option('#specific','medaka')
+        page.click('#specificGo')
+        assert page.evaluate("""()=>{
+          for(const id of ['oikawa','kawamutsu','tamoroko','dojo','ayu'])award(true,id);
+          if(run.world.freshTank1.miss!==0)return false;
+          draw(true);
+          return run.freshTank && run.world.total===0 && !run.world.seen.length;
+        }""")
+        for tab in [page,proj]:
+            tab.wait_for_selector('.freshViewport',timeout=15000)
+            wait_until(tab,"document.querySelector('.freshViewport').contentDocument?.defaultView?.eval('tank?.levels.ayu===2')")
+        page.evaluate("""()=>{
+          FreshTank.grow(run,1799);
+          run.paused=true; FreshTank.grow(run,60);draw(true)
+        }""")
+        assert page.evaluate('run.world.freshTank1.rows.medaka.steps.length')==1
+        page.evaluate("run.paused=false;FreshTank.grow(run,1);draw(true)")
+        for tab in [page,proj]:
+            wait_until(tab,"document.querySelector('.freshViewport').contentDocument?.defaultView?.eval('tank.levels.medaka===1')")
+        page.evaluate("FreshTank.grow(run,3600);award(false);draw(true)")
+        wait_until(proj,"document.querySelector('.freshViewport').contentDocument?.defaultView?.eval('tank.levels.dojo===2')")
+        assert page.evaluate("""()=>{
+          const t=run.world.freshTank1;
+          return FreshTank.pick({...t,miss:20},'fixed',()=>0)==='ayu' &&
+            FreshTank.pick({...t,miss:20},'off',()=>0)==='medaka' &&
+            FreshTank.pick({...t,miss:20},'gradual',()=>0)==='ayu' &&
+            Object.values(t.rows).every(r=>r.steps.length===3||r===t.rows.ayu)
+        }""")
+        wait_until(proj,"document.querySelector('#projectRoot .pcount').textContent.includes('7回')")
+        assert page.evaluate('run.world.total===0 && !run.world.freshLesson1')
+        assert page.evaluate('''()=>{
+          const bad=structuredClone(data);
+          bad.profiles[0].worlds.aquarium.freshTank1.rows.medaka.age=-1;
+          try{validate(bad);return false}catch{return true}
+        }''')
+        proj.screenshot(path="/tmp/projection.png")
+        page.click('#end')
+        wait_until(page,'!run')
+        page.evaluate('validate(structuredClone(data))')
+        before=page.evaluate('JSON.stringify(p.worlds.aquarium.freshTank1)')
+        page.reload()
+        wait_until(page,'ready')
+        assert page.evaluate('JSON.stringify(p.worlds.aquarium.freshTank1)')==before
+        assert page.evaluate('''()=>{
+          const t={miss:0,rows:{medaka:{}}};
+          const pick=(tier,member)=>{let n=0;return FreshTank.pick(t,'off',()=>n++?member:tier)};
+          return pick(0,.075)==='medaka' && pick(0,.08)==='oikawa' &&
+            pick(.58,0)==='dojo' && pick(.85,0)==='ayu';
+        }''')
+        assert not errors,errors
+        print('PASS direct teacher/project, stages, pause, rescue, reload')

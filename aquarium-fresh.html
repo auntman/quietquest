@@ -27,14 +27,20 @@ strong{display:block;font-size:1.16em}
 details{margin:16px 0;background:#daeae4;padding:14px;border-radius:16px}
 summary{cursor:pointer;font-weight:bold}
 #record{background:#075f5a;color:white}
+
+html.tank,html.tank body{margin:0;padding:0;width:100%;height:100%;max-width:none;overflow:hidden;background:#07535b}
+.tank body>:not(figure){display:none!important}
+.tank figure{height:100%;margin:0;border-radius:0}
+.tank #water{height:100%}
 </style>
+<script>if(new URLSearchParams(location.search).has('screen'))document.documentElement.classList.add('tank')</script>
 <header><div><small>QuietQuest　/　淡水の観察見本　</small><h1>淡水魚の水辺</h1></div><a href="./?view=demo&amp;theme=aquarium">水槽デモへ</a></header>
 <nav style="margin-top:10px"><label>観察する魚　<select id="species">
 <option value="medaka">ミナミメダカ</option><option value="oikawa">オイカワ</option>
 <option value="kawamutsu">カワムツ</option><option value="dojo">ドジョウ</option>
-<option value="tamoroko">タモロコ</option><option value="all">５種を見比べる</option></select></label></nav>
+<option value="tamoroko">タモロコ</option><option value="ayu">アユ（成魚）</option><option value="all">６種を見比べる</option></select></label></nav>
 <figure>
-<img id="water" src="assets/aquarium/stream.webp?v=08127" alt="">
+<img id="water" src="assets/aquarium/stream.webp?v=08128" alt="">
 <svg id="pond" viewBox="0 0 960 540" role="img" aria-label="水面近くを泳ぐミナミメダカ">
 <defs>
 <linearGradient id="silver" x2="0" y2="1">
@@ -76,18 +82,18 @@ summary{cursor:pointer;font-weight:bold}
 <path stroke="#eadbac" stroke-linecap="round" d="M4 5h2M18 11h4M36 2h3"/>
 </pattern>
 <path id="bank" d="M204 540Q308 483 397 493T572 489Q693 474 793 540Z"/>
-<image id="oikawa" width="160" height="54" href="assets/aquarium/oikawa.webp?v=08127"/>
-<image id="kawamutsu" width="160" height="54" href="assets/aquarium/kawamutsu.webp?v=08127"/>
-<image id="dojo" width="160" height="54" href="assets/aquarium/dojo.webp?v=08127"/>
-<image id="tamoroko" width="160" height="54" href="assets/aquarium/tamoroko.webp?v=08127"/>
-<image id="tamoroko-young" width="160" height="54" href="assets/aquarium/tamoroko-young.webp?v=08127"/>
-<image id="oikawa-young" width="160" height="54" href="assets/aquarium/oikawa-young.webp?v=08127"/>
-<image id="kawamutsu-young" width="160" height="54" href="assets/aquarium/kawamutsu-young.webp?v=08127"/>
-<image id="dojo-young" width="160" height="54" href="assets/aquarium/dojo-young.webp?v=08127"/>
+<image id="oikawa" width="160" height="54" href="assets/aquarium/oikawa.webp?v=08128"/>
+<image id="kawamutsu" width="160" height="54" href="assets/aquarium/kawamutsu.webp?v=08128"/>
+<image id="dojo" width="160" height="54" href="assets/aquarium/dojo.webp?v=08128"/>
+<image id="tamoroko" width="160" height="54" href="assets/aquarium/tamoroko.webp?v=08128"/>
+<image id="tamoroko-young" width="160" height="54" href="assets/aquarium/tamoroko-young.webp?v=08128"/>
+<image id="oikawa-young" width="160" height="54" href="assets/aquarium/oikawa-young.webp?v=08128"/>
+<image id="kawamutsu-young" width="160" height="54" href="assets/aquarium/kawamutsu-young.webp?v=08128"/>
+<image id="dojo-young" width="160" height="54" href="assets/aquarium/dojo-young.webp?v=08128"/>
 <clipPath id="headMask"><rect x="67" y="-10" width="100" height="80"/></clipPath>
 <clipPath id="midMask"><rect x="31" y="-10" width="37" height="80"/></clipPath>
 <clipPath id="tailMask"><rect x="-5" y="-10" width="37" height="80"/></clipPath>
-</defs>
+<image id="ayu" width="160" height="54" href="assets/aquarium/ayu.webp?v=08128"/></defs>
 <image href="assets/aquarium/rocks.webp" x="675" y="290" width="310" height="250" preserveAspectRatio="xMidYMax meet"/>
 <g id="school"></g>
 <g id="river"></g>
@@ -113,7 +119,7 @@ summary{cursor:pointer;font-weight:bold}
 <nav style="margin:12px 0"><button id="record">選んだ魚の観察を記録</button><span id="feedback" role="status"></span></nav>
 <div id="book"></div></details>
 <footer>開発中の見本です。卵は共通の模式図です。稚魚の姿はイメージです。泳ぐ位置や大きさ、数は観察用に調整しています。授業の記録には残りません。<br>
-資料　<a href="https://www.knsk-osaka.jp/zukan/zukan_database/tansui/8450b2c298b2683/9950b6e7394c5f6.html" rel="noreferrer">大阪府立環境農林水産総合研究所「メダカ」</a> ・ <a rel="noreferrer" href="https://www.qsr.mlit.go.jp/chikugo/siryo/02-kawa/01_chikugo/gyorui/oikawa.html">国交省 オイカワ</a> ・ <a rel="noreferrer" href="https://www.cgr.mlit.go.jp/kurayoshi/river/mizube/zukan/s02.htm">カワムツ</a> ・ <a rel="noreferrer" href="https://www.pref.gunma.jp/page/20812.html">群馬県 ドジョウ類</a> ・ <a rel="noreferrer" href="https://www.knsk-osaka.jp/zukan/zukan_database/tansui/3550b2c2834a2d4/4250b70ce5c2e4d.html">環農水研 タモロコ</a></footer>
-<script src="aquarium-fresh.js?v=08127"></script>
-<script src="fresh-book.js?v=08127"></script>
+資料　<a href="https://www.knsk-osaka.jp/zukan/zukan_database/tansui/8450b2c298b2683/9950b6e7394c5f6.html" rel="noreferrer">大阪府立環境農林水産総合研究所「メダカ」</a> ・ <a rel="noreferrer" href="https://www.qsr.mlit.go.jp/chikugo/siryo/02-kawa/01_chikugo/gyorui/oikawa.html">国交省 オイカワ</a> ・ <a rel="noreferrer" href="https://www.cgr.mlit.go.jp/kurayoshi/river/mizube/zukan/s02.htm">カワムツ</a> ・ <a rel="noreferrer" href="https://www.pref.gunma.jp/page/20812.html">群馬県 ドジョウ類</a> ・ <a rel="noreferrer" href="https://www.knsk-osaka.jp/zukan/zukan_database/tansui/3550b2c2834a2d4/4250b70ce5c2e4d.html">環農水研 タモロコ</a> ・ <a rel="noreferrer" href="https://www.pref.okayama.lg.jp/page/detail-31289.html">岡山県 アユ</a></footer>
+<script src="aquarium-fresh.js?v=08128"></script>
+<script src="fresh-book.js?v=08128"></script>
 </html>

@@ -59,14 +59,14 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0), functools.partial(Handler,
         before=pose()
         p.wait_for_timeout(250)
         assert pose()==before
-        for species,total in [('all',9),('tamoroko',3),('dojo',1),('oikawa',3),('kawamutsu',3)]:
+        for species,total in [('all',10),('tamoroko',3),('dojo',1),('oikawa',3),('kawamutsu',3)]:
             p.select_option('#species',species)
             assert p.locator('#river > g:not([style*=none])').count()==total
             assert bool(p.locator('#bed').bounding_box())==(species in ['all','dojo'])
             assert bool(p.locator('#detail').bounding_box())==(species!='all')
             assert p.locator('#stages').is_visible()==(species!='all')
             p.select_option('#quality',label='軽量')
-            assert p.locator('#river > g:not([style*=none])').count()==(4 if species=='all' else 1)
+            assert p.locator('#river > g:not([style*=none])').count()==(5 if species=='all' else 1)
             p.select_option('#quality',label='静止')
             p.select_option('#quality',label='通常')
             assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
@@ -86,6 +86,11 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0), functools.partial(Handler,
         p.select_option('#species','medaka')
         assert p.locator('#stages').is_visible()
         assert p.evaluate('localStorage.length+sessionStorage.length')==0
+        p.select_option('#species','ayu')
+        assert not p.locator('#stages').is_visible()
+        with p.expect_download(timeout=9000) as card:
+            p.click('#saveCard')
+        assert 'アユ' in card.value.suggested_filename
         key='quietquest.trial.fresh.v1'
         p.evaluate("localStorage.setItem('legacy','intact')")
         p.click('summary')
@@ -109,4 +114,4 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0), functools.partial(Handler,
         p.click('#record')
         assert p.evaluate('key=>localStorage.getItem(key)',key)=='bad'
         assert not errors,errors
-        print('PASS freshwater, 15 cards, trial growth and corrupt record protection',url)
+        print('PASS freshwater, 16 cards, trial growth and corrupt record protection',url)

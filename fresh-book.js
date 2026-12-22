@@ -1,5 +1,6 @@
 'use strict';
 (() => {
+  if(params.has('screen'))return;
   const key = 'quietquest.trial.fresh.v1';
   const names = {medaka:'ミナミメダカ',oikawa:'オイカワ',kawamutsu:'カワムツ',dojo:'ドジョウ',tamoroko:'タモロコ'};
   const levels = ['卵','稚魚','成魚'];
@@ -49,6 +50,7 @@
   refresh();
   byId('record').onclick = ()=>{
     const id = selector.value;
+    if(id==='ayu'){info.textContent='アユは成魚の観察のみです。';return;}
     if(!Object.hasOwn(names,id)){info.textContent='１種を選んでください。';return;}
     try {
       const data = read();
@@ -79,7 +81,7 @@
   }
   byId('saveCard').onclick = async function(){
     const id = byId('detail').getAttribute('href').slice(1);
-    const name = names[selector.value]+'　'+levels[level];
+    const name = (selector.value==='ayu'?'アユ':names[selector.value])+'　'+levels[level];
     const ask=byId('question').textContent, note=byId('note').textContent;
     this.disabled=true;
     try{
