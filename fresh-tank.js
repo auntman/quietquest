@@ -123,6 +123,7 @@ const FreshTank=(()=>{
       const now=Date.now(),first=!rows[id];
       const row=rows[id]??={auto:0,manual:0,first:now,last:now};
       row[manual?'manual':'auto']++;row.last=now;
+      if(first&&Reef.grows(id))row.age=0;
       r.lastReef=id;r.fedAt=undefined;
       if(!manual)t.miss=Reef.tiers[id]>=2?0:Math.min(999999999,t.miss+1);
       finish(r,manual,id,Reef.entries[id].name,Reef.tiers[id],first);
@@ -203,7 +204,26 @@ const FreshTank=(()=>{
     if(!t||!(seconds>0)||r.paused||r.off||r.test)return;
     r.feedElapsed=(r.feedElapsed||0)+seconds;
     if(r.feedElapsed>=300){r.feedElapsed%=300;feed(r,false)}
-    if(r.zone==='reef')return;
+    if(r.zone==='reef'){
+      const rows=r.world.reef1||{},grown=[];
+      for(const [id,row] of Object.entries(rows)){
+        if(!Reef.young(id,row))continue;
+        row.age=Math.min(5400,row.age+seconds);
+        if(row.age===5400){
+          row.grownAt=Date.now();
+          grown.push(Reef.entries[id].name);
+        }
+      }
+      const host=rows.AQ21;
+      const pair=host&&!host.pairAt&&reefFocus(r)==='AQ21'&&progress(rows,'reef').rank>=4;
+      if(pair)host.pairAt=Date.now();
+      if(grown.length||pair){
+        const text=grown.length>1?'サンゴ礁で'+grown.length+'種が成長！':grown.length?grown[0]+'が成魚に成長！':'イソギンチャクと一緒に観察できるよ';
+        r.discovery={text,until:performance.now()+4200,serial:'reef-'+Date.now()};
+        show(t,r.world.tropical1,r.world);
+      }
+      return;
+    }
     if(r.zone!=='fresh'){
       const grown=[];
       for(const id of zoneIds(r.zone)){
@@ -275,9 +295,13 @@ const FreshTank=(()=>{
       for(const [id,row] of Object.entries(w.reef1||{})){
         const a=document.createElement('a');
         a.textContent=Reef.entries[id].name+'　自動'+row.auto+'／手動'+row.manual;
-        a.href='./reef.html?fish='+id+'&rank='+report.reef.rank;
+        const young=Reef.young(id,row);
+        if(Reef.grows(id))a.textContent+=young?'　若魚':'　成魚';
+        a.href='./reef.html?fish='+id+'&rank='+report.reef.rank+(young?'&stage=young':'');
         a.target='_blank';a.rel='noopener';
         const rowLine=line('初回 '+new Date(row.first).toLocaleString('ja-JP')+' ／ 最終 '+new Date(row.last).toLocaleString('ja-JP'));
+        if(row.grownAt)rowLine.append(' ／ 成魚 '+new Date(row.grownAt).toLocaleString('ja-JP'));
+        if(row.pairAt)rowLine.append(' ／ 共生展示開始 '+new Date(row.pairAt).toLocaleString('ja-JP'));
         rowLine.prepend(a,'　');
         const inspect=document.createElement('button');
         inspect.type='button';inspect.textContent='投影に表示';inspect.className='reefInspect';
@@ -313,7 +337,8 @@ const FreshTank=(()=>{
   function frame(r,hide,active){
     if(r.zone==='reef'){
       const rows=r.world.reef1||{};
-      return {zone:'reef',id:hide?null:reefFocus(r)||null,paused:!active,rank:hide?1:progress(rows,'reef').rank,
+      const id=hide?null:reefFocus(r)||null;
+      return {zone:'reef',id,young:Reef.young(id,rows[id]),paused:!active,rank:hide?1:progress(rows,'reef').rank,
         count:Object.values(rows).reduce((sum,v)=>sum+v.auto+v.manual,0),kinds:Object.keys(rows).length,
         meal:!hide&&performance.now()-r.fedAt<6500?r.feedNumber:0};
     }
@@ -340,7 +365,7 @@ const FreshTank=(()=>{
       f.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;background:#07535b';
       f.onload=()=>f.contentDocument?.defaultView?.applyTank?.(f.snapshot);
       f.dataset.tropical=String(tropical);
-      f.src=tropical==='reef'?'./reef.html?screen=1&v=08137':'./aquarium-fresh.html?screen=1&v=08137'+(tropical?'&tropical=1':'');
+      f.src=tropical==='reef'?'./reef.html?screen=1&v=08138':'./aquarium-fresh.html?screen=1&v=08138'+(tropical?'&tropical=1':'');
       world.append(f);
     }
     const state={...s.freshFrame,quality:s.motion==='still'?2:s.habitatQuality==='light'?1:s.habitatQuality==='still'?2:0};

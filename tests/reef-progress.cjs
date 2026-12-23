@@ -20,3 +20,9 @@ for(const id of R.ids){
  assert.equal(F.drawTropical({},0,'off',()=>draws.shift(),R.tiers),id);
 }
 console.log('PASS 5 levels, all reef IDs, legacy totals, invalid milestone data');
+const legacy={first:1,last:1,manual:1,auto:0};
+R.validate({reef1:{AQ21:legacy}});
+assert.equal(R.young('AQ21',legacy),false);
+for(const row of [{age:-1},{age:5400},{age:2,grownAt:3},{pairAt:-1},{age:'0'}])
+ assert.throws(()=>R.validate({reef1:{AQ21:{...legacy,...row}}}));
+assert.throws(()=>R.validate({reef1:{AQ28:{...legacy,age:0}}}));

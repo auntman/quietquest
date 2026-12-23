@@ -214,6 +214,22 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         page.locator('.reefInspect').first.click()
         wait_until(proj,"document.querySelector('.freshViewport')?.contentDocument?.querySelector('#view')?.getAttribute('aria-label')==='カクレクマノミ'")
         assert page.evaluate("FreshTank.summary(run.world).total===41")
+        stage="document.querySelector('.freshViewport')?.contentDocument?.querySelector('#view')?.dataset.stage"
+        for view in (page,proj):
+            wait_until(view,stage+"==='young'")
+        page.evaluate('''()=>{
+          for(const id of Reef.ids.slice(0,5)){
+            if(!run.world.reef1[id])award(true,id);
+            run.world.reef1[id].auto=3;
+          }
+          run.lastReef='AQ21';
+          FreshTank.grow(run,60);draw(true)
+        }''')
+        assert page.evaluate('!!run.world.reef1.AQ21.pairAt')
+        page.evaluate('FreshTank.grow(run,5340);draw(true)')
+        for view in (page,proj):
+            wait_until(view,stage+"==='adult'")
+        assert page.evaluate('!!run.world.reef1.AQ21.grownAt')
         page.select_option('#tankZone','fresh')
         wait_until(proj,check+"medaka>0')")
         page.click('#end')

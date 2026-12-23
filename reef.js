@@ -10,12 +10,12 @@
      const img=new Image();
      img.onload=draw;
      img.onerror=()=>el('status').textContent='画像を読み込めませんでした。再読込してください。';
-     img.src='assets/aquarium/'+key+'.webp?v=08137';
+     img.src='assets/aquarium/'+key+'.webp?v=08138';
      cache.set(key,img);
    }
    return cache.get(key);
  }
- const asset=id=>id==='AQ21'?'reef-fish':id;
+ const asset=id=>state.young?id+'-young':id==='AQ21'?'reef-fish':id;
  function keys(){
    const list=['lagoon'];
    if(state.id)list.push(asset(state.id));
@@ -29,7 +29,20 @@
    if(!img?.naturalWidth)return;
    const height=w*img.naturalHeight/img.naturalWidth;
    g.save();g.translate(x,y);g.rotate(rotation);g.scale(face,h);
-   g.drawImage(img,-w/2,-height/2,w,height);g.restore();
+   if((key==='AQ28'||key==='AQ29')&&state.quality===0&&!motion.matches){
+     // Continuous sections share the same edge at the antenna and claw bases.
+     g.translate(-w/2,-height/2);
+     const a=Math.round(img.height*.37),b=Math.round(img.height*.63),s=height/img.height;
+     function part(start,end,hinge,shear){
+       g.save();g.translate(0,hinge*s);g.transform(1,0,shear,1,0,0);
+       g.drawImage(img,0,start,img.width,end-start,0,(start-hinge)*s,w,(end-start)*s);
+       g.restore();
+     }
+     part(0,a,a,.14*sin(time*2.1));
+     part(a,b,a,0);
+     part(b,img.height,b,(key==='AQ28'?.091:.048)*sin(time*3.4));
+   }else g.drawImage(img,-w/2,-height/2,w,height);
+   g.restore();
  }
  function animals(t){
    const id=state.id;
@@ -49,7 +62,11 @@
    for(let i=0;i<count;i++){
      let a=t*.27-i*.41,x=480+255*sin(a),y=228+54*sin(2*a),vx=cos(a),w=158,tilt=.08*cos(2*a);
      switch(id){
-       case 'AQ21': x=247+123*sin(a);y=310+60*sin(2*a);w=112;break;
+       case 'AQ21':
+         if(state.rank>=4){
+           x=248+120*sin(a);y=278+101*Math.max(0,-sin(a))**3+17*sin(2*a);
+         }
+         w=112;break;
        case 'AQ22': x=422+202*sin(a);y=166+27*(i%3)+32*sin(2*a);w=76-i*2;break;
        case 'AQ23': y+=50*sin(a);break;
        case 'AQ24': x=530+202*sin(a);y=260+102*sin(a);tilt=.28+.2*sin(t*4);break;
@@ -65,7 +82,7 @@
        if(pull>.6)vx=484>x?1:-1;
      }
      const dir=vx>=0?1:-1;
-     sprite(asset(id),x,y,w,dir*tilt,dir*(id==='AQ21'?-1:1)*(.26+.74*Math.tanh(4*Math.abs(vx))));
+     sprite(asset(id),x,y,state.young?w*.68:w,dir*tilt,dir*(id==='AQ21'&&!state.young?-1:1)*(.26+.74*Math.tanh(4*Math.abs(vx))));
    }
  }
  function draw(){
@@ -104,6 +121,7 @@
    const w=state.quality===1?960:1440;
    if(canvas.width!==w){canvas.width=w;canvas.height=w*9/16}
    keys().forEach(preload);
+   canvas.dataset.stage=state.young?'young':'adult';
    canvas.setAttribute('aria-label',Reef.entries[state.id]?.name||'サンゴ礁');
    restart();
  }
@@ -113,13 +131,20 @@
  for(const [id,row] of Object.entries(Reef.entries))el('fish').add(new Option(row.name,id));
  if(Reef.ids.includes(params.get('fish')))el('fish').value=params.get('fish');
  el('rank').selectedIndex=/^[1-5]$/.test(params.get('rank'))?Number(params.get('rank'))-1:4;
+ if(params.get('stage')==='young')el('stage').value='young';
+ function note(scene){
+   if(scene.id==='AQ21')return scene.rank>=4?'イソギンチャクの触手の間に入って、また出てくるところを探そう。':'白い帯はいくつ？　Lv.4からはイソギンチャクとの共生を観察できます。';
+   return Reef.entries[scene.id].note;
+ }
  function choose(){
    const id=el('fish').value,row=Reef.entries[id];
-   el('name').textContent=row.name;el('note').textContent=row.note;el('source').href=row.source;
+   el('stage').hidden=!Reef.grows(id);
+   const young=Reef.grows(id)&&el('stage').value==='young';
+   el('name').textContent=row.name+(young?'（若魚見本）':'');el('source').href=row.source;
    el('feed').hidden=id==='AQ30';el('status').textContent='';
-   apply({id,rank:el('rank').selectedIndex+1,quality:el('quality').selectedIndex,paused:false});
+   apply({id,young,rank:el('rank').selectedIndex+1,quality:el('quality').selectedIndex,paused:false});el('note').textContent=note(state);
  }
- for(const id of ['fish','rank','quality'])el(id).onchange=choose;
+ for(const id of ['fish','stage','rank','quality'])el(id).onchange=choose;
  el('feed').onclick=()=>{meal=time;draw();el('status').textContent=motion.matches||state.quality===2?'静止・減動では餌は動きません。':'餌をあげました。'};
  el('save').onclick=async()=>{
    const scene=state;
@@ -130,10 +155,10 @@
      const out=document.createElement('canvas');out.width=1440;out.height=1060;
      const pen=out.getContext('2d'),row=Reef.entries[scene.id];
      pen.fillStyle='#eefafa';pen.fillRect(0,0,1440,1060);pen.drawImage(canvas,0,0,1440,810);
-     pen.fillStyle='#123949';pen.font='bold 46px sans-serif';pen.fillText(row.name,52,885);
-     pen.font='32px sans-serif';pen.fillText(row.note,52,950,1330);
+     pen.fillStyle='#123949';pen.font='bold 46px sans-serif';pen.fillText(el('name').textContent,52,885);
+     pen.font='32px sans-serif';pen.fillText(note(scene),52,950,1330);
      pen.font='24px sans-serif';pen.fillText('QuietQuest　サンゴ礁 Lv.'+scene.rank+'　｜　気付いたこと　_________________________________________________',52,1020,1330);
-     const a=document.createElement('a');a.download='QuietQuest-'+row.name+'.png';
+     const a=document.createElement('a');a.download='QuietQuest-'+row.name+(scene.young?'-young':'')+'.png';
      a.href=URL.createObjectURL(await new Promise(resolve=>out.toBlob(resolve)));
      a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
    }catch{el('status').textContent='保存できませんでした。画像の読み込みを確認してください。'}

@@ -13,19 +13,28 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,d
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
     page.on('response',lambda r:errors.append(r.url) if r.status>=400 else None)
-    page.goto(root+'aquarium-fresh.html?tropical=1&rank=1&v=08137')
+    page.goto(root+'aquarium-fresh.html?tropical=1&rank=1&v=08138')
     for rank in [1,2,3,4,5,1]:
         page.select_option('select[aria-label="熱帯淡水の発展段階"]',str(rank))
         for level in range(2,6):
             key='#reward'+str(level) if level!=5 else '#tropicalLight'
             assert page.evaluate("s=>!!document.querySelector(s)&&getComputedStyle(document.querySelector(s)).display!=='none'",key)==(rank>=level),key
-    page.goto(root+'reef.html?v=08137')
+    page.goto(root+'reef.html?v=08138')
     for i in range(21,31):
         page.select_option('#fish','AQ'+str(i))
         assert page.locator('#feed').is_visible()==(i!=30)
         with page.expect_download(timeout=30000) as file:
             page.click('#save')
         assert file.value.path().stat().st_size>100000
+    for i in range(21,27):
+        page.select_option('#fish','AQ'+str(i))
+        page.select_option('#stage','young')
+        assert page.locator('#view').get_attribute('data-stage')=='young'
+        with page.expect_download(timeout=30000) as card:
+            page.click('#save')
+        assert card.value.suggested_filename.endswith('-young.png')
+    page.select_option('#fish','AQ28')
+    assert not page.locator('#stage').is_visible()
     page.select_option('#fish','AQ22')
     page.select_option('#quality',label='軽量')
     assert page.locator('canvas').get_attribute('width')=='960'

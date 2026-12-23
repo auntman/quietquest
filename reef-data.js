@@ -28,16 +28,21 @@ const Reef=(()=>{
   const entries=Object.fromEntries(list.map(([name,tier,note],i)=>['AQ'+(21+i),{name,tier,note,source:sources[i]}]));
   const ids=Object.keys(entries);
   const tiers=Object.fromEntries(ids.map(id=>[id,entries[id].tier]));
+  const grows=id=>ids.slice(0,6).includes(id);
+  const young=(id,row)=>grows(id)&&row?.age<5400;
   function validate(w){
     const rows=w.reef1, dates=w.tankDates1;
     const time=n=>Number.isSafeInteger(n)&&n>0&&n<8640000000000000;
     const count=n=>Number.isSafeInteger(n)&&n>=0&&n<1e9;
     const record=r=>r&&typeof r==='object'&&!Array.isArray(r);
     if(rows!==undefined&&(!record(rows)||Object.entries(rows).some(([k,r])=>
-      !ids.includes(k)||!record(r)||!count(r.auto)||!count(r.manual)||r.auto+r.manual===0||!time(r.first)||!time(r.last))))
+      !ids.includes(k)||!record(r)||!count(r.auto)||!count(r.manual)||r.auto+r.manual===0||!time(r.first)||!time(r.last)||
+      (r.age!==undefined&&(!grows(k)||!Number.isFinite(r.age)||r.age<0||r.age>5400))||
+      (r.age===5400?!time(r.grownAt):r.grownAt!==undefined)||
+      (r.pairAt!==undefined&&(k!=='AQ21'||!time(r.pairAt))))))
       throw Error('サンゴ礁の記録が不正です');
     if(dates!==undefined&&(!record(dates)||Object.entries(dates).some(([k,v])=>!/^((fresh|tropical|reef)[2-5]|unlock(12|28))$/.test(k)||!time(v))))
       throw Error('水槽の発展記録が不正です');
   }
-  return {entries,ids,tiers,validate};
+  return {entries,ids,tiers,validate,grows,young};
 })();
