@@ -47,6 +47,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         page.select_option('#mode','continue')
         page.locator('#aquariumReview').evaluate("e=>e.open=true")
         page.check('#freshTank')
+        page.select_option('#freshRescue','fixed')
         proj=page.context.new_page()
         proj.on('pageerror',lambda e:errors.append(str(e)))
         proj.goto(url+'?view=project')
@@ -165,6 +166,30 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
             wait_until(view,check+"betta===2 && !tank.levels.angel')")
             kinds=view.locator('.freshViewport').content_frame.locator('#river > g:not([style*=none])').evaluate_all('els=>els.map(e=>e.dataset.kind)')
             assert kinds==['betta']
+        page.select_option('#tankZone','tour')
+        assert page.locator('#specific option').count()==10
+        assert page.evaluate('''()=>{
+          const pick=(miss,mode,a,b,rows={})=>{
+            const nums=[a,b];return FreshTank.drawTropical(rows,miss,mode,()=>nums.shift())
+          };
+          return pick(20,'off',0,0)==='neon' && pick(20,'fixed',0,0)==='honey' &&
+            pick(20,'gradual',.75,0)==='discus' && pick(10,'gradual',.4,0)==='honey' &&
+            pick(0,'off',.55,0)==='angel' && pick(0,'off',.80,.6)==='glass' &&
+            pick(0,'off',.95,0)==='discus' && pick(0,'off',0,.08,{neon:{}})==='cardinal';
+        }''')
+        page.evaluate('run.world.freshTank1.miss=20')
+        for id,n in [('pristella',0),('honey',2),('glass',1),('discus',2)]:
+            page.select_option('#specific',id)
+            page.click('#specificGo')
+            for view in (page,proj):
+                wait_until(view,check+f"{id}==={n}')")
+        assert page.evaluate('run.world.freshTank1.miss')==20
+        page.evaluate('FreshTank.grow(run,1800)')
+        assert page.evaluate('run.world.tropical1.pristella.steps.length')==2
+        page.evaluate('FreshTank.grow(run,3600)')
+        assert page.evaluate('run.world.tropical1.glass.steps.length')==2
+        page.evaluate("award(false);draw(true)")
+        assert page.evaluate("run.world.freshTank1.miss===0 && ['honey','glass','discus'].includes(run.latestFish)")
         page.select_option('#tankZone','fresh')
         wait_until(proj,check+"medaka>0')")
         page.click('#end')

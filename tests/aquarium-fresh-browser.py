@@ -195,7 +195,14 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0), functools.partial(Handler,
         p.wait_for_timeout(220)
         assert frozen==poses()
         p.select_option('#quality',index=0)
-        for tetra in ['neon','cardinal','cory','angel']:
+        p.select_option('#species','glass')
+        assert not p.locator('#stages [data-id=eggs]').is_visible()
+        p.click('#stages [data-id=fry]')
+        assert p.locator('#detail').get_attribute('href')=='#glass-young'
+        with p.expect_download(timeout=9000) as png:
+            p.click('#saveCard')
+        assert '若魚' in png.value.suggested_filename
+        for tetra in ['pristella','neon','cardinal','cory','angel']:
             p.select_option('#species',tetra)
             for stage,suffix in [('eggs','-eggs'),('fry','-young')]:
                 p.click('#stages [data-id='+stage+']')
@@ -203,7 +210,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0), functools.partial(Handler,
                 with p.expect_download(timeout=9000) as png:
                     p.click('#saveCard')
                 assert png.value.path().stat().st_size>80000
-        for species in ['betta','angel','cory','neon','guppy-male','guppy-female','guppy-fry','guppy-young','cardinal']:
+        for species in ['pristella','glass','honey','discus','betta','angel','cory','neon','guppy-male','guppy-female','guppy-fry','guppy-young','cardinal']:
             p.select_option('#species',species)
             assert p.locator('#detail').get_attribute('href')=='#'+species
             with p.expect_download(timeout=9000) as png:
@@ -216,4 +223,4 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0), functools.partial(Handler,
         p.wait_for_timeout(200)
         assert before==poses()
         assert not errors,errors
-        print('PASS freshwater, 34 cards, tropical, trial growth and corrupt record protection',url)
+        print('PASS freshwater, 41 cards, tropical, trial growth and corrupt record protection',url)
