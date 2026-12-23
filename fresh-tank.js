@@ -27,9 +27,9 @@ const FreshTank=(()=>{
     let x=random()*candidates.reduce((sum,id)=>sum+weight(id),0);
     return candidates.find(id=>(x-=weight(id))<0)||candidates.at(-1);
   }
-  const trop={neon:'ネオンテトラ',cardinal:'カージナルテトラ',cory:'コリドラス・パレアトゥス',guppy:'グッピー'};
+  const trop={angel:"エンゼルフィッシュ",neon:'ネオンテトラ',cardinal:'カージナルテトラ',cory:'コリドラス・パレアトゥス',guppy:'グッピー'};
   const phases=['仔魚','若魚','成魚'];
-  const zoneIds=z=>z==='cory'?['cory']:z==='guppy'?['guppy']:['neon','cardinal'];
+  const zoneIds=z=>z==='angel'?['angel']:z==='cory'?['cory']:z==='guppy'?['guppy']:['neon','cardinal'];
   // Records from 0.8.131 represent adults with no earlier growth dates.
   const developing=(id,r)=>id==='guppy'||r.fromEgg===true;
   const phase=(id,r)=>developing(id,r)?r.steps.length-1:2;
@@ -38,7 +38,7 @@ const FreshTank=(()=>{
     if(!rows||typeof rows!=='object'||Array.isArray(rows)||Object.entries(rows).some(([id,r])=>
       !Object.hasOwn(trop,id)||!r||!valid(r.auto)||!valid(r.manual)||!(r.auto+r.manual)||!time(r.last)||
       !Number.isFinite(r.age)||r.age<0||r.age>5400||!Array.isArray(r.steps)||
-      (id==='cory'&&r.fromEgg!==true)||(r.fromEgg!==undefined&&(id==='guppy'||r.fromEgg!==true))||
+      (['angel','cory'].includes(id)&&r.fromEgg!==true)||(r.fromEgg!==undefined&&(id==='guppy'||r.fromEgg!==true))||
       r.steps.length!==(developing(id,r)?1+Number(r.age>=1800)+Number(r.age>=5400):1)||!r.steps.every(time)))
       throw Error('熱帯淡水の記録が不正です');
   }
@@ -51,7 +51,7 @@ const FreshTank=(()=>{
     for(const option of picker.options)if(option.value!=='fresh')option.disabled=locked;
     if(locked)picker.value='fresh';
     picker.disabled=!!run&&!run.freshTank;
-    $('zoneHint').textContent=locked?'日本の淡水であと'+(12-status.count)+'回自動発見すると熱帯淡水を選べます。':'熱帯淡水を選べます。新しいテトラとコリドラスは卵、グッピーは仔魚から観察します。';
+    $('zoneHint').textContent=locked?'日本の淡水であと'+(12-status.count)+'回自動発見すると熱帯淡水を選べます。':'熱帯淡水を選べます。新しいテトラ・コリドラス・エンゼルフィッシュは卵、グッピーは仔魚から観察します。';
     picker.onchange=()=>{
       if(!run?.freshTank)return;
       run.zone=zone(run.world);
@@ -63,7 +63,7 @@ const FreshTank=(()=>{
     const sign=JSON.stringify(Object.entries(rows).map(([id,r])=>[id,r.steps.length,r.auto,r.manual,r.last]));
     if(book.dataset.key===sign)return;
     book.dataset.key=sign;
-    book.replaceChildren('熱帯淡水　'+Object.keys(rows).length+' / 4種（先行）');
+    book.replaceChildren('熱帯淡水　'+Object.keys(rows).length+' / 5種（先行）');
     for(const [id,row] of Object.entries(rows)){
       const a=document.createElement('a');
       const n=phase(id,row);
@@ -94,7 +94,7 @@ const FreshTank=(()=>{
       const row=rows[id]??={...(id==='guppy'?{}:{fromEgg:true}),steps:[now],age:0,auto:0,manual:0};
       const first=!(row.auto+row.manual);
       row[manual?'manual':'auto']++;row.last=now;
-      finish(r,manual,id,trop[id],id==='cory'?1:0,first);
+      finish(r,manual,id,trop[id],['angel','cory'].includes(id)?1:0,first);
       return true;
     }
     const t=r.world.freshTank1??=empty();
@@ -219,7 +219,7 @@ const FreshTank=(()=>{
       f.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;background:#07535b';
       f.onload=()=>f.contentDocument?.defaultView?.applyTank?.(f.snapshot);
       f.dataset.tropical=String(tropical);
-      f.src='./aquarium-fresh.html?screen=1&v=08133'+(tropical?'&tropical=1':'');
+      f.src='./aquarium-fresh.html?screen=1&v=08134'+(tropical?'&tropical=1':'');
       world.append(f);
     }
     const state={...s.freshFrame,quality:s.motion==='still'?2:s.habitatQuality==='light'?1:s.habitatQuality==='still'?2:0};
@@ -228,7 +228,7 @@ const FreshTank=(()=>{
       f.dataset.key=key;f.snapshot=state;
       f.contentDocument?.defaultView?.applyTank?.(state);
     }
-    world.querySelector('.stageLabel')?.replaceChildren(tropical?(s.freshFrame.zone==='cory'?'熱帯淡水・コリドラス':s.freshFrame.zone==='guppy'?'熱帯淡水・グッピー':'熱帯淡水・テトラ'):'淡水の水槽 Lv.'+s.freshFrame.rank);
+    world.querySelector('.stageLabel')?.replaceChildren(tropical?(s.freshFrame.zone==='angel'?'熱帯淡水・エンゼルフィッシュ':s.freshFrame.zone==='cory'?'熱帯淡水・コリドラス':s.freshFrame.zone==='guppy'?'熱帯淡水・グッピー':'熱帯淡水・テトラ'):'淡水の水槽 Lv.'+s.freshFrame.rank);
   }
   return {zone,checkTropical,feed,progress,check,pick,options,awardFish,grow,show,frame,render};
 })();

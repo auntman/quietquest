@@ -143,7 +143,32 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0), functools.partial(Handler,
         p.select_option('#quality',label='軽量')
         assert p.locator('#river > g:not([style*=none])').count()==1
         p.select_option('#quality',index=0)
-        for tetra in ['neon','cardinal','cory']:
+        p.select_option('#species','angel')
+        assert p.evaluate('''()=>{
+            const fish=document.querySelector('[data-kind=angel]');
+            if(fish.style.display==='none'||fish.firstChild.hasAttribute('clip-path'))return false;
+            if(!(leaves[0].compareDocumentPosition(fish)&4 && fish.compareDocumentPosition(leaves[1])&4))return false;
+            const directions=new Set();
+            let min=1,max=0;
+            for(let i=0;i<800;i++){
+              clock=i/20;
+              if(i===630)mealStart=clock;
+              draw();
+              if(/NaN|Infinity/.test(fish.getAttribute('transform')))return false;
+              const m=fish.transform.baseVal[0].matrix;
+              if(!Number.isFinite(m.e)||m.e<120||m.e>830||m.f<125||m.f>405)return false;
+              directions.add(Math.sign(fish.transform.baseVal[2].matrix.a));
+              const ratio=Math.abs(fish.transform.baseVal[2].matrix.a/fish.transform.baseVal[2].matrix.d);
+              min=Math.min(min,ratio);max=Math.max(max,ratio);
+            }
+            return directions.size===2&&min<.21&&max>.94;
+        }''')
+        p.select_option('#quality',label='静止')
+        frozen=poses()
+        p.wait_for_timeout(220)
+        assert frozen==poses()
+        p.select_option('#quality',index=0)
+        for tetra in ['neon','cardinal','cory','angel']:
             p.select_option('#species',tetra)
             for stage,suffix in [('eggs','-eggs'),('fry','-young')]:
                 p.click('#stages [data-id='+stage+']')
@@ -151,7 +176,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0), functools.partial(Handler,
                 with p.expect_download(timeout=9000) as png:
                     p.click('#saveCard')
                 assert png.value.path().stat().st_size>80000
-        for species in ['cory','neon','guppy-male','guppy-female','guppy-fry','guppy-young','cardinal']:
+        for species in ['angel','cory','neon','guppy-male','guppy-female','guppy-fry','guppy-young','cardinal']:
             p.select_option('#species',species)
             assert p.locator('#detail').get_attribute('href')=='#'+species
             with p.expect_download(timeout=9000) as png:
@@ -164,4 +189,4 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0), functools.partial(Handler,
         p.wait_for_timeout(200)
         assert before==poses()
         assert not errors,errors
-        print('PASS freshwater, 30 cards, tropical, trial growth and corrupt record protection',url)
+        print('PASS freshwater, 33 cards, tropical, trial growth and corrupt record protection',url)
