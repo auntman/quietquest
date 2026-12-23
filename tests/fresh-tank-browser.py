@@ -142,12 +142,21 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
                 wait_until(view,check+f"guppy==={n} && !tank.levels.neon')")
                 kinds=view.locator('.freshViewport').content_frame.locator('#river > g:not([style*=none])').evaluate_all('els=>els.map(e=>e.dataset.kind)')
                 assert set(kinds)==[{'guppy-fry'},{'guppy-young'},{'guppy-male','guppy-female'}][n-1],kinds
+        page.select_option('#tankZone','cory')
+        page.click('#specificGo')
+        for n,sec in enumerate([0,1800,3600]):
+            page.evaluate(f'FreshTank.grow(run,{sec});draw(true)')
+            for view in (page,proj):
+                wait_until(view,check+f"cory==={n} && !tank.levels.guppy')")
+                kinds=view.locator('.freshViewport').content_frame.locator('#river > g:not([style*=none])').evaluate_all('els=>els.map(e=>e.dataset.kind)')
+                assert set(kinds)==({'cory'} if n else set()),kinds
         page.select_option('#tankZone','fresh')
         wait_until(proj,check+"medaka>0')")
         page.click('#end')
         wait_until(page,'!run')
         page.evaluate('validate(structuredClone(data))')
         tropical=page.evaluate('p.worlds.aquarium.tropical1')
+        assert tropical['cory']['manual']==1 and len(tropical['cory']['steps'])==3
         assert tropical['neon']['manual']==1 and tropical['guppy']['auto']==1
         before=page.evaluate('JSON.stringify(p.worlds.aquarium.freshTank1)')
         page.reload()

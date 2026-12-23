@@ -128,7 +128,22 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0), functools.partial(Handler,
         p.click('#feedDemo')
         assert '待って' in p.inner_text('#status')
         assert p.locator('#driftwood').is_visible()
-        for tetra in ['neon','cardinal']:
+        p.select_option('#species','cory')
+        assert p.evaluate('''()=>{
+            const fish=document.querySelector('[data-kind=cory]');
+            const x=()=>fish.transform.baseVal[0].matrix.e;
+            clock=0;draw();const initial=x();
+            clock=9;draw();const hidden=x();
+            mealStart=clock;clock+=3.3;draw();
+            const feeding=x();
+            return initial<370 && hidden>640 && feeding<390 &&
+              [...document.querySelectorAll('#meal circle')].every(d=>Number(d.getAttribute('cy'))>=410)
+              && !!(fish.compareDocumentPosition(byId('driftwood'))&4);
+        }''')
+        p.select_option('#quality',label='軽量')
+        assert p.locator('#river > g:not([style*=none])').count()==1
+        p.select_option('#quality',index=0)
+        for tetra in ['neon','cardinal','cory']:
             p.select_option('#species',tetra)
             for stage,suffix in [('eggs','-eggs'),('fry','-young')]:
                 p.click('#stages [data-id='+stage+']')
@@ -136,7 +151,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0), functools.partial(Handler,
                 with p.expect_download(timeout=9000) as png:
                     p.click('#saveCard')
                 assert png.value.path().stat().st_size>80000
-        for species in ['neon','guppy-male','guppy-female','guppy-fry','guppy-young','cardinal']:
+        for species in ['cory','neon','guppy-male','guppy-female','guppy-fry','guppy-young','cardinal']:
             p.select_option('#species',species)
             assert p.locator('#detail').get_attribute('href')=='#'+species
             with p.expect_download(timeout=9000) as png:
@@ -149,4 +164,4 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0), functools.partial(Handler,
         p.wait_for_timeout(200)
         assert before==poses()
         assert not errors,errors
-        print('PASS freshwater, 27 cards, tropical, trial growth and corrupt record protection',url)
+        print('PASS freshwater, 30 cards, tropical, trial growth and corrupt record protection',url)
