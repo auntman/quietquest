@@ -5,7 +5,7 @@ const params=new URLSearchParams(location.search);
 const tropical=params.has('tropical');
 const exhibits={pristella:'プリステラ',honey:'ハニードワーフグラミー',glass:'トランスルーセントグラスキャットフィッシュ',discus:'ディスカスの一種'};
 const extra=tropical?['neon','cardinal','guppy-fry','guppy-young','guppy-male','guppy-female']:['aburahaya','oikawa-eggs','kawamutsu-eggs','dojo-eggs','tamoroko-eggs'];
-byId('water').src='assets/aquarium/'+(tropical?'tropical':'stream')+'.webp?v=08136';
+byId('water').src='assets/aquarium/'+(tropical?'tropical':'stream')+'.webp?v=08137';
 if(tropical){
   document.title='熱帯淡水の世界｜QuietQuest';
   document.querySelector('h1').textContent='熱帯淡水の世界';
@@ -25,9 +25,19 @@ if(!tropical)for(const node of document.querySelectorAll('[data-fresh]'))node.se
 if(tropical){
   for(const [id,name] of Object.entries(exhibits))byId('species').add(new Option(name,id));
   extra.push(...Object.keys(exhibits),'glass-young','pristella-young','pristella-eggs','betta','angel','angel-young','angel-eggs','cory','cory-eggs','cory-young','neon-young','cardinal-young','neon-eggs','cardinal-eggs');
+  if(!params.has('screen')){
+    const select=document.createElement('select');
+    select.setAttribute('aria-label','熱帯淡水の発展段階');
+    for(const [i,label] of ['はじまり','水草','岩組み','根張り流木','水中照明'].entries())
+      select.add(new Option('Lv.'+(i+1)+' '+label,i+1));
+    select.value=/^[1-5]$/.test(params.get('rank'))?params.get('rank'):'5';
+    select.onchange=()=>decorate(Number(select.value));
+    byId('species').after(select);
+    decorate(Number(select.value));
+  }
   const root=document.createElementNS('http://www.w3.org/2000/svg','image');
   root.id='driftwood';
-  for(const [key,value] of Object.entries({x:493,y:385,width:510,height:160,preserveAspectRatio:'xMidYMax meet',href:'assets/aquarium/driftwood.webp?v=08136'}))
+  for(const [key,value] of Object.entries({x:493,y:385,width:510,height:160,preserveAspectRatio:'xMidYMax meet',href:'assets/aquarium/driftwood.webp?v=08137'}))
     root.setAttribute(key,value);
   byId('cluster').before(root);
 }
@@ -37,8 +47,30 @@ for(const id of extra){
   if(id==='betta'){
     art.setAttribute('y',-17);art.setAttribute('height',88);
   }
-  art.setAttribute('href','assets/aquarium/'+(tropical&&['neon-eggs','cardinal-eggs','pristella-eggs'].includes(id)?'tetra-eggs':id)+'.webp?v=08136');
+  art.setAttribute('href','assets/aquarium/'+(tropical&&['neon-eggs','cardinal-eggs','pristella-eggs'].includes(id)?'tetra-eggs':id)+'.webp?v=08137');
   document.querySelector('#pond defs').append(art);
+}
+function decorate(rank){
+  const pond=byId('pond');
+  if(pond.dataset.tier===String(rank))return;
+  pond.dataset.tier=rank;
+  for(const [level,name,x,y,w,h] of [[2,'sword-plant',20,259,260,274],[3,'rocks',720,303,252,224],[4,'root-wood',80,369,282,164]]){
+    let image=byId('reward'+level);
+    if(rank>=level&&!image){
+      image=document.createElementNS('http://www.w3.org/2000/svg','image');
+      image.id='reward'+level;
+      for(const [attr,value] of Object.entries({x,y,width:w,height:h,preserveAspectRatio:'xMidYMax meet',href:'assets/aquarium/'+name+'.webp?v=08137'}))image.setAttribute(attr,value);
+      byId('school').before(image);
+    }
+    if(image)image.style.display=rank>=level?'':'none';
+  }
+  if(!byId('tropicalLight')){
+    const light=document.querySelector('#habitatRewards [data-rank="4"]').cloneNode(true);
+    light.id='tropicalLight';light.removeAttribute('data-rank');
+    light.querySelectorAll('linearGradient,radialGradient').forEach(g=>g.remove());
+    byId('school').before(light);
+  }
+  byId('tropicalLight').style.display=rank===5?'':'none';
 }
 let lastMeal=-Infinity, mealStart=-Infinity;
 const particles=Array.from({length:8},()=>{
@@ -206,7 +238,7 @@ function showPlants(zone){
   if(!tropical)return;
   if(zone==='betta'&&!floating){
     floating=svgNode('image');
-    for(const [key,value] of Object.entries({href:'assets/aquarium/floating.webp?v=08136',x:590,y:-9,width:344,height:220,preserveAspectRatio:'none'}))
+    for(const [key,value] of Object.entries({href:'assets/aquarium/floating.webp?v=08137',x:590,y:-9,width:344,height:220,preserveAspectRatio:'none'}))
       floating.setAttribute(key,value);
     byId('driftwood').before(floating);
   }
@@ -216,7 +248,7 @@ function showPlants(zone){
   if(show&&!leaves){
     leaves=[0,1].map(i=>{
       const plant=svgNode('image');
-      plant.setAttribute('href','assets/aquarium/ribbon-leaves.webp?v=08136');
+      plant.setAttribute('href','assets/aquarium/ribbon-leaves.webp?v=08137');
       plant.setAttribute('width',i?216:190);
       plant.setAttribute('height',i?440:405);
       plant.setAttribute('preserveAspectRatio','none');
@@ -493,6 +525,7 @@ if(params.has('screen')){
     if(state.meal&&state.meal!==tank?.meal)mealStart=clock;
     if(tank?.zone!==state.zone)showPlants(state.zone);
     tank=state;
+    if(tropical)decorate(state.rank||1);
     if(!tropical)byId('habitatRewards').removeAttribute('display');
     for(const item of document.querySelectorAll('[data-rank]'))
       item.style.display=state.rank>=Number(item.dataset.rank)?'':'none';

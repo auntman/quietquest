@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>サンゴ礁の観察室｜QuietQuest</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e9f6f7;color:#103c50;font:16px/1.65 system-ui,sans-serif}main{max-width:1120px;margin:auto;padding:20px}header,nav,section{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}header{justify-content:space-between}h1,h2,p{margin:0}h1{font-size:clamp(22px,3vw,34px)}h2{font-size:20px}small{font-weight:bold;letter-spacing:.14em;color:#217581}a{color:#006372}canvas{width:100%;display:block;border-radius:18px;background:#035588}button,select{font:inherit;padding:8px 14px;max-width:100%;border:1px solid #94babb;border-radius:12px;background:white;color:inherit}button{cursor:pointer;background:#056374;color:white}section{padding:18px;background:white;border-radius:16px}article{flex:1;min-width:240px}.screen main{padding:0;max-width:none}.screen main>:not(canvas){display:none}.screen canvas{height:100vh;border-radius:0}.screen{overflow:hidden}
+</style>
+</head>
+<body>
+<script>if(new URLSearchParams(location.search).has('screen'))document.body.className='screen'</script>
+<main>
+<header><div><small>QUIETQUEST　/　観察見本</small><h1>サンゴ礁の世界</h1></div><a href="./aquarium-fresh.html?tropical=1">熱帯淡水へ</a></header>
+<nav>
+<select id="fish" aria-label="観察する生き物"></select>
+<select id="rank" aria-label="発展段階"><option>Lv.1　砂地</option><option>Lv.2　礁岩</option><option>Lv.3　枝サンゴ</option><option>Lv.4　イソギンチャク</option><option>Lv.5　水中照明</option></select>
+<select id="quality" aria-label="描画品質"><option>通常</option><option>軽量</option><option>静止</option></select>
+<button id="feed">餌をあげる</button>
+</nav>
+<canvas width="1440" height="810" id="view" aria-label="サンゴ礁の展示区画"></canvas>
+<section><article><h2 id="name"></h2><p id="note"></p><a id="source" href="#" rel="noreferrer" target="_blank">生き物の資料 ↗</a></article><button id="save">観察カードを保存</button></section>
+<p id="status" role="status"></p>
+<p>動き・大きさ・配置は観察用の表現です。見本の操作は授業の記録に入りません。</p>
+</main>
+<script src="reef-data.js?v=08137"></script>
+<script src="reef.js?v=08137"></script>
+</body></html>

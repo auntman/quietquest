@@ -190,21 +190,48 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         assert page.evaluate('run.world.tropical1.glass.steps.length')==2
         page.evaluate("award(false);draw(true)")
         assert page.evaluate("run.world.freshTank1.miss===0 && ['honey','glass','discus'].includes(run.latestFish)")
+        assert page.evaluate('''()=>{
+          const w=run.world,t=w.tropical1;
+          t.pristella.auto+=27-FreshTank.summary(w).total;
+          FreshTank.show(w.freshTank1,t,w);
+          return document.querySelector('option[value=reef][disabled]')!==null && FreshTank.summary(w).total===27
+        }''')
+        page.select_option('#specific','pristella')
+        page.click('#specificGo')
+        assert page.evaluate('FreshTank.summary(run.world).total')==27
+        page.evaluate("award(false);draw(true)")
+        assert page.evaluate("FreshTank.summary(run.world).total===28 && !!run.world.tankDates1.unlock28")
+        for view in (page,proj):
+            wait_until(view,"document.querySelector('.freshViewport')?.contentDocument?.querySelector('#pond')?.dataset.tier==='5'")
+        page.select_option('#tankZone','reef')
+        page.select_option('#specific','AQ21')
+        page.click('#specificGo')
+        assert page.evaluate('FreshTank.summary(run.world).total')==28
+        for view in (page,proj):
+            wait_until(view,"document.querySelector('.freshViewport')?.contentDocument?.querySelector('#view')?.getAttribute('aria-label')==='カクレクマノミ'")
+        page.evaluate("for(let i=0;i<13;i++)award(false); draw(true)")
+        assert page.evaluate("FreshTank.summary(run.world).total===41 && !!run.world.tankDates1.reef2")
+        page.locator('.reefInspect').first.click()
+        wait_until(proj,"document.querySelector('.freshViewport')?.contentDocument?.querySelector('#view')?.getAttribute('aria-label')==='カクレクマノミ'")
+        assert page.evaluate("FreshTank.summary(run.world).total===41")
         page.select_option('#tankZone','fresh')
         wait_until(proj,check+"medaka>0')")
         page.click('#end')
         wait_until(page,'!run')
         page.evaluate('validate(structuredClone(data))')
         tropical=page.evaluate('p.worlds.aquarium.tropical1')
-        assert tropical['betta']['auto']==1 and tropical['betta']['manual']==1
+        assert tropical['betta']['auto']>=1 and tropical['betta']['manual']==1
         assert len(tropical['betta']['steps'])==1 and tropical['betta']['age']==0
-        assert tropical['angel']['auto']==1 and len(tropical['angel']['steps'])==3
+        assert tropical['angel']['auto']>=1 and len(tropical['angel']['steps'])==3
         assert tropical['cory']['manual']==1 and len(tropical['cory']['steps'])==3
-        assert tropical['neon']['manual']==1 and tropical['guppy']['auto']==1
+        assert tropical['neon']['manual']==1 and tropical['guppy']['auto']>=1
         before=page.evaluate('JSON.stringify(p.worlds.aquarium.freshTank1)')
+        reef=page.evaluate('[p.worlds.aquarium.reef1,p.worlds.aquarium.tankDates1]')
         page.reload()
         wait_until(page,'ready')
         assert page.evaluate('p.worlds.aquarium.tropical1')==tropical
+        assert page.evaluate('[p.worlds.aquarium.reef1,p.worlds.aquarium.tankDates1]')==reef
+        assert page.evaluate('''()=>{const d=structuredClone(data);d.profiles[0].worlds.aquarium.reef1.AQ21.auto=-1;try{validate(d);return false}catch{return true}}''')
         assert page.evaluate('''()=>{const d=structuredClone(data);d.profiles[0].worlds.aquarium.tropical1.guppy.age=-1;try{validate(d);return false}catch{return true}}''')
         assert page.evaluate('JSON.stringify(p.worlds.aquarium.freshTank1)')==before
         assert page.evaluate('''()=>{

@@ -42,11 +42,11 @@ const FreshTank=(()=>{
     const id=r.latestFish||Object.keys(rows).sort((a,b)=>rows[b].last-rows[a].last)[0];
     return !id||id==='neon'||id==='cardinal'?'tetra':id;
   }
-  function drawTropical(rows,miss,mode,random=Math.random){
+  function drawTropical(rows,miss,mode,random=Math.random,table=tiers){
     const bonus=mode==='gradual'?Math.min(1,miss/20):Number(mode==='fixed'&&miss>=20);
     const roll=random()*100;
     const rarity=roll<55*(1-bonus)?0:roll<80*(1-bonus)?1:roll<95-20*bonus?2:3;
-    const pool=all.filter(id=>tiers[id]===rarity);
+    const pool=Object.keys(table).filter(id=>table[id]===rarity);
     const weight=id=>rows[id]?1:4;
     let x=random()*pool.reduce((sum,id)=>sum+weight(id),0);
     return pool.find(id=>(x-=weight(id))<0)||pool.at(-1);
@@ -61,20 +61,22 @@ const FreshTank=(()=>{
       throw Error('熱帯淡水の記録が不正です');
   }
   function zone(w){
-    return progress(w.freshTank1?.rows||{}).count>=12?$('tankZone').value:'fresh';
+    const selected=$('tankZone').value;
+    return summary(w).total >= (selected==='reef'?28:12)?selected:'fresh';
   }
   function zoneControls(status,rows={}){
     const picker=$('tankZone');
     const locked=status.count<12;
-    for(const option of picker.options)if(option.value!=='fresh')option.disabled=locked;
-    if(locked)picker.value='fresh';
+    for(const option of picker.options)if(option.value!=='fresh')option.disabled=status.count<(option.value==='reef'?28:12);
+    if(picker.selectedOptions[0]?.disabled)picker.value='fresh';
     picker.disabled=!!run&&!run.freshTank;
-    $('zoneHint').textContent=locked?'日本の淡水であと'+(12-status.count)+'回自動発見すると熱帯淡水を選べます。':'全10種抽選では当選した区画を表示し、取得済みの熱帯魚を並行育成します。固定区画は区画内のみで発見・育成します。レア救済は日本の淡水と全10種抽選で共有します。';
+    $('zoneHint').textContent=locked?'日本の淡水であと'+(12-status.count)+'回自動発見すると熱帯淡水を選べます。':'全10種抽選では当選した区画を表示し、取得済みの熱帯魚を並行育成します。固定区画は区画内のみで発見・育成します。レア救済は日本の淡水・熱帯全種抽選・サンゴ礁で共有します。';
     picker.onchange=()=>{
       if(!run?.freshTank)return;
-      run.zone=zone(run.world);
+      run.zone=zone(run.world);run.lastReef=null;
       run.discovery=null;run.feedElapsed=0;run.fedAt=undefined;
       $('feedNote').textContent='';
+      for(const b of document.querySelectorAll('.reefInspect'))b.hidden=run.zone!=='reef';
       options();draw(true);
     };
     const book=$('tropicalBook');
@@ -100,6 +102,10 @@ const FreshTank=(()=>{
     }
   }
   function options(){
+    if(run.zone==='reef'){
+      $('specific').replaceChildren(...Reef.ids.map(id=>new Option(Reef.entries[id].name,id)));
+      return;
+    }
     if(run.zone!=='fresh'){
       $('specific').replaceChildren(...zoneIds(run.zone).map(id=>new Option(trop[id],id)));
       return;
@@ -108,6 +114,20 @@ const FreshTank=(()=>{
   }
   function level(id,r){return id==='ayu'?2:r.steps.length-1}
   function awardFish(r,manual,chosen){
+    if(r.zone==='reef'){
+      if(summary(r.world).total<28)return false;
+      const t=r.world.freshTank1??=empty();
+      const rows=r.world.reef1??={};
+      const id=manual&&chosen?chosen:drawTropical(rows,t.miss,manual?'off':$('freshRescue').value,Math.random,Reef.tiers);
+      if(!Reef.ids.includes(id))return false;
+      const now=Date.now(),first=!rows[id];
+      const row=rows[id]??={auto:0,manual:0,first:now,last:now};
+      row[manual?'manual':'auto']++;row.last=now;
+      r.lastReef=id;r.fedAt=undefined;
+      if(!manual)t.miss=Reef.tiers[id]>=2?0:Math.min(999999999,t.miss+1);
+      finish(r,manual,id,Reef.entries[id].name,Reef.tiers[id],first);
+      return true;
+    }
     if(r.zone!=='fresh'){
       const pool=zoneIds(r.zone);
       const rows=r.world.tropical1??={};
@@ -145,14 +165,29 @@ const FreshTank=(()=>{
     r.recent.unshift({name,emoji:'',rarity,rarityLabel:['N','UC','R','SR'][rarity],manual});
     r.recent.length=Math.min(5,r.recent.length);
     r.discovery={text:name+(first?' を発見！':' を再発見！'),until:performance.now()+4200,serial:'fresh-'+id};
+    if(!manual){
+      const key=r.zone==='fresh'?'fresh':r.zone==='reef'?'reef':'tropical';
+      const rows=key==='fresh'?r.world.freshTank1.rows:key==='reef'?r.world.reef1:r.world.tropical1;
+      const before=progress({...rows,[id]:{auto:rows[id].auto-1}});
+      const report=summary(r.world),after=report[key];
+      const stamp=k=>{(r.world.tankDates1??={})[k]??=Date.now()};
+      if(after.rank>before.rank){
+        stamp(key+after.rank);
+        r.discovery.text+='　Lv.'+after.rank+' '+after.items.at(-1);
+      }
+      if([12,28].includes(report.total)){
+        stamp('unlock'+report.total);
+        r.discovery.text+=report.total===12?'　熱帯淡水を解放！':'　サンゴ礁を解放！';
+      }
+    }
     p.worlds.aquarium=structuredClone(r.world);
     persist(true);
-    show(r.world.freshTank1,r.world.tropical1);
+    show(r.world.freshTank1,r.world.tropical1,r.world);
     return true;
   }
   function feed(r,blocked){
     if(!r?.freshTank||r.paused||r.off||r.test||blocked)return '活動中に使えます。';
-    const eligible=r.zone!=='fresh'?zoneIds(exhibit(r)).some(id=>{
+    const eligible=r.zone==='reef'?!!reefFocus(r)&&reefFocus(r)!=='AQ30':r.zone!=='fresh'?zoneIds(exhibit(r)).some(id=>{
       const row=r.world.tropical1?.[id];
       return row&&(id==='guppy'||phase(id,row)>0);
     }):Object.entries(r.world.freshTank1?.rows||{}).some(([id,row])=>id!=='ayu'&&row.steps.length>1);
@@ -168,6 +203,7 @@ const FreshTank=(()=>{
     if(!t||!(seconds>0)||r.paused||r.off||r.test)return;
     r.feedElapsed=(r.feedElapsed||0)+seconds;
     if(r.feedElapsed>=300){r.feedElapsed%=300;feed(r,false)}
+    if(r.zone==='reef')return;
     if(r.zone!=='fresh'){
       const grown=[];
       for(const id of zoneIds(r.zone)){
@@ -182,7 +218,7 @@ const FreshTank=(()=>{
       }
       if(grown.length){
         r.discovery={text:grown.length===1?grown[0]:'熱帯淡水で'+grown.length+'件の成長！',until:performance.now()+4200,serial:'growth-'+Date.now()};
-        show(t,r.world.tropical1);
+        show(t,r.world.tropical1,r.world);
       }
       return;
     }
@@ -192,23 +228,67 @@ const FreshTank=(()=>{
       while(row.steps.length<3&&row.age>=(row.steps.length===1?1800:5400)){
         row.steps.push(Date.now());
         r.discovery={text:names[species.indexOf(id)]+'が'+labels[level(id,row)]+'に成長！',until:performance.now()+4200,serial:'growth-'+id};
-        show(r.world.freshTank1,r.world.tropical1);
+        show(r.world.freshTank1,r.world.tropical1,r.world);
       }
     }
   }
   // Derived from successful automatic encounters only, including older records.
-  function progress(rows){
+  function progress(rows,area){
     const auto=Object.values(rows).filter(row=>row.auto>0);
     const count=auto.reduce((n,row)=>n+row.auto,0);
     const goals=[[2,1],[5,3],[9,4],[13,5]];
     const index=goals.filter(([n,k])=>count>=n&&auto.length>=k).length;
     const next=goals[index];
-    const rewards=['水草の茂み','川石','水中の光','泡の柱'];
+    const rewards=area==='tropical'?['広葉の水草','岩組み','根張り流木','水中照明']:area==='reef'?['礁岩','枝サンゴ','イソギンチャク','水中照明']:['水草の茂み','川石','水中の光','泡の柱'];
     return {rank:index+1,count,kinds:auto.length,items:rewards.slice(0,index),
       next:next?'次は「'+rewards[index]+'」　自動発見 '+next[0]+'回・'+next[1]+'種':'水槽の発展目標を達成'};
   }
-  function show(t,other){
-    zoneControls(progress(t?.rows||{}),other);
+  function summary(w){
+    const fresh=progress(w.freshTank1?.rows||{}), tropical=progress(w.tropical1||{},'tropical'),reef=progress(w.reef1||{},'reef');
+    return {fresh,tropical,reef,total:fresh.count+tropical.count+reef.count};
+  }
+  function reefFocus(r){
+    return r.lastReef||Object.keys(r.world.reef1||{}).sort((a,b)=>r.world.reef1[b].last-r.world.reef1[a].last)[0];
+  }
+  function show(t,other,w={freshTank1:t,tropical1:other}){
+    const report=summary(w),total=report.total;
+    zoneControls({count:total},other);
+    const panel=$('tankReport');
+    const sign=JSON.stringify([report,w.tankDates1,w.reef1]);
+    if(panel.dataset.key!==sign){
+      panel.dataset.key=sign;
+      panel.replaceChildren();
+      const line=text=>{const d=document.createElement('p');d.textContent=text;panel.append(d);return d};
+      line('水族館の自動発見 '+total+'回　'+(total<12?'熱帯淡水まであと'+(12-total)+'回':total<28?'サンゴ礁まであと'+(28-total)+'回':'サンゴ礁を解放済み'));
+      const dates=w.tankDates1||{};
+      for(const [area,name,gate] of [['fresh','日本の淡水',0],['tropical','熱帯淡水',12],['reef','サンゴ礁',28]]){
+        if(total<gate)continue;
+        const p=report[area];
+        const date=k=>dates[k]?'（'+new Date(dates[k]).toLocaleDateString('ja-JP')+'）':'';
+        line(name+date('unlock'+gate)+' Lv.'+p.rank+'　自動 '+p.count+'回・'+p.kinds+'種　'+p.next);
+        if(p.items.length)line(p.items.map((item,i)=>item+date(area+(i+2))).join(' ／ '));
+      }
+      if(total>=28){
+        line('次の展示の目安（制作中）　大海原 '+Math.min(total,48)+'/48回 ／ クラゲ '+Math.min(total,72)+'/72回');
+        line('サンゴ礁　'+Object.keys(w.reef1||{}).length+' / 10枠　発見時はその生き物の区画を表示します。');
+      }
+      for(const [id,row] of Object.entries(w.reef1||{})){
+        const a=document.createElement('a');
+        a.textContent=Reef.entries[id].name+'　自動'+row.auto+'／手動'+row.manual;
+        a.href='./reef.html?fish='+id+'&rank='+report.reef.rank;
+        a.target='_blank';a.rel='noopener';
+        const rowLine=line('初回 '+new Date(row.first).toLocaleString('ja-JP')+' ／ 最終 '+new Date(row.last).toLocaleString('ja-JP'));
+        rowLine.prepend(a,'　');
+        const inspect=document.createElement('button');
+        inspect.type='button';inspect.textContent='投影に表示';inspect.className='reefInspect';
+        inspect.onclick=()=>{
+          if(!run?.freshTank||run.zone!=='reef'||!run.world.reef1?.[id])return;
+          run.lastReef=id;run.fedAt=undefined;run.discovery=null;draw(true);
+        };
+        rowLine.append(' ',inspect);
+      }
+    }
+    for(const b of panel.querySelectorAll('.reefInspect'))b.hidden=!run?.freshTank||run.zone!=='reef';
     const box=$('freshTankBook');
     const rows=t?.rows||{};
     const key=Object.entries(rows).map(([id,r])=>id+'/'+r.steps.length+'/'+r.auto+'/'+r.manual).join(',');
@@ -231,10 +311,16 @@ const FreshTank=(()=>{
     }
   }
   function frame(r,hide,active){
+    if(r.zone==='reef'){
+      const rows=r.world.reef1||{};
+      return {zone:'reef',id:hide?null:reefFocus(r)||null,paused:!active,rank:hide?1:progress(rows,'reef').rank,
+        count:Object.values(rows).reduce((sum,v)=>sum+v.auto+v.manual,0),kinds:Object.keys(rows).length,
+        meal:!hide&&performance.now()-r.fedAt<6500?r.feedNumber:0};
+    }
     if(r.zone!=='fresh'){
       const zone=exhibit(r);
       const rows=zoneIds(zone).filter(id=>r.world.tropical1?.[id]).map(id=>[id,r.world.tropical1[id]]);
-      return {zone,meal:!hide&&performance.now()-r.fedAt<6500?r.feedNumber:0,paused:!active,
+      return {zone,rank:hide?1:progress(r.world.tropical1||{},'tropical').rank,meal:!hide&&performance.now()-r.fedAt<6500?r.feedNumber:0,paused:!active,
         count:rows.reduce((sum,[,row])=>sum+row.auto+row.manual,0),kinds:rows.length,
         levels:hide?{}:Object.fromEntries(rows.map(([id,row])=>[id,id==='guppy'?row.steps.length:phase(id,row)]))};
     }
@@ -244,17 +330,17 @@ const FreshTank=(()=>{
   function render(world,s){
     let f=world.querySelector('.freshViewport');
     if(!s.freshFrame||s.off){f?.remove();return}
-    const tropical=!!s.freshFrame.zone;
+    const tropical=s.freshFrame.zone==='reef'?'reef':!!s.freshFrame.zone;
     if(f&&f.dataset.tropical!==String(tropical)){f.remove();f=null}
     if(!f){
 
       f=document.createElement('iframe');
       f.className='freshViewport';
-      f.title='淡水の水槽';
+      f.title=tropical==='reef'?'サンゴ礁の水槽':'淡水の水槽';
       f.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;background:#07535b';
       f.onload=()=>f.contentDocument?.defaultView?.applyTank?.(f.snapshot);
       f.dataset.tropical=String(tropical);
-      f.src='./aquarium-fresh.html?screen=1&v=08136'+(tropical?'&tropical=1':'');
+      f.src=tropical==='reef'?'./reef.html?screen=1&v=08137':'./aquarium-fresh.html?screen=1&v=08137'+(tropical?'&tropical=1':'');
       world.append(f);
     }
     const state={...s.freshFrame,quality:s.motion==='still'?2:s.habitatQuality==='light'?1:s.habitatQuality==='still'?2:0};
@@ -263,7 +349,7 @@ const FreshTank=(()=>{
       f.dataset.key=key;f.snapshot=state;
       f.contentDocument?.defaultView?.applyTank?.(state);
     }
-    world.querySelector('.stageLabel')?.replaceChildren(tropical?'熱帯淡水・'+(trop[s.freshFrame.zone]||'テトラ'):'淡水の水槽 Lv.'+s.freshFrame.rank);
+    world.querySelector('.stageLabel')?.replaceChildren(tropical==='reef'?'サンゴ礁 Lv.'+s.freshFrame.rank:tropical?'熱帯淡水 Lv.'+s.freshFrame.rank+'・'+(trop[s.freshFrame.zone]||'テトラ'):'淡水の水槽 Lv.'+s.freshFrame.rank);
   }
-  return {drawTropical,zone,checkTropical,feed,progress,check,pick,options,awardFish,grow,show,frame,render};
+  return {summary,drawTropical,zone,checkTropical,feed,progress,check,pick,options,awardFish,grow,show,frame,render};
 })();
