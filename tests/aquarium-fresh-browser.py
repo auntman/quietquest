@@ -127,6 +127,15 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0), functools.partial(Handler,
         assert p.locator('#meal').bounding_box()
         p.click('#feedDemo')
         assert '待って' in p.inner_text('#status')
+        assert p.locator('#driftwood').is_visible()
+        for tetra in ['neon','cardinal']:
+            p.select_option('#species',tetra)
+            for stage,suffix in [('eggs','-eggs'),('fry','-young')]:
+                p.click('#stages [data-id='+stage+']')
+                assert p.locator('#detail').get_attribute('href')=='#'+tetra+suffix
+                with p.expect_download(timeout=9000) as png:
+                    p.click('#saveCard')
+                assert png.value.path().stat().st_size>80000
         for species in ['neon','guppy-male','guppy-female','guppy-fry','guppy-young','cardinal']:
             p.select_option('#species',species)
             assert p.locator('#detail').get_attribute('href')=='#'+species
@@ -140,4 +149,4 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0), functools.partial(Handler,
         p.wait_for_timeout(200)
         assert before==poses()
         assert not errors,errors
-        print('PASS freshwater, 23 cards, tropical, trial growth and corrupt record protection',url)
+        print('PASS freshwater, 27 cards, tropical, trial growth and corrupt record protection',url)

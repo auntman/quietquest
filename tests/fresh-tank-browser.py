@@ -117,7 +117,23 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         page.select_option('#tankZone','tetra')
         page.select_option('#specific','neon')
         page.click('#specificGo')
-        wait_until(proj,check+"neon===3')")
+        wait_until(proj,check+"neon===0')")
+        assert page.evaluate("FreshTank.feed(run,false).includes('育つ')")
+        assert page.evaluate('''()=>{
+          const r=structuredClone(run.world.tropical1.neon);
+          delete r.fromEgg;
+          const old={zone:'tetra',world:{tropical1:{neon:r},freshTank1:{}}};
+          FreshTank.checkTropical(old.world.tropical1);
+          FreshTank.grow(old,90);
+          return FreshTank.frame(old,false,true).levels.neon===2&&r.steps.length===1;
+        }''')
+        for n,sec in [(1,1800),(2,3600)]:
+            page.evaluate(f'FreshTank.grow(run,{sec});draw(true)')
+            for tab in (page,proj):
+                wait_until(tab,check+f"neon==={n}')")
+        assert page.evaluate("FreshTank.feed(run,false).includes('待って')")
+        page.evaluate('run.fedAt-=13000')
+        assert page.evaluate("FreshTank.feed(run,false).includes('あげました')")
         page.select_option('#tankZone','guppy')
         page.evaluate("award(false);draw(true)")
         for n,seconds in enumerate([0,1800,3600],1):

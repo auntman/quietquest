@@ -30,12 +30,16 @@ const FreshTank=(()=>{
   const trop={neon:'ネオンテトラ',cardinal:'カージナルテトラ',guppy:'グッピー'};
   const phases=['仔魚','若魚','成魚'];
   const zoneIds=z=>z==='guppy'?['guppy']:['neon','cardinal'];
+  // Records from 0.8.131 represent adults with no earlier growth dates.
+  const developing=(id,r)=>id==='guppy'||r.fromEgg===true;
+  const phase=(id,r)=>developing(id,r)?r.steps.length-1:2;
   function checkTropical(rows){
     if(rows===undefined)return;
     if(!rows||typeof rows!=='object'||Array.isArray(rows)||Object.entries(rows).some(([id,r])=>
       !Object.hasOwn(trop,id)||!r||!valid(r.auto)||!valid(r.manual)||!(r.auto+r.manual)||!time(r.last)||
       !Number.isFinite(r.age)||r.age<0||r.age>5400||!Array.isArray(r.steps)||
-      r.steps.length!==(id==='guppy'?1+Number(r.age>=1800)+Number(r.age>=5400):1)||!r.steps.every(time)))
+      (r.fromEgg!==undefined&&(id==='guppy'||r.fromEgg!==true))||
+      r.steps.length!==(developing(id,r)?1+Number(r.age>=1800)+Number(r.age>=5400):1)||!r.steps.every(time)))
       throw Error('熱帯淡水の記録が不正です');
   }
   function zone(w){
@@ -47,7 +51,7 @@ const FreshTank=(()=>{
     picker.options[1].disabled=picker.options[2].disabled=locked;
     if(locked)picker.value='fresh';
     picker.disabled=!!run&&!run.freshTank;
-    $('zoneHint').textContent=locked?'日本の淡水であと'+(12-status.count)+'回自動発見すると熱帯淡水を選べます。':'熱帯淡水を選べます。テトラは成魚、グッピーは仔魚から観察します。';
+    $('zoneHint').textContent=locked?'日本の淡水であと'+(12-status.count)+'回自動発見すると熱帯淡水を選べます。':'熱帯淡水を選べます。新しいテトラは卵、グッピーは仔魚から観察します。';
     picker.onchange=()=>{
       if(!run?.freshTank)return;
       run.zone=zone(run.world);
@@ -62,10 +66,10 @@ const FreshTank=(()=>{
     book.replaceChildren('熱帯淡水　'+Object.keys(rows).length+' / 3種（先行）');
     for(const [id,row] of Object.entries(rows)){
       const a=document.createElement('a');
-      const n=id==='guppy'?row.steps.length-1:2;
+      const n=phase(id,row);
       a.href='./aquarium-fresh.html?tropical=1&fish='+id+'&level='+n;
       a.target='_blank';a.rel='noopener';
-      a.textContent=trop[id]+'・'+phases[n]+'（自動'+row.auto+'／手動'+row.manual+'）';
+      a.textContent=trop[id]+'・'+(id==='guppy'?phases:labels)[n]+'（自動'+row.auto+'／手動'+row.manual+'）';
       const line=document.createElement('div');
       line.append(a,document.createElement('br'),'初回 '+new Date(row.steps[0]).toLocaleString('ja-JP')+' ／ 最終 '+new Date(row.last).toLocaleString('ja-JP'));
       book.append(line);
@@ -87,7 +91,7 @@ const FreshTank=(()=>{
       const id=manual&&chosen?chosen:weighted[Math.floor(Math.random()*weighted.length)];
       if(!pool.includes(id))return false;
       const now=Date.now();
-      const row=rows[id]??={steps:[now],age:0,auto:0,manual:0};
+      const row=rows[id]??={...(id==='guppy'?{}:{fromEgg:true}),steps:[now],age:0,auto:0,manual:0};
       const first=!(row.auto+row.manual);
       row[manual?'manual':'auto']++;row.last=now;
       finish(r,manual,id,trop[id],0,first);
@@ -118,7 +122,10 @@ const FreshTank=(()=>{
   }
   function feed(r,blocked){
     if(!r?.freshTank||r.paused||r.off||r.test||blocked)return '活動中に使えます。';
-    const eligible=r.zone!=='fresh'?zoneIds(r.zone).some(id=>r.world.tropical1?.[id]):Object.entries(r.world.freshTank1?.rows||{}).some(([id,row])=>id!=='ayu'&&row.steps.length>1);
+    const eligible=r.zone!=='fresh'?zoneIds(r.zone).some(id=>{
+      const row=r.world.tropical1?.[id];
+      return row&&(id==='guppy'||phase(id,row)>0);
+    }):Object.entries(r.world.freshTank1?.rows||{}).some(([id,row])=>id!=='ayu'&&row.steps.length>1);
     if(!eligible)return '餌を食べる稚魚・成魚が育つと使えます。';
     const now=performance.now();
     if(now-(r.fedAt??-Infinity)<12000)return '少し待ってから使えます。';
@@ -132,12 +139,14 @@ const FreshTank=(()=>{
     r.feedElapsed=(r.feedElapsed||0)+seconds;
     if(r.feedElapsed>=300){r.feedElapsed%=300;feed(r,false)}
     if(r.zone!=='fresh'){
-      const g=r.world.tropical1?.guppy;
-      if(r.zone==='guppy'&&g&&g.age<5400){
-        g.age=Math.min(5400,g.age+seconds);
-        while(g.steps.length<3&&g.age>=(g.steps.length===1?1800:5400)){
-          g.steps.push(Date.now());
-          r.discovery={text:'グッピーが'+phases[g.steps.length-1]+'に成長！',until:performance.now()+4200,serial:'growth-guppy'};
+      for(const id of zoneIds(r.zone)){
+        const row=r.world.tropical1?.[id];
+        if(!row||!developing(id,row)||row.age>=5400)continue;
+        row.age=Math.min(5400,row.age+seconds);
+        while(row.steps.length<3&&row.age>=(row.steps.length===1?1800:5400)){
+          row.steps.push(Date.now());
+          const label=(id==='guppy'?phases:labels)[phase(id,row)];
+          r.discovery={text:trop[id]+'が'+label+'に成長！',until:performance.now()+4200,serial:'growth-'+id+'-'+row.steps.length};
           show(t,r.world.tropical1);
         }
       }
@@ -192,7 +201,7 @@ const FreshTank=(()=>{
       const rows=zoneIds(r.zone).filter(id=>r.world.tropical1?.[id]).map(id=>[id,r.world.tropical1[id]]);
       return {zone:r.zone,meal:!hide&&performance.now()-r.fedAt<6500?r.feedNumber:0,paused:!active,
         count:rows.reduce((sum,[,row])=>sum+row.auto+row.manual,0),kinds:rows.length,
-        levels:hide?{}:Object.fromEntries(rows.map(([id,row])=>[id,id==='guppy'?row.steps.length:3]))};
+        levels:hide?{}:Object.fromEntries(rows.map(([id,row])=>[id,id==='guppy'?row.steps.length:phase(id,row)]))};
     }
     const rows=r.world.freshTank1?.rows||{};
     return {meal:!hide&&performance.now()-r.fedAt<6500?r.feedNumber:0,rank:progress(rows).rank,count:Object.values(rows).reduce((sum,row)=>sum+row.auto+row.manual,0),kinds:Object.keys(rows).length,levels:hide?{}:Object.fromEntries(Object.entries(rows).map(([id,row])=>[id,level(id,row)])),paused:!active};
@@ -210,7 +219,7 @@ const FreshTank=(()=>{
       f.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;background:#07535b';
       f.onload=()=>f.contentDocument?.defaultView?.applyTank?.(f.snapshot);
       f.dataset.tropical=String(tropical);
-      f.src='./aquarium-fresh.html?screen=1&v=08131'+(tropical?'&tropical=1':'');
+      f.src='./aquarium-fresh.html?screen=1&v=08132'+(tropical?'&tropical=1':'');
       world.append(f);
     }
     const state={...s.freshFrame,quality:s.motion==='still'?2:s.habitatQuality==='light'?1:s.habitatQuality==='still'?2:0};
