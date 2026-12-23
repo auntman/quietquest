@@ -143,7 +143,34 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0), functools.partial(Handler,
         p.select_option('#quality',label='軽量')
         assert p.locator('#river > g:not([style*=none])').count()==1
         p.select_option('#quality',index=0)
+        p.select_option('#species','betta')
+        assert not p.locator('#stages').is_visible()
+        assert p.evaluate('''()=>{
+            const el=document.querySelector('[data-kind=betta]');
+            let peak=0,quiet=0,low=540,rest=0;
+            for(let i=0;i<720;i++){
+              clock=i/20;draw();
+              const m=el.transform.baseVal[0].matrix;
+              const tail=Math.abs(el.children[2].transform.baseVal[0].matrix.b);
+              if(!Number.isFinite(m.e+m.f+tail))return false;
+              low=Math.min(m.f,low);
+              if(clock>=11&&clock<17){
+                rest=Math.max(rest,Math.abs(m.e-712));
+                quiet=Math.max(quiet,tail);
+              }else peak=Math.max(peak,tail);
+            }
+            return low<75 && rest<=5 && quiet<peak*.4 && quiet>.01 && peak>.15 &&
+              floating.style.display!== 'none' && !!(el.compareDocumentPosition(floating)&4);
+        }''')
+        p.select_option('#quality',label='軽量')
+        assert p.locator('#river > g:not([style*=none])').count()==1
+        p.select_option('#quality',label='静止')
+        frozen=p.locator('#river').inner_html()
+        p.wait_for_timeout(200)
+        assert frozen==p.locator('#river').inner_html()
+        p.select_option('#quality',index=0)
         p.select_option('#species','angel')
+        assert p.evaluate("floating.style.display==='none'")
         assert p.evaluate('''()=>{
             const fish=document.querySelector('[data-kind=angel]');
             if(fish.style.display==='none'||fish.firstChild.hasAttribute('clip-path'))return false;
@@ -176,7 +203,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0), functools.partial(Handler,
                 with p.expect_download(timeout=9000) as png:
                     p.click('#saveCard')
                 assert png.value.path().stat().st_size>80000
-        for species in ['angel','cory','neon','guppy-male','guppy-female','guppy-fry','guppy-young','cardinal']:
+        for species in ['betta','angel','cory','neon','guppy-male','guppy-female','guppy-fry','guppy-young','cardinal']:
             p.select_option('#species',species)
             assert p.locator('#detail').get_attribute('href')=='#'+species
             with p.expect_download(timeout=9000) as png:
@@ -189,4 +216,4 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0), functools.partial(Handler,
         p.wait_for_timeout(200)
         assert before==poses()
         assert not errors,errors
-        print('PASS freshwater, 33 cards, tropical, trial growth and corrupt record protection',url)
+        print('PASS freshwater, 34 cards, tropical, trial growth and corrupt record protection',url)
