@@ -73,7 +73,7 @@
   }
   byId('saveCard').onclick = async function(){
     const id = byId('detail').getAttribute('href').slice(1);
-    const name = (names[selector.value]||selector.selectedOptions[0].textContent.split('（')[0])+'　'+levels[level];
+    const name = id.startsWith('guppy-') ? selector.selectedOptions[0].textContent : (names[selector.value]||selector.selectedOptions[0].textContent.split('（')[0])+'　'+levels[level];
     const ask=byId('question').textContent, note=byId('note').textContent;
     this.disabled=true;
     try{

@@ -2,16 +2,18 @@
 const byId = id => document.getElementById(id);
 let tank=null;
 const params=new URLSearchParams(location.search);
-const tropical=params.has('tropical')&&!params.has('screen');
-const extra=tropical?['neon','cardinal']:['aburahaya','oikawa-eggs','kawamutsu-eggs','dojo-eggs','tamoroko-eggs'];
-byId('water').src='assets/aquarium/'+(tropical?'tropical':'stream')+'.webp?v=08130';
+const tropical=params.has('tropical');
+const extra=tropical?['neon','cardinal','guppy-fry','guppy-young','guppy-male','guppy-female']:['aburahaya','oikawa-eggs','kawamutsu-eggs','dojo-eggs','tamoroko-eggs'];
+byId('water').src='assets/aquarium/'+(tropical?'tropical':'stream')+'.webp?v=08131';
 if(tropical){
   document.title='熱帯淡水の世界｜QuietQuest';
   document.querySelector('h1').textContent='熱帯淡水の世界';
   document.querySelector('header small').textContent='QuietQuest　/　熱帯淡水の観察見本';
   byId('switchTank').textContent='日本の淡水に戻る';
   byId('switchTank').href='./aquarium-fresh.html';
-  byId('species').replaceChildren(new Option('２種を見比べる','all'),new Option('ネオンテトラ','neon'),new Option('カージナルテトラ','cardinal'));
+  byId('species').replaceChildren(new Option('テトラ２種を見比べる','all'),new Option('ネオンテトラ','neon'),new Option('カージナルテトラ','cardinal'));
+  for(const [i,id] of extra.slice(2).entries())
+    byId('species').add(new Option('グッピー・'+['仔魚','若魚','成魚（雄）','成魚（雌）'][i],id));
   document.querySelector('details').hidden=true;
   for(const id of ['shore','weed'])byId(id).style.display='none';
 }
@@ -19,7 +21,7 @@ if(!tropical)for(const node of document.querySelectorAll('[data-fresh]'))node.se
 for(const id of extra){
   const art=document.createElementNS('http://www.w3.org/2000/svg','image');
   art.id=id;art.setAttribute('width','160');art.setAttribute('height','54');
-  art.setAttribute('href','assets/aquarium/'+id+'.webp?v=08130');
+  art.setAttribute('href','assets/aquarium/'+id+'.webp?v=08131');
   document.querySelector('#pond defs').append(art);
 }
 let lastMeal=-Infinity, mealStart=-Infinity;
@@ -35,6 +37,10 @@ byId('feedDemo').onclick=()=>{
 const notes = {
   aburahaya:['体の側面をじっくり見てみよう','黒っぽい筋と細かな斑点が目印です。流れのゆるい場所で群れることがあります。','アブラハヤの群れ'],
   neon:['赤い模様はどこから始まるかな？','背中側の青い線と、尾に近い側の赤い部分に注目しよう。','ネオンテトラ'],
+  'guppy-fry':['生まれたときの姿は？','グッピーは子を産む魚です。小さな体にある目や尾を探そう。成長の絵は観察用の見本です。','グッピーの仔魚'],
+  'guppy-young':['尾の色を見てみよう','仔魚と切り替えて、体の厚みや尾びれの模様を見比べよう。色の出方には個体差があります。','グッピーの若魚'],
+  'guppy-male':['尾びれに何色見つかるかな？','観賞用グッピーの雄の一例です。青と橙の模様がどこまで続くか追ってみよう。','グッピーの雄'],
+  'guppy-female':['おなかから尾までを見比べよう','雌の一例です。雄の見本と切り替えて、体の輪郭や尾びれの広がりを比べよう。','グッピーの雌'],
   cardinal:['赤い帯はどこまで続くかな？','ネオンテトラと比べると、赤い帯が頭の近くまで伸びています。','カージナルテトラ'],
   ayu:['石の表面で何をしているかな？','川の石に付いた藻類を食べます。川と海を行き来するアユの、川での姿を紹介しています。','岩の近くのアユ'],
   tamoroko:['水草の近くを探してみよう','川岸の流れがゆるいところや、ため池の水草の中などにすみます。','タモロコの群れ'],
@@ -80,8 +86,8 @@ const quality = byId('quality');
 let level = 2;
 let stage = 'adult', clock = 0, timer, previous;
 // Each lane is a viewing aid, not a fixed biological depth.
-const river = (tropical?['neon','cardinal']:['oikawa','kawamutsu','dojo','tamoroko','ayu','aburahaya']).flatMap(id =>
-  Array.from({length:tropical?6:['dojo','ayu'].includes(id) ? 1 : 3}, (_,i) => {
+const river = (tropical?['neon','cardinal','guppy-fry','guppy-young','guppy-male','guppy-female']:['oikawa','kawamutsu','dojo','tamoroko','ayu','aburahaya']).flatMap(id =>
+  Array.from({length:id.startsWith("guppy-")?2:tropical?6:['dojo','ayu'].includes(id) ? 1 : 3}, (_,i) => {
     const el = swimmer();
     el.dataset.kind=id;skin(el,id);
     byId('river').append(el);
@@ -122,14 +128,24 @@ function pose(el,x,y,vx,vy,depth,size){
 }
 function swim(light){
   for(const {id,i,el} of river){
-    const age=tank?tank.levels[id]:level;
-    const visible = age>0 && (stage === id || (stage === 'all' && id!=='aburahaya')) && (!light || i<(tropical?3:1)) && (stage!=='all'||id!=='tamoroko'||i<2);
+    const guppy=id.startsWith('guppy-');
+    const age=tank?tank.levels[guppy?'guppy':id]:level;
+    const visible = guppy ? (!light||!i) && (tank?
+      (age===3 ? ['guppy-male','guppy-female'].includes(id) : age===1?id==='guppy-fry':age===2&&id==='guppy-young')
+      :stage===id) : age>0 && (stage === id || (stage === 'all' && id!=='aburahaya')) && (!light || i<(tropical?3:1)) && (stage!=='all'||id!=='tamoroko'||i<2);
     el.style.display = visible ? '' : 'none';
     if(!visible) continue;
     const size = ((stage === 'all' ? 1 : 1.26) - i*.08)*(age===1 ? .58 : 1);
     if(id==='kawamutsu' && i===2)el.style.opacity='';
     const active=!light && !motion.matches && quality.selectedIndex===0;
     flex(el,clock*(id==='oikawa'?10:7)-i*.86,active ? (id==='dojo' && clock%12>9 ? 0 : 1) : 0);
+    if(guppy){
+      const female=id==='guppy-female';
+      const a=clock*.34-i*1.8+(female?2.6:0);
+      const k=id==='guppy-fry'?.42:id==='guppy-young'?.64:female?1:.88;
+      pose(el,476+258*Math.sin(a),132+i*58+(female?126:0)+39*Math.sin(2*a),88*Math.cos(a),26*Math.cos(2*a),Math.cos(a),k);
+      continue;
+    }
     if(tropical||id==='aburahaya'){
       const a=clock*.28-i*.37+(id==='cardinal'?2:0);
       const center=stage==='all'?(id==='neon'?126:318):224;
@@ -226,7 +242,7 @@ function choose(id){
   byId('saveCard').hidden = id==='all';
   byId('status').textContent = '';
 
-  byId('stages').hidden = ['all','ayu','aburahaya','neon','cardinal'].includes(species);
+  byId('stages').hidden = tropical || ['all','ayu','aburahaya','neon','cardinal'].includes(species);
   byId('bed').style.display = !tropical && ['all','dojo'].includes(stage) && level>0 ? '' : 'none';
   byId('detail').parentNode.style.display = id === 'all' ? 'none' : '';
   for(const button of buttons) button.setAttribute('aria-pressed',button.dataset.id === ['eggs','fry','adult'][level]);
@@ -252,9 +268,16 @@ byId('species').onchange = e => choose(e.target.value === 'medaka' ? 'adult' : e
 byId('species').onchange({target:byId('species')});
 
 
+if(tropical&&['neon','cardinal','guppy'].includes(params.get('fish'))){
+  const id=params.get('fish');
+  byId('species').value=id==='guppy'?(extra[2+Number(params.get('level'))]||'guppy-fry'):id;
+  choose(byId('species').value);
+}
 if(!tropical&&['medaka','oikawa','kawamutsu','dojo','tamoroko','ayu'].includes(params.get('fish'))){
   byId('species').value=params.get('fish');
   choose(params.get('fish')==='ayu'?'adult':['eggs','fry','adult'][params.get('level')]||'adult');
+  for(const [i,id] of extra.slice(2).entries())
+    byId('species').add(new Option('グッピー・'+['仔魚','若魚','成魚（雄）','成魚（雌）'][i],id));
   document.querySelector('details').hidden=true;
 }
 
@@ -266,7 +289,7 @@ if(params.has('screen')){
   window.applyTank=state=>{
     if(state.meal&&state.meal!==tank?.meal)mealStart=clock;
     tank=state;
-    byId('habitatRewards').removeAttribute('display');
+    if(!tropical)byId('habitatRewards').removeAttribute('display');
     for(const item of document.querySelectorAll('[data-rank]'))
       item.style.display=state.rank>=Number(item.dataset.rank)?'':'none';
     quality.selectedIndex=state.quality;

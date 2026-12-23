@@ -51,6 +51,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         proj.on('pageerror',lambda e:errors.append(str(e)))
         proj.goto(url+'?view=project')
         page.click('#start')
+        assert page.evaluate("document.getElementById('tankZone').options[2].disabled")
         page.select_option('#specific','medaka')
         page.click('#specificGo')
         assert page.evaluate("""()=>{
@@ -111,12 +112,32 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         wait_until(proj,"document.querySelector('.freshViewport').contentDocument.querySelector('#bubbles').style.display===''")
         assert proj.evaluate("document.querySelector('.freshViewport').contentDocument.querySelector('#adult').getAttribute('href').includes('medaka-adult.webp')")
         proj.screenshot(path="/tmp/projection.png")
+        page.evaluate("Object.values(run.world.freshTank1.rows).forEach(r=>r.auto=2);FreshTank.show(run.world.freshTank1)")
+        check="document.querySelector('.freshViewport')?.contentWindow?.applyTank && document.querySelector('.freshViewport').contentWindow.eval('tank?.levels."
+        page.select_option('#tankZone','tetra')
+        page.select_option('#specific','neon')
+        page.click('#specificGo')
+        wait_until(proj,check+"neon===3')")
+        page.select_option('#tankZone','guppy')
+        page.evaluate("award(false);draw(true)")
+        for n,seconds in enumerate([0,1800,3600],1):
+            page.evaluate(f"FreshTank.grow(run,{seconds});draw(true)")
+            for view in (page,proj):
+                wait_until(view,check+f"guppy==={n} && !tank.levels.neon')")
+                kinds=view.locator('.freshViewport').content_frame.locator('#river > g:not([style*=none])').evaluate_all('els=>els.map(e=>e.dataset.kind)')
+                assert set(kinds)==[{'guppy-fry'},{'guppy-young'},{'guppy-male','guppy-female'}][n-1],kinds
+        page.select_option('#tankZone','fresh')
+        wait_until(proj,check+"medaka>0')")
         page.click('#end')
         wait_until(page,'!run')
         page.evaluate('validate(structuredClone(data))')
+        tropical=page.evaluate('p.worlds.aquarium.tropical1')
+        assert tropical['neon']['manual']==1 and tropical['guppy']['auto']==1
         before=page.evaluate('JSON.stringify(p.worlds.aquarium.freshTank1)')
         page.reload()
         wait_until(page,'ready')
+        assert page.evaluate('p.worlds.aquarium.tropical1')==tropical
+        assert page.evaluate('''()=>{const d=structuredClone(data);d.profiles[0].worlds.aquarium.tropical1.guppy.age=-1;try{validate(d);return false}catch{return true}}''')
         assert page.evaluate('JSON.stringify(p.worlds.aquarium.freshTank1)')==before
         assert page.evaluate('''()=>{
           const t={miss:0,rows:{medaka:{}}};

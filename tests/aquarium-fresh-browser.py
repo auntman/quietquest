@@ -127,7 +127,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0), functools.partial(Handler,
         assert p.locator('#meal').bounding_box()
         p.click('#feedDemo')
         assert '待って' in p.inner_text('#status')
-        for species in ['neon','cardinal']:
+        for species in ['neon','guppy-male','guppy-female','guppy-fry','guppy-young','cardinal']:
             p.select_option('#species',species)
             assert p.locator('#detail').get_attribute('href')=='#'+species
             with p.expect_download(timeout=9000) as png:
@@ -140,4 +140,4 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0), functools.partial(Handler,
         p.wait_for_timeout(200)
         assert before==poses()
         assert not errors,errors
-        print('PASS freshwater, 19 cards, tropical, trial growth and corrupt record protection',url)
+        print('PASS freshwater, 23 cards, tropical, trial growth and corrupt record protection',url)
