@@ -56,8 +56,31 @@ const Reef=(()=>{
       (r.age===5400?!time(r.grownAt):r.grownAt!==undefined)||
       (r.pairAt!==undefined&&(k!=='AQ21'||!time(r.pairAt))))))
       throw Error('サンゴ礁の記録が不正です');
-    if(dates!==undefined&&(!record(dates)||Object.entries(dates).some(([k,v])=>!/^((fresh|tropical|reef)[2-5]|unlock(12|28))$/.test(k)||!time(v))))
+    if(w.ocean1!==undefined&&(!record(w.ocean1)||Object.entries(w.ocean1).some(([id,r])=>
+      !Ocean.ids.includes(id)||!record(r)||!count(r.auto)||!count(r.manual)||!r.auto&&!r.manual||
+      !time(r.first)||!time(r.last))))
+      throw Error('大海原の記録が不正です');
+    if(dates!==undefined&&(!record(dates)||Object.entries(dates).some(([k,v])=>!/^((fresh|tropical|reef|ocean)[2-5]|unlock(12|28|48))$/.test(k)||!time(v))))
       throw Error('水槽の発展記録が不正です');
   }
   return {entries,ids,tiers,validate,grows,young,bonus,layout,decor};
+})();
+
+const Ocean=(()=>{
+  const list=[
+    ["マイワシ", 0, "体の横の黒い点を探そう。群れが向きを変えるとき、列はどう動く？", "https://www.tokyo-zoo.net/kasai/encyclopedia/japanese-pilchard/index.html"],
+    ["マアジ", 0, "尾の近くの横線に注目。群れの間隔はどう変わるかな？", "https://www.tokyo-zoo.net/kasai/encyclopedia/japanese-jack-mackerel/index.html"],
+    ["タカサゴ", 0, "青い体に沿う黄色い線を目で追ってみよう。", "https://churaumi.okinawa/sp/fishbook/00000523/"],
+    ["ロウニンアジ", 0, "厚みのある体が大きく向きを変えるところを見よう。", "https://churaumi.okinawa/fishbook/00000525/"],
+    ["マダラトビエイ", 1, "白い点のある胸びれと、細く長い尾に注目しよう。", "https://churaumi.okinawa/sp/fishbook/00000514/"],
+    ["トラフザメ", 1, "砂の近くでひと休み。体の斑点と長い尾を見てみよう。", "https://churaumi.okinawa/sp/fishbook/00000529/"],
+    ["アオウミガメ", 2, "丸みのある頭と前あしの動きをアカウミガメと比べよう。", "https://churaumi.okinawa/fishbook/00000674/"],
+    ["アカウミガメ", 2, "大きな頭と赤褐色の甲羅をアオウミガメと比べよう。", "https://churaumi.okinawa/fishbook/00000673/"],
+    ["ナンヨウマンタ", 1, "口の両側の頭びれを探そう。胸びれの先はどう動くかな？", "https://www.churaumi.okinawa/fishbook/00000511/"],
+    ["ジンベエザメ", 3, "頭から尾まで白い点をたどろう。泳ぐとき、どこがいちばん大きく動くかな？", "https://churaumi.okinawa/fishbook/00000510/"]
+  ];
+  const entries=Object.fromEntries(list.map(([name,tier,note,source],i)=>['AQ'+(31+i),{name,tier,note,source}]));
+  const ids=Object.keys(entries);
+  const tiers=Object.fromEntries(ids.map(id=>[id,entries[id].tier]));
+  return {entries,ids,tiers};
 })();

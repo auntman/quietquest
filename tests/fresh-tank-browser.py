@@ -236,6 +236,31 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         for view in (page,proj):
             wait_until(view,stage+"==='adult'")
         assert page.evaluate('!!run.world.reef1.AQ21.grownAt')
+        page.evaluate('''()=>{
+          for(const row of Object.values(run.world.reef1)){row.auto=0;row.manual=1}
+          run.world.reef1.AQ21.auto=18;
+          award(false);draw(true);
+        }''')
+        assert page.evaluate("FreshTank.summary(run.world).total===47 && document.querySelector('option[value=ocean]').disabled")
+        page.evaluate('award(false);draw(true)')
+        assert page.evaluate('!!run.world.tankDates1.unlock48')
+        page.select_option('#tankZone','ocean')
+        scene="document.querySelector('.freshViewport')?.contentDocument?.querySelector('#view')?.dataset"
+        for id in ('AQ37','AQ38'):
+            page.select_option('#specific',id)
+            page.click('#specificGo')
+            for view in (page,proj):
+                wait_until(view,scene+"?.id==='"+id+"'")
+        assert page.evaluate('FreshTank.summary(run.world).total===48')
+        page.evaluate('''()=>{
+          for(let i=0;i<100 && FreshTank.summary(run.world).ocean.rank<5;i++)award(false);
+          draw(true)
+        }''')
+        assert page.evaluate('!!run.world.tankDates1.ocean5')
+        page.locator('.oceanInspect').first.click()
+        for view in (page,proj):
+            wait_until(view,scene+"?.id==='AQ37' && "+scene+"?.rank==='5'")
+        ocean=page.evaluate('run.world.ocean1')
         page.select_option('#tankZone','fresh')
         wait_until(proj,check+"medaka>0')")
         page.click('#end')
@@ -251,6 +276,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         reef=page.evaluate('[p.worlds.aquarium.reef1,p.worlds.aquarium.tankDates1]')
         page.reload()
         wait_until(page,'ready')
+        assert page.evaluate('p.worlds.aquarium.ocean1')==ocean
         assert page.evaluate('p.worlds.aquarium.tropical1')==tropical
         assert page.evaluate("p.worlds.aquarium.reefMirror1 && p.worlds.aquarium.reefBare1 && !!p.worlds.aquarium.reefDecor1.AE27")
         assert page.evaluate('[p.worlds.aquarium.reef1,p.worlds.aquarium.tankDates1]')==reef

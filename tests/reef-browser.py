@@ -13,13 +13,13 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,d
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
     page.on('response',lambda r:errors.append(r.url) if r.status>=400 else None)
-    page.goto(root+'aquarium-fresh.html?tropical=1&rank=1&v=08139')
+    page.goto(root+'aquarium-fresh.html?tropical=1&rank=1&v=08140')
     for rank in [1,2,3,4,5,1]:
         page.select_option('select[aria-label="熱帯淡水の発展段階"]',str(rank))
         for level in range(2,6):
             key='#reward'+str(level) if level!=5 else '#tropicalLight'
             assert page.evaluate("s=>!!document.querySelector(s)&&getComputedStyle(document.querySelector(s)).display!=='none'",key)==(rank>=level),key
-    page.goto(root+'reef.html?v=08139')
+    page.goto(root+'reef.html?v=08140')
     for i in range(21,31):
         page.select_option('#fish','AQ'+str(i))
         assert page.locator('#feed').is_visible()==(i!=30)
@@ -52,11 +52,11 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,d
     assert still==snapshot()
     assert not errors,errors
     print('PASS tropical five ranks, 10 reef exhibits/PNG, light, still, reduced motion',root)
-    page.goto(root+'reef.html?fish=AQ21&mirror=true&sand=true&natural=true&v=08139')
+    page.goto(root+'reef.html?fish=AQ21&mirror=true&sand=true&natural=true&v=08140')
     assert page.locator('#view').get_attribute('data-layout')=='true,true,true'
     page.uncheck('#mirror')
     assert page.locator('#view').get_attribute('data-layout')=='false,true,true'
-    page.goto(root+'ocean.html?v=08139')
+    page.goto(root+'ocean.html?v=08140')
     page.wait_for_selector('#save:enabled')
     still=snapshot()
     page.wait_for_timeout(250)
@@ -77,3 +77,22 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,d
     assert card.value.path().stat().st_size>100000
     assert not errors,errors
     print('PASS reef layout, ocean observation, PNG and motion modes')
+    page.evaluate('''()=>{
+        const ctx=document.querySelector('#view').getContext('2d'),draw=ctx.drawImage;
+        window.oversize=false;
+        ctx.drawImage=function(...args){
+          if(args.length===9 && args[8]>540)window.oversize=true;
+          return draw.apply(this,args);
+        };
+    }''')
+    for i in range(31,41):
+        page.select_option('#fish','AQ'+str(i))
+        with page.expect_download() as card:
+            page.click('#save')
+        assert card.value.path().stat().st_size>100000
+        assert not page.evaluate('window.oversize')
+    for rank in range(1,6):
+        page.select_option('#rank',index=rank-1)
+        assert page.locator('#view').get_attribute('data-rank')==str(rank)
+    assert not errors,errors
+    print('PASS 10 ocean exhibits, 5 stages and cards')
