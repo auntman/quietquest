@@ -11,12 +11,15 @@
 <body>
 <script>if(new URLSearchParams(location.search).has('screen'))document.body.className='screen'</script>
 <main>
-<header><div><small>QUIETQUEST　/　観察見本</small><h1>サンゴ礁の世界</h1></div><a href="./aquarium-fresh.html?tropical=1">熱帯淡水へ</a></header>
+<header><div><small>QUIETQUEST　/　観察見本</small><h1>サンゴ礁の世界</h1></div><a href="./aquarium-fresh.html?tropical=1">熱帯淡水へ</a><a href="./ocean.html">大海原へ</a></header>
 <nav>
 <select id="fish" aria-label="観察する生き物"></select>
 <select id="stage" aria-label="成長見本"><option value="adult">成魚</option><option value="young">若魚</option></select>
 <select id="rank" aria-label="発展段階"><option>Lv.1　砂地</option><option>Lv.2　礁岩</option><option>Lv.3　枝サンゴ</option><option>Lv.4　イソギンチャク</option><option>Lv.5　水中照明</option></select>
 <select id="quality" aria-label="描画品質"><option>通常</option><option>軽量</option><option>静止</option></select>
+<label><input type="checkbox" id="mirror">左右入替</label>
+<label><input type="checkbox" id="sand">白砂</label>
+<label><input type="checkbox" id="natural">自然光</label>
 <button id="feed">餌をあげる</button>
 </nav>
 <canvas width="1440" height="810" id="view" aria-label="サンゴ礁の展示区画"></canvas>
@@ -24,6 +27,6 @@
 <p id="status" role="status"></p>
 <p>動き・大きさ・配置は観察用の表現です。見本の操作は授業の記録に入りません。</p>
 </main>
-<script src="reef-data.js?v=08138"></script>
-<script src="reef.js?v=08138"></script>
+<script src="reef-data.js?v=08139"></script>
+<script src="reef.js?v=08139"></script>
 </body></html>

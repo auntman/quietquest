@@ -26,3 +26,12 @@ assert.equal(R.young('AQ21',legacy),false);
 for(const row of [{age:-1},{age:5400},{age:2,grownAt:3},{pairAt:-1},{age:'0'}])
  assert.throws(()=>R.validate({reef1:{AQ21:{...legacy,...row}}}));
 assert.throws(()=>R.validate({reef1:{AQ28:{...legacy,age:0}}}));
+const env={};
+assert.equal(R.bonus(env,()=>.15),'');
+assert.equal(R.bonus(env,()=>0),R.decor.AE03);
+assert.equal(R.bonus(env,()=>.149),R.decor.AE27);
+assert.equal(R.bonus(env,()=>{throw Error('empty draw')}),'');
+R.validate(env);
+assert.ok(R.layout(env).sand&&R.layout(env).natural);
+assert.equal(F.summary(env).total,0);
+for(const bad of [{reefMirror1:1},{reefDecor1:{AE27:-1}},{reefDecor1:{AQ40:1}}])assert.throws(()=>R.validate(bad));

@@ -10,7 +10,7 @@
      const img=new Image();
      img.onload=draw;
      img.onerror=()=>el('status').textContent='画像を読み込めませんでした。再読込してください。';
-     img.src='assets/aquarium/'+key+'.webp?v=08138';
+     img.src='assets/aquarium/'+key+'.webp?v=08139';
      cache.set(key,img);
    }
    return cache.get(key);
@@ -85,15 +85,35 @@
      sprite(asset(id),x,y,state.young?w*.68:w,dir*tilt,dir*(id==='AQ21'&&!state.young?-1:1)*(.26+.74*Math.tanh(4*Math.abs(vx))));
    }
  }
+ // Reuse a single transparent sand layer across frames.
+ let beach;
+ function sandLayer(){
+   if(beach)return beach;
+   beach=document.createElement('canvas');beach.width=960;beach.height=110;
+   const ctx=beach.getContext('2d'),gradient=ctx.createLinearGradient(0,0,0,110);
+   gradient.addColorStop(0,'#fffbe100');gradient.addColorStop(1,'#fffae7ca');
+   ctx.fillStyle=gradient;ctx.fillRect(0,0,960,110);
+   for(let i=0;i<1550;i++){
+     ctx.fillStyle=i%3?'#fffde973':'#4b828c40';
+     ctx.fillRect((i*193)%960,110-((i*i*17)%103),1+i%3,1);
+   }
+   return beach;
+ }
  function draw(){
    const scale=canvas.width/960;
    g.setTransform(scale,0,0,scale,0,0);
    g.fillStyle='#075780';g.fillRect(0,0,960,540);
    const bg=cache.get('lagoon');
    if(bg?.naturalWidth)g.drawImage(bg,0,0,960,540);
+   if(state.mirror)g.transform(-1,0,0,1,960,0);
+   if(state.sand)g.drawImage(sandLayer(),0,430);
    if(state.rank>=2)sprite('reef-rock',790,427,297);
    if(state.rank>=3)sprite('coral',833,308,219);
-   if(state.rank>=5){
+   if(state.natural){
+     const sun=g.createRadialGradient(310,0,12,310,0,535);
+     sun.addColorStop(0,'#fffacf9e');sun.addColorStop(1,'#f9ffff00');
+     g.fillStyle=sun;g.fillRect(0,0,960,540);
+   }else if(state.rank>=5){
      g.save();g.globalCompositeOperation='screen';
      for(const x of [315,412,562]){
        const beam=g.createLinearGradient(x-53,0,x+53,0);
@@ -121,6 +141,7 @@
    const w=state.quality===1?960:1440;
    if(canvas.width!==w){canvas.width=w;canvas.height=w*9/16}
    keys().forEach(preload);
+   canvas.dataset.layout=[state.mirror,state.sand,state.natural].map(Boolean).join(',');
    canvas.dataset.stage=state.young?'young':'adult';
    canvas.setAttribute('aria-label',Reef.entries[state.id]?.name||'サンゴ礁');
    restart();
@@ -136,15 +157,17 @@
    if(scene.id==='AQ21')return scene.rank>=4?'イソギンチャクの触手の間に入って、また出てくるところを探そう。':'白い帯はいくつ？　Lv.4からはイソギンチャクとの共生を観察できます。';
    return Reef.entries[scene.id].note;
  }
+ const controls=['mirror','sand','natural'];
+ for(const key of controls)el(key).checked=params.get(key)==='true';
  function choose(){
    const id=el('fish').value,row=Reef.entries[id];
    el('stage').hidden=!Reef.grows(id);
    const young=Reef.grows(id)&&el('stage').value==='young';
    el('name').textContent=row.name+(young?'（若魚見本）':'');el('source').href=row.source;
    el('feed').hidden=id==='AQ30';el('status').textContent='';
-   apply({id,young,rank:el('rank').selectedIndex+1,quality:el('quality').selectedIndex,paused:false});el('note').textContent=note(state);
+   apply({id,young,...Object.fromEntries(controls.map(key=>[key,el(key).checked])),rank:el('rank').selectedIndex+1,quality:el('quality').selectedIndex,paused:false});el('note').textContent=note(state);
  }
- for(const id of ['fish','stage','rank','quality'])el(id).onchange=choose;
+ for(const id of ['fish','stage','rank','quality',...controls])el(id).onchange=choose;
  el('feed').onclick=()=>{meal=time;draw();el('status').textContent=motion.matches||state.quality===2?'静止・減動では餌は動きません。':'餌をあげました。'};
  el('save').onclick=async()=>{
    const scene=state;

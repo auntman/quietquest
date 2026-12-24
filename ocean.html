@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>大海原の世界｜QuietQuest</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e9f6f7;color:#103c50;font:16px/1.65 system-ui,sans-serif}main{max-width:1120px;margin:auto;padding:20px}header,nav,section{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}header{justify-content:space-between}h1,h2,p{margin:0}h1{font-size:clamp(22px,3vw,34px)}h2{font-size:20px}small{font-weight:bold;letter-spacing:.14em;color:#217581}a{color:#006372}canvas{width:100%;display:block;border-radius:18px;background:#035588}button,select{font:inherit;padding:8px 14px;max-width:100%;border:1px solid #94babb;border-radius:12px;background:white;color:inherit}button{cursor:pointer;background:#056374;color:white}section{padding:18px;background:white;border-radius:16px}article{flex:1;min-width:240px}.screen main{padding:0;max-width:none}.screen main>:not(canvas){display:none}.screen canvas{height:100vh;border-radius:0}.screen{overflow:hidden}
+</style>
+</head>
+<body><main>
+<header><div><small>QUIETQUEST　/　観察見本</small><h1>大海原の世界</h1></div><a href="./reef.html">サンゴ礁へ</a></header>
+<nav><select id="quality" aria-label="描画品質"><option>通常</option><option>軽量</option><option>静止</option></select>
+<button id="closeup" aria-pressed="false">近くで見る</button>
+<span id="status" role="status">水槽を準備しています</span></nav>
+<canvas id="view" width="1440" height="810" aria-label="青い大水槽を回遊するジンベエザメ"></canvas>
+<section><article><h2>ジンベエザメ</h2>
+<p id="note">頭から尾まで白い点をたどろう。泳ぐとき、どこがいちばん大きく動くかな？</p>
+<a href="https://churaumi.okinawa/fishbook/00000510/" target="_blank" rel="noreferrer">沖縄美ら海水族館の資料 ↗</a></article>
+<button id="save" disabled>観察カードを保存</button></section>
+<p>展示試作　動きと距離は観察用の表現です。授業の発見・育成記録には入りません。</p>
+</main><script src="ocean.js?v=08139"></script></body></html>

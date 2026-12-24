@@ -209,7 +209,13 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         assert page.evaluate('FreshTank.summary(run.world).total')==28
         for view in (page,proj):
             wait_until(view,"document.querySelector('.freshViewport')?.contentDocument?.querySelector('#view')?.getAttribute('aria-label')==='カクレクマノミ'")
-        page.evaluate("for(let i=0;i<13;i++)award(false); draw(true)")
+        assert page.evaluate("!run.world.reefDecor1")
+        page.evaluate("Reef.bonus(run.world,()=>0);Reef.bonus(run.world,()=>0);for(let i=0;i<13;i++)award(false);draw(true)")
+        page.check('#reefMirror1')
+        page.check('#reefBare1')
+        for view in (page,proj):
+            wait_until(view,"document.querySelector('.freshViewport')?.contentDocument?.querySelector('#view')?.dataset.layout==='true,false,true'")
+
         assert page.evaluate("FreshTank.summary(run.world).total===41 && !!run.world.tankDates1.reef2")
         page.locator('.reefInspect').first.click()
         wait_until(proj,"document.querySelector('.freshViewport')?.contentDocument?.querySelector('#view')?.getAttribute('aria-label')==='カクレクマノミ'")
@@ -246,6 +252,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         page.reload()
         wait_until(page,'ready')
         assert page.evaluate('p.worlds.aquarium.tropical1')==tropical
+        assert page.evaluate("p.worlds.aquarium.reefMirror1 && p.worlds.aquarium.reefBare1 && !!p.worlds.aquarium.reefDecor1.AE27")
         assert page.evaluate('[p.worlds.aquarium.reef1,p.worlds.aquarium.tankDates1]')==reef
         assert page.evaluate('''()=>{const d=structuredClone(data);d.profiles[0].worlds.aquarium.reef1.AQ21.auto=-1;try{validate(d);return false}catch{return true}}''')
         assert page.evaluate('''()=>{const d=structuredClone(data);d.profiles[0].worlds.aquarium.tropical1.guppy.age=-1;try{validate(d);return false}catch{return true}}''')
