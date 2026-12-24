@@ -246,21 +246,67 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         assert page.evaluate('!!run.world.tankDates1.unlock48')
         page.select_option('#tankZone','ocean')
         scene="document.querySelector('.freshViewport')?.contentDocument?.querySelector('#view')?.dataset"
-        for id in ('AQ37','AQ38'):
+        for id in ('AQ37','AQ38','AQ40','AQ36'):
             page.select_option('#specific',id)
             page.click('#specificGo')
             for view in (page,proj):
                 wait_until(view,scene+"?.id==='"+id+"'")
+        for view in (page,proj):
+            wait_until(view,scene+"?.stage==='egg'")
+        assert page.evaluate('''()=>{
+          const before=run.world.ocean1.AQ36.age;
+          run.paused=true;FreshTank.grow(run,5400);run.paused=false;
+          return Number.isFinite(before)&&run.world.ocean1.AQ36.age===before;
+        }''')
+        page.evaluate('FreshTank.grow(run,1800);draw(true)')
+        for view in (page,proj):
+            wait_until(view,scene+"?.stage==='young'")
+        assert page.evaluate("Ocean.phase('AQ40',run.world.ocean1.AQ40)==='young'")
+        page.evaluate('FreshTank.grow(run,3600);draw(true)')
+        for view in (page,proj):
+            wait_until(view,scene+"?.stage==='adult'")
+        assert page.evaluate('!!run.world.ocean1.AQ40.grownAt && !!run.world.ocean1.AQ36.hatchedAt')
+        for id in ['AQ36','AQ37','AQ40']:
+            page.click('[data-observe="'+id+'"]')
+        assert page.evaluate('Object.keys(run.world.oceanDecor1).length===1')
+        page.evaluate('Ocean.bonus(run.world,()=>0);Ocean.bonus(run.world,()=>0);FreshTank.show(run.world.freshTank1,run.world.tropical1,run.world)')
+        page.check('#oceanRight1')
+        page.select_option('#oceanLight1','AE28')
+        for view in (page,proj):
+            wait_until(view,scene+"?.light==='AE28' && "+scene+"?.right==='true'")
         assert page.evaluate('FreshTank.summary(run.world).total===48')
         page.evaluate('''()=>{
-          for(let i=0;i<100 && FreshTank.summary(run.world).ocean.rank<5;i++)award(false);
+          for(let i=0;i<23;i++)award(false);
+          for(const id of Ocean.ids.slice(0,5)){
+            if(!run.world.ocean1[id]?.auto){
+              const donor=Object.values(run.world.ocean1).find(r=>r.auto>=2);
+              donor.auto--;
+              if(!run.world.ocean1[id])award(true,id);
+              run.world.ocean1[id].auto++;
+            }
+          }
           draw(true)
         }''')
         assert page.evaluate('!!run.world.tankDates1.ocean5')
         page.locator('.oceanInspect').first.click()
         for view in (page,proj):
             wait_until(view,scene+"?.id==='AQ37' && "+scene+"?.rank==='5'")
+        assert page.evaluate("FreshTank.summary(run.world).total===71 && document.querySelector('option[value=jelly]').disabled")
+        page.evaluate('award(false);draw(true)')
+        assert page.evaluate('!!run.world.tankDates1.unlock72')
         ocean=page.evaluate('run.world.ocean1')
+        page.select_option('#tankZone','jelly')
+        page.select_option('#specific','AQ44')
+        page.click('#specificGo')
+        for view in (page,proj):
+            wait_until(view,scene+"?.id==='AQ44'")
+        assert page.evaluate('FreshTank.summary(run.world).total===72')
+        page.evaluate("for(let i=0;i<100 && FreshTank.summary(run.world).jelly.rank<5;i++)award(false);draw(true)")
+        assert page.evaluate('!!run.world.tankDates1.jelly5')
+        page.locator('.jellyInspect').first.click()
+        for view in (page,proj):
+            wait_until(view,scene+"?.id==='AQ44' && "+scene+"?.rank==='5'")
+        jelly=page.evaluate('run.world.jelly1')
         page.select_option('#tankZone','fresh')
         wait_until(proj,check+"medaka>0')")
         page.click('#end')
@@ -277,6 +323,8 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         page.reload()
         wait_until(page,'ready')
         assert page.evaluate('p.worlds.aquarium.ocean1')==ocean
+        assert page.evaluate('p.worlds.aquarium.jelly1')==jelly
+        assert page.evaluate("p.worlds.aquarium.oceanRight1&&p.worlds.aquarium.oceanLight1==='AE28'")
         assert page.evaluate('p.worlds.aquarium.tropical1')==tropical
         assert page.evaluate("p.worlds.aquarium.reefMirror1 && p.worlds.aquarium.reefBare1 && !!p.worlds.aquarium.reefDecor1.AE27")
         assert page.evaluate('[p.worlds.aquarium.reef1,p.worlds.aquarium.tankDates1]')==reef

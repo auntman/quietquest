@@ -58,9 +58,19 @@ const Reef=(()=>{
       throw Error('サンゴ礁の記録が不正です');
     if(w.ocean1!==undefined&&(!record(w.ocean1)||Object.entries(w.ocean1).some(([id,r])=>
       !Ocean.ids.includes(id)||!record(r)||!count(r.auto)||!count(r.manual)||!r.auto&&!r.manual||
-      !time(r.first)||!time(r.last))))
+      !time(r.first)||!time(r.last)||
+      (r.age!==undefined&&(!Ocean.grows(id)||!Number.isFinite(r.age)||r.age<0||r.age>5400))||
+      (r.age===5400?!time(r.grownAt):r.grownAt!==undefined)||
+      (id==='AQ36'&&r.age>=1800?!time(r.hatchedAt):r.hatchedAt!==undefined)||
+      (r.observedAt!==undefined&&!time(r.observedAt)))))
       throw Error('大海原の記録が不正です');
-    if(dates!==undefined&&(!record(dates)||Object.entries(dates).some(([k,v])=>!/^((fresh|tropical|reef|ocean)[2-5]|unlock(12|28|48))$/.test(k)||!time(v))))
+    if((w.oceanDecor1!==undefined&&(!record(w.oceanDecor1)||Object.entries(w.oceanDecor1).some(([k,v])=>!Object.hasOwn(Ocean.decor,k)||!time(v))))||
+      ![undefined,'auto','AE28','AE29','base'].includes(w.oceanLight1)||
+      ['oceanRight1','oceanPlain1'].some(k=>w[k]!==undefined&&typeof w[k]!=='boolean'))throw Error('大海原の設定が不正です');
+    if(w.jelly1!==undefined&&(!record(w.jelly1)||Object.entries(w.jelly1).some(([id,r])=>
+      !Jelly.ids.includes(id)||!record(r)||!count(r.auto)||!count(r.manual)||!r.auto&&!r.manual||!time(r.first)||!time(r.last))))
+      throw Error('クラゲの記録が不正です');
+    if(dates!==undefined&&(!record(dates)||Object.entries(dates).some(([k,v])=>!/^((fresh|tropical|reef|ocean|jelly)[2-5]|unlock(12|28|48|72))$/.test(k)||!time(v))))
       throw Error('水槽の発展記録が不正です');
   }
   return {entries,ids,tiers,validate,grows,young,bonus,layout,decor};
@@ -80,6 +90,46 @@ const Ocean=(()=>{
     ["ジンベエザメ", 3, "頭から尾まで白い点をたどろう。泳ぐとき、どこがいちばん大きく動くかな？", "https://churaumi.okinawa/fishbook/00000510/"]
   ];
   const entries=Object.fromEntries(list.map(([name,tier,note,source],i)=>['AQ'+(31+i),{name,tier,note,source}]));
+  const ids=Object.keys(entries);
+  const tiers=Object.fromEntries(ids.map(id=>[id,entries[id].tier]));
+  const decor={AE28:'柔らかな展示照明',AE29:'青い海の照明',AE31:'深い青の背景'};
+  const grows=id=>id==='AQ36'||id==='AQ40';
+  const phase=(id,r)=>!grows(id)||r?.age===undefined||r.age>=5400?'adult':id==='AQ36'&&r.age<1800?'egg':'young';
+  const label=(id,stage)=>stage==='egg'?'卵鞘':stage==='young'?(id==='AQ36'?'幼魚':'若魚'):'成魚';
+  function task(id,stage){
+    if(stage==='egg')return '卵を包む卵鞘（らんしょう）。端の細い糸を探そう。';
+    if(stage==='young')return id==='AQ36'?'幼魚の帯模様が、成魚ではどう変わるかな？':'成魚と比べて、白い点の並びや頭の形に注目しよう。';
+    return entries[id]?.note||'';
+  }
+  function bonus(w,random=Math.random,certain=false){
+    const pool=Object.keys(decor).filter(k=>!w.oceanDecor1?.[k]);
+    if(!pool.length||(!certain&&random()>=.15))return '';
+    const key=pool[Math.floor(random()*pool.length)];
+    (w.oceanDecor1??={})[key]=Date.now();
+    return decor[key];
+  }
+  function layout(w){
+    const choice=w.oceanLight1||'auto',d=w.oceanDecor1||{};
+    const light=choice==='auto'?(d.AE29?'AE29':d.AE28?'AE28':'base'):d[choice]?choice:'base';
+    return {light,deep:!!d.AE31&&!w.oceanPlain1,right:!!w.oceanRight1};
+  }
+  return {entries,ids,tiers,phase,label,task,grows,decor,bonus,layout};
+})();
+
+const Jelly=(()=>{
+  const list=[
+    ["ミズクラゲ", 0, "傘の中央にある馬てい形の模様を数えよう。", "https://kyoto-aquarium.com/about/animals/mizu-kurage/"],
+    ["タコクラゲ", 0, "白い点をたどって、傘の形が変わる瞬間を探そう。", "https://kamo-kurage.jp/shonaikurage/takokurage/"],
+    ["アカクラゲ", 0, "赤い筋のある傘と、長い触手が動く順番を比べよう。", "https://kamo-kurage.jp/shonaikurage/akakurage/"],
+    ["サカサクラゲ", 0, "底に向いているのは傘と口腕のどちらかな？", "https://aquarium.co.jp/picturebook/cassiopea-ornata.html"],
+    ["カミクラゲ", 1, "釣り鐘のような傘のふちをよく見よう。", "https://kamo-kurage.jp/shonaikurage/kamikurage/"],
+    ["アマクサクラゲ", 1, "口腕と細い触手の違いを見つけよう。", "https://kamo-kurage.jp/shonaikurage/amakusakurage/"],
+    ["ギヤマンクラゲ", 1, "透明な傘の中を通る細い線を探そう。", "https://kamo-kurage.jp/shonaikurage/giyamankurage/"],
+    ["オワンクラゲ", 2, "傘の中心からふちへ伸びる管をたどってみよう。", "https://kamo-kurage.jp/shonaikurage/owankurage/"],
+    ["ビゼンクラゲ", 2, "厚い傘の下にある太い口腕の形を見よう。", "https://www.marinepia.or.jp/picturebook/invertebrate/entry-11721.html"],
+    ["ハナガサクラゲ", 3, "傘のふちの触手に、どんな色が見えるかな？", "https://kamo-kurage.jp/shonaikurage/hanagasakurage/"]
+  ];
+  const entries=Object.fromEntries(list.map(([name,tier,note,source],i)=>['AQ'+(41+i),{name,tier,note,source}]));
   const ids=Object.keys(entries);
   const tiers=Object.fromEntries(ids.map(id=>[id,entries[id].tier]));
   return {entries,ids,tiers};

@@ -13,13 +13,13 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,d
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
     page.on('response',lambda r:errors.append(r.url) if r.status>=400 else None)
-    page.goto(root+'aquarium-fresh.html?tropical=1&rank=1&v=08140')
+    page.goto(root+'aquarium-fresh.html?tropical=1&rank=1&v=08141')
     for rank in [1,2,3,4,5,1]:
         page.select_option('select[aria-label="熱帯淡水の発展段階"]',str(rank))
         for level in range(2,6):
             key='#reward'+str(level) if level!=5 else '#tropicalLight'
             assert page.evaluate("s=>!!document.querySelector(s)&&getComputedStyle(document.querySelector(s)).display!=='none'",key)==(rank>=level),key
-    page.goto(root+'reef.html?v=08140')
+    page.goto(root+'reef.html?v=08141')
     for i in range(21,31):
         page.select_option('#fish','AQ'+str(i))
         assert page.locator('#feed').is_visible()==(i!=30)
@@ -52,11 +52,11 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,d
     assert still==snapshot()
     assert not errors,errors
     print('PASS tropical five ranks, 10 reef exhibits/PNG, light, still, reduced motion',root)
-    page.goto(root+'reef.html?fish=AQ21&mirror=true&sand=true&natural=true&v=08140')
+    page.goto(root+'reef.html?fish=AQ21&mirror=true&sand=true&natural=true&v=08141')
     assert page.locator('#view').get_attribute('data-layout')=='true,true,true'
     page.uncheck('#mirror')
     assert page.locator('#view').get_attribute('data-layout')=='false,true,true'
-    page.goto(root+'ocean.html?v=08140')
+    page.goto(root+'ocean.html?v=08141')
     page.wait_for_selector('#save:enabled')
     still=snapshot()
     page.wait_for_timeout(250)
@@ -96,3 +96,26 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,d
         assert page.locator('#view').get_attribute('data-rank')==str(rank)
     assert not errors,errors
     print('PASS 10 ocean exhibits, 5 stages and cards')
+    page.select_option('#fish','AQ36')
+    for stage in ['egg','young','adult']:
+        page.select_option('#stage',stage)
+        page.wait_for_selector('#save:enabled')
+        assert page.locator('#view').get_attribute('data-stage')==stage
+    page.goto(root+'ocean.html?jelly=1&v=08141')
+    for i in range(41,51):
+        page.select_option('#fish','AQ'+str(i))
+        assert page.locator('#view').get_attribute('data-id')=='AQ'+str(i)
+        with page.expect_download() as card:
+            page.click('#save')
+        assert card.value.path().stat().st_size>50000
+    page.select_option('#quality',label='軽量')
+    moving=snapshot()
+    page.wait_for_timeout(350)
+    assert moving!=snapshot()
+    page.emulate_media(reduced_motion='reduce')
+    page.wait_for_function("document.querySelector('#status').textContent==='静止観察'")
+    still=snapshot()
+    page.wait_for_timeout(350)
+    assert still==snapshot()
+    assert not errors,errors
+    print('PASS shark changes, jelly cards, light and reduced motion')

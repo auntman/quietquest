@@ -5,7 +5,7 @@ const params=new URLSearchParams(location.search);
 const tropical=params.has('tropical');
 const exhibits={pristella:'プリステラ',honey:'ハニードワーフグラミー',glass:'トランスルーセントグラスキャットフィッシュ',discus:'ディスカスの一種'};
 const extra=tropical?['neon','cardinal','guppy-fry','guppy-young','guppy-male','guppy-female']:['aburahaya','oikawa-eggs','kawamutsu-eggs','dojo-eggs','tamoroko-eggs'];
-byId('water').src='assets/aquarium/'+(tropical?'tropical':'stream')+'.webp?v=08140';
+byId('water').src='assets/aquarium/'+(tropical?'tropical':'stream')+'.webp?v=08141';
 if(tropical){
   document.title='熱帯淡水の世界｜QuietQuest';
   document.querySelector('h1').textContent='熱帯淡水の世界';
@@ -37,7 +37,7 @@ if(tropical){
   }
   const root=document.createElementNS('http://www.w3.org/2000/svg','image');
   root.id='driftwood';
-  for(const [key,value] of Object.entries({x:493,y:385,width:510,height:160,preserveAspectRatio:'xMidYMax meet',href:'assets/aquarium/driftwood.webp?v=08140'}))
+  for(const [key,value] of Object.entries({x:493,y:385,width:510,height:160,preserveAspectRatio:'xMidYMax meet',href:'assets/aquarium/driftwood.webp?v=08141'}))
     root.setAttribute(key,value);
   byId('cluster').before(root);
 }
@@ -47,7 +47,7 @@ for(const id of extra){
   if(id==='betta'){
     art.setAttribute('y',-17);art.setAttribute('height',88);
   }
-  art.setAttribute('href','assets/aquarium/'+(tropical&&['neon-eggs','cardinal-eggs','pristella-eggs'].includes(id)?'tetra-eggs':id)+'.webp?v=08140');
+  art.setAttribute('href','assets/aquarium/'+(tropical&&['neon-eggs','cardinal-eggs','pristella-eggs'].includes(id)?'tetra-eggs':id)+'.webp?v=08141');
   document.querySelector('#pond defs').append(art);
 }
 function decorate(rank){
@@ -59,7 +59,7 @@ function decorate(rank){
     if(rank>=level&&!image){
       image=document.createElementNS('http://www.w3.org/2000/svg','image');
       image.id='reward'+level;
-      for(const [attr,value] of Object.entries({x,y,width:w,height:h,preserveAspectRatio:'xMidYMax meet',href:'assets/aquarium/'+name+'.webp?v=08140'}))image.setAttribute(attr,value);
+      for(const [attr,value] of Object.entries({x,y,width:w,height:h,preserveAspectRatio:'xMidYMax meet',href:'assets/aquarium/'+name+'.webp?v=08141'}))image.setAttribute(attr,value);
       byId('school').before(image);
     }
     if(image)image.style.display=rank>=level?'':'none';
@@ -238,7 +238,7 @@ function showPlants(zone){
   if(!tropical)return;
   if(zone==='betta'&&!floating){
     floating=svgNode('image');
-    for(const [key,value] of Object.entries({href:'assets/aquarium/floating.webp?v=08140',x:590,y:-9,width:344,height:220,preserveAspectRatio:'none'}))
+    for(const [key,value] of Object.entries({href:'assets/aquarium/floating.webp?v=08141',x:590,y:-9,width:344,height:220,preserveAspectRatio:'none'}))
       floating.setAttribute(key,value);
     byId('driftwood').before(floating);
   }
@@ -248,7 +248,7 @@ function showPlants(zone){
   if(show&&!leaves){
     leaves=[0,1].map(i=>{
       const plant=svgNode('image');
-      plant.setAttribute('href','assets/aquarium/ribbon-leaves.webp?v=08140');
+      plant.setAttribute('href','assets/aquarium/ribbon-leaves.webp?v=08141');
       plant.setAttribute('width',i?216:190);
       plant.setAttribute('height',i?440:405);
       plant.setAttribute('preserveAspectRatio','none');

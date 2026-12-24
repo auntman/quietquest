@@ -2,12 +2,14 @@
 (()=>{
  const $=id=>document.getElementById(id),view=$('view'),g=view.getContext('2d');
  const params=new URLSearchParams(location.search),screen=params.has('screen');
+ const jelly=params.has('jelly'),catalog=jelly?Jelly:Ocean,title=jelly?'クラゲの世界':'大海原';
+ const asset=()=>state.id+(state.stage==='egg'?'-egg':state.stage==='young'?'-young':'');
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
  const {sin,cos,PI}=Math,cache=new Map();
  let state={},timer,previous,time=0,close=false,revision=0;
  function load(key){
    if(!cache.has(key)){
-     const img=new Image();img.src='assets/aquarium/'+key+'.webp?v=08140';
+     const img=new Image();img.src='assets/aquarium/'+key+'.webp?v=08141';
      cache.set(key,img);
    }
    return cache.get(key);
@@ -42,8 +44,13 @@
    g.restore();
  }
  function animals(id){
-   const img=load(id);
+   const img=load(asset());
    if(!img.naturalWidth)return;
+   if(state.stage==='egg'){
+     const width=close?640:213,height=width*img.height/img.width;
+     g.drawImage(img,480-width/2,(close?264:454)-height/2,width,height);
+     return;
+   }
    const k=Ocean.ids.indexOf(id);
    if(k<3){
      const count=state.quality===1?[9,6,5][k]:[24,14,11][k];
@@ -66,7 +73,7 @@
    const turtle=k===6||k===7,rest=k===5?Math.max(0,sin(time*.4))**2:0;
    const a=k===5?.22*time+.55*cos(.4*time)-.55:time*[0,0,0,.235,.18,0,.157,.14,.143,.125][k];
    const near=(1+cos(a))/2;
-   const w=close?(turtle?490:735):[0,0,0,330,415,452,242,257,476,550][k]*(.64+.36*near);
+   const w=close?(turtle?490:735):(state.stage==='young'?.62:1)*[0,0,0,330,415,452,242,257,476,550][k]*(.64+.36*near);
    let x=480+264*sin(a),y=212+75*near+45*sin(2*a);
    if(turtle)y=251-143*Math.max(0,sin(a*2))**2+32*cos(a);
    if(k===5)y=364+rest*51-32*cos(a);
@@ -79,12 +86,76 @@
      time*[0,0,0,3.6,2,1.45,1.65,1.38,1.34,2.15][k]);
    g.globalAlpha=1;
  }
+ let backdrop;
+ function jellyTank(rank){
+   const k=Jelly.ids.indexOf(state.id),floor=k===3;
+   if(!backdrop||backdrop.rank!==rank){
+     const layer=document.createElement('canvas');
+     layer.width=960;layer.height=540;
+     const ctx=layer.getContext('2d');
+     const water=ctx.createRadialGradient(430,147,8,480,257,575);
+     water.addColorStop(0,rank>=3?'#146293':'#274564');
+     water.addColorStop(1,'#030d20');
+     ctx.fillStyle=water;ctx.fillRect(0,0,960,540);
+     if(rank>=4){
+       const tint=ctx.createLinearGradient(0,0,960,100);
+       tint.addColorStop(0,'#17eef337');tint.addColorStop(.5,'#14245e00');tint.addColorStop(1,'#ac56df52');
+       ctx.fillStyle=tint;ctx.fillRect(0,0,960,540);
+     }
+     backdrop={rank,layer};
+   }
+   g.drawImage(backdrop.layer,0,0);
+   if(rank>=2){
+     g.fillStyle='#d0faff69';g.beginPath();
+     for(let i=0;i<(state.quality===1?16:46);i++){
+       const a=i*1.78+time*.085;
+       const x=480+(265+i%9*21)*cos(a),y=270+(151+i%6*19)*sin(a),r=i%3*.46+.75;
+       g.moveTo(x+r,y);g.arc(x,y,r,0,2*PI);
+     }
+     g.fill();
+   }
+   if(floor){
+     const sand=g.createLinearGradient(0,422,0,540);
+     sand.addColorStop(0,'#8fc1e000');sand.addColorStop(1,'#b1dadb');
+     g.fillStyle=sand;g.fillRect(0,422,960,118);
+   }
+   if(k>=0){
+     const img=load(state.id);
+     if(img.naturalWidth){
+       const beat=time*[2.15,2.8,1.62,1.85,2.35,1.97,1.6,1.52,1.23,2.04][k];
+       const pulse=sin(beat),s=close?1:0;
+       const h=Math.min(close?380:245,(close?510:325)*img.height/img.width);
+       const w=h*img.width/img.height;
+       const x=floor?480:480+(s?46:rank>=2?181:96)*sin(time*.18);
+       const y=floor?481-h:270-h/2+(s?29:68)*sin(time*.27)+9*cos(beat);
+       const edge=[1,.49,.28,.76,.30,.32,.26,1,.44,.55][k];
+       const cut=Math.round(img.height*edge),joint=h*cut/img.height;
+       g.save();g.translate(x,y+joint);
+       const width=w*(1-.068*pulse);
+       const top=joint*(1+.06*pulse);
+       g.drawImage(img,0,0,img.width,cut,-width/2,-top,width,top+.3);
+       if(cut<img.height){
+         // Anchor the bell rim and let the oral arms trail the current.
+         g.transform(1,0,floor?0:.095*sin(beat-.9)-.12*cos(time*.18),1,0,0);
+         g.drawImage(img,0,cut,img.width,img.height-cut,-width/2,0,width,h-joint);
+       }
+       g.restore();
+     }
+   }
+   if(rank>=5){
+     g.beginPath();g.ellipse(480,270,475,265,0,0,2*PI);
+     g.strokeStyle='#06162b';g.lineWidth=16;g.stroke();
+     g.strokeStyle='#78adc2';g.lineWidth=2;g.stroke();
+   }
+ }
  function draw(){
    const scale=view.width/960,rank=state.rank;
    g.setTransform(scale,0,0,scale,0,0);
+   if(jelly){jellyTank(rank);return}
    g.fillStyle='#005988';g.fillRect(0,0,960,540);
    const bg=load('ocean');
    if(bg.naturalWidth)g.drawImage(bg,0,0,960,540);
+   if(state.deep){g.fillStyle='#001d5d60';g.fillRect(0,0,960,540)}
    if(rank>=2){
      const sand=g.createLinearGradient(0,418,0,540);
      sand.addColorStop(0,'#f7ffed00');sand.addColorStop(1,'#f7ffedba');
@@ -92,9 +163,14 @@
    }
    if(rank>=3){
      const rock=load('reef-rock');
-     if(rock.naturalWidth)g.drawImage(rock,-54,376,285,184);
+     if(rock.naturalWidth)g.drawImage(rock,state.right?729:-54,376,285,184);
    }
-   if(rank>=4){
+   if(state.light==='AE28'||state.light==='AE29'){
+     const lamp=g.createRadialGradient(480,0,0,480,0,620);
+     lamp.addColorStop(0,state.light==='AE28'?'#fff6c6aa':'#56e5ffba');
+     lamp.addColorStop(1,state.light==='AE28'?'#fffcdf00':'#08269833');
+     g.fillStyle=lamp;g.fillRect(0,0,960,540);
+   }else if(rank>=4){
      g.save();g.transform(1,0,-.44,1,0,0);
      for(const x of [391,435,727]){
        const beam=g.createLinearGradient(x-35,0,x+35,0);
@@ -117,9 +193,9 @@
    if(still)time=0;
    const width=mode===1?960:1440;
    if(view.width!==width){view.width=width;view.height=width*9/16}
-   $('status').textContent=still?'静止観察':close?'拡大観察':'回遊中';
+   $('status').textContent=still?'静止観察':close?'拡大観察':jelly?'拍動を観察':state.stage==='egg'?'卵鞘を観察':'回遊中';
    draw();
-   if(still||state.paused||!state.id)return;
+   if(still||state.paused||!state.id||state.stage==='egg')return;
    previous=performance.now();
    timer=setInterval(()=>{
      const now=performance.now();
@@ -130,13 +206,16 @@
    if(next.id!==state.id)time=0;
    state=next;
    const ticket=++revision;
-   const row=Ocean.entries[state.id];
+   const row=catalog.entries[state.id];
+   view.dataset.stage=state.stage||'adult';
+   view.dataset.light=state.light||'base';
+   view.dataset.right=String(!!state.right);
    view.dataset.id=state.id||'';view.dataset.rank=state.rank;
-   view.setAttribute('aria-label',row?.name||'大海原');
+   view.setAttribute('aria-label',row?.name||title);
    $('save').disabled=true;
-   const keys=['ocean'];
-   if(state.id)keys.push(state.id);
-   if(state.rank>=3)keys.push('reef-rock');
+   const keys=jelly?[]:['ocean'];
+   if(state.id)keys.push(asset());
+   if(!jelly&&state.rank>=3)keys.push('reef-rock');
    restart();
    Promise.all(keys.map(k=>load(k).decode())).then(()=>{
      if(ticket!==revision)return;
@@ -146,15 +225,30 @@
  motion.addEventListener('change',restart);
  document.addEventListener('visibilitychange',restart);
  if(screen){window.applyTank=apply;return}
- for(const id of Ocean.ids)$('fish').add(new Option(Ocean.entries[id].name,id));
- $('fish').value=Ocean.ids.includes(params.get('fish'))?params.get('fish'):'AQ40';
- if(/^[1-5]$/.test(params.get('rank')))$('rank').selectedIndex=Number(params.get('rank'))-1;
- function choose(){
-   const id=$('fish').value,row=Ocean.entries[id];
-   $('name').textContent=row.name;$('note').textContent=row.note;$('source').href=row.source;
-   apply({id,rank:$('rank').selectedIndex+1,quality:$('quality').selectedIndex});
+ if(jelly){
+   document.title='クラゲの世界｜QuietQuest';
+   document.querySelector('h1').textContent=title;
+   $('next').href='./ocean.html';$('next').textContent='大海原へ';
+   ['個別展示','水流','青い照明','多色照明','観覧窓'].forEach((v,i)=>$('rank').options[i].text='Lv.'+(i+1)+'　'+v);
  }
- $('fish').onchange=$('rank').onchange=$('quality').onchange=choose;
+ for(const id of catalog.ids)$('fish').add(new Option(catalog.entries[id].name,id));
+ $('fish').value=catalog.ids.includes(params.get('fish'))?params.get('fish'):jelly?'AQ41':'AQ40';
+ if(/^[1-5]$/.test(params.get('rank')))$('rank').selectedIndex=Number(params.get('rank'))-1;
+ if(['young','egg'].includes(params.get('stage')))$('stage').value=params.get('stage');
+ function choose(){
+   const id=$('fish').value,row=catalog.entries[id];
+   $('stage').hidden=!Ocean.grows(id);
+   $('stage').options[1].text=Ocean.label(id,'young');
+   $('stage').options[2].hidden=id!=='AQ36';
+   if(id!=='AQ36'&&$('stage').value==='egg')$('stage').value='adult';
+   const stage=Ocean.grows(id)?$('stage').value:'adult';
+   $('name').textContent=row.name+(Ocean.grows(id)?'・'+Ocean.label(id,stage):'');
+   $('note').textContent=jelly?row.note:Ocean.task(id,stage);
+   $('source').href=row.source;
+   apply({id,stage,light:params.get('light'),right:params.get('right')==='true',deep:params.get('deep')==='true',
+     rank:$('rank').selectedIndex+1,quality:$('quality').selectedIndex});
+ }
+ $('stage').onchange=$('fish').onchange=$('rank').onchange=$('quality').onchange=choose;
  choose();
  $('closeup').onclick=()=>{
    close=!close;
@@ -168,9 +262,9 @@
    pen.fillStyle='#eefafa';pen.fillRect(0,0,1440,1060);
    // Keep the subject in the picture even if it has just left the viewing window.
    const saved=time;
-   if(!close)time=0;
+   if(!close&&state.id==='AQ40')time=0;
    draw();pen.drawImage(view,0,0,1440,810);time=saved;draw();
-   pen.fillStyle='#103c50';pen.font='bold 44px sans-serif';pen.fillText('大海原 Lv.'+state.rank+'　'+$('name').textContent,48,886);
+   pen.fillStyle='#103c50';pen.font='bold 44px sans-serif';pen.fillText(title+' Lv.'+state.rank+'　'+$('name').textContent,48,886);
    pen.font='31px sans-serif';pen.fillText($('note').textContent,48,948,1330);
    pen.fillText('気付いたこと　____________________________________________________',48,1020,1330);
    card.toBlob(blob=>{
