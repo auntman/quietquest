@@ -39,10 +39,31 @@ img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 15px #67faf
 figcaption{position:absolute;bottom:5%;left:3%;background:#031331ab;padding:3px 12px;border-radius:18px;font-size:clamp(12px,2vw,19px)}
 article{padding:13px 16px;background:#102b45;border-radius:14px;margin:12px 0}
 #result{color:#ffe5ac}
-</style>
+
+.screen body{margin:0;padding:0;max-width:none}
+.screen body>:not(figure),[hidden]{display:none!important}
+.screen figure{margin:0;border-radius:0;width:100vw;height:100vh}
+.screen figcaption{bottom:10%;font-size:clamp(14px,2vw,28px)}
+.paused #actor,.paused #actor img,.paused #actor:before{animation-play-state:paused!important}
+#scenery img{position:absolute;bottom:0;width:auto;max-width:33%;filter:none;animation:none}
+#scenery .AE33{height:19%;max-width:52%;left:23%;bottom:-3%}
+#scenery .AE34{height:29%;left:-3%}
+#scenery .AE35{height:85%;right:4%;top:-8%;opacity:.55}
+#scenery .AE36{height:37%;right:-2%}
+#scenery{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(170,242,255,var(--beam,0)),transparent 70%)}
+
+.screen #actor{inset:10% 28% 16%}
+.screen [data-kind=prism] #actor{inset:26% 34%}
+#depth{position:absolute;inset:0;pointer-events:none}
+#depth i{position:absolute;inset:0}
+#depth i:nth-child(1){background:linear-gradient(115deg,transparent 20%,#84e5ff26 27%,transparent 30% 36%,#9ffafa1f 42%,transparent 47%)}
+#depth i:nth-child(2){background:radial-gradient(circle at 13% 29%,#d5faff 1px,transparent 2px),radial-gradient(circle at 74% 62%,#c6faffaa 1px,transparent 2px);background-size:137px 113px,173px 161px}
+#depth i:nth-child(3){background:radial-gradient(ellipse at 50% 117%,transparent 40%,#80efff24 44%,transparent 46% 51%,#84dfff1c 53%,transparent 55%)}
+#depth i:nth-child(4){box-shadow:inset 0 0 7vmin #66cbff66;background:radial-gradient(circle at 50% 13%,#fff9ca99,transparent 2% 4%,#dfedff55 4.2%,transparent 4.6%)}
+</style><script>if(new URLSearchParams(location.search).has('screen'))document.documentElement.className='screen'</script>
 <header><h1>幻想水槽</h1><a href="./?view=demo&amp;theme=aquarium">水族館に戻る</a></header>
 <p>架空の生き物の展示見本です。授業の発見・図鑑には記録されません。</p>
-<figure id="tank"><div id="actor"><img id="animal" alt=""></div><figcaption id="title"></figcaption></figure>
+<figure id="tank"><div id="depth" aria-hidden="true"></div><div id="scenery"></div><div id="actor" hidden><img id="animal" alt=""></div><figcaption id="title"></figcaption></figure>
 <nav id="menu" aria-label="生き物を選ぶ"></nav>
 <article aria-live="polite"><strong id="task"></strong><p id="rule"></p></article>
 <section>
@@ -51,6 +72,6 @@ article{padding:13px 16px;background:#102b45;border-radius:14px;margin:12px 0}
 <label>表示 <select id="mode"><option>通常</option><option>軽量</option><option>静止</option></select></label>
 <label><input type="checkbox" id="max">全6水槽がLv.5</label>
 </section>
-<p id="result" role="status"></p>
+<label><input id="previewDecor" type="checkbox">環境素材4種を見比べる</label><p id="result" role="status"></p>
 <small>解放後の条件を試す見本です。条件を満たさない生き物も自由に観賞できます。解放の試案は累計100回・実在30種・通常3水槽以上がLv.3以上です。</small>
-<script src="fantasy.js?v=08145"></script></html>
+<script src="fantasy.js?v=08146"></script></html>

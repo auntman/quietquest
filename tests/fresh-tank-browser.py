@@ -377,7 +377,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
             for(const id of ids)rows[id]??={first:1,last:1,auto:0,manual:1};
           }
           for(const option of document.querySelectorAll('#tankZone option')){
-            if(['fresh','tour','reef','ocean','jelly'].includes(option.value))continue;
+            if(['fresh','tour','reef','ocean','jelly','fantasy'].includes(option.value))continue;
             const ids=option.value==='tetra'?['neon','cardinal']:[option.value];
             for(const id of ids)w.tropical1[id]??={steps:[1],last:1,age:0,auto:0,manual:1};
           }
