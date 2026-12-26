@@ -50,7 +50,7 @@
   refresh();
   byId('record').onclick = ()=>{
     const id = selector.value;
-    if(['ayu','aburahaya'].includes(id)){info.textContent='この魚は成魚の観察のみです。';return;}
+    if(['ayu',...individual].includes(id)){info.textContent='この生き物は成体の観察のみです。';return;}
     if(!Object.hasOwn(names,id)){info.textContent='１種を選んでください。';return;}
     try {
       const data = read();
@@ -73,7 +73,7 @@
   }
   byId('saveCard').onclick = async function(){
     const id = byId('detail').getAttribute('href').slice(1);
-    const name = id.startsWith('guppy-') ? selector.selectedOptions[0].textContent : (names[selector.value]||selector.selectedOptions[0].textContent.split('（')[0])+'　'+(id==='glass-young'?'若魚':levels[level]);
+    const name = id.startsWith('guppy-') ? selector.selectedOptions[0].textContent : (names[selector.value]||selector.selectedOptions[0].textContent.split('（')[0])+'　'+(id==='tenaga'?'成体':id==='glass-young'?'若魚':levels[level]);
     const ask=byId('question').textContent, note=byId('note').textContent;
     this.disabled=true;
     try{

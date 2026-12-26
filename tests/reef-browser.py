@@ -13,13 +13,13 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,d
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
     page.on('response',lambda r:errors.append(r.url) if r.status>=400 else None)
-    page.goto(root+'aquarium-fresh.html?tropical=1&rank=1&v=08142')
+    page.goto(root+'aquarium-fresh.html?tropical=1&rank=1&v=08143')
     for rank in [1,2,3,4,5,1]:
         page.select_option('select[aria-label="熱帯淡水の発展段階"]',str(rank))
         for level in range(2,6):
             key='#reward'+str(level) if level!=5 else '#tropicalLight'
             assert page.evaluate("s=>!!document.querySelector(s)&&getComputedStyle(document.querySelector(s)).display!=='none'",key)==(rank>=level),key
-    page.goto(root+'reef.html?v=08142')
+    page.goto(root+'reef.html?v=08143')
     for i in range(21,31):
         page.select_option('#fish','AQ'+str(i))
         assert page.locator('#feed').is_visible()==(i!=30)
@@ -52,11 +52,11 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,d
     assert still==snapshot()
     assert not errors,errors
     print('PASS tropical five ranks, 10 reef exhibits/PNG, light, still, reduced motion',root)
-    page.goto(root+'reef.html?fish=AQ21&mirror=true&sand=true&natural=true&v=08142')
+    page.goto(root+'reef.html?fish=AQ21&mirror=true&sand=true&natural=true&v=08143')
     assert page.locator('#view').get_attribute('data-layout')=='true,true,true'
     page.uncheck('#mirror')
     assert page.locator('#view').get_attribute('data-layout')=='false,true,true'
-    page.goto(root+'ocean.html?v=08142')
+    page.goto(root+'ocean.html?v=08143')
     page.wait_for_selector('#save:enabled')
     still=snapshot()
     page.wait_for_timeout(250)
@@ -101,7 +101,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,d
         page.select_option('#stage',stage)
         page.wait_for_selector('#save:enabled')
         assert page.locator('#view').get_attribute('data-stage')==stage
-    page.goto(root+'ocean.html?jelly=1&v=08142')
+    page.goto(root+'ocean.html?jelly=1&v=08143')
     for i in range(41,51):
         page.select_option('#fish','AQ'+str(i))
         assert page.locator('#view').get_attribute('data-id')=='AQ'+str(i)

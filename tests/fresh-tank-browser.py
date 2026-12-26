@@ -82,7 +82,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
           FreshTank.grow(run,1);
           return run.feedNumber===2 && run.world.total===0;
         }''')
-        page.evaluate("FreshTank.grow(run,3600);award(false);draw(true)")
+        page.evaluate("FreshTank.grow(run,3600);{const rng=Math.random;try{Math.random=()=>0;award(false)}finally{Math.random=rng}}draw(true)")
         wait_until(proj,"document.querySelector('.freshViewport').contentDocument?.defaultView?.eval('tank.levels.dojo===2')")
         assert page.evaluate("""()=>{
           const t=run.world.freshTank1;
@@ -323,13 +323,23 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         page.click('#tankCount')
         for i in range(5):
             page.locator('#tankAtlas nav button').nth(i).click()
-            assert page.locator('#tankAtlas article').count()==(6 if i==0 else 10)
+            assert page.locator('#tankAtlas article').count()==10
         page.select_option('#tankAtlas select','1')
         assert page.locator('#tankAtlas article a').count()==page.evaluate('Object.keys(run.world.jelly1).length')
         assert page.evaluate("run.zone==='jelly' && FreshTank.summary(run.world).total") == beforeMap
         jelly=page.evaluate('run.world.jelly1')
         page.select_option('#tankZone','fresh')
         wait_until(proj,check+"medaka>0')")
+        for id in ['kinbuna','aburahaya','shima','tenaga']:
+            page.select_option('#specific',id)
+            page.click('#specificGo')
+            for tab in (page,proj):
+                wait_until(tab, "document.querySelector('.freshViewport').contentWindow.eval(`stage==='"+id+"' && tank.levels."+id+"===2`)")
+        assert page.evaluate('Object.keys(run.world.freshTank1.rows).length===10')
+        page.click('[data-river=kinbuna]')
+        wait_until(proj,"document.querySelector('.freshViewport').contentWindow.eval(`stage==='kinbuna'`)")
+        page.click('[data-river=main]')
+        wait_until(proj,"document.querySelector('.freshViewport').contentWindow.eval(`stage==='all'`)")
         page.click('#end')
         wait_until(page,'!run')
         page.evaluate('validate(structuredClone(data))')
@@ -356,8 +366,23 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         assert page.evaluate('''()=>{
           const t={miss:0,rows:{medaka:{}}};
           const pick=(tier,member)=>{let n=0;return FreshTank.pick(t,'off',()=>n++?member:tier)};
-          return pick(0,.075)==='medaka' && pick(0,.08)==='oikawa' &&
+          return pick(0,.05)==='medaka' && pick(0,.06)==='oikawa' &&
             pick(.58,0)==='dojo' && pick(.85,0)==='ayu';
+        }''')
+        assert page.evaluate('''()=>{
+          const w=structuredClone(p.worlds.aquarium);
+          const single={zone:'fresh',world:{freshTank1:{rows:{tenaga:w.freshTank1.rows.tenaga}}}};
+          if(FreshTank.frame(single,false,true).focus!=='tenaga'||FreshTank.frame(single,true,true).focus!==null)return false;
+          for(const [rows,ids] of [[w.reef1,Reef.ids],[w.ocean1,Ocean.ids],[w.jelly1,Jelly.ids]]){
+            for(const id of ids)rows[id]??={first:1,last:1,auto:0,manual:1};
+          }
+          for(const option of document.querySelectorAll('#tankZone option')){
+            if(['fresh','tour','reef','ocean','jelly'].includes(option.value))continue;
+            const ids=option.value==='tetra'?['neon','cardinal']:[option.value];
+            for(const id of ids)w.tropical1[id]??={steps:[1],last:1,age:0,auto:0,manual:1};
+          }
+          FreshTank.show(w.freshTank1,w.tropical1,w);
+          return document.getElementById('tankCount').textContent.includes('50 / 50');
         }''')
         assert not errors,errors
         print('PASS direct teacher/project, stages, pause, rescue, reload')

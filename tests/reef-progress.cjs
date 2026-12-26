@@ -64,3 +64,12 @@ assert.equal(J.bonus(tank,()=>0),'');
 R.validate(tank);
 for(const bad of [{jellyDecor1:{AE28:0}},{jellyBackdrop1:'bad'},{jellyFlow1:2},{jellyNoSoft1:1},{jelly1:{AQ41:{...legacy,observedAt:0}}}])assert.throws(()=>R.validate(bad));
 console.log('PASS jelly rewards and settings');
+const riverGroups=[['medaka','oikawa','kawamutsu','tamoroko','kinbuna'],['dojo','aburahaya'],['ayu','shima'],['tenaga']];
+for(const [tier,group] of riverGroups.entries())for(const [i,id] of group.entries()){
+ const dice=[[0,.55,.8,.95][tier],(i+.5)/group.length];
+ assert.equal(F.pick({miss:0,rows:{}},'off',()=>dice.shift()),id);
+ F.check({miss:0,rows:{[id]:{steps:[1],age:0,auto:1,manual:0,last:1}}});
+}
+for(const id of ['kinbuna','aburahaya','shima','tenaga'])
+ assert.throws(()=>F.check({miss:0,rows:{[id]:{steps:[1,2],age:1800,auto:1,manual:0,last:2}}}));
+console.log('PASS freshwater 10 draws and adult records')

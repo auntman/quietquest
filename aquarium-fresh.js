@@ -4,8 +4,9 @@ let tank=null;
 const params=new URLSearchParams(location.search);
 const tropical=params.has('tropical');
 const exhibits={pristella:'プリステラ',honey:'ハニードワーフグラミー',glass:'トランスルーセントグラスキャットフィッシュ',discus:'ディスカスの一種'};
-const extra=tropical?['neon','cardinal','guppy-fry','guppy-young','guppy-male','guppy-female']:['aburahaya','oikawa-eggs','kawamutsu-eggs','dojo-eggs','tamoroko-eggs'];
-byId('water').src='assets/aquarium/'+(tropical?'tropical':'stream')+'.webp?v=08142';
+const individual=['kinbuna','aburahaya','shima','tenaga'];
+const extra=tropical?['neon','cardinal','guppy-fry','guppy-young','guppy-male','guppy-female']:[...individual,'oikawa-eggs','kawamutsu-eggs','dojo-eggs','tamoroko-eggs'];
+byId('water').src='assets/aquarium/'+(tropical?'tropical':'stream')+'.webp?v=08143';
 if(tropical){
   document.title='熱帯淡水の世界｜QuietQuest';
   document.querySelector('h1').textContent='熱帯淡水の世界';
@@ -37,7 +38,7 @@ if(tropical){
   }
   const root=document.createElementNS('http://www.w3.org/2000/svg','image');
   root.id='driftwood';
-  for(const [key,value] of Object.entries({x:493,y:385,width:510,height:160,preserveAspectRatio:'xMidYMax meet',href:'assets/aquarium/driftwood.webp?v=08142'}))
+  for(const [key,value] of Object.entries({x:493,y:385,width:510,height:160,preserveAspectRatio:'xMidYMax meet',href:'assets/aquarium/driftwood.webp?v=08143'}))
     root.setAttribute(key,value);
   byId('cluster').before(root);
 }
@@ -47,7 +48,7 @@ for(const id of extra){
   if(id==='betta'){
     art.setAttribute('y',-17);art.setAttribute('height',88);
   }
-  art.setAttribute('href','assets/aquarium/'+(tropical&&['neon-eggs','cardinal-eggs','pristella-eggs'].includes(id)?'tetra-eggs':id)+'.webp?v=08142');
+  art.setAttribute('href','assets/aquarium/'+(tropical&&['neon-eggs','cardinal-eggs','pristella-eggs'].includes(id)?'tetra-eggs':id)+'.webp?v=08143');
   document.querySelector('#pond defs').append(art);
 }
 function decorate(rank){
@@ -59,7 +60,7 @@ function decorate(rank){
     if(rank>=level&&!image){
       image=document.createElementNS('http://www.w3.org/2000/svg','image');
       image.id='reward'+level;
-      for(const [attr,value] of Object.entries({x,y,width:w,height:h,preserveAspectRatio:'xMidYMax meet',href:'assets/aquarium/'+name+'.webp?v=08142'}))image.setAttribute(attr,value);
+      for(const [attr,value] of Object.entries({x,y,width:w,height:h,preserveAspectRatio:'xMidYMax meet',href:'assets/aquarium/'+name+'.webp?v=08143'}))image.setAttribute(attr,value);
       byId('school').before(image);
     }
     if(image)image.style.display=rank>=level?'':'none';
@@ -83,6 +84,9 @@ byId('feedDemo').onclick=()=>{
   byId('status').textContent='餌をあげました。静止・減動中は動きません。';
 };
 const notes = {
+  kinbuna:['背中からおなかまでの形は？','黄色みのある体の輪郭と、泳ぐときの尾の動きを観察しよう。','キンブナ'],
+  shima:['体の横にどんな模様が並ぶかな？','砂の近くで、暗い色の斑点の列と口ひげを探そう。','シマドジョウ'],
+  tenaga:['長いはさみと触角を見分けよう','第2胸脚が長く、先にはさみがあります。歩くときの向きにも注目しよう。','テナガエビ'],
   aburahaya:['体の側面をじっくり見てみよう','黒っぽい筋と細かな斑点が目印です。流れのゆるい場所で群れることがあります。','アブラハヤの群れ'],
   neon:['赤い模様はどこから始まるかな？','背中側の青い線と、尾に近い側の赤い部分に注目しよう。','ネオンテトラ'],
   'guppy-fry':['生まれたときの姿は？','グッピーは子を産む魚です。小さな体にある目や尾を探そう。成長の絵は観察用の見本です。','グッピーの仔魚'],
@@ -142,8 +146,8 @@ const quality = byId('quality');
 let level = 2;
 let stage = 'adult', clock = 0, timer, previous;
 // Each lane is a viewing aid, not a fixed biological depth.
-const river = (tropical?[...Object.keys(exhibits),'betta','angel','cory','neon','cardinal','guppy-fry','guppy-young','guppy-male','guppy-female']:['oikawa','kawamutsu','dojo','tamoroko','ayu','aburahaya']).flatMap(id =>
-  Array.from({length:['betta','angel','honey','discus'].includes(id)?1:id==='glass'?4:id==='cory'?3:id.startsWith("guppy-")?2:tropical?6:['dojo','ayu'].includes(id) ? 1 : 3}, (_,i) => {
+const river = (tropical?[...Object.keys(exhibits),'betta','angel','cory','neon','cardinal','guppy-fry','guppy-young','guppy-male','guppy-female']:['oikawa','kawamutsu','dojo','tamoroko','ayu',...individual]).flatMap(id =>
+  Array.from({length:['betta','angel','honey','discus'].includes(id)?1:id==='glass'?4:id==='cory'?3:id.startsWith("guppy-")?2:tropical?6:['dojo','ayu','tenaga','kinbuna','shima'].includes(id) ? 1 : 3}, (_,i) => {
     const el = ['angel','honey','discus'].includes(id)?svgNode('g'):swimmer();
     if(id==='betta'){
       // The tall fan extends past the regular schooling fish masks.
@@ -238,7 +242,7 @@ function showPlants(zone){
   if(!tropical)return;
   if(zone==='betta'&&!floating){
     floating=svgNode('image');
-    for(const [key,value] of Object.entries({href:'assets/aquarium/floating.webp?v=08142',x:590,y:-9,width:344,height:220,preserveAspectRatio:'none'}))
+    for(const [key,value] of Object.entries({href:'assets/aquarium/floating.webp?v=08143',x:590,y:-9,width:344,height:220,preserveAspectRatio:'none'}))
       floating.setAttribute(key,value);
     byId('driftwood').before(floating);
   }
@@ -248,7 +252,7 @@ function showPlants(zone){
   if(show&&!leaves){
     leaves=[0,1].map(i=>{
       const plant=svgNode('image');
-      plant.setAttribute('href','assets/aquarium/ribbon-leaves.webp?v=08142');
+      plant.setAttribute('href','assets/aquarium/ribbon-leaves.webp?v=08143');
       plant.setAttribute('width',i?216:190);
       plant.setAttribute('height',i?440:405);
       plant.setAttribute('preserveAspectRatio','none');
@@ -352,19 +356,36 @@ function swim(light){
     const age=tank?tank.levels[guppy?'guppy':id]:level;
     const visible = guppy ? (!light||!i) && (tank?
       (age===3 ? ['guppy-male','guppy-female'].includes(id) : age===1?id==='guppy-fry':age===2&&id==='guppy-young')
-      :stage===id) : age>0 && (stage === id || (stage === 'all' && id!=='aburahaya' && (id!=='cory'||tank?.zone==='cory'))) && (!light || i<(tropical&&id!=='cory'?3:1)) && (stage!=='all'||id!=='tamoroko'||i<2);
+      :stage===id) : age>0 && (stage === id || (stage === 'all' && !individual.includes(id) && (id!=='cory'||tank?.zone==='cory'))) && (!light || i<(tropical&&id!=='cory'?3:1)) && (stage!=='all'||id!=='tamoroko'||i<2);
     el.style.display = visible ? '' : 'none';
     if(!visible) continue;
     const size = ((stage === 'all' ? 1 : 1.26) - i*.08)*(age===1 ? .58 : 1);
     if(id==='kawamutsu' && i===2)el.style.opacity='';
     const active=!light && !motion.matches && quality.selectedIndex===0;
-    flex(el,clock*(id==='oikawa'?10:7)-i*.86,active ? (id==='dojo' && clock%12>9 ? 0 : 1) : 0);
+    flex(el,clock*(id==='oikawa'?10:7)-i*.86,active ? id==='tenaga'?.18:(id==='dojo' && clock%12>9 ? 0 : 1) : 0);
     if(id==='cory'){bottomSwim(el,i,size);continue}
     if(guppy){
       const female=id==='guppy-female';
       const a=clock*.34-i*1.8+(female?2.6:0);
       const k=id==='guppy-fry'?.42:id==='guppy-young'?.64:female?1:.88;
       pose(el,476+258*Math.sin(a),132+i*58+(female?126:0)+39*Math.sin(2*a),88*Math.cos(a),26*Math.cos(2*a),Math.cos(a),k);
+      continue;
+    }
+    if(id==='kinbuna'){
+      const a=clock*.17;
+      pose(el,472+258*Math.sin(a),304+53*Math.sin(2*a),44*Math.cos(a),18*Math.cos(2*a),Math.cos(a),1.6);
+      continue;
+    }
+    if(id==='shima'){
+      const a=clock*.26,dip=Math.max(0,Math.sin(a))**6;
+      pose(el,492+202*Math.sin(a),443+40*dip+3*Math.sin(13*a),53*Math.cos(a),6*Math.sin(2*a),1,1.38);
+      el.setAttribute('opacity',1-.58*dip);
+      continue;
+    }
+    if(id==='tenaga'){
+      const t=clock%14,walk=Math.min(1,t/10),back=Math.max(0,Math.min(1,(t-11)/1.7));
+      const x=422+170*(walk-back*back*(3-2*back));
+      el.setAttribute('transform','translate('+x+' '+(406+2*Math.sin(clock*7)-28*Math.sin(back*Math.PI))+') scale(2.14) translate(-80 -27)');
       continue;
     }
     if(tropical||id==='aburahaya'){
@@ -464,7 +485,7 @@ const buttons = [...document.querySelectorAll('[data-id]')];
 function choose(id){
   const species=byId('species').value;
   mealStart=-Infinity;
-  byId('feedDemo').hidden=id==='eggs'||species==='ayu';
+  byId('feedDemo').hidden=id==='eggs'||species==='ayu'||individual.includes(species);
   level = id==='eggs'?0:id==='fry'?1:2;
   const medaka=species==='medaka';
   stage = medaka?id:species;
@@ -478,8 +499,8 @@ function choose(id){
 
   buttons.find(b=>b.dataset.id==='eggs').hidden=species==='glass';
   buttons.find(b=>b.dataset.id==='fry').textContent=species==='glass'?'若魚':'稚魚';
-  byId('stages').hidden = tropical ? !['pristella','glass','neon','cardinal','cory','angel'].includes(species) : ['all','ayu','aburahaya'].includes(species);
-  byId('bed').style.display = !tropical && ['all','dojo'].includes(stage) && level>0 ? '' : 'none';
+  byId('stages').hidden = tropical ? !['pristella','glass','neon','cardinal','cory','angel'].includes(species) : ['all','ayu',...individual].includes(species);
+  byId('bed').style.display = !tropical && ['all','dojo','shima'].includes(stage) && level>0 ? '' : 'none';
   byId('detail').parentNode.style.display = id === 'all' ? 'none' : '';
   for(const button of buttons) button.setAttribute('aria-pressed',button.dataset.id === ['eggs','fry','adult'][level]);
   const locations={neon:'水草',cardinal:'水草',dojo:'水草の葉',tamoroko:'水辺の根',oikawa:'砂や小石',kawamutsu:'川底の石'};
@@ -509,9 +530,9 @@ if(tropical&&[...Object.keys(exhibits),'neon','cardinal','guppy','cory','angel',
   byId('species').value=id==='guppy'?(extra.slice(2,5)[params.get('level')]||'guppy-fry'):id;
   choose(['betta','honey','discus'].includes(id)||id==='glass'&&params.get('level')==='0'?'adult':id==='guppy'?byId('species').value:['eggs','fry','adult'][params.get('level')]||'adult');
 }
-if(!tropical&&['medaka','oikawa','kawamutsu','dojo','tamoroko','ayu'].includes(params.get('fish'))){
+if(!tropical&&['medaka','oikawa','kawamutsu','dojo','tamoroko','ayu',...individual].includes(params.get('fish'))){
   byId('species').value=params.get('fish');
-  choose(params.get('fish')==='ayu'?'adult':['eggs','fry','adult'][params.get('level')]||'adult');
+  choose(individual.includes(params.get('fish'))||params.get('fish')==='ayu'?'adult':['eggs','fry','adult'][params.get('level')]||'adult');
   document.querySelector('details').hidden=true;
 }
 
@@ -525,6 +546,11 @@ if(params.has('screen')){
     if(state.meal&&state.meal!==tank?.meal)mealStart=clock;
     if(tank?.zone!==state.zone)showPlants(state.zone);
     tank=state;
+    if(!tropical){
+      stage=individual.includes(state.focus)&&state.levels[state.focus]===2?state.focus:'all';
+      byId('bed').style.display=stage==='all'||stage==='shima'?'':'none';
+      byId('pond').setAttribute('aria-label',notes[stage][2]);
+    }
     if(tropical)decorate(state.rank||1);
     if(!tropical)byId('habitatRewards').removeAttribute('display');
     for(const item of document.querySelectorAll('[data-rank]'))
@@ -535,7 +561,7 @@ if(params.has('screen')){
     eggs.replaceChildren();
     let i=0;
     for(const [id,age] of Object.entries(tank.levels)){
-      if(age!==0)continue;
+      if(age!==0||(!tropical&&stage!=='all'))continue;
       const icon=svgNode('use');
       icon.setAttribute('href',id==='medaka'?'#eggs':'#'+id+'-eggs');
       const [x,y]={pristella:[252,392],angel:[382,299],cory:[245,371],neon:[212,390],cardinal:[495,393],medaka:[112,260],dojo:[75,355],tamoroko:[164,405],oikawa:[320,463],kawamutsu:[555,453]}[id];

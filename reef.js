@@ -10,7 +10,7 @@
      const img=new Image();
      img.onload=draw;
      img.onerror=()=>el('status').textContent='画像を読み込めませんでした。再読込してください。';
-     img.src='assets/aquarium/'+key+'.webp?v=08142';
+     img.src='assets/aquarium/'+key+'.webp?v=08143';
      cache.set(key,img);
    }
    return cache.get(key);

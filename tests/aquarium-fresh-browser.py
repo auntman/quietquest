@@ -91,6 +91,15 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0), functools.partial(Handler,
         with p.expect_download(timeout=9000) as card:
             p.click('#saveCard')
         assert 'アユ' in card.value.suggested_filename
+        for fish in ['kinbuna','shima','tenaga']:
+            p.select_option('#species',fish)
+            assert not p.locator('#stages').is_visible()
+            assert p.locator('#detail').get_attribute('href')=='#'+fish
+            assert p.locator('#river > g:not([style*=none])').count()==1
+            with p.expect_download(timeout=30000) as card:
+                p.click('#saveCard')
+            assert card.value.path().stat().st_size>50000
+            if fish=='tenaga':assert '成体' in card.value.suggested_filename
         key='quietquest.trial.fresh.v1'
         p.evaluate("localStorage.setItem('legacy','intact')")
         p.click('summary')
@@ -223,4 +232,4 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0), functools.partial(Handler,
         p.wait_for_timeout(200)
         assert before==poses()
         assert not errors,errors
-        print('PASS freshwater, 41 cards, tropical, trial growth and corrupt record protection',url)
+        print('PASS freshwater, 44 cards, tropical, trial growth and corrupt record protection',url)
