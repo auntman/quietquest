@@ -306,6 +306,27 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         page.locator('.jellyInspect').first.click()
         for view in (page,proj):
             wait_until(view,scene+"?.id==='AQ44' && "+scene+"?.rank==='5'")
+        for id in ['AQ41','AQ42','AQ43']:
+            page.select_option('#specific',id)
+            page.click('#specificGo')
+            page.click('[data-observe="'+id+'"]')
+        assert page.evaluate("!!Object.keys(run.world.jellyDecor1).length")
+        page.evaluate("for(let i=0;i<3;i++)Jelly.bonus(run.world,()=>0);FreshTank.show(run.world.freshTank1,run.world.tropical1,run.world)")
+        page.select_option('#jellyFlow1','slow')
+        page.select_option('#jellyBackdrop1','AE32')
+        page.check('#jellyNoSoft1')
+        beforeMap=page.evaluate('FreshTank.summary(run.world).total')
+        for life in ['polyp','strobila','ephyra','adult']:
+            page.select_option('#moonPhase',life)
+            for view in (page,proj):
+                wait_until(view,scene+"?.life==='"+life+"' && "+scene+"?.flow==='slow' && "+scene+"?.backdrop==='AE32'")
+        page.click('#tankCount')
+        for i in range(5):
+            page.locator('#tankAtlas nav button').nth(i).click()
+            assert page.locator('#tankAtlas article').count()==(6 if i==0 else 10)
+        page.select_option('#tankAtlas select','1')
+        assert page.locator('#tankAtlas article a').count()==page.evaluate('Object.keys(run.world.jelly1).length')
+        assert page.evaluate("run.zone==='jelly' && FreshTank.summary(run.world).total") == beforeMap
         jelly=page.evaluate('run.world.jelly1')
         page.select_option('#tankZone','fresh')
         wait_until(proj,check+"medaka>0')")
@@ -324,6 +345,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         wait_until(page,'ready')
         assert page.evaluate('p.worlds.aquarium.ocean1')==ocean
         assert page.evaluate('p.worlds.aquarium.jelly1')==jelly
+        assert page.evaluate("p.worlds.aquarium.jellyFlow1==='slow' && p.worlds.aquarium.jellyBackdrop1==='AE32' && p.worlds.aquarium.jellyNoSoft1")
         assert page.evaluate("p.worlds.aquarium.oceanRight1&&p.worlds.aquarium.oceanLight1==='AE28'")
         assert page.evaluate('p.worlds.aquarium.tropical1')==tropical
         assert page.evaluate("p.worlds.aquarium.reefMirror1 && p.worlds.aquarium.reefBare1 && !!p.worlds.aquarium.reefDecor1.AE27")

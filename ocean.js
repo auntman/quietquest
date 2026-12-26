@@ -3,13 +3,13 @@
  const $=id=>document.getElementById(id),view=$('view'),g=view.getContext('2d');
  const params=new URLSearchParams(location.search),screen=params.has('screen');
  const jelly=params.has('jelly'),catalog=jelly?Jelly:Ocean,title=jelly?'クラゲの世界':'大海原';
- const asset=()=>state.id+(state.stage==='egg'?'-egg':state.stage==='young'?'-young':'');
+ const asset=()=>state.id==='AQ41'&&state.life&&state.life!=='adult'?'AQ41-'+state.life:state.id+(state.stage==='egg'?'-egg':state.stage==='young'?'-young':'');
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
  const {sin,cos,PI}=Math,cache=new Map();
  let state={},timer,previous,time=0,close=false,revision=0;
  function load(key){
    if(!cache.has(key)){
-     const img=new Image();img.src='assets/aquarium/'+key+'.webp?v=08141';
+     const img=new Image();img.src='assets/aquarium/'+key+'.webp?v=08142';
      cache.set(key,img);
    }
    return cache.get(key);
@@ -88,16 +88,23 @@
  }
  let backdrop;
  function jellyTank(rank){
-   const k=Jelly.ids.indexOf(state.id),floor=k===3;
+   const k=Jelly.ids.indexOf(state.id),fixed=k===0&&['polyp','strobila'].includes(state.life),floor=k===3||fixed;
+   const flow=state.flow==='off'?0:state.flow==='slow'?.45:1;
+   const dark=state.backdrop==='AE32',blue=state.backdrop==='AE31';
    if(!backdrop||backdrop.rank!==rank){
      const layer=document.createElement('canvas');
      layer.width=960;layer.height=540;
      const ctx=layer.getContext('2d');
      const water=ctx.createRadialGradient(430,147,8,480,257,575);
-     water.addColorStop(0,rank>=3?'#146293':'#274564');
-     water.addColorStop(1,'#030d20');
+     water.addColorStop(0,dark?'#08122a':blue?'#094794':rank>=3?'#146293':'#274564');
+     water.addColorStop(1,dark?'#08122a':blue?'#010a39':'#030d20');
      ctx.fillStyle=water;ctx.fillRect(0,0,960,540);
-     if(rank>=4){
+     if(state.soft){
+       const lamp=ctx.createRadialGradient(480,40,0,480,40,545);
+       lamp.addColorStop(0,'#e9f9ff44');lamp.addColorStop(1,'#e9f9ff00');
+       ctx.fillStyle=lamp;ctx.fillRect(0,0,960,540);
+     }
+     if(rank>=4&&!dark){
        const tint=ctx.createLinearGradient(0,0,960,100);
        tint.addColorStop(0,'#17eef337');tint.addColorStop(.5,'#14245e00');tint.addColorStop(1,'#ac56df52');
        ctx.fillStyle=tint;ctx.fillRect(0,0,960,540);
@@ -105,10 +112,10 @@
      backdrop={rank,layer};
    }
    g.drawImage(backdrop.layer,0,0);
-   if(rank>=2){
+   if(rank>=2&&flow){
      g.fillStyle='#d0faff69';g.beginPath();
      for(let i=0;i<(state.quality===1?16:46);i++){
-       const a=i*1.78+time*.085;
+       const a=i*1.78+time*flow*.085;
        const x=480+(265+i%9*21)*cos(a),y=270+(151+i%6*19)*sin(a),r=i%3*.46+.75;
        g.moveTo(x+r,y);g.arc(x,y,r,0,2*PI);
      }
@@ -120,14 +127,17 @@
      g.fillStyle=sand;g.fillRect(0,422,960,118);
    }
    if(k>=0){
-     const img=load(state.id);
-     if(img.naturalWidth){
+     const img=load(asset());
+     if(img.naturalWidth&&fixed){
+       const h=close?408:329,w=h*img.width/img.height;
+       g.drawImage(img,480-w/2,471-h,w,h);
+     }else if(img.naturalWidth){
        const beat=time*[2.15,2.8,1.62,1.85,2.35,1.97,1.6,1.52,1.23,2.04][k];
        const pulse=sin(beat),s=close?1:0;
        const h=Math.min(close?380:245,(close?510:325)*img.height/img.width);
        const w=h*img.width/img.height;
-       const x=floor?480:480+(s?46:rank>=2?181:96)*sin(time*.18);
-       const y=floor?481-h:270-h/2+(s?29:68)*sin(time*.27)+9*cos(beat);
+       const x=floor?480:480+(s?46:rank>=2?181:96)*sin(time*flow*.18);
+       const y=floor?481-h:270-h/2+(s?29:68)*sin(time*flow*.27)+9*cos(beat);
        const edge=[1,.49,.28,.76,.30,.32,.26,1,.44,.55][k];
        const cut=Math.round(img.height*edge),joint=h*cut/img.height;
        g.save();g.translate(x,y+joint);
@@ -146,6 +156,11 @@
      g.beginPath();g.ellipse(480,270,475,265,0,0,2*PI);
      g.strokeStyle='#06162b';g.lineWidth=16;g.stroke();
      g.strokeStyle='#78adc2';g.lineWidth=2;g.stroke();
+   }
+   if(state.id==='AQ41'){
+     g.fillStyle='#06162bef';g.fillRect(18,12,395,44);
+     g.fillStyle='#e1f6ff';g.font='bold 21px sans-serif';
+     g.fillText('ミズクラゲ　'+Jelly.life[state.life||'adult'][0]+'（拡大見本）',38,42);
    }
  }
  function draw(){
@@ -193,9 +208,9 @@
    if(still)time=0;
    const width=mode===1?960:1440;
    if(view.width!==width){view.width=width;view.height=width*9/16}
-   $('status').textContent=still?'静止観察':close?'拡大観察':jelly?'拍動を観察':state.stage==='egg'?'卵鞘を観察':'回遊中';
+   $('status').textContent=still?'静止観察':close?'拡大観察':jelly?(['polyp','strobila'].includes(state.life)?'付着する姿を観察':'拍動を観察'):state.stage==='egg'?'卵鞘を観察':'回遊中';
    draw();
-   if(still||state.paused||!state.id||state.stage==='egg')return;
+   if(still||state.paused||!state.id||state.stage==='egg'||(jelly&&state.flow==='off'&&['polyp','strobila'].includes(state.life)))return;
    previous=performance.now();
    timer=setInterval(()=>{
      const now=performance.now();
@@ -204,7 +219,11 @@
  }
  function apply(next){
    if(next.id!==state.id)time=0;
+   if(next.backdrop!==state.backdrop||next.soft!==state.soft)backdrop=null;
    state=next;
+   view.dataset.life=state.life||'adult';
+   view.dataset.flow=state.flow||'normal';
+   view.dataset.backdrop=state.backdrop||'base';
    const ticket=++revision;
    const row=catalog.entries[state.id];
    view.dataset.stage=state.stage||'adult';
@@ -231,6 +250,8 @@
    $('next').href='./ocean.html';$('next').textContent='大海原へ';
    ['個別展示','水流','青い照明','多色照明','観覧窓'].forEach((v,i)=>$('rank').options[i].text='Lv.'+(i+1)+'　'+v);
  }
+ for(const [id,[name]] of Object.entries(Jelly.life))$('life').add(new Option(name,id));
+ $('life').value=Object.hasOwn(Jelly.life,params.get('life'))?params.get('life'):'adult';
  for(const id of catalog.ids)$('fish').add(new Option(catalog.entries[id].name,id));
  $('fish').value=catalog.ids.includes(params.get('fish'))?params.get('fish'):jelly?'AQ41':'AQ40';
  if(/^[1-5]$/.test(params.get('rank')))$('rank').selectedIndex=Number(params.get('rank'))-1;
@@ -243,12 +264,15 @@
    if(id!=='AQ36'&&$('stage').value==='egg')$('stage').value='adult';
    const stage=Ocean.grows(id)?$('stage').value:'adult';
    $('name').textContent=row.name+(Ocean.grows(id)?'・'+Ocean.label(id,stage):'');
-   $('note').textContent=jelly?row.note:Ocean.task(id,stage);
+   const life=id==='AQ41'?$('life').value:'adult';
+   $('life').hidden=$('lifeNote').hidden=id!=='AQ41';
+   if(id==='AQ41')$('name').textContent+='・'+Jelly.life[life][0];
+   $('note').textContent=id==='AQ41'?Jelly.life[life][1]:jelly?row.note:Ocean.task(id,stage);
    $('source').href=row.source;
-   apply({id,stage,light:params.get('light'),right:params.get('right')==='true',deep:params.get('deep')==='true',
+   apply({id,stage,life,flow:params.get('flow'),backdrop:params.get('backdrop'),soft:params.get('soft')==='true',light:params.get('light'),right:params.get('right')==='true',deep:params.get('deep')==='true',
      rank:$('rank').selectedIndex+1,quality:$('quality').selectedIndex});
  }
- $('stage').onchange=$('fish').onchange=$('rank').onchange=$('quality').onchange=choose;
+ $('life').onchange=$('stage').onchange=$('fish').onchange=$('rank').onchange=$('quality').onchange=choose;
  choose();
  $('closeup').onclick=()=>{
    close=!close;

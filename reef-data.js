@@ -67,8 +67,13 @@ const Reef=(()=>{
     if((w.oceanDecor1!==undefined&&(!record(w.oceanDecor1)||Object.entries(w.oceanDecor1).some(([k,v])=>!Object.hasOwn(Ocean.decor,k)||!time(v))))||
       ![undefined,'auto','AE28','AE29','base'].includes(w.oceanLight1)||
       ['oceanRight1','oceanPlain1'].some(k=>w[k]!==undefined&&typeof w[k]!=='boolean'))throw Error('大海原の設定が不正です');
+    if((w.jellyDecor1!==undefined&&(!record(w.jellyDecor1)||Object.entries(w.jellyDecor1).some(([k,v])=>!Object.hasOwn(Jelly.decor,k)||!time(v))))||
+       ![undefined,'normal','slow','off'].includes(w.jellyFlow1)||
+       ![undefined,'auto','base','AE31','AE32'].includes(w.jellyBackdrop1)||
+       (w.jellyNoSoft1!==undefined&&typeof w.jellyNoSoft1!=='boolean'))throw Error('クラゲの設定が不正です');
     if(w.jelly1!==undefined&&(!record(w.jelly1)||Object.entries(w.jelly1).some(([id,r])=>
-      !Jelly.ids.includes(id)||!record(r)||!count(r.auto)||!count(r.manual)||!r.auto&&!r.manual||!time(r.first)||!time(r.last))))
+      !Jelly.ids.includes(id)||!record(r)||!count(r.auto)||!count(r.manual)||!r.auto&&!r.manual||!time(r.first)||!time(r.last)||
+      (r.observedAt!==undefined&&!time(r.observedAt)))))
       throw Error('クラゲの記録が不正です');
     if(dates!==undefined&&(!record(dates)||Object.entries(dates).some(([k,v])=>!/^((fresh|tropical|reef|ocean|jelly)[2-5]|unlock(12|28|48|72))$/.test(k)||!time(v))))
       throw Error('水槽の発展記録が不正です');
@@ -132,5 +137,24 @@ const Jelly=(()=>{
   const entries=Object.fromEntries(list.map(([name,tier,note,source],i)=>['AQ'+(41+i),{name,tier,note,source}]));
   const ids=Object.keys(entries);
   const tiers=Object.fromEntries(ids.map(id=>[id,entries[id].tier]));
-  return {entries,ids,tiers};
+  const decor={AE28:'柔らかな展示照明',AE31:'深い青の背景',AE32:'暗色の無地背景'};
+  function bonus(w,random=Math.random,certain=false){
+    const pool=Object.keys(decor).filter(k=>!w.jellyDecor1?.[k]);
+    if(!pool.length||(!certain&&random()>=.15))return '';
+    const key=pool[Math.floor(random()*pool.length)];
+    (w.jellyDecor1??={})[key]=Date.now();
+    return decor[key];
+  }
+  function layout(w){
+    const d=w.jellyDecor1||{},choice=w.jellyBackdrop1;
+    const backdrop=choice==='base'?'base':!choice||choice==='auto'?(d.AE31?'AE31':d.AE32?'AE32':'base'):d[choice]?choice:'base';
+    return {backdrop,soft:!!d.AE28&&!w.jellyNoSoft1,flow:w.jellyFlow1||'normal'};
+  }
+  const life={
+    polyp:['ポリプ','ものに付いてくらす時期。口のまわりの触手を探そう。'],
+    strobila:['ストロビラ','ポリプにくびれができます。お皿を重ねたような形に注目しよう。'],
+    ephyra:['エフィラ','先から離れた小さなクラゲです。星のような形で泳ぎます。'],
+    adult:['成体',entries.AQ41.note]
+  };
+  return {entries,ids,tiers,decor,bonus,layout,life};
 })();
