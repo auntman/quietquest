@@ -64,6 +64,7 @@
      switch(id){
        case 'AQ21':
          if(state.rank>=4){
+           if(state.quality===2||motion.matches)a=1.5*PI;
            x=248+120*sin(a);y=278+101*Math.max(0,-sin(a))**3+17*sin(2*a);
          }
          w=112;break;
@@ -81,6 +82,9 @@
        y+=(foodY-y)*pull*.65;
        if(pull>.6)vx=484>x?1:-1;
      }
+     if(screen&&id==='AQ21'&&state.rank>=4&&!state.paused&&x>=90&&x<=220&&y>=360&&
+        cache.get(asset(id))?.naturalWidth&&cache.get('anemone')?.naturalWidth)
+       window.observedScene='pair';
      const dir=vx>=0?1:-1;
      sprite(asset(id),x,y,state.young?w*.68:w,dir*tilt,dir*(id==='AQ21'&&!state.young?-1:1)*(.26+.74*Math.tanh(4*Math.abs(vx))));
    }
@@ -135,6 +139,7 @@
    },state.quality===1?100:50);
  }
  function apply(next){
+   if(screen&&(next.id!==state.id||next.paused||next.rank<4||next.mirror!==state.mirror))window.observedScene=null;
    if(next.id!==state.id)meal=-Infinity;
    if(next.meal&&next.meal!==state.meal)meal=time;
    state=next;

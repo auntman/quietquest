@@ -68,6 +68,7 @@
        swimmer(img,x,y,([68,91,84][k]-row*2)*(close?1.23:1),
          dir*(.16+.84*Math.abs(vx)),.19*cos(2*b)*dir,time*6+i,true);
      }
+     if(screen&&id==='AQ31'&&!state.paused)window.observedScene='silver';
      return;
    }
    const turtle=k===6||k===7,rest=k===5?Math.max(0,sin(time*.4))**2:0;
@@ -132,11 +133,23 @@
        const h=close?408:329,w=h*img.width/img.height;
        g.drawImage(img,480-w/2,471-h,w,h);
      }else if(img.naturalWidth){
+       const group=k===0&&state.soft&&state.life==='adult'&&!close;
+       if(group){
+         // The light comes from the exhibit, not the animals.
+         for(const side of [-1,1]){
+           const a=time*.19*flow+side;
+           const width=(side<0?125:145)*(1+.045*sin(time*2+side));
+           const height=width*img.height/img.width;
+           const cx=side<0?130:830,cy=side<0?197:337;
+           g.drawImage(img,cx-width/2+20*sin(a),cy-height/2+30*cos(a),width,height);
+         }
+         if(screen&&!state.paused)window.observedScene='dance';
+       }
        const beat=time*[2.15,2.8,1.62,1.85,2.35,1.97,1.6,1.52,1.23,2.04][k];
        const pulse=sin(beat),s=close?1:0;
        const h=Math.min(close?380:245,(close?510:325)*img.height/img.width);
        const w=h*img.width/img.height;
-       const x=floor?480:480+(s?46:rank>=2?181:96)*sin(time*flow*.18);
+       const x=floor?480:480+(s?46:group?100:rank>=2?181:96)*sin(time*flow*.18);
        const y=floor?481-h:270-h/2+(s?29:68)*sin(time*flow*.27)+9*cos(beat);
        const edge=[1,.49,.28,.76,.30,.32,.26,1,.44,.55][k];
        const cut=Math.round(img.height*edge),joint=h*cut/img.height;
@@ -218,6 +231,7 @@
    },mode===1?100:50);
  }
  function apply(next){
+   if(screen)window.observedScene=null;
    if(next.id!==state.id)time=0;
    if(next.backdrop!==state.backdrop||next.soft!==state.soft)backdrop=null;
    state=next;
