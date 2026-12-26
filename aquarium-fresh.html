@@ -33,6 +33,11 @@ html.tank,html.tank body{margin:0;padding:0;width:100%;height:100%;max-width:non
 .tank body>:not(figure){display:none!important}
 .tank figure{height:100%;margin:0;border-radius:0}
 .tank #water{height:100%}
+#fieldNotes{background:#fff;border-radius:16px;padding:14px 18px;margin:12px auto}
+#fieldNotes h2{font-size:1.1rem;margin:0 0 6px}
+#growthStrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0}
+#growthStrip button{padding:5px;border-radius:12px}
+#growthStrip svg{display:block;width:100%;max-height:110px;background:linear-gradient(#11888d,#064958);border-radius:8px}
 </style>
 <script>if(new URLSearchParams(location.search).has('screen'))document.documentElement.classList.add('tank')</script>
 <header><div><small>QuietQuest　/　淡水の観察見本　</small><h1>淡水魚の水辺</h1></div><a href="./?view=demo&amp;theme=aquarium">水槽デモへ</a></header>
@@ -103,6 +108,11 @@ html.tank,html.tank body{margin:0;padding:0;width:100%;height:100%;max-width:non
 </div><button id="feedDemo">餌をあげる</button><select id="quality" aria-label="表示"><option>通常</option><option>軽量</option><option>静止</option></select></nav>
 <section><svg viewBox="0 -6 160 66" aria-label="拡大見本"><use id="detail"/></svg>
 <p aria-live="polite"><strong id="question"></strong><span id="note"></span></p><button id="saveCard">観察カードを保存（PNG）</button></section>
+<aside id="fieldNotes" hidden aria-labelledby="fieldTitle">
+<h2 id="fieldTitle"></h2><p id="fieldTask"></p>
+<div id="growthStrip"></div>
+<small id="fieldHint"></small>
+</aside>
 <div id="status" role="status"></div>
 <details><summary>淡水の育成・図鑑（試験用）　<span id="total"></span></summary>
 <p>魚を選んで記録すると、卵 → 稚魚 → 成魚の順に試せます。実際の成長日数や授業の獲得条件とは異なります。卵と産卵場所は拡大した観察用の絵、稚魚の体色や形は観察用のイメージです。記録はこのブラウザの試験図鑑にだけ保存します。</p>
@@ -110,6 +120,6 @@ html.tank,html.tank body{margin:0;padding:0;width:100%;height:100%;max-width:non
 <div id="book"></div></details>
 <footer>開発中の見本です。卵と産卵場所は拡大した観察用の絵です。稚魚の姿はイメージです。泳ぐ位置や大きさ、数は観察用に調整しています。授業の記録には残りません。<br>
 資料　<a rel="noreferrer" href="https://www.hirahaku.jp/hakubutsukan_archive/seibutsu/00000030/4.html">キンブナ</a> ・ <a rel="noreferrer" href="https://www.nies.go.jp/biwako_specimens/contents/species.php?spid=4">アブラハヤ</a> ・ <a rel="noreferrer" href="https://www.kahaku.go.jp/research/db/zoology/uodas_freshdb/area/cobitididae/060.html">シマドジョウ</a> ・ <a rel="noreferrer" href="https://www.marinepia.or.jp/picturebook/invertebrate/entry-11550.html">テナガエビ</a> ・ <a href="https://www.knsk-osaka.jp/zukan/zukan_database/tansui/8450b2c298b2683/9950b6e7394c5f6.html" rel="noreferrer">大阪府立環境農林水産総合研究所「メダカ」</a> ・ <a rel="noreferrer" href="https://www.qsr.mlit.go.jp/chikugo/siryo/02-kawa/01_chikugo/gyorui/oikawa.html">国交省 オイカワ</a> ・ <a rel="noreferrer" href="https://www.cgr.mlit.go.jp/kurayoshi/river/mizube/zukan/s02.htm">カワムツ</a> ・ <a rel="noreferrer" href="https://www.pref.gunma.jp/page/20812.html">群馬県 ドジョウ類</a> ・ <a rel="noreferrer" href="https://www.knsk-osaka.jp/zukan/zukan_database/tansui/3550b2c2834a2d4/4250b70ce5c2e4d.html">環農水研 タモロコ</a> ・ <a rel="noreferrer" href="https://www.pref.okayama.lg.jp/page/detail-31289.html">岡山県 アユ</a> ・ <a href="https://gakusyu.shizuoka-c.ed.jp/science/shou_5/seimei_chikyu/medaka/medaka53.html" rel="noreferrer">静岡県 メダカの卵</a> ・ <a href="https://medakanogakko.jp/dictionary/minamimedaka/" rel="noreferrer">岡山市 ミナミメダカ</a> ・ <a href="https://www.pref.nagano.lg.jp/suisan/joho/sakanatachi/aburahaya.html" rel="noreferrer">長野県 アブラハヤ</a> ・ <a href="https://www.cgr.mlit.go.jp/ootagawa/Bio/fishes/index236.htm" rel="noreferrer">国交省 ドジョウ</a> ・ <a href="https://t-aquagarden.com/column/zukan_cardinal_tetra" rel="noreferrer">テトラの比較資料</a> ・ <a rel="noreferrer" href="https://www.churaumi.okinawa/fishbook/1753502778/">美ら海水族館 グッピー</a> ・ <a rel="noreferrer" href="https://www.nies.go.jp/biodiversity/invasive/DB/detail/50240.html">国立環境研究所 グッピー</a> ・ <a rel="noreferrer" href="https://www.seriouslyfish.com/species/hoplisoma-paleatum">コリドラス・パレアトゥス Hoplisoma paleatum（旧 Corydoras paleatus）</a> ・ <a rel="noreferrer" href="https://www.kaiyukan.com/connect/encyclopedia/140.html">海遊館 エンゼルフィッシュ</a> ・ <a rel="noreferrer" href="https://kb.rspca.org.au/categories/companion-animals/fish/how-should-i-care-for-my-siamese-fighting-fish">RSPCA Australia ベタ</a> ・ <a rel="noreferrer" href="https://www.fishbase.org/physiology/Pristella_maxillaris">プリステラ</a> ・ <a rel="noreferrer" href="https://fluvalaquatics.com/uk/wp-content/uploads/2022/02/Species-Spotlight_Honey-Gourami_EN.pdf">グラミー</a> ・ <a rel="noreferrer" href="https://pubmed.ncbi.nlm.nih.gov/26131513/">グラスキャット</a> ・ <a rel="noreferrer" href="https://www.aquarium-tropical.fr/collections-vivantes/symphysodon-aequifasciatus">ディスカスの参考種</a></footer>
-<script src="aquarium-fresh.js?v=08143"></script>
+<script src="aquarium-fresh.js?v=08144"></script>
 <script src="fresh-book.js?v=08143"></script>
 </html>

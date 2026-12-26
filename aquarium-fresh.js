@@ -482,6 +482,45 @@ function restart(){
   },quality.selectedIndex === 1 ? 100 : 50);
 }
 const buttons = [...document.querySelectorAll('[data-id]')];
+const fieldTasks={
+  medaka:'卵から伸びた糸を探そう。稚魚と成魚では、頭に対して目が大きく見えるのはどちら？',
+  oikawa:'卵のまわりを見たあと、稚魚と成魚の体の横にある模様を見比べよう。',
+  kawamutsu:'目の後ろから尾まで、横の線を指でたどろう。稚魚と成魚でどこが違う？',
+  dojo:'稚魚と成魚の口もとを見比べよう。水槽では砂と体の間にどれくらいすき間がある？',
+  tamoroko:'卵のそばに何がある？ 稚魚と成魚の背中からおなかまでの幅にも注目しよう。',
+  ayu:'口の先と尾の先を結ぶ線を想像しよう。向きを変えるとき、その線はどう傾く？',
+  kinbuna:'背中とおなかの丸みを指でなぞろう。体のどこから尾に向かって細くなる？',
+  aburahaya:'群れの先頭と最後の魚を探そう。向きを変える前と後で、魚どうしの間はどう変わる？',
+  shima:'体の横の黒い模様をたどろう。砂の色にまぎれても見つけられる目印はどこ？',
+  tenaga:'長いはさみの先を探そう。前に進むときと後ろに下がるとき、はさみはどちらを向く？'
+};
+function fieldGuide(species,level){
+  const panel=byId('fieldNotes');
+  panel.hidden=tropical||params.has('screen')||!fieldTasks[species];
+  if(panel.hidden)return;
+  const compare=!byId('stages').hidden;
+  byId('fieldTitle').textContent=byId('species').selectedOptions[0].textContent+'の観察ミッション';
+  byId('fieldTask').textContent=fieldTasks[species];
+  byId('fieldHint').textContent=compare?'絵を選ぶと水槽が切り替わります。見比べやすいように拡大しているため、実物の大きさの比とは異なります。':'成体の展示です。動きはゲーム用の表現です。';
+  const strip=byId('growthStrip');
+  strip.hidden=!compare;
+  if(strip.dataset.species!==species){
+    strip.dataset.species=species;
+    strip.replaceChildren();
+    if(compare)buttons.forEach((source,i)=>{
+      const b=document.createElement('button');
+      const svg=svgNode('svg'),use=svgNode('use');
+      svg.setAttribute('viewBox','0 -6 160 66');
+      svg.setAttribute('aria-hidden','true');
+      use.setAttribute('href','#'+(species==='medaka'?source.dataset.id:species+['-eggs','-young',''][i]));
+      svg.append(use);
+      b.append(svg,source.textContent);
+      b.onclick=()=>source.click();
+      strip.append(b);
+    });
+  }
+  Array.from(strip.children).forEach((b,i)=>b.setAttribute('aria-pressed',i===level));
+}
 function choose(id){
   const species=byId('species').value;
   mealStart=-Infinity;
@@ -500,6 +539,7 @@ function choose(id){
   buttons.find(b=>b.dataset.id==='eggs').hidden=species==='glass';
   buttons.find(b=>b.dataset.id==='fry').textContent=species==='glass'?'若魚':'稚魚';
   byId('stages').hidden = tropical ? !['pristella','glass','neon','cardinal','cory','angel'].includes(species) : ['all','ayu',...individual].includes(species);
+  fieldGuide(species,level);
   byId('bed').style.display = !tropical && ['all','dojo','shima'].includes(stage) && level>0 ? '' : 'none';
   byId('detail').parentNode.style.display = id === 'all' ? 'none' : '';
   for(const button of buttons) button.setAttribute('aria-pressed',button.dataset.id === ['eggs','fry','adult'][level]);

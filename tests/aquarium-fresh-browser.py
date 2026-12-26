@@ -33,6 +33,22 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0), functools.partial(Handler,
         response=p.goto(url+'aquarium-fresh.html?t='+str(time.time_ns()))
         assert response.ok, response.status
         assert p.evaluate('document.querySelector("#water").naturalWidth') == 1504
+        before=p.evaluate('JSON.stringify(localStorage)')
+        for fish in ['medaka','dojo','tamoroko','oikawa','kawamutsu','ayu','kinbuna','aburahaya','shima','tenaga']:
+            p.select_option('#species',fish)
+            assert p.is_visible('#fieldNotes') and p.text_content('#fieldTask')
+            cards=p.locator('#growthStrip button')
+            assert cards.count()==(3 if fish in ['medaka','dojo','tamoroko','oikawa','kawamutsu'] else 0)
+            for card in cards.all():
+                card.click()
+                assert card.get_attribute('aria-pressed')=='true'
+                assert card.locator('use').get_attribute('href')==p.locator('#detail').get_attribute('href')
+                assert card.locator('use').evaluate('u=>u.getBBox().width>0')
+        p.select_option('#species','all')
+        assert not p.is_visible('#fieldNotes')
+        p.select_option('#species','medaka')
+        assert before==p.evaluate('JSON.stringify(localStorage)')
+        print('PASS 10 tasks, growth comparisons, unchanged storage')
         tail = p.locator('#school > g').first.locator('use').last
         tail_before = tail.get_attribute('transform')
         def pose():

@@ -616,7 +616,7 @@ const FreshTank=(()=>{
       f.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;background:#07535b';
       f.onload=()=>f.contentDocument?.defaultView?.applyTank?.(f.snapshot);
       f.dataset.tropical=String(tropical);
-      f.src=tropical==='jelly'?'./ocean.html?screen=1&jelly=1&v=08143':tropical==='ocean'?'./ocean.html?screen=1&v=08143':tropical==='reef'?'./reef.html?screen=1&v=08143':'./aquarium-fresh.html?screen=1&v=08143'+(tropical?'&tropical=1':'');
+      f.src=tropical==='jelly'?'./ocean.html?screen=1&jelly=1&v=08143':tropical==='ocean'?'./ocean.html?screen=1&v=08143':tropical==='reef'?'./reef.html?screen=1&v=08143':'./aquarium-fresh.html?screen=1&v=08144'+(tropical?'&tropical=1':'');
       world.append(f);
     }
     const state={...s.freshFrame,quality:s.motion==='still'?2:s.habitatQuality==='light'?1:s.habitatQuality==='still'?2:0};
