@@ -9,11 +9,21 @@ canvas{display:block;width:100%;aspect-ratio:16/9}
 .screen main{max-width:none}
 .screen section{display:none}
 section{padding:1rem}h1{font-size:1.35rem;margin:0}
-a,button{color:white;background:#125865;padding:.6em 1em;border:1px solid #83bfc7;border-radius:1em;font:inherit;cursor:pointer}
+a,button,select{color:white;background:#125865;padding:.6em 1em;border:1px solid #83bfc7;border-radius:1em;font:inherit;cursor:pointer}
 </style>
 <main><canvas width="1152" height="648" aria-label="淡水の環境観察"></canvas>
 <section><h1 id="title"></h1><p id="items"></p>
-<p>石と流木の表面を見比べよう。光が当たる場所にどんな違いがあるかな？</p>
+<label>水草の見本　<select id="plant"></select></label>
+<button id="zoom" hidden aria-pressed="false">水草を拡大</button>
+<p id="plantNote" aria-live="polite"></p>
+<figure id="specimen" hidden style="margin:0 auto 16px;background:radial-gradient(ellipse at top,#196b78,#042032);border-radius:14px;padding:16px;text-align:center">
+<img id="leaf" alt="" style="max-height:49vh;max-width:100%"><figcaption id="leafTitle"></figcaption></figure>
+<aside id="runner" hidden style="background:#0b4050;padding:12px;border-radius:12px">
+<strong>セキショウモはどうやって株が増える？</strong>
+<img loading="lazy" style="display:block;max-width:100%;width:230px;margin:auto" src="assets/aquarium/AE16-runner.webp" alt="大きな株と小さな株をつなぐ白い茎">
+白い茎が泥の中を横に伸び、その先に新しい株ができます。茎のつながりが見えるよう、泥を省いた図です。
+<a style="display:inline-block;padding:.2em" href="https://tbg.kahaku.go.jp/recommend/illustrated/result.php?mode=easy&amp;name=セキショウモ&amp;order=ruby&amp;p=3&amp;pn=1" target="_blank" rel="noopener noreferrer">筑波実験植物園の資料</a></aside>
+<p id="prompt">石と流木の表面を見比べよう。光が当たる場所にどんな違いがあるかな？</p>
 <button id="compare">配置前を見る</button> <a href="./habitat.html?area=fresh">川の見本</a> <a href="./habitat.html?area=tropical">熱帯の見本</a>
-<p>生き物とは別の環境観察用の展示です。見本を開いても獲得記録は変わりません。</p></section></main>
-<script src="aquarium-habitat.js?v=08148"></script><script src="habitat.js?v=08148"></script></html>
+<p>魚やエビとは別の環境観察用の展示です。見本を開いても獲得記録は変わりません。</p></section></main>
+<script src="aquarium-habitat.js?v=08151"></script><script src="habitat.js?v=08151"></script></html>

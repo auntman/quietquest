@@ -105,7 +105,7 @@ const AquariumEnvironment=(()=>{
       const filter=$('environmentFilter').value;
       box.replaceChildren();
       for(const [id,title] of Object.entries(names)){
-        const item=items[id],pending=id>='AE15'&&id<='AE26';
+        const item=items[id],pending=id>='AE21'&&id<='AE26';
         if(filter==='owned'&&!item||filter==='missing'&&(item||pending)||filter==='pending'&&!pending)continue;
         const row=document.createElement('p');
         const stage=milestones[id];

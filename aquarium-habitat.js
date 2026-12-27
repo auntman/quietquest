@@ -1,6 +1,6 @@
 'use strict';
 const AquariumHabitat=(()=>{
-  const slots={bottom:'底砂',stone:'岩',wood:'流木',light:'照明'};
+  const slots={bottom:'底砂',stone:'岩',wood:'流木',plant:'水草',light:'照明'};
   const names={fresh:'日本の淡水',tropical:'熱帯淡水'};
   const catalog={
     AE01:['川の丸砂礫','bottom','fresh',2],AE02:['暗色底床','bottom','tropical',2],
@@ -8,6 +8,9 @@ const AquariumHabitat=(()=>{
     AE07:['多孔質の暗色岩','stone','tropical',3],AE09:['平たい石','stone'],
     AE11:['川辺の枝流木','wood','fresh',4],AE12:['根張り流木','wood','tropical',4],
     AE13:['横たわる流木','wood'],AE14:['小さな枝流木','wood'],
+    AE15:['マツモ','plant','fresh',5],AE16:['セキショウモ','plant','fresh'],
+    AE17:['アヌビアスの一種','plant','tropical',5],AE18:['ミクロソリウムの一種','plant','tropical'],
+    AE19:['クリプトコリネの一種','plant','tropical'],AE20:['エキノドルスの一種','plant','tropical'],
     AE27:['自然光の照明','light'],AE28:['柔らかな展示照明','light']
   };
   const ids=Object.keys(catalog);
@@ -55,7 +58,7 @@ const AquariumHabitat=(()=>{
       const group=document.createElement('fieldset'),legend=document.createElement('legend');
       group.disabled=run?!run.freshTank:!p.worlds.aquarium;
       const placed=layout(h,area);
-      legend.textContent=name+'　配置 '+Object.values(placed).filter(id=>id!=='none').length+' / 4カテゴリ';
+      legend.textContent=name+'　配置 '+Object.values(placed).filter(id=>id!=='none').length+' / 5カテゴリ';
       group.append(legend);
       for(const [slot,title] of Object.entries(slots)){
         const label=document.createElement('label'),menu=document.createElement('select');
@@ -99,7 +102,13 @@ const AquariumHabitat=(()=>{
     box.append(list);
     for(const id of ids){
       const line=document.createElement('div'),[name,,area,rank]=catalog[id];
-      line.textContent=name+'　'+(h.owned[id]?new Date(h.owned[id]).toLocaleString('ja-JP'):(area?names[area]+' Lv.'+rank:'淡水・熱帯淡水の追加抽選'));
+      line.textContent=name+'　'+(h.owned[id]?new Date(h.owned[id]).toLocaleString('ja-JP'):(rank?names[area]+' Lv.'+rank:(area?names[area]:'淡水・熱帯淡水')+'の追加抽選'));
+      if(catalog[id][1]==='plant'&&h.owned[id]){
+        const a=document.createElement('a');
+        a.href='./habitat.html?area='+area+'&plant='+id;
+        a.target='_blank';a.rel='noopener';a.textContent='　葉を観察';
+        line.append(a);
+      }
       box.append(line);
     }
   }

@@ -86,7 +86,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         page.click('#environmentCount')
         assert page.locator('#environmentBook p').count()==36
         page.select_option('#environmentFilter','pending')
-        assert page.locator('#environmentBook p').count()==12
+        assert page.locator('#environmentBook p').count()==6
         page.select_option('#environmentFilter','owned')
         assert page.locator('#environmentBook p').filter(has_text='AE28').count()==1
         assert page.evaluate("AquariumEnvironment.collect(run.world).AE28.first===100")
