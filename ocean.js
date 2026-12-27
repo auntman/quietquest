@@ -68,7 +68,7 @@
        swimmer(img,x,y,([68,91,84][k]-row*2)*(close?1.23:1),
          dir*(.16+.84*Math.abs(vx)),.19*cos(2*b)*dir,time*6+i,true);
      }
-     if(screen&&id==='AQ31'&&!state.paused)window.observedScene='silver';
+     if(screen&&!state.paused)window.observedScene=id==='AQ31'?'silver':'school';
      return;
    }
    const turtle=k===6||k===7,rest=k===5?Math.max(0,sin(time*.4))**2:0;
@@ -134,6 +134,7 @@
        g.drawImage(img,480-w/2,471-h,w,h);
      }else if(img.naturalWidth){
        const group=k===0&&state.soft&&state.life==='adult'&&!close;
+       if(screen&&!state.paused&&!floor&&(!state.life||state.life==='adult'))window.observedScene='pulse';
        if(group){
          // The light comes from the exhibit, not the animals.
          for(const side of [-1,1]){
