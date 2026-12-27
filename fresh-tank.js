@@ -70,6 +70,7 @@ const FreshTank=(()=>{
     $('zoneHint').textContent=locked?'日本の淡水であと'+(12-status.count)+'回自動発見すると熱帯淡水を選べます。':'全10種抽選では当選した区画を表示し、取得済みの熱帯魚を並行育成します。固定区画は区画内のみで発見・育成します。レア救済は日本の淡水・熱帯全種抽選・サンゴ礁・大海原・クラゲで共有します。';
     picker.onchange=()=>{
       if(!run?.freshTank)return;
+      run.habitatArea=null;AquariumHabitat.panel(run.world,summary(run.world));
       run.zone=zone(run.world);run.riverFocus=null;run.lastReef=null;run.lastOcean=null;run.lastJelly=null;run.jellyPhase=null;if($('moonPhase'))$('moonPhase').value='adult';
       run.discovery=null;run.feedElapsed=0;run.fedAt=undefined;
       $('feedNote').textContent='';
@@ -200,7 +201,11 @@ const FreshTank=(()=>{
         const extra=(key==='reef'?Reef:key==='jelly'?Jelly:Ocean).bonus(r.world);
         if(extra)r.discovery.text+='　＋'+extra;
       }
-      r.discovery.text+=AquariumSpecial.observe(r);
+      if(!r.fantasyVisit&&!r.off&&!r.test&&!r.paused&&['fresh','tropical'].includes(key)){
+        const reward=AquariumHabitat.award(r.world,key,after.rank);
+        if(reward)r.discovery.text+='　環境：'+reward;
+      }
+      if(!r.habitatArea)r.discovery.text+=AquariumSpecial.observe(r);
       if(r.fantasyVisit)r.discovery.text+=FantasyTank.visit(r.world,report,r.zone);
       else if(FantasyTank.status(report,r.world.fantasy1).open&&$('tankZone').querySelector('[value="fantasy"]').disabled)
         r.discovery.text+='　幻想水槽を解放！';
@@ -209,6 +214,7 @@ const FreshTank=(()=>{
         r.discovery.text+=report.total===72?'　クラゲを解放！':report.total===48?'　大海原を解放！':report.total===12?'　熱帯淡水を解放！':'　サンゴ礁を解放！';
       }
     }
+    r.habitatArea=null;
     if(r.fantasyVisit)r.zone='fantasy';
     p.worlds.aquarium=structuredClone(r.world);
     persist(true);
@@ -403,6 +409,7 @@ const FreshTank=(()=>{
     FantasyTank.panel(w,report);
     atlas(w,report);
     AquariumSpecial.show(w);
+    AquariumHabitat.panel(w,report);
     const panel=$('tankReport');
     const settings=$('reefSettings');
     settings.hidden=total<28;
@@ -593,6 +600,7 @@ const FreshTank=(()=>{
     }
   }
   function frame(r,hide,active){
+    if(!hide&&r.habitatArea)return AquariumHabitat.frame(r);
     if(r.zone==='fantasy')return FantasyTank.frame(r,summary(r.world),hide,active);
     if(r.zone==='jelly'){
       const rows=r.world.jelly1||{};
@@ -628,17 +636,17 @@ const FreshTank=(()=>{
   function render(world,s){
     let f=world.querySelector('.freshViewport');
     if(!s.freshFrame||s.off){f?.remove();return}
-    const tropical=s.freshFrame.zone==='fantasy'?'fantasy':s.freshFrame.zone==='jelly'?'jelly':s.freshFrame.zone==='ocean'?'ocean':s.freshFrame.zone==='reef'?'reef':!!s.freshFrame.zone;
+    const tropical=s.freshFrame.zone==='habitat'?'habitat':s.freshFrame.zone==='fantasy'?'fantasy':s.freshFrame.zone==='jelly'?'jelly':s.freshFrame.zone==='ocean'?'ocean':s.freshFrame.zone==='reef'?'reef':!!s.freshFrame.zone;
     if(f&&f.dataset.tropical!==String(tropical)){f.remove();f=null}
     if(!f){
 
       f=document.createElement('iframe');
       f.className='freshViewport';
-      f.title=tropical==='fantasy'?'幻想水槽':tropical==='jelly'?'クラゲの水槽':tropical==='ocean'?'大海原の水槽':tropical==='reef'?'サンゴ礁の水槽':'淡水の水槽';
+      f.title=tropical==='habitat'?'環境観察':tropical==='fantasy'?'幻想水槽':tropical==='jelly'?'クラゲの水槽':tropical==='ocean'?'大海原の水槽':tropical==='reef'?'サンゴ礁の水槽':'淡水の水槽';
       f.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;background:#07535b';
       f.onload=()=>f.contentDocument?.defaultView?.applyTank?.(f.snapshot);
       f.dataset.tropical=String(tropical);
-      f.src=tropical==='fantasy'?'./fantasy.html?screen=1&v=08147':tropical==='jelly'?'./ocean.html?screen=1&jelly=1&v=08147':tropical==='ocean'?'./ocean.html?screen=1&v=08147':tropical==='reef'?'./reef.html?screen=1&v=08147':'./aquarium-fresh.html?screen=1&v=08144'+(tropical?'&tropical=1':'');
+      f.src=tropical==='habitat'?'./habitat.html?screen=1&v=08148':tropical==='fantasy'?'./fantasy.html?screen=1&v=08147':tropical==='jelly'?'./ocean.html?screen=1&jelly=1&v=08147':tropical==='ocean'?'./ocean.html?screen=1&v=08147':tropical==='reef'?'./reef.html?screen=1&v=08147':'./aquarium-fresh.html?screen=1&v=08144'+(tropical?'&tropical=1':'');
       world.append(f);
     }
     const state={...s.freshFrame,quality:s.motion==='still'?2:s.habitatQuality==='light'?1:s.habitatQuality==='still'?2:0};
@@ -647,7 +655,7 @@ const FreshTank=(()=>{
       f.dataset.key=key;f.snapshot=state;
       f.contentDocument?.defaultView?.applyTank?.(state);
     }
-    world.querySelector('.stageLabel')?.replaceChildren(tropical==='fantasy'?'幻想水槽 Lv.'+s.freshFrame.rank:tropical==='jelly'?'クラゲ Lv.'+s.freshFrame.rank:tropical==='ocean'?'大海原 Lv.'+s.freshFrame.rank:tropical==='reef'?'サンゴ礁 Lv.'+s.freshFrame.rank:tropical?'熱帯淡水 Lv.'+s.freshFrame.rank+'・'+(trop[s.freshFrame.zone]||'テトラ'):'淡水の水槽 Lv.'+s.freshFrame.rank);
+    world.querySelector('.stageLabel')?.replaceChildren(tropical==='habitat'?(s.freshFrame.area==='fresh'?'日本の淡水':'熱帯淡水')+'・環境観察':tropical==='fantasy'?'幻想水槽 Lv.'+s.freshFrame.rank:tropical==='jelly'?'クラゲ Lv.'+s.freshFrame.rank:tropical==='ocean'?'大海原 Lv.'+s.freshFrame.rank:tropical==='reef'?'サンゴ礁 Lv.'+s.freshFrame.rank:tropical?'熱帯淡水 Lv.'+s.freshFrame.rank+'・'+(trop[s.freshFrame.zone]||'テトラ'):'淡水の水槽 Lv.'+s.freshFrame.rank);
   }
   return {summary,drawTropical,zone,checkTropical,feed,progress,check,pick,options,awardFish,grow,show,frame,render};
 })();
