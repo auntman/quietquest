@@ -19,8 +19,8 @@
  function keys(){
    const list=['lagoon'];
    if(state.id)list.push(asset(state.id));
-   if(state.rank>=2)list.push('reef-rock');
-   if(state.rank>=3)list.push('coral');
+   if(!state.bareRock&&state.rank>=2)list.push('reef-rock');
+   if(!state.bareRock&&state.rank>=3)list.push('coral');
    if(state.rank>=4)list.push('anemone');
    return list;
  }
@@ -111,8 +111,8 @@
    if(bg?.naturalWidth)g.drawImage(bg,0,0,960,540);
    if(state.mirror)g.transform(-1,0,0,1,960,0);
    if(state.sand)g.drawImage(sandLayer(),0,430);
-   if(state.rank>=2)sprite('reef-rock',790,427,297);
-   if(state.rank>=3)sprite('coral',833,308,219);
+   if(!state.bareRock&&state.rank>=2)sprite('reef-rock',790,427,297);
+   if(!state.bareRock&&state.rank>=3)sprite('coral',833,308,219);
    if(state.natural){
      const sun=g.createRadialGradient(310,0,12,310,0,535);
      sun.addColorStop(0,'#fffacf9e');sun.addColorStop(1,'#f9ffff00');
@@ -146,6 +146,7 @@
    const w=state.quality===1?960:1440;
    if(canvas.width!==w){canvas.width=w;canvas.height=w*9/16}
    keys().forEach(preload);
+   canvas.dataset.bareRock=String(!!state.bareRock);
    canvas.dataset.layout=[state.mirror,state.sand,state.natural].map(Boolean).join(',');
    canvas.dataset.stage=state.young?'young':'adult';
    canvas.setAttribute('aria-label',Reef.entries[state.id]?.name||'サンゴ礁');
@@ -170,7 +171,7 @@
    const young=Reef.grows(id)&&el('stage').value==='young';
    el('name').textContent=row.name+(young?'（若魚見本）':'');el('source').href=row.source;
    el('feed').hidden=id==='AQ30';el('status').textContent='';
-   apply({id,young,...Object.fromEntries(controls.map(key=>[key,el(key).checked])),rank:el('rank').selectedIndex+1,quality:el('quality').selectedIndex,paused:false});el('note').textContent=note(state);
+   apply({id,young,bareRock:params.get("bareRock")==="true",...Object.fromEntries(controls.map(key=>[key,el(key).checked])),rank:el('rank').selectedIndex+1,quality:el('quality').selectedIndex,paused:false});el('note').textContent=note(state);
  }
  for(const id of ['fish','stage','rank','quality',...controls])el(id).onchange=choose;
  el('feed').onclick=()=>{meal=time;draw();el('status').textContent=motion.matches||state.quality===2?'静止・減動では餌は動きません。':'餌をあげました。'};

@@ -39,7 +39,7 @@ const Reef=(()=>{
     return decor[id];
   }
   function layout(w){
-    return {mirror:w.reefMirror1===true,sand:!!w.reefDecor1?.AE03&&!w.reefBare1,
+    return {bareRock:!!w.marine1?.hidden.AE08,mirror:w.reefMirror1===true,sand:!!w.reefDecor1?.AE03&&!w.reefBare1,
       natural:!!w.reefDecor1?.AE27&&!w.reefLamp1};
   }
   function validate(w){
@@ -116,7 +116,7 @@ const Ocean=(()=>{
   function layout(w){
     const choice=w.oceanLight1||'auto',d=w.oceanDecor1||{};
     const light=choice==='auto'?(d.AE29?'AE29':d.AE28?'AE28':'base'):d[choice]?choice:'base';
-    return {light,deep:!!d.AE31&&!w.oceanPlain1,right:!!w.oceanRight1};
+    return {noSand:!!w.marine1?.hidden.AE04,wall:!!w.marine1?.earned.AE10&&!w.marine1.hidden.AE10,light,deep:!!d.AE31&&!w.oceanPlain1,right:!!w.oceanRight1};
   }
   return {entries,ids,tiers,phase,label,task,grows,decor,bonus,layout};
 })();
@@ -148,7 +148,7 @@ const Jelly=(()=>{
   function layout(w){
     const d=w.jellyDecor1||{},choice=w.jellyBackdrop1;
     const backdrop=choice==='base'?'base':!choice||choice==='auto'?(d.AE31?'AE31':d.AE32?'AE32':'base'):d[choice]?choice:'base';
-    return {backdrop,soft:!!d.AE28&&!w.jellyNoSoft1,flow:w.jellyFlow1||'normal'};
+    return {noTint:!!w.marine1?.hidden.AE30,backdrop,soft:!!d.AE28&&!w.jellyNoSoft1,flow:w.jellyFlow1||'normal'};
   }
   const life={
     polyp:['ポリプ','ものに付いてくらす時期。口のまわりの触手を探そう。'],

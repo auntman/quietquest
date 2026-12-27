@@ -200,6 +200,8 @@ const FreshTank=(()=>{
       if(!r.fantasyVisit&&['reef','ocean','jelly'].includes(key)&&!r.test&&!r.off&&!r.paused){
         const extra=(key==='reef'?Reef:key==='jelly'?Jelly:Ocean).bonus(r.world);
         if(extra)r.discovery.text+='　＋'+extra;
+        const scenery=AquariumEnvironment.award(r.world,key,after.rank);
+        if(scenery)r.discovery.text+='　環境：'+scenery;
       }
       if(!r.fantasyVisit&&!r.off&&!r.test&&!r.paused&&['fresh','tropical'].includes(key)){
         const reward=AquariumHabitat.award(r.world,key,after.rank);
@@ -397,7 +399,7 @@ const FreshTank=(()=>{
     filter.onchange=()=>{panel.dataset.filter=filter.value;render(Number(panel.dataset.area))};
     galleries.forEach(([area,name,gate,art,ids],i)=>{
       const b=make('button',''),img=new Image();
-      img.loading='lazy';img.alt='';img.src='assets/aquarium/'+art+'.webp?v=08147';
+      img.loading='lazy';img.alt='';img.src='assets/aquarium/'+art+'.webp?v=08149';
       b.type='button';b.append(img,make('strong',name),make('small',report.total<gate?'解放 '+gate+'回':'Lv.'+report[area].rank+'　'+Object.keys(data[i]).length+'/'+ids.length));
       b.onclick=()=>render(i);nav.append(b);
     });
@@ -410,6 +412,7 @@ const FreshTank=(()=>{
     atlas(w,report);
     AquariumSpecial.show(w);
     AquariumHabitat.panel(w,report);
+    AquariumEnvironment.show(w,report);
     const panel=$('tankReport');
     const settings=$('reefSettings');
     settings.hidden=total<28;
@@ -426,7 +429,7 @@ const FreshTank=(()=>{
         if(run)draw(true);
       };
     }
-    const sign=JSON.stringify([report,w.tankDates1,w.ocean1,w.jelly1,w.jellyDecor1,w.jellyBackdrop1,w.jellyFlow1,w.jellyNoSoft1,w.oceanDecor1,w.oceanLight1,w.oceanPlain1,w.oceanRight1,w.reef1,w.reefDecor1,Reef.layout(w)]);
+    const sign=JSON.stringify([report,w.marine1,w.tankDates1,w.ocean1,w.jelly1,w.jellyDecor1,w.jellyBackdrop1,w.jellyFlow1,w.jellyNoSoft1,w.oceanDecor1,w.oceanLight1,w.oceanPlain1,w.oceanRight1,w.reef1,w.reefDecor1,Reef.layout(w)]);
     if(panel.dataset.key!==sign){
       panel.dataset.key=sign;
       panel.replaceChildren();
@@ -646,7 +649,7 @@ const FreshTank=(()=>{
       f.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;background:#07535b';
       f.onload=()=>f.contentDocument?.defaultView?.applyTank?.(f.snapshot);
       f.dataset.tropical=String(tropical);
-      f.src=tropical==='habitat'?'./habitat.html?screen=1&v=08148':tropical==='fantasy'?'./fantasy.html?screen=1&v=08147':tropical==='jelly'?'./ocean.html?screen=1&jelly=1&v=08147':tropical==='ocean'?'./ocean.html?screen=1&v=08147':tropical==='reef'?'./reef.html?screen=1&v=08147':'./aquarium-fresh.html?screen=1&v=08144'+(tropical?'&tropical=1':'');
+      f.src=tropical==='habitat'?'./habitat.html?screen=1&v=08149':tropical==='fantasy'?'./fantasy.html?screen=1&v=08149':tropical==='jelly'?'./ocean.html?screen=1&jelly=1&v=08149':tropical==='ocean'?'./ocean.html?screen=1&v=08149':tropical==='reef'?'./reef.html?screen=1&v=08149':'./aquarium-fresh.html?screen=1&v=08144'+(tropical?'&tropical=1':'');
       world.append(f);
     }
     const state={...s.freshFrame,quality:s.motion==='still'?2:s.habitatQuality==='light'?1:s.habitatQuality==='still'?2:0};

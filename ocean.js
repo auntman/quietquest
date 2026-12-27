@@ -105,7 +105,7 @@
        lamp.addColorStop(0,'#e9f9ff44');lamp.addColorStop(1,'#e9f9ff00');
        ctx.fillStyle=lamp;ctx.fillRect(0,0,960,540);
      }
-     if(rank>=4&&!dark){
+     if(rank>=4&&!dark&&!state.noTint){
        const tint=ctx.createLinearGradient(0,0,960,100);
        tint.addColorStop(0,'#17eef337');tint.addColorStop(.5,'#14245e00');tint.addColorStop(1,'#ac56df52');
        ctx.fillStyle=tint;ctx.fillRect(0,0,960,540);
@@ -176,6 +176,22 @@
      g.fillText('ミズクラゲ　'+Jelly.life[state.life||'adult'][0]+'（拡大見本）',38,42);
    }
  }
+ let ridge;
+ function distantWall(){
+   const img=load('AE10');
+   if(!img.naturalWidth)return;
+   if(!ridge){
+     ridge=document.createElement('canvas');
+     ridge.width=960;ridge.height=174;
+     const ctx=ridge.getContext('2d');
+     ctx.drawImage(img,0,0,960,174);
+     ctx.globalCompositeOperation='destination-in';
+     const fade=ctx.createLinearGradient(0,130,0,174);
+     fade.addColorStop(0,'#000');fade.addColorStop(1,'transparent');
+     ctx.fillStyle=fade;ctx.fillRect(0,0,960,174);
+   }
+   g.save();g.globalAlpha=.65;g.drawImage(ridge,0,289);g.restore();
+ }
  function draw(){
    const scale=view.width/960,rank=state.rank;
    g.setTransform(scale,0,0,scale,0,0);
@@ -184,7 +200,8 @@
    const bg=load('ocean');
    if(bg.naturalWidth)g.drawImage(bg,0,0,960,540);
    if(state.deep){g.fillStyle='#001d5d60';g.fillRect(0,0,960,540)}
-   if(rank>=2){
+   if(state.wall&&rank>=3)distantWall();
+   if(rank>=2&&!state.noSand){
      const sand=g.createLinearGradient(0,418,0,540);
      sand.addColorStop(0,'#f7ffed00');sand.addColorStop(1,'#f7ffedba');
      g.fillStyle=sand;g.fillRect(0,418,960,122);
@@ -233,9 +250,10 @@
  function apply(next){
    if(screen)window.observedScene=null;
    if(next.id!==state.id)time=0;
-   if(next.backdrop!==state.backdrop||next.soft!==state.soft)backdrop=null;
+   if(next.noTint!==state.noTint||next.backdrop!==state.backdrop||next.soft!==state.soft)backdrop=null;
    state=next;
    view.dataset.life=state.life||'adult';
+   view.dataset.scenery=[state.noSand,state.wall,state.noTint].map(Boolean).join(',');
    view.dataset.flow=state.flow||'normal';
    view.dataset.backdrop=state.backdrop||'base';
    const ticket=++revision;
@@ -247,6 +265,7 @@
    view.setAttribute('aria-label',row?.name||title);
    $('save').disabled=true;
    const keys=jelly?[]:['ocean'];
+   if(!jelly&&state.wall)keys.push('AE10');
    if(state.id)keys.push(asset());
    if(!jelly&&state.rank>=3)keys.push('reef-rock');
    restart();
@@ -283,7 +302,7 @@
    if(id==='AQ41')$('name').textContent+='・'+Jelly.life[life][0];
    $('note').textContent=id==='AQ41'?Jelly.life[life][1]:jelly?row.note:Ocean.task(id,stage);
    $('source').href=row.source;
-   apply({id,stage,life,flow:params.get('flow'),backdrop:params.get('backdrop'),soft:params.get('soft')==='true',light:params.get('light'),right:params.get('right')==='true',deep:params.get('deep')==='true',
+   apply({id,stage,life,noSand:params.get('noSand')==='true',wall:params.get('wall')==='true',noTint:params.get('noTint')==='true',flow:params.get('flow'),backdrop:params.get('backdrop'),soft:params.get('soft')==='true',light:params.get('light'),right:params.get('right')==='true',deep:params.get('deep')==='true',
      rank:$('rank').selectedIndex+1,quality:$('quality').selectedIndex});
  }
  $('life').onchange=$('stage').onchange=$('fish').onchange=$('rank').onchange=$('quality').onchange=choose;
