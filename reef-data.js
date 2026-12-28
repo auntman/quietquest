@@ -30,16 +30,35 @@ const Reef=(()=>{
   const tiers=Object.fromEntries(ids.map(id=>[id,entries[id].tier]));
   const grows=id=>ids.slice(0,6).includes(id);
   const young=(id,row)=>grows(id)&&row?.age<5400;
-  const decor={AE03:'白いサンゴ砂風の底砂',AE27:'自然光の照明'};
+  const life={
+    AE21:['コエダミドリイシ','枝の先と根元で、色の濃さはどう違うかな？','00000037'],
+    AE22:['キッカサンゴ','岩の表面に沿うように広がる形に注目しよう。','00000641'],
+    AE23:['カブトサンゴ','砂の上にある丸い群体を横から見て、何に似ているか考えよう。','00000035'],
+    AE24:['ナガレハナサンゴ','触手の先に、船のいかりに似た形を探そう。','00000045'],
+    AE25:['ハタゴイソギンチャク','短い触手が集まったところを、センジュイソギンチャクと比べよう。'],
+    AE26:['センジュイソギンチャク','長い触手の先をたどろう。ハタゴイソギンチャクとの違いは？']
+  };
+  const decor={AE03:'白いサンゴ砂風の底砂',AE27:'自然光の照明',...Object.fromEntries(Object.entries(life).map(([id,row])=>[id,row[0]]))};
+  function milestone(w,rank){
+    const added=[];
+    for(const [id,level] of [['AE21',4],['AE25',5]]){
+      if(rank<level||w.reefDecor1?.[id])continue;
+      (w.reefDecor1??={})[id]=Date.now();
+      added.push(decor[id]);
+    }
+    return added.join('・');
+  }
   function bonus(w,random=Math.random){
-    const pool=Object.keys(decor).filter(id=>!w.reefDecor1?.[id]);
+    const pool=Object.keys(decor).filter(id=>!['AE21','AE25'].includes(id)&&!w.reefDecor1?.[id]);
     if(!pool.length||random()>=.15)return '';
     const id=pool[Math.floor(random()*pool.length)];
     (w.reefDecor1??={})[id]=Date.now();
     return decor[id];
   }
   function layout(w){
-    return {bareRock:!!w.marine1?.hidden.AE08,mirror:w.reefMirror1===true,sand:!!w.reefDecor1?.AE03&&!w.reefBare1,
+    const host=w.reefHost1||'auto';
+    const selected=host==='auto'?['AE25','AE26'].find(id=>w.reefDecor1?.[id])||'AE26':host;
+    return {host:selected,bareRock:!!w.marine1?.hidden.AE08,mirror:w.reefMirror1===true,sand:!!w.reefDecor1?.AE03&&!w.reefBare1,
       natural:!!w.reefDecor1?.AE27&&!w.reefLamp1};
   }
   function validate(w){
@@ -47,6 +66,8 @@ const Reef=(()=>{
     const time=n=>Number.isSafeInteger(n)&&n>0&&n<8640000000000000;
     const count=n=>Number.isSafeInteger(n)&&n>=0&&n<1e9;
     const record=r=>r&&typeof r==='object'&&!Array.isArray(r);
+    if(![undefined,'auto','none','AE25','AE26'].includes(w.reefHost1)||
+       (w.reefHost1?.startsWith('AE')&&!w.reefDecor1?.[w.reefHost1]))throw Error('共生展示の指定が不正です');
     if(['reefMirror1','reefBare1','reefLamp1'].some(k=>w[k]!==undefined&&typeof w[k]!=='boolean')||
       (w.reefDecor1!==undefined&&(!record(w.reefDecor1)||Object.entries(w.reefDecor1).some(([k,v])=>!Object.hasOwn(decor,k)||!time(v)))))
       throw Error('サンゴ礁の環境記録が不正です');
@@ -78,7 +99,7 @@ const Reef=(()=>{
     if(dates!==undefined&&(!record(dates)||Object.entries(dates).some(([k,v])=>!/^((fresh|tropical|reef|ocean|jelly)[2-5]|unlock(12|28|48|72))$/.test(k)||!time(v))))
       throw Error('水槽の発展記録が不正です');
   }
-  return {entries,ids,tiers,validate,grows,young,bonus,layout,decor};
+  return {entries,ids,tiers,validate,grows,young,bonus,layout,decor,life,milestone};
 })();
 
 const Ocean=(()=>{

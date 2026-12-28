@@ -105,12 +105,12 @@ const AquariumEnvironment=(()=>{
       const filter=$('environmentFilter').value;
       box.replaceChildren();
       for(const [id,title] of Object.entries(names)){
-        const item=items[id],pending=id>='AE21'&&id<='AE26';
-        if(filter==='owned'&&!item||filter==='missing'&&(item||pending)||filter==='pending'&&!pending)continue;
+        const item=items[id];
+        if(filter==='owned'&&!item||filter==='missing'&&item||filter==='reefLife'&&!Object.hasOwn(Reef.life,id))continue;
         const row=document.createElement('p');
-        const stage=milestones[id];
+        const stage=milestones[id]||({AE21:['reef',4],AE25:['reef',5]})[id];
         row.textContent=id+'　'+title+'　'+(item?item.places.join('・')+'　初回 '+new Date(item.first).toLocaleString('ja-JP'):
-          pending?'適合確認中・獲得対象外':stage?areas[stage[0]]+' Lv.'+stage[1]+'　未獲得':'未獲得');
+          stage?areas[stage[0]]+' Lv.'+stage[1]+'　未獲得':'未獲得');
         box.append(row);
       }
       if(!box.childElementCount)box.textContent='該当する素材はありません。';

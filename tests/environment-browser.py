@@ -85,7 +85,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
                 wait_until(tab,"document.querySelector('.freshViewport')?.contentDocument?.querySelector('#view')?.dataset."+flag+"==='"+val+"'")
         page.click('#environmentCount')
         assert page.locator('#environmentBook p').count()==36
-        page.select_option('#environmentFilter','pending')
+        page.select_option('#environmentFilter','reefLife')
         assert page.locator('#environmentBook p').count()==6
         page.select_option('#environmentFilter','owned')
         assert page.locator('#environmentBook p').filter(has_text='AE28').count()==1

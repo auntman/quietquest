@@ -16,12 +16,15 @@
    return cache.get(key);
  }
  const asset=id=>state.young?id+'-young':id==='AQ21'?'reef-fish':id;
+ const host=()=>state.id==='AQ21'&&state.rank>=4&&state.host!=='none'?(state.host==='AE25'?'AE25':'AE26'):null;
+ const soft=k=>['AE24','AE25','AE26'].includes(k);
  function keys(){
+   if(state.specimen)return state.specimen==='AE23'?['lagoon','AE23']:['lagoon','reef-rock',state.specimen];
    const list=['lagoon'];
    if(state.id)list.push(asset(state.id));
    if(!state.bareRock&&state.rank>=2)list.push('reef-rock');
    if(!state.bareRock&&state.rank>=3)list.push('coral');
-   if(state.rank>=4)list.push('anemone');
+   if(host())list.push(host());
    return list;
  }
  function sprite(key,x,y,w,rotation=0,face=1,h=1){
@@ -29,7 +32,13 @@
    if(!img?.naturalWidth)return;
    const height=w*img.naturalHeight/img.naturalWidth;
    g.save();g.translate(x,y);g.rotate(rotation);g.scale(face,h);
-   if((key==='AQ28'||key==='AQ29')&&state.quality===0&&!motion.matches){
+   if(soft(key)&&state.quality===0&&!motion.matches){
+     const pivot=Math.round(img.height*.62),offset=height*(pivot/img.height-.5);
+     g.translate(0,offset);
+     g.drawImage(img,0,pivot,img.width,img.height-pivot,-w/2,0,w,height/2-offset);
+     g.transform(1,0,(key==='AE25'?.025:.064)*sin(time*1.35),1,0,0);
+     g.drawImage(img,0,0,img.width,pivot,-w/2,-height/2-offset,w,height/2+offset);
+   }else if((key==='AQ28'||key==='AQ29')&&state.quality===0&&!motion.matches){
      // Continuous sections share the same edge at the antenna and claw bases.
      g.translate(-w/2,-height/2);
      const a=Math.round(img.height*.37),b=Math.round(img.height*.63),s=height/img.height;
@@ -63,7 +72,7 @@
      let a=t*.27-i*.41,x=480+255*sin(a),y=228+54*sin(2*a),vx=cos(a),w=158,tilt=.08*cos(2*a);
      switch(id){
        case 'AQ21':
-         if(state.rank>=4){
+         if(host()){
            if(state.quality===2||motion.matches)a=1.5*PI;
            x=248+120*sin(a);y=278+101*Math.max(0,-sin(a))**3+17*sin(2*a);
          }
@@ -82,8 +91,8 @@
        y+=(foodY-y)*pull*.65;
        if(pull>.6)vx=484>x?1:-1;
      }
-     if(screen&&id==='AQ21'&&state.rank>=4&&!state.paused&&x>=90&&x<=220&&y>=360&&
-        cache.get(asset(id))?.naturalWidth&&cache.get('anemone')?.naturalWidth)
+     if(screen&&host()&&!state.paused&&x>=90&&x<=220&&y>=360&&
+        cache.get(asset(id))?.naturalWidth&&cache.get(host())?.naturalWidth)
        window.observedScene='pair';
      const dir=vx>=0?1:-1;
      sprite(asset(id),x,y,state.young?w*.68:w,dir*tilt,dir*(id==='AQ21'&&!state.young?-1:1)*(.26+.74*Math.tanh(4*Math.abs(vx))));
@@ -110,6 +119,16 @@
    const bg=cache.get('lagoon');
    if(bg?.naturalWidth)g.drawImage(bg,0,0,960,540);
    if(state.mirror)g.transform(-1,0,0,1,960,0);
+   if(state.specimen){
+     const key=state.specimen,img=cache.get(key);
+     if(key==='AE23')g.drawImage(sandLayer(),0,430);
+     else sprite('reef-rock',480,448,380);
+     if(img?.naturalWidth){
+       const w=Math.min(550,368*img.width/img.height);
+       sprite(key,480,(key==='AE23'?500:448)-w*img.height/img.width/2,w);
+     }
+     return;
+   }
    if(state.sand)g.drawImage(sandLayer(),0,430);
    if(!state.bareRock&&state.rank>=2)sprite('reef-rock',790,427,297);
    if(!state.bareRock&&state.rank>=3)sprite('coral',833,308,219);
@@ -126,20 +145,20 @@
      }
      g.restore();
    }
+   if(host())sprite(host(),158,431,host()==='AE25'?290:226);
    animals(time);
-   if(state.rank>=4)sprite('anemone',158,430,289);
  }
  function restart(){
    clearInterval(timer);
    draw();
-   if(!state.id||state.paused||state.quality===2||motion.matches||document.hidden)return;
+   if((!state.id&&!(soft(state.specimen)&&state.quality===0))||state.paused||state.quality===2||motion.matches||document.hidden)return;
    previous=performance.now();
    timer=setInterval(()=>{
      const now=performance.now();time+=Math.min(150,now-previous)/1000;previous=now;draw();
    },state.quality===1?100:50);
  }
  function apply(next){
-   if(screen&&(next.id!==state.id||next.paused||next.rank<4||next.mirror!==state.mirror))window.observedScene=null;
+   if(screen&&(next.id!==state.id||next.host!==state.host||next.paused||next.rank<4||next.mirror!==state.mirror))window.observedScene=null;
    if(next.id!==state.id)meal=-Infinity;
    if(next.meal&&next.meal!==state.meal)meal=time;
    state=next;
@@ -149,31 +168,51 @@
    canvas.dataset.bareRock=String(!!state.bareRock);
    canvas.dataset.layout=[state.mirror,state.sand,state.natural].map(Boolean).join(',');
    canvas.dataset.stage=state.young?'young':'adult';
-   canvas.setAttribute('aria-label',Reef.entries[state.id]?.name||'サンゴ礁');
+   canvas.dataset.specimen=state.specimen||'';
+   canvas.dataset.host=host()||'';
+   canvas.setAttribute('aria-label',Reef.life[state.specimen]?.[0]||Reef.entries[state.id]?.name||'サンゴ礁');
    restart();
  }
  document.addEventListener('visibilitychange',restart);
  motion.addEventListener('change',restart);
  if(screen){window.applyTank=apply;apply(state);return}
+ for(const [key,[name]] of Object.entries(Reef.life))el('specimen').add(new Option(name,key));
+ if(Object.hasOwn(Reef.life,params.get('specimen')))el('specimen').value=params.get('specimen');
+ if(['AE25','AE26','none'].includes(params.get('host')))el('host').value=params.get('host');
  for(const [id,row] of Object.entries(Reef.entries))el('fish').add(new Option(row.name,id));
  if(Reef.ids.includes(params.get('fish')))el('fish').value=params.get('fish');
  el('rank').selectedIndex=/^[1-5]$/.test(params.get('rank'))?Number(params.get('rank'))-1:4;
  if(params.get('stage')==='young')el('stage').value='young';
  function note(scene){
+   if(scene.specimen)return Reef.life[scene.specimen][1];
+   if(scene.id==='AQ21'&&scene.host==='none')return '泳ぐとき、どのひれを使っているかな？';
    if(scene.id==='AQ21')return scene.rank>=4?'イソギンチャクの触手の間に入って、また出てくるところを探そう。':'白い帯はいくつ？　Lv.4からはイソギンチャクとの共生を観察できます。';
    return Reef.entries[scene.id].note;
  }
  const controls=['mirror','sand','natural'];
  for(const key of controls)el(key).checked=params.get(key)==='true';
- function choose(){
+ function choose(event){
+   if(event?.target===el('fish'))el('specimen').value='';
+   const specimen=el('specimen').value;
+   el('rank').hidden=!!specimen;
+   el('host').hidden=!!specimen||el('fish').value!=='AQ21'||el('rank').selectedIndex<3;
+   for(const key of controls)el(key).disabled=!!specimen;
+   if(specimen){
+     const [name,hint,ref]=Reef.life[specimen];
+     el('name').textContent=name;el('note').textContent=hint;
+     el('status').textContent='';el('feed').hidden=el('stage').hidden=true;
+     el('source').href=ref?'https://churaumi.okinawa/fishbook/'+ref+'/':'https://www.oist.jp/ja/image/heteractis-and-stichodactyla-giant-sea-anemones';
+     apply({specimen,id:null,rank:5,quality:el('quality').selectedIndex,paused:false});
+     return;
+   }
    const id=el('fish').value,row=Reef.entries[id];
    el('stage').hidden=!Reef.grows(id);
    const young=Reef.grows(id)&&el('stage').value==='young';
    el('name').textContent=row.name+(young?'（若魚見本）':'');el('source').href=row.source;
    el('feed').hidden=id==='AQ30';el('status').textContent='';
-   apply({id,young,bareRock:params.get("bareRock")==="true",...Object.fromEntries(controls.map(key=>[key,el(key).checked])),rank:el('rank').selectedIndex+1,quality:el('quality').selectedIndex,paused:false});el('note').textContent=note(state);
+   apply({id,young,host:el('host').value,bareRock:params.get("bareRock")==="true",...Object.fromEntries(controls.map(key=>[key,el(key).checked])),rank:el('rank').selectedIndex+1,quality:el('quality').selectedIndex,paused:false});el('note').textContent=note(state);
  }
- for(const id of ['fish','stage','rank','quality',...controls])el(id).onchange=choose;
+ for(const id of ['specimen','host','fish','stage','rank','quality',...controls])el(id).onchange=choose;
  el('feed').onclick=()=>{meal=time;draw();el('status').textContent=motion.matches||state.quality===2?'静止・減動では餌は動きません。':'餌をあげました。'};
  el('save').onclick=async()=>{
    const scene=state;
@@ -182,11 +221,11 @@
      if(scene!==state)return;
      draw();
      const out=document.createElement('canvas');out.width=1440;out.height=1060;
-     const pen=out.getContext('2d'),row=Reef.entries[scene.id];
+     const pen=out.getContext('2d'),row=scene.specimen?{name:Reef.life[scene.specimen][0]}:Reef.entries[scene.id];
      pen.fillStyle='#eefafa';pen.fillRect(0,0,1440,1060);pen.drawImage(canvas,0,0,1440,810);
      pen.fillStyle='#123949';pen.font='bold 46px sans-serif';pen.fillText(el('name').textContent,52,885);
      pen.font='32px sans-serif';pen.fillText(note(scene),52,950,1330);
-     pen.font='24px sans-serif';pen.fillText('QuietQuest　サンゴ礁 Lv.'+scene.rank+'　｜　気付いたこと　_________________________________________________',52,1020,1330);
+     pen.font='24px sans-serif';pen.fillText('QuietQuest　サンゴ礁 '+(scene.specimen?'単独展示':'Lv.'+scene.rank)+'　｜　気付いたこと　_________________________________________________',52,1020,1330);
      const a=document.createElement('a');a.download='QuietQuest-'+row.name+(scene.young?'-young':'')+'.png';
      a.href=URL.createObjectURL(await new Promise(resolve=>out.toBlob(resolve)));
      a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);

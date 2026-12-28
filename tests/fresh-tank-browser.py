@@ -217,7 +217,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
             wait_until(view,"document.querySelector('.freshViewport')?.contentDocument?.querySelector('#view')?.dataset.layout==='true,false,true'")
 
         assert page.evaluate("FreshTank.summary(run.world).total===41 && !!run.world.tankDates1.reef2")
-        page.locator('.reefInspect').first.click()
+        page.locator('.reefInspect:not([data-specimen])').first.click()
         wait_until(proj,"document.querySelector('.freshViewport')?.contentDocument?.querySelector('#view')?.getAttribute('aria-label')==='カクレクマノミ'")
         assert page.evaluate("FreshTank.summary(run.world).total===41")
         stage="document.querySelector('.freshViewport')?.contentDocument?.querySelector('#view')?.dataset.stage"
