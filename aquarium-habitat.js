@@ -26,7 +26,16 @@ const AquariumHabitat=(()=>{
     for(const id of earned)h.owned[id]=now;
     return earned.map(id=>catalog[id][0]).join('・');
   }
-  function validate(h){
+  function validate(h,log){
+    if(log!==undefined){
+      const valid=(area,slot,value)=>value==='auto'||value==='none'||
+        (allowed(area,value)&&catalog[value][1]===slot&&!!h?.owned?.[value]);
+      if(!Array.isArray(log)||log.length>10||log.some(e=>!e||typeof e!=='object'||Array.isArray(e)||
+         Object.keys(e).length!==5||!Number.isSafeInteger(e.at)||e.at<=0||e.at>=8640000000000000||
+         !Object.hasOwn(names,e.area)||!Object.hasOwn(slots,e.slot)||
+         ![e.before,e.after].every(v=>typeof v==='string'&&valid(e.area,e.slot,v))||
+         e.before===e.after))throw Error('淡水の配置履歴が不正です');
+    }
     if(h===undefined)return;
     const dict=x=>x&&typeof x==='object'&&!Array.isArray(x);
     if(!dict(h)||!dict(h.owned)||Object.keys(h).some(k=>!['fresh','tropical','owned'].includes(k))||
@@ -48,7 +57,7 @@ const AquariumHabitat=(()=>{
   }
   function panel(w,report){
     const box=$('habitatWindows'),h=w.habitat1||empty();
-    const key=JSON.stringify([h,report.total>=12,!!run,run?.freshTank,run?.habitatArea]);
+    const key=JSON.stringify([h,w.habitatLog1,report.total>=12,!!run,run?.freshTank,run?.habitatArea]);
     if(box.dataset.key===key)return;
     box.dataset.key=key;
     box.replaceChildren();
@@ -72,6 +81,9 @@ const AquariumHabitat=(()=>{
           const target=current();
           if(!target||run&&!run.freshTank)return;
           const state=target.habitat1??=empty();
+          const before=state[area][slot]||'auto',after=menu.value;
+          if(before===after||!options.includes(after)&&!['auto','none'].includes(after))return;
+          target.habitatLog1=[{at:Date.now(),area,slot,before,after},...(target.habitatLog1||[]).slice(0,9)];
           if(menu.value==='auto')delete state[area][slot];
           else state[area][slot]=menu.value;
           p.worlds.aquarium=structuredClone(target);
@@ -96,6 +108,18 @@ const AquariumHabitat=(()=>{
         group.append(b);
       }
       box.append(group);
+    }
+    if(w.habitatLog1?.length){
+      const history=document.createElement('details'),heading=document.createElement('summary');
+      heading.textContent='淡水・熱帯淡水の配置変更（最新10件）';
+      history.id='habitatChanges';history.append(heading);
+      const label=id=>id==='auto'?'自動':id==='none'?'置かない':catalog[id][0];
+      for(const e of w.habitatLog1){
+        const item=document.createElement('p');
+        item.textContent=new Date(e.at).toLocaleString('ja-JP')+'　'+names[e.area]+'・'+slots[e.slot]+'　'+label(e.before)+' → '+label(e.after);
+        history.append(item);
+      }
+      box.append(history);
     }
     const list=document.createElement('p');
     list.textContent='淡水の環境図鑑　'+Object.keys(h.owned).length+' / '+ids.length+'種';

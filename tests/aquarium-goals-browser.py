@@ -79,6 +79,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         }""")
         assert page.evaluate("!!run.world.aquaGoals1.growth&&!run.world.aquaGoals1.master")
         page.locator('#habitatPanel').evaluate('e=>e.open=true')
+        page.select_option('#fresh-bottom','AE01')
         page.click('#project-fresh')
         wait_until(page,"!!run.world.aquaGoals1.habitat")
         page.click('#project-fresh')
@@ -97,6 +98,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         assert down.value.path().read_bytes().startswith(b'\x89PNG')
         down.value.save_as('/tmp/award150.png')
         before=page.evaluate('p.worlds.aquarium')
+        assert before['habitatLog1'][0]['after']=='AE01'
         page.evaluate('window.originalPersist=persist;persist=async()=>false')
         page.click('#aquaNext')
         assert page.evaluate('p.worlds.aquarium')==before

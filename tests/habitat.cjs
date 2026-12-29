@@ -23,3 +23,9 @@ for(const fresh of [{bottom:'AE02'},{wood:'AE06'},{light:'AE30'},{bad:'none'}])a
 assert.throws(()=>T.validate({...h,owned:{}}));
 assert.equal(T.layout(h,'tropical').bottom,'AE02');
 console.log('PASS 18 habitat items, locks, area, ownership, slot and 15% boundary');
+const change={at:1,area:'fresh',slot:'bottom',before:'auto',after:'AE01'};
+const owned={fresh:{},tropical:{},owned:{AE01:1}};
+T.validate(owned,[change]);
+for(const bad of [{at:-1},{area:'tropical'},{after:'AE05'},{slot:'wood'},{after:'auto'}])
+  assert.throws(()=>T.validate(owned,[{...change,...bad}]));
+assert.throws(()=>T.validate(owned,Array(11).fill(change)));
