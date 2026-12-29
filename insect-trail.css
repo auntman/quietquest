@@ -41,3 +41,5 @@ summary{cursor:pointer;font-weight:bold}
 @media(max-width:850px){.stage{grid-template-columns:1fr}#steps,#ledger{grid-template-columns:repeat(2,1fr)}.paper{padding:12px}nav button{min-width:40%}}
 
 #ledger span{min-width:0;overflow-wrap:anywhere;font-size:.91rem;padding:10px}#ledger small,#ledger strong{display:block}#ledger small{color:#355f50;margin:5px 0}
+
+#ledger .fieldNote{border-top:1px solid #bfd2c2;margin-top:8px;padding-top:6px;font-size:.9rem;color:#193f37}

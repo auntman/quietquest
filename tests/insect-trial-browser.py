@@ -71,7 +71,8 @@ with sync_playwright() as pw:
     full=snapshot()
     for kind in ['完全変態','不完全変態']:
         page.select_option('#lifeFilter',label=kind)
-        cards=page.locator('#ledger small').all_text_contents()
+        cards=page.locator('#ledger small:not(.fieldNote)').all_text_contents()
+        assert len(cards)==page.locator("#ledger .fieldNote").count()
         assert cards and all(c.startswith(kind) and ('蛹' in c)==(kind=='完全変態') for c in cards)
     page.select_option('#lifeFilter',label='すべて')
     assert snapshot()==full

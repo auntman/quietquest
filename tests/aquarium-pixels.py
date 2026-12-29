@@ -35,6 +35,11 @@ with sync_playwright() as pw:
         assert result['visible'],r[6]
         contact=result['clear'] and result['edge']>4
         audit.append([r[1],r[6],result['visible'],result['clear'],result['edge'],'端を要確認' if contact else '形態・画風未判定',r[-1]])
+        if r[6].endswith('/reef-rock.webp'):
+            assert page.evaluate('''async src=>{const im=new Image();im.src=src;await im.decode();
+              const c=document.createElement('canvas');c.width=607;c.height=410;
+              const g=c.getContext('2d');g.drawImage(im,0,0);
+              return im.width===607&&im.height===410&&g.getImageData(575,0,32,410).data.every((v,i)=>i%4!==3||v===0)}''',(root/r[6]).as_uri())
         if contact:
             edges.append((Path(r[6]).name,result['edge']))
     print(len(rows),'decoded; inspect frame contacts:',edges)

@@ -52,6 +52,7 @@ console.log(JSON.stringify(outcomes));
  for(const [i,line] of table.entries()){
   const [,name,type]=line.split(',');
   assert.equal(data.species[i][0],name);
+  assert.deepEqual(Array.from(data.notes[name]),line.split(',').slice(6,8));
   assert.ok(!legacy.some(x=>x.name===name));
   assert.equal(lab.life(state,i).phase,-1);
   state.joined[i]=0;

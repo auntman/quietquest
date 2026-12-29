@@ -81,6 +81,10 @@
    title.textContent=name+'　'+tier+'　'+s.seen[i]+'回';
    path.textContent=kind+'　'+steps.join(' → ');
    row.append(title,path,'育成　'+steps[phase]+(left?'　次の段階まで約'+left+'分':'')+(check?'　'+check:''));
+   const [kindNote,hint]=InsectCandidates.notes[name];
+   const note=document.createElement('small');
+   note.className='fieldNote';note.textContent=kindNote+'　'+hint;
+   row.append(note);
    rows.push(row);visible++;
   });
   $('lifeCount').textContent='発見済みのうち '+visible+'種を表示';
