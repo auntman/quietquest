@@ -1,6 +1,8 @@
 'use strict';
 // Trial ordinals from the v0.1 integrated CSVs. No classroom IDs or dietary requirements.
 const InsectCandidates={
+ // Same trial order as species. No legacy ID assignment.
+ incomplete:["アブラゼミ", "ヒグラシ", "シオカラトンボ", "アキアカネ", "ギンヤンマ", "オニヤンマ", "ハグロトンボ", "タガメ", "アメンボ", "トノサマバッタ", "ショウリョウバッタ", "オンブバッタ", "エンマコオロギ", "スズムシ", "キリギリス", "オオカマキリ", "ハラビロカマキリ", "クツワムシ", "オオコノハムシ", "ハナカマキリ"],
  species:[["モンシロチョウ", "N", ""],
   ["モンキチョウ", "N", ""],
   ["ナミアゲハ", "UC", ""],

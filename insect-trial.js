@@ -5,6 +5,17 @@ const InsectTrial=(()=>{
  const areas=['はじまりの花畑','樹液の雑木林','きらめきの水辺','風の草原','熱帯昆虫の森','光の幻想庭園'];
  const requirements=[[0,0,0,0,0],[12,3,1,2,0],[28,8,2,2,0],[48,13,2,3,1],[72,20,3,3,0],[100,30,3,3,2]];
  const tiers=['N','UC','R','SR'];
+ // Derive progress from existing trial time. Never add rows to a save on inspection.
+ const incomplete=new Set(InsectCandidates.incomplete);
+ function life(s,i){
+   const short=incomplete.has(species[i][0]);
+   const steps=short?['卵','幼虫','成虫']:['卵','幼虫','蛹','成虫'];
+   const times=short?[0,600,2400]:[0,600,2400,3600];
+   const age=s.joined[i]===null?-1:s.time-s.joined[i];
+   const phase=times.filter(t=>age>=t).length-1;
+   return {kind:short?'不完全変態':'完全変態',steps,phase,age,
+     left:phase<0||phase===steps.length-1?0:Math.ceil((times[phase+1]-age)/60)};
+ }
  const fresh=seed=>({seed,log:[],total:0,time:0,size:0,open:1,miss:0,
   seen:Array(50).fill(0),joined:Array(50).fill(null),goals:[false,false,false,false],
   bonus:[[],[]],misses:[0,0],zones:areas.map((_,i)=>({visits:0,last:0,types:0,level:i?0:1,owned:[],placed:[],manual:false}))});
@@ -115,5 +126,5 @@ const InsectTrial=(()=>{
   for(const row of data.log)act(s,row);
   return s;
  }
- return {fresh,act,areas,requirements,restore,unlocked,categories};
+ return {life,fresh,act,areas,requirements,restore,unlocked,categories};
 })();

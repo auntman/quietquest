@@ -6,10 +6,10 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>昆虫の楽園 ｜ QuietQuest</title>
-<link rel="stylesheet" href="insect-trail.css?v=08143">
+<link rel="stylesheet" href="insect-trail.css?v=08155">
 </head>
 <body>
-<header><a href="./">← QuietQuest</a><span>開発試験　v0.8.131 β</span></header>
+<header><a href="./">← QuietQuest</a><span>開発試験　v0.8.155 β</span></header>
 <main>
 <div class="row"><h1>昆虫の楽園</h1><label><input id="still" type="checkbox"> 静止表示</label></div>
 <p class="fine">観察ルートの試験です。授業の記録には加わりません。閉じる前に試験JSONを保存してください。</p>
@@ -46,7 +46,9 @@
  <p id="placement"></p><div id="materials"></div>
  <p class="fine">素材を押すと配置・回収できます。手動の間は新しい素材を保管します。景色に反映する絵は一部です。素材と種の対応は調査中です。</p>
 </section>
-<details><summary id="album">試験図鑑</summary><div id="ledger"></div><p id="extras"></p></details>
+<details><summary id="album">試験図鑑</summary><p class="fine">発見した成虫とは別に、育成中の1個体の段階を試算します。卵10分、幼虫30分、蛹20分はゲーム内の仮の時間です。不完全変態には蛹の段階がありません。</p>
+<label>育成を見比べる <select id="lifeFilter"><option>すべて</option><option>完全変態</option><option>不完全変態</option><option>成虫になる前</option></select></label>
+<p id="lifeCount" role="status"></p><div id="ledger"></div><p id="extras"></p></details>
 <details><summary>試験の条件と保存・復元</summary>
 <p>候補名とゲーム上の確率を試す画面です。N・UC・R・SRは現実の希少性を示しません。通常抽選は55・25・15・5％。素材15％、幻想10％、特別5％は別抽選です。未確認の色彩変異は保留しています。</p>
 <p>通常区域は2回、5回と3種、9回と4種、13回と5種と配置2カテゴリで順に発展します。Lv.2〜5と5観察ごとに未取得素材を補います。幻想庭園は2・5・9・13回で発展し、通常発見は別の区域に記録します。</p>
@@ -55,5 +57,5 @@
 <p id="message" role="status"></p>
 </details>
 </main>
-<script src="insect-candidates.js?v=08143"></script><script src="insect-trial.js?v=08143"></script><script src="insect-view.js?v=08143"></script>
+<script src="insect-candidates.js?v=08155"></script><script src="insect-trial.js?v=08155"></script><script src="insect-view.js?v=08155"></script>
 </body></html>

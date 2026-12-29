@@ -45,3 +45,23 @@ for(let seed=1;seed<=100;seed++){
  }
 }
 console.log(JSON.stringify(outcomes));
+{
+ const table=fs.readFileSync('docs/quality-v02/insect-life.csv','utf8').trim().split('\n').slice(1);
+ assert.equal(table.length,50);
+ const state=lab.fresh(1);
+ for(const [i,line] of table.entries()){
+  const [,name,type]=line.split(',');
+  assert.equal(data.species[i][0],name);
+  assert.ok(!legacy.some(x=>x.name===name));
+  assert.equal(lab.life(state,i).phase,-1);
+  state.joined[i]=0;
+  for(const t of [0,599,600,2399,2400,3599,3600]){
+   state.time=t;
+   const before=JSON.stringify(state);
+   const {kind,steps,phase}=lab.life(state,i);
+   assert.equal(kind,type+'変態');
+   assert.equal(steps[phase],t<600?'卵':t<2400?'幼虫':type==='完全'&&t<3600?'蛹':'成虫');
+   assert.equal(before,JSON.stringify(state));
+  }
+ }
+}

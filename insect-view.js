@@ -52,8 +52,7 @@
    $('next').textContent='次は'+lab.areas[s.open]+'。'+[n+'回',k+'種',a+'区域がLv.'+lv+'以上',g?'観察目標'+g+'件':''].filter(Boolean).join(' ＋ ');
   }else $('next').textContent='全区域を解放。Lv.5の区域 '+s.zones.filter(q=>q.level===5).length+' / 6';
   $('goals').textContent='試算上の観察目標　'+s.goals.map((v,i)=>(v?'達成 ':'未達 ')+['完全変態','不完全変態','訪花','集団行動'][i]).join(' ／ ');
-  const age=s.joined[0]===null?-1:s.time-s.joined[0];
-  const phase=[0,600,2400,3600].filter(t=>age>=t).length-1;
+  const {age,phase}=lab.life(s,0);
   stages.forEach((b,i)=>b.setAttribute('aria-current',i===phase?'step':'false'));
   $('age').textContent=phase<0?'見本を選ぶと拡大できます。発見後に別の個体の育成を開始します。':'育成中の個体　'+stage[phase]+'　／　経過 '+Math.floor(age/60)+'分';
   $('matTitle').textContent=lab.areas[view]+'の環境';
@@ -68,12 +67,27 @@
   if($('album').parentNode.open)ledger();
  }
  function ledger(){
-  $('ledger').replaceChildren(...species.map(([name,tier,check],i)=>{
+  const filter=$('lifeFilter').value,rows=[];
+  let visible=0;
+  species.forEach(([name,tier,check],i)=>{
    const row=document.createElement('span');
-   row.textContent=s.seen[i]?name+' '+tier+'　'+s.seen[i]+'回 '+check:lab.areas[Math.floor(i/10)]+'　？';return row;
-  }));
+   if(!s.seen[i]){
+    if(filter==='すべて'){row.textContent=lab.areas[Math.floor(i/10)]+'　？';rows.push(row)}
+    return;
+   }
+   const {kind,steps,phase,left}=lab.life(s,i);
+   if(filter!=='すべて'&&filter!==kind&&!(filter==='成虫になる前'&&left))return;
+   const title=document.createElement('strong'),path=document.createElement('small');
+   title.textContent=name+'　'+tier+'　'+s.seen[i]+'回';
+   path.textContent=kind+'　'+steps.join(' → ');
+   row.append(title,path,'育成　'+steps[phase]+(left?'　次の段階まで約'+left+'分':'')+(check?'　'+check:''));
+   rows.push(row);visible++;
+  });
+  $('lifeCount').textContent='発見済みのうち '+visible+'種を表示';
+  $('ledger').replaceChildren(...rows);
   $('extras').textContent='幻想・特別の試算　'+(s.bonus.flatMap((list,k)=>list.map(i=>(k?specials:fantasy)[i])).join('、')||'未取得')+'。特別な翅の色は未確認のため保留中です。';
  }
+ $('lifeFilter').onchange=ledger;
  $('album').parentNode.ontoggle=()=>{if($('album').parentNode.open)ledger()};
  function act(row){
   try{lab.act(s,row);return true}catch(e){$('last').textContent=e.message;return false}

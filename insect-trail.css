@@ -39,3 +39,5 @@ button[aria-pressed=true],#one{background:#175340;color:white}
 #ledger span{padding:6px;background:#edf4e8;border-radius:6px}
 summary{cursor:pointer;font-weight:bold}
 @media(max-width:850px){.stage{grid-template-columns:1fr}#steps,#ledger{grid-template-columns:repeat(2,1fr)}.paper{padding:12px}nav button{min-width:40%}}
+
+#ledger span{min-width:0;overflow-wrap:anywhere;font-size:.91rem;padding:10px}#ledger small,#ledger strong{display:block}#ledger small{color:#355f50;margin:5px 0}
