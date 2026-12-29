@@ -84,3 +84,57 @@ summary{cursor:pointer;font-weight:bold}
 #sampleHint{padding:12px 0}
 #samplePair{height:clamp(130px,30vh,260px)}
 #sampleStart{margin-top:10px}
+#sampleKind{margin:6px 0;color:#345a42;font-weight:600}
+#sampleChoices [hidden]{display:none}
+#sampleDialog label{display:block;margin-top:8px}
+#samplePair[data-kind=pond],#stagePair[data-kind=pond]{background:linear-gradient(#eaf8ed,#bde5e8);border-radius:12px}
+#habitatTag{position:absolute;bottom:8px;right:10px;color:white;background:#0b322be8;border-radius:12px;padding:2px 10px;font-size:.83rem}
+#wildlife{width:22%;left:40%;bottom:10%;filter:drop-shadow(0 2px 2px #132a29a8)}
+#scene.underwater:after,#scene.soil:after{position:absolute;content:"";bottom:0;left:0;width:100%;height:46%;background:linear-gradient(#9ce4e5bb,#0e6474e6 52%,#234c47);border-top:3px solid #defffa}
+#scene.soil:after{background:linear-gradient(#695129,#423025);border-color:#a7ae55}
+#scene #wildlife,#habitatTag,#badge{z-index:1}
+#scene #wildlife[data-form=anax-nymph]{width:14%;bottom:5%;transform:rotate(68deg)}
+#scene #wildlife[data-form=anax-adult]{width:18%;left:42%;bottom:40%;transform:rotate(90deg)}
+#scene #wildlife[data-form$=egg]{width:19%;bottom:3%}
+#scene #wildlife[data-form=locust-nymph]{width:16%}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.still) #wildlife[data-form=anax-adult]{animation:patrol158 14s ease-in-out infinite}
+ body:not(.still) #wildlife[data-form=anax-nymph]{animation:swim158 12s ease-in-out infinite}
+ body:not(.still) #wildlife[data-form^=locust]:not([data-form$=egg]){animation:hop158 9s ease-in-out infinite}
+}
+@keyframes patrol158{
+ 0%,100%{transform:translate(-148%,25%) rotate(90deg)}
+ 42%{transform:translate(145%,-28%) rotate(90deg)}
+ 50%{transform:translate(155%,5%) rotate(270deg)}
+ 92%{transform:translate(-148%,50%) rotate(270deg)}
+ 96%{transform:translate(-158%,38%) rotate(180deg)}
+}
+@keyframes swim158{
+ 0%,18%,100%{transform:translate(-70%,0) rotate(70deg)}
+ 35%,43%{transform:translate(54%,-14%) rotate(78deg)}
+ 51%,68%{transform:translate(54%,-14%) rotate(-90deg)}
+ 86%,91%{transform:translate(-70%,0) rotate(-90deg)}
+}
+@keyframes hop158{
+ 0%,30%,100%{transform:translateX(-90%)}
+ 36%{transform:translate(0,-94%) rotate(-12deg)}
+ 42%,73%{transform:translateX(86%)}
+ 76%{transform:translateX(86%) scaleX(-1)}
+ 82%{transform:translate(0,-90%) scaleX(-1) rotate(-12deg)}
+ 88%,97%{transform:translateX(-90%) scaleX(-1)}
+}
+#scene #wildlife[data-form^=locust]:not([data-form$=egg]){
+ bottom:17%;filter:drop-shadow(0 1px 1px #182700) drop-shadow(0 0 3px #ffffce)
+}
+#scene #wildlife[data-form=locust-nymph]{width:20%}
+#scene #wildlife[data-form=locust-adult]{width:25%}
+#scene #wildlife[data-form=anax-adult]{filter:drop-shadow(0 2px 1px #152b3c) drop-shadow(0 0 3px #e6faff)}
+#scene.soil:after{
+ background:radial-gradient(ellipse at 15% 35%,#bf94655e 0 1px,transparent 2px) 0 0/37px 31px,
+ radial-gradient(ellipse at 74% 42%,#26160955 0 2px,transparent 4px) 0 0/51px 43px,
+ linear-gradient(#715237dd,#38251c 74%)
+}
+@media(max-width:520px){
+ #habitatTag{font-size:.68rem;right:3px;bottom:2px}
+ #scene #wildlife[data-form$=egg]{left:27%}
+}

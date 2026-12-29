@@ -30,32 +30,51 @@
  let focus=-1,previous='';
  const events=['卵','孵化','脱皮','蛹化','羽化'];
  const stageNames=['卵','幼虫','幼虫','蛹','成虫'];
- function transition(pair,step,prior,illustrated,animate){
+ function transition(pair,step,prior,id,animate){
    const nodes=(step?[prior,step]:[0]).map(k=>{
-    if(illustrated){
-     const pic=new Image();pic.alt='';pic.src=asset(art[[0,1,1,2,3][k]]);return pic;
+    if(keyFor(id,k)){
+     const pic=new Image();pic.alt='';pic.src=asset(keyFor(id,k));return pic;
     }
     const tag=document.createElement('b');
     tag.textContent=k===2&&step===2?'脱皮後':stageNames[k];return tag;
    });
+   pair.dataset.kind=id===22?'pond':id===30?'grass':'base';
    pair.replaceChildren(...nodes);
    pair.className=animate?'event'+step:'';
    return events[step]+(step?'　'+stageNames[prior]+' → '+stageNames[step]:'から育成開始');
  }
+ const illustrations={
+  0:art,
+  22:['anax-egg','anax-nymph',null,'anax-adult'],
+  30:['locust-egg','locust-nymph',null,'locust-adult']
+ };
+ const keyFor=(id,step)=>illustrations[id]?.[[0,1,1,2,3][step]];
+ const samples={
+  0:['','卵と、卵から出た幼虫の形を比べよう。','脱皮を繰り返して大きくなるよ。','幼虫から蛹へ。体の形と、枝に付いている様子に注目しよう。','蛹から成虫へ。広がったはねにどんな模様が見えるかな？'],
+  22:['','水草の中に産みこまれた卵から、幼虫のヤゴが出てくるよ。','水中で育つヤゴ。脚のつき方と、背中の小さなはねのもとに注目しよう。','','ヤゴは水から出て茎などにつかまり、蛹にならずに羽化するよ。成虫はオスの例だよ。'],
+  30:['','土の中の卵と、地上で草を食べる幼虫を見比べよう。','長い後ろ脚に注目しよう。脱皮して大きくなると、はねのもとも育つよ。','','蛹を経ずに成虫になるよ。幼虫のときと比べて、はねはどこまで伸びたかな？']
+ };
  function sample(step){
-  $('sampleLabel').textContent=transition($('samplePair'),step,step-1,true,true);
-  $('sampleHint').textContent=[
-   '', '卵と、卵から出た幼虫の形を比べよう。',
-   '幼虫は脱皮を繰り返して大きくなります。同じ絵の大きさを変えた見本です。',
-   '幼虫から蛹へ。体の形と、枝に付いている様子に注目しよう。',
-   '蛹から成虫へ。広がったはねにどんな模様が見えるかな？'
-  ][step];
-  for(const [i,b] of Array.from($('sampleChoices').children).entries())b.setAttribute('aria-pressed',String(i+1===step));
+  const id=+$('sampleSpecies').value;
+  const prior=step===4&&id!==0?2:step-1;
+  $('sampleHeading').textContent=species[id][0]+'の成長見本';
+  $('sampleLabel').textContent=transition($('samplePair'),step,prior,id,true);
+  $('sampleHint').textContent=samples[id][step]+(step===2?'（同じ幼虫の絵を拡大した見本です。）':'');
+  $('sampleKind').textContent=id===0?'完全変態　卵 → 幼虫 → 蛹 → 成虫':'不完全変態　卵 → 幼虫 → 成虫';
+  for(const [i,b] of Array.from($('sampleChoices').children).entries()){
+   b.hidden=id!==0&&i===2;
+   b.setAttribute('aria-pressed',String(i+1===step));
+  }
  }
  events.slice(1).forEach((name,i)=>$('sampleChoices').append(btn(name,()=>sample(i+1))));
+ $('sampleSpecies').onchange=()=>sample(1);
  $('sampleStart').onclick=()=>{sample(1);$('sampleDialog').showModal()};
  $('sampleClose').onclick=()=>$('sampleDialog').close();
- if(new URLSearchParams(location.search).get('preview')==='life')$('sampleStart').click();
+ const preview=new URLSearchParams(location.search).get('preview');
+ if(['life','anax','locust'].includes(preview)){
+  $('sampleSpecies').value=preview==='anax'?'22':preview==='locust'?'30':'0';
+  $('sampleStart').click();
+ }
  function nursery(animate=false){
   $('nursery').hidden=!s.size;
   if(!s.size){focus=-1;previous='';return}
@@ -67,11 +86,11 @@
   watch.value=focus;
   const f=lab.field(s,focus),unit=f.colony?'組':'世代';
   const key=[focus,f.generation,f.step].join('-');
-  $('stageCaption').textContent=focus===0?'成長の前後を比べる模式演出':'育成段階の比較（文字表示）';
+  $('stageCaption').textContent=illustrations[focus]?'成長の前後を比べる模式演出':'育成段階の比較（文字表示）';
   const steps=f.steps.length===3?[0,1,2,4]:[0,1,2,3,4];
   const prior=steps[Math.max(0,steps.indexOf(f.step)-1)];
   if(previous!==key){
-   $('transition').textContent=transition($('stagePair'),f.step,prior,focus===0,animate);
+   $('transition').textContent=transition($('stagePair'),f.step,prior,focus,animate);
    $('path157').replaceChildren(...steps.map(k=>{
     const tag=document.createElement('span');tag.textContent=events[k];
     if(k===f.step)tag.setAttribute('aria-current','step');
@@ -151,6 +170,19 @@
   for(const [n,id] of ['plant','second'].entries()){
    const j=layers[n];setPicture($(id),images[j],materials[j]?.[0]);
   }
+  const local=view===2?22:view===3?30:-1;
+  const animal=local<0?null:lab.field(s,local);
+  const exhibit=$('wildlife');
+  const picture=animal&&keyFor(local,animal.step);
+  setPicture(exhibit,picture,animal?species[local][0]+'の'+animal.steps[animal.phase]:'');
+  if(animal){
+   exhibit.dataset.form=picture;
+   $('habitatTag').textContent=local===22?['水草の中の卵（断面）','水中のヤゴ','水辺の成虫'][animal.phase]:['土の中の卵（断面）','草地の幼虫','草地の成虫'][animal.phase];
+   $('hint').textContent=species[local][0]+'　'+samples[local][animal.step||1];
+  }
+  $('habitatTag').hidden=!animal;
+  $('scene').classList.toggle('underwater',local===22&&animal?.phase===1);
+  $('scene').classList.toggle('soil',local===30&&animal?.phase===0);
   $('progress').textContent='通常 '+s.total+'回　候補 '+s.size+' / 50種';
   const last=s.last;
   $('last').textContent=last?(last.a===5?'幻想庭園を観察　／　':'')+lab.areas[last.b]+'　'+species[last.i][0]+'（'+species[last.i][1]+'）':'花畑から出発しよう。上の区域を選ぶと景色を見比べられます。';
