@@ -11,12 +11,96 @@ const InsectTrial=(()=>{
    const short=incomplete.has(species[i][0]);
    const steps=short?['卵','幼虫','成虫']:['卵','幼虫','蛹','成虫'];
    const times=short?[0,600,2400]:[0,600,2400,3600];
-   const age=s.joined[i]===null?-1:s.time-s.joined[i];
+   const start=s.families[i]?.at(-1)?.start??s.joined[i];
+   const age=start===null?-1:s.time-start;
    const phase=times.filter(t=>age>=t).length-1;
    return {kind:short?'不完全変態':'完全変態',steps,phase,age,
      left:phase<0||phase===steps.length-1?0:Math.ceil((times[phase+1]-age)/60)};
  }
- const fresh=seed=>({seed,log:[],total:0,time:0,size:0,open:1,miss:0,
+ // Links are observation prompts only. They never change the lottery or growth rate.
+ const links={
+  6:[0,'花の中に入ったとき、体のどこに花粉がつきそう？'],
+  8:[15,'葉の裏にアブラムシがいたら、どうやって見つけるかな？'],
+  15:[8,'木の幹と成虫のはねの色を比べてみよう。'],
+  16:[9,'葉が重なり合うと、林の明るさはどう変わるかな？'],
+  20:[23,'水の中と空中で、獲物の捕まえ方はどう違うかな？'],
+  21:[23,'池の中と水面の上で、食べ物の候補を一つずつ考えよう。'],
+  23:[22,'流れの底で砂や泥にもぐると、獲物からどう見えるかな？'],
+  25:[23,'池で見つけた獲物の食べ方を、幼虫と成虫で比べよう。'],
+  32:[14,'イネ科の草とキク科の草では、どちらをより好むかな？'],
+  33:[19,'落ち葉の下には、どんな食べ物が見つかりそう？'],
+  34:[19,'落ち葉の周りで植物質と動物質の食べ物を一つずつ考えよう。'],
+  35:[14,'草の葉とそこにいる虫、どちらも食べると何がよいかな？'],
+  36:[15,'茂みの枝に卵の袋があったら、どんな形で見つかるかな？'],
+  38:[27,'巣へ食べ物を運ぶ道を地面の上でたどってみよう。'],
+  39:[15,'葉を食べる虫がいることを、どんな跡から探せそう？'],
+  40:[16,'木の幹と地面で、成虫の食べ物を一つずつ探すとしたら？'],
+  41:[16,'東南アジアの林を想像して、木陰と日なたを探そう。'],
+  42:[16,'熱帯雨林の木漏れ日の中で体の色はどう見えるかな？'],
+  43:[17,'朽ち木の中で幼虫は何を食べて育つかな？'],
+  45:[16,'花のそばにいるとき、どんな姿なら獲物に気づかれにくいかな？'],
+  47:[16,'木の葉と地面の果物を、それぞれどの段階で食べるかな？'],
+  48:[16,'葉を運んだあと、巣の中では何を育てるのかな？'],
+  49:[16,'木の幹と花で、どんな食べ物を探せそう？'],
+  0:[0,'葉のふちに幼虫が食べた跡があるとしたら、どんな形かな？'],
+  1:[3,'小さな葉を幼虫の目線で見てみよう。'],
+  2:[1,'幼虫の色はミカンの若葉の上で目立つかな？'],
+  3:[2,'ニンジンの細い葉に幼虫がいたら、どこを探す？'],
+  4:[4,'スイバの葉と幼虫の色を比べてみよう。'],
+  5:[5,'スミレの葉にいる幼虫を探すならどこを見る？'],
+  7:[3,'花から花へ移ると、花粉はどこにつきそう？'],
+  9:[7,'クチナシの葉にどんな食べ跡が残るかな？'],
+  10:[18,'土の中に作る蛹の部屋にはどんな役割があるかな？'],
+  11:[17,'朽ち木の中と外で、明るさはどう違うかな？'],
+  12:[17,'幼虫が朽ち木を食べ進むと何が残るかな？'],
+  13:[17,'幼虫の朽ち木と成虫の樹液、使い方はどう違う？'],
+  14:[11,'ヤナギの枯れた部分と樹液の出る部分を比べよう。'],
+  17:[12,'樹液を吸うとき、口をどう使うかな？'],
+  18:[11,'幹の中に幼虫がいる手がかりは何かな？'],
+  19:[8,'生きたクヌギと朽ち木のどちらに卵を産むかな？'],
+  22:[24,'水から出るとき、茎につかまるのはなぜかな？'],
+  24:[22,'流れの中で水草はどんな役に立ちそう？'],
+  26:[24,'水面より上の茎で卵を守るのはどちらの親かな？'],
+  27:[23,'水面の波からどんなことが分かるかな？'],
+  28:[22,'幼虫が食べるカワニナはどこで探せそう？'],
+  29:[20,'水の中から岸の土へ移るのはいつかな？'],
+  30:[14,'草の葉と体の色を比べよう。'],
+  31:[14,'細長い葉に沿うと、どこから見つけにくいかな？'],
+  37:[15,'茂みで待つとき、前あしをどう構えるかな？'],
+  44:[16,'葉と体の輪郭を比べてみよう。'],
+  46:[6,'幼虫はどの部分を食べて育つかな？']
+ };
+ function field(s,i){
+  if(!Number.isInteger(i)||i<0||i>=species.length||!s.seen[i])return null;
+  const l=life(s,i),zone=Math.floor(i/10),z=s.zones[zone],pair=links[i];
+  const records=s.families[i]||[],generation=records.length||1;
+  const current=records.at(-1),adult=l.phase===l.steps.length-1;
+  const step=adult?4:l.phase===2?3:l.age>=1500?2:l.phase;
+  const event=['産卵','孵化','脱皮','蛹化','羽化'][step];
+  const material=pair?.[0],placed=pair&&z.placed.includes(material);
+  const context=InsectCandidates.notes[species[i][0]][1];
+  const task=[
+   '卵が成長する場所には、どんな隠れ場所があるとよいかな？',
+   '卵から出た幼虫と成虫では、体の形がどう違うかな？',
+   '脱皮する前と後で、体の大きさはどう変わるかな？',
+   '蛹を幼虫と比べよう。成虫になると何が変わるかな？',
+   l.steps.length===3?'蛹を経ずに成虫になるまでの順を説明しよう。':'卵から成虫までの４つの段階を順に説明しよう。'
+  ][step];
+  const colony=[6,7,38,48].includes(i);
+  const wait=Math.max(0,Math.ceil(((l.steps.length===3?2400:3600)+300-l.age)/60));
+  return {...l,zone,generation,records,step,event,adult,task,context,challenge:placed?pair[1]:null,colony,material,
+   placed:!!placed,owned:z.owned.includes(material),checked:!!current?.checks.some(c=>c.step===step),
+   wait,ready:adult&&!wait&&!!current?.checks.some(c=>c.step===4)};
+ }
+ function record(s,op,i,value){
+  const f=field(s,i);
+  if(!f||value!==(op===2?f.step:f.generation)||(op===2?f.checked:!f.ready))
+   throw Error('育成段階や観察記録を確認してください');
+  const rows=s.families[i]??=[{start:s.joined[i],checks:[]}];
+  if(op===2)rows.at(-1).checks.push({step:f.step,time:s.time,material:f.placed?f.material:null});
+  else rows.push({start:s.time,checks:[]});
+ }
+ const fresh=seed=>({seed,families:{},log:[],total:0,time:0,size:0,open:1,miss:0,
   seen:Array(50).fill(0),joined:Array(50).fill(null),goals:[false,false,false,false],
   bonus:[[],[]],misses:[0,0],zones:areas.map((_,i)=>({visits:0,last:0,types:0,level:i?0:1,owned:[],placed:[],manual:false}))});
  const categories=z=>new Set(z.placed.map(i=>materials[i][1])).size;
@@ -115,16 +199,20 @@ const InsectTrial=(()=>{
     z.manual=true;z.placed=z.placed.includes(x)?z.placed.filter(i=>i!==x):[...z.placed,x];
    }else throw Error('未取得の素材です');
    develop(s,a,stream(s,5));
-  }else throw Error('試験上限または未解放の区域です');
+  }else if(op===2||op===3)record(s,op,a,x);
+  else throw Error('試験上限または未解放の区域です');
   while(s.open<6&&unlocked(s,s.open))s.zones[s.open++].level=1;
   s.log.push(row);
  }
  function restore(data){
-  if(data?.format!=='QQ-insect-trial-1'||!Number.isInteger(data.seed)||data.seed<0||data.seed>4294967295||
+  if(!['QQ-insect-trial-1','QQ-insect-trial-2'].includes(data?.format)||!Number.isInteger(data.seed)||data.seed<0||data.seed>4294967295||
    !Array.isArray(data.log)||data.log.length>12000)throw Error('昆虫専用の試験記録を選んでください');
   const s=fresh(data.seed);
-  for(const row of data.log)act(s,row);
+  for(const row of data.log){
+   if(data.format==='QQ-insect-trial-1'&&row?.[0]>=2)throw Error('旧形式に新しい操作があります');
+   act(s,row);
+  }
   return s;
  }
- return {life,fresh,act,areas,requirements,restore,unlocked,categories};
+ return {field,life,fresh,act,areas,requirements,restore,unlocked,categories};
 })();

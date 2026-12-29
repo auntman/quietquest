@@ -27,7 +27,107 @@
   const pic=new Image();pic.src=asset(art[i]);pic.alt='';b.prepend(pic);$('steps').append(b);return b;
  });
  $('close').onclick=()=>$('zoom').close();
- function show(){
+ let focus=-1,previous='';
+ const events=['卵','孵化','脱皮','蛹化','羽化'];
+ const stageNames=['卵','幼虫','幼虫','蛹','成虫'];
+ function transition(pair,step,prior,illustrated,animate){
+   const nodes=(step?[prior,step]:[0]).map(k=>{
+    if(illustrated){
+     const pic=new Image();pic.alt='';pic.src=asset(art[[0,1,1,2,3][k]]);return pic;
+    }
+    const tag=document.createElement('b');
+    tag.textContent=k===2&&step===2?'脱皮後':stageNames[k];return tag;
+   });
+   pair.replaceChildren(...nodes);
+   pair.className=animate?'event'+step:'';
+   return events[step]+(step?'　'+stageNames[prior]+' → '+stageNames[step]:'から育成開始');
+ }
+ function sample(step){
+  $('sampleLabel').textContent=transition($('samplePair'),step,step-1,true,true);
+  $('sampleHint').textContent=[
+   '', '卵と、卵から出た幼虫の形を比べよう。',
+   '幼虫は脱皮を繰り返して大きくなります。同じ絵の大きさを変えた見本です。',
+   '幼虫から蛹へ。体の形と、枝に付いている様子に注目しよう。',
+   '蛹から成虫へ。広がったはねにどんな模様が見えるかな？'
+  ][step];
+  for(const [i,b] of Array.from($('sampleChoices').children).entries())b.setAttribute('aria-pressed',String(i+1===step));
+ }
+ events.slice(1).forEach((name,i)=>$('sampleChoices').append(btn(name,()=>sample(i+1))));
+ $('sampleStart').onclick=()=>{sample(1);$('sampleDialog').showModal()};
+ $('sampleClose').onclick=()=>$('sampleDialog').close();
+ if(new URLSearchParams(location.search).get('preview')==='life')$('sampleStart').click();
+ function nursery(animate=false){
+  $('nursery').hidden=!s.size;
+  if(!s.size){focus=-1;previous='';return}
+  if(!s.seen[focus])focus=s.last.i;
+  const watch=$('watch');
+  if(watch.options.length!==s.size){
+   watch.replaceChildren(...species.flatMap(([name],i)=>s.seen[i]?[new Option(name,i)]:[]));
+  }
+  watch.value=focus;
+  const f=lab.field(s,focus),unit=f.colony?'組':'世代';
+  const key=[focus,f.generation,f.step].join('-');
+  $('stageCaption').textContent=focus===0?'成長の前後を比べる模式演出':'育成段階の比較（文字表示）';
+  const steps=f.steps.length===3?[0,1,2,4]:[0,1,2,3,4];
+  const prior=steps[Math.max(0,steps.indexOf(f.step)-1)];
+  if(previous!==key){
+   $('transition').textContent=transition($('stagePair'),f.step,prior,focus===0,animate);
+   $('path157').replaceChildren(...steps.map(k=>{
+    const tag=document.createElement('span');tag.textContent=events[k];
+    if(k===f.step)tag.setAttribute('aria-current','step');
+    return tag;
+   }));
+   previous=key;
+  }
+  $('replay').hidden=!f.step;
+  $('timing').textContent='第'+f.generation+unit+'　'+f.kind+'　育成 '+Math.floor(f.age/60)+'分'+(f.left?' ／ '+(f.step===1?'脱皮の見本まで '+Math.ceil((1500-f.age)/60):'次の段階まで '+f.left)+'分':'');
+  const name=materials[f.material]?.[0];
+  $('fieldTitle').textContent=lab.areas[f.zone]+(name?'　／　'+name+(f.placed?'を配置中':f.owned?'を保管中':'は未取得'):'');
+  $('fieldNote').textContent=f.context;
+  $('placeHere').hidden=!f.owned;
+  $('placeHere').textContent=!f.owned?'':f.placed?'この環境を見る':name+'を手動配置';
+  $('question').textContent='観察しよう　'+f.task;
+  $('compare').hidden=!f.placed;
+  $('compare').textContent=f.placed?'環境と比べよう　'+f.challenge:'';
+  $('observeNow').disabled=f.checked;
+  $('observeNow').textContent=f.checked?'記録済み':'観察を記録';
+  $('breed').hidden=!f.adult;
+  $('breed').disabled=!f.ready;
+  $('breed').textContent=f.colony?'次の組を育てる':'次の世代を育てる';
+  $('condition').textContent=!f.adult?'環境を変えても育成は続きます。':!f.checked?'羽化した成虫の観察を記録しよう。':f.wait?'次の卵まであと'+f.wait+'分':'前の記録を残し、卵から育てられます。';
+  $('familyTitle').textContent=species[focus][0]+'　育成・繁殖記録（'+Math.max(0,f.generation-1)+'回引継ぎ）';
+  if($('familyTitle').parentNode.open)historyRows();
+ }
+ function historyRows(){
+  const f=lab.field(s,focus);if(!f)return;
+  const records=f.records.length?f.records:[{start:s.joined[focus],checks:[]}];
+  $('familyList').replaceChildren(...records.map((r,i)=>{
+   const li=document.createElement('li');
+   li.textContent='第'+(i+1)+(f.colony?'組':'世代')+'　'+Math.floor(r.start/60)+'分に'+(i?'次の卵':'育成開始')+' ／ '+
+    (r.checks.map(c=>events[c.step]+' '+Math.floor(c.time/60)+'分'+(c.material===null?'':'（'+materials[c.material][0]+'）')).join('、')||'観察記録なし');
+   return li;
+  }).reverse());
+ }
+ $('familyTitle').parentNode.ontoggle=historyRows;
+ $('replay').onclick=()=>{previous='';nursery(true)};
+ $('watch').onchange=()=>{focus=+$('watch').value;nursery()};
+ $('placeHere').onclick=()=>{
+  const f=lab.field(s,focus);
+  if(!f||!f.owned)return;
+  view=f.zone;
+  if(f.placed)show();else place(f.material);
+  $('area').scrollIntoView({block:'center'});
+ };
+ $('observeNow').onclick=()=>{
+  const f=lab.field(s,focus);
+  if(f&&!f.checked&&act([2,focus,f.step]))nursery();
+ };
+ $('breed').onclick=()=>{
+  const f=lab.field(s,focus);
+  if(f?.ready&&confirm('今の育成記録を残して、次の卵を育てますか？')&&act([3,focus,f.generation]))show(true);
+ };
+ function show(animate=false){
+  nursery(animate===true);
   const z=s.zones[view],locked=view>=s.open;
   tabs.forEach((b,i)=>{
    b.setAttribute('aria-pressed',String(i===view));
@@ -39,8 +139,15 @@
   $('hint').textContent=hints[view];
   setPicture($('land'),background[view],lab.areas[view]);
   $('insect').hidden=view!==0;
+  const white=lab.field(s,0);
+  const feeding=view===0&&white?.placed&&white.phase===1;
+  $('scene').classList.toggle('feeding',!!feeding);
+  setPicture($('insect'),view===0?(feeding?'larva':'white'):null,feeding?'アブラナの上の幼虫':'モンシロチョウの見本');
+  if(feeding)$('hint').textContent='アブラナの葉と幼虫の色を見比べよう。';
+
   const images={0:'blossom',17:'log',24:'reed',15:'shrub'};
   const layers=z.placed.filter(j=>images[j]);
+  if(feeding)layers.sort((a,b)=>Number(b===0)-Number(a===0));
   for(const [n,id] of ['plant','second'].entries()){
    const j=layers[n];setPicture($(id),images[j],materials[j]?.[0]);
   }
@@ -85,7 +192,8 @@
    const note=document.createElement('small');
    note.className='fieldNote';note.textContent=kindNote+'　'+hint;
    row.append(note);
-   rows.push(row);visible++;
+   const open=btn('育成を見る',()=>{focus=i;nursery();$('nursery').scrollIntoView({block:'center'})});
+   row.append(open);rows.push(row);visible++;
   });
   $('lifeCount').textContent='発見済みのうち '+visible+'種を表示';
   $('ledger').replaceChildren(...rows);
@@ -99,7 +207,7 @@
  function advance(n){
   if(s.total+n>10000||s.log.length+n>12000){$('last').textContent='試験の上限です。記録はJSONで保存できます。';return}
   for(let j=0;j<n;j++)if(!act([0,+$('route').value,+$('help').value]))return;
-  view=s.last.a;show();
+  view=s.last.a;show(true);
  }
  function place(j){if(act([1,view,j]))show()}
  $('automatic').onclick=()=>{if(confirm('この区域の素材をすべて自動配置に戻しますか？'))place(-1)};
@@ -108,7 +216,7 @@
  $('still').onchange=()=>document.body.classList.toggle('still',$('still').checked);
  $('save').onclick=()=>{
   const link=document.createElement('a');
-  link.href=URL.createObjectURL(new Blob([JSON.stringify({format:'QQ-insect-trial-1',seed:s.seed,log:s.log})],{type:'application/json'}));
+  link.href=URL.createObjectURL(new Blob([JSON.stringify({format:s.log.some(r=>r[0]>=2)?'QQ-insect-trial-2':'QQ-insect-trial-1',seed:s.seed,log:s.log})],{type:'application/json'}));
   link.download='QuietQuest-insect-trial-'+s.total+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
  };
  $('load').onchange=async e=>{
@@ -119,7 +227,8 @@
    const next=lab.restore(JSON.parse(await file.text()));
    if(before!==s||len!==s.log.length)throw Error();
    if(len&&!confirm('現在の昆虫の試験記録を読み込んだ内容に切り替えますか？'))return;
-   s=next;view=s.last?.a??0;
+   previous='';$('watch').replaceChildren();s=next;view=s.last?.a??0;
+   focus=s.log.findLast(row=>row[0]>=2)?.[1]??-1;
    const last=s.log.findLast(row=>row[0]===0);
    $('route').value=last?.[1]??-1;$('help').value=last?.[2]??1;
    show();$('message').textContent='試験記録を復元しました。';

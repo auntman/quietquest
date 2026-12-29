@@ -6,10 +6,10 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>昆虫の楽園 ｜ QuietQuest</title>
-<link rel="stylesheet" href="insect-trail.css?v=08156">
+<link rel="stylesheet" href="insect-trail.css?v=08157">
 </head>
 <body>
-<header><a href="./">← QuietQuest</a><span>開発試験　v0.8.156 β</span></header>
+<header><a href="./">← QuietQuest</a><span>開発試験　v0.8.157 β</span></header>
 <main>
 <div class="row"><h1>昆虫の楽園</h1><label><input id="still" type="checkbox"> 静止表示</label></div>
 <p class="fine">観察ルートの試験です。授業の記録には加わりません。閉じる前に試験JSONを保存してください。</p>
@@ -35,9 +35,40 @@
  <p id="next"></p><p id="goals" class="fine"></p>
 </section>
 </div>
+<section class="paper" id="nursery" hidden>
+ <div class="row"><h2>育成ノート</h2><label>発見した昆虫 <select id="watch"></select></label></div>
+ <div class="nurseryGrid">
+  <div>
+   <div class="lifeStage" id="lifeStage">
+    <div id="stagePair" aria-hidden="true"></div>
+    <strong id="transition"></strong>
+   </div>
+   <div id="path157"></div><div class="row"><small id="stageCaption"></small><button id="replay">もう一度見る</button></div>
+   <p id="timing" class="fine"></p>
+  </div>
+  <div>
+   <strong id="fieldTitle"></strong>
+   <p id="fieldNote"></p>
+   <button id="placeHere" hidden></button>
+   <p id="question"></p><p id="compare"></p>
+   <div class="row"><button id="observeNow">観察を記録</button><button id="breed"></button></div>
+   <p id="condition" class="fine" role="status"></p>
+  </div>
+ </div>
+ <details><summary id="familyTitle">育成・繁殖記録</summary><ol id="familyList"></ol></details>
+ <p class="fine">時間は試験内の経過時間です。配置は比較用で、野外での生息や食草の条件を示すものではありません。脱皮は幼虫期の代表例を1回表示します。成虫の観察後、羽化から5分以上で次の卵を育てられます。巣で暮らす種類は同じ巣の次の育成組として扱います。交尾や産卵の実際の条件を再現するものではありません。</p>
+</section>
 <section class="paper" id="life">
  <div class="row"><h2>モンシロチョウの成長</h2><a href="https://www.kyoiku-shuppan.co.jp/docs/pages/rika/guide/insect/monshirocho.html" target="_blank" rel="noopener noreferrer">資料を見る ↗</a></div>
- <div id="steps"></div><p id="age"></p>
+ <button id="sampleStart">孵化・脱皮・蛹化・羽化を見比べる</button>
+<dialog id="sampleDialog" aria-labelledby="sampleHeading">
+ <div class="row"><h2 id="sampleHeading">モンシロチョウの成長見本</h2><button id="sampleClose">閉じる</button></div>
+ <div id="sampleChoices" class="row"></div>
+ <div class="lifeStage"><div id="samplePair" aria-hidden="true"></div><strong id="sampleLabel" aria-live="polite"></strong></div>
+ <p id="sampleHint"></p>
+ <p class="fine">前後の姿を並べた模式演出です。実際の時間や大きさの比率とは異なります。発見・観察の回数には加わりません。</p>
+</dialog>
+<div id="steps"></div><p id="age"></p>
  <p class="fine">絵は形を比べるために拡大した見本です。育成時間はゲーム用です。幼虫はアブラナ科の植物の葉を食べます。</p>
 </section>
 <dialog id="zoom"><div class="row"><h2 id="stageName"></h2><button id="close">閉じる</button></div><img id="detail" alt=""></dialog>
@@ -53,9 +84,9 @@
 <p>候補名とゲーム上の確率を試す画面です。N・UC・R・SRは現実の希少性を示しません。通常抽選は55・25・15・5％。素材15％、幻想10％、特別5％は別抽選です。未確認の色彩変異は保留しています。</p>
 <p>通常区域は2回、5回と3種、9回と4種、13回と5種と配置2カテゴリで順に発展します。Lv.2〜5と5観察ごとに未取得素材を補います。幻想庭園は2・5・9・13回で発展し、通常発見は別の区域に記録します。</p>
 <p>初回20秒、以降1回60秒の模擬進行です。朝昼夕夜は4回単位、雨上がりは7回ごとの試験条件です。育成・訪花・集団行動・特別観察の判定は試算用です。実際の観察や科学的な生息条件を証明するものではありません。</p>
-<button id="save">試験JSONを保存</button> <label>復元 <input id="load" type="file" accept=".json"></label>
+<button id="save">試験JSONを保存</button><p class="fine">観察記録・次世代を含むJSONはv0.8.157以降で開いてください。以前の試験JSONも読み込めます。</p> <label>復元 <input id="load" type="file" accept=".json"></label>
 <p id="message" role="status"></p>
 </details>
 </main>
-<script src="insect-candidates.js?v=08156"></script><script src="insect-trial.js?v=08156"></script><script src="insect-view.js?v=08156"></script>
+<script src="insect-candidates.js?v=08157"></script><script src="insect-trial.js?v=08157"></script><script src="insect-view.js?v=08157"></script>
 </body></html>

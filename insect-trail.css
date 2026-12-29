@@ -43,3 +43,44 @@ summary{cursor:pointer;font-weight:bold}
 #ledger span{min-width:0;overflow-wrap:anywhere;font-size:.91rem;padding:10px}#ledger small,#ledger strong{display:block}#ledger small{color:#355f50;margin:5px 0}
 
 #ledger .fieldNote{border-top:1px solid #bfd2c2;margin-top:8px;padding-top:6px;font-size:.9rem;color:#193f37}
+#nursery[hidden],#nursery [hidden]{display:none}
+#watch{max-width:100%}
+.nurseryGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;margin-top:12px}
+.lifeStage{background:radial-gradient(ellipse at center,#fffef6,#e1efd5);border-radius:14px;text-align:center;padding:15px 8px;overflow:hidden}
+:is(#stagePair,#samplePair){height:135px;display:flex;align-items:center;justify-content:center;gap:6%}
+:is(#stagePair,#samplePair) img{width:41%;height:90%;object-fit:contain}
+:is(#stagePair,#samplePair) b{border:1px solid #9fc4a4;border-radius:45%;padding:12px;background:#fffdf0}
+:is(#stagePair,#samplePair)>:first-child:not(:only-child){opacity:.62}
+:is(#stagePair,#samplePair).event2>:first-child{transform:scale(.78)}
+#path157{display:flex;gap:3px;margin:10px 0}
+#path157 span{flex:1;text-align:center;font-size:.88rem;border-radius:6px;background:#edf2e8;padding:4px 0}
+#path157 [aria-current]{background:#205543;color:white}
+#question,#compare{border-left:4px solid #d5a344;padding:9px 12px;background:#fff5d8}
+#observeNow:enabled{background:#205543;color:white}
+#ledger button{padding:4px 8px;font-size:.85rem}
+#scene.feeding #insect{width:13%;left:6%;top:auto;bottom:12%;animation:none;transform:rotate(-12deg)}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.still) #scene.feeding #insect{animation:nibble 5s ease-in-out infinite}
+ body:not(.still) :is(#stagePair,#samplePair).event1>:last-child{animation:hatch 1.3s ease-out}
+ body:not(.still) :is(#stagePair,#samplePair).event2>:last-child{animation:shed 1.5s ease-out}
+ body:not(.still) :is(#stagePair,#samplePair).event3>:last-child{animation:pupate 1.5s ease-out;transform-origin:50% 15%}
+ body:not(.still) :is(#stagePair,#samplePair).event4>:last-child{animation:emerge 2s ease-out}
+}
+@keyframes nibble{40%{transform:translate(8%,3%) rotate(-8deg)}50%,65%{transform:translate(8%,8%) rotate(-3deg)}}
+@keyframes hatch{from{opacity:0;transform:translate(-65%,16%) scale(.45)}65%{transform:translate(-18%,0) scale(.85)}}
+@keyframes shed{from{opacity:0;transform:translateX(-65%) scale(.76)}55%{transform:translateX(-20%) scaleX(.88)}}
+@keyframes pupate{from{opacity:0;transform:rotate(-16deg) scaleY(.65)}55%{transform:rotate(5deg)}}
+@keyframes emerge{from{opacity:0;transform:translate(-40%,25%) scaleX(.22)}60%{transform:translateY(4%) scaleX(.55)}80%{transform:scaleX(.94)}}
+@media(max-width:720px){.nurseryGrid{grid-template-columns:minmax(0,1fr);gap:8px}#nursery label{max-width:100%;min-width:0}:is(#stagePair,#samplePair){height:95px}}
+
+#compare{margin-top:6px;background:#eff5e2;border-color:#628659}
+#replay,#placeHere{font-size:.85rem;padding:6px 10px}
+#scene.feeding #insect{filter:drop-shadow(0 1px 1px #142b16) drop-shadow(0 -1px 1px #ffffcd)}
+
+#sampleDialog{width:min(94vw,620px);border:0;border-radius:18px;color:inherit;padding:20px}
+#sampleDialog::backdrop{background:#0b2925aa}
+#sampleChoices{margin:14px 0;gap:4px}
+#sampleChoices button{flex:1;padding:6px}
+#sampleHint{padding:12px 0}
+#samplePair{height:clamp(130px,30vh,260px)}
+#sampleStart{margin-top:10px}
