@@ -39,9 +39,10 @@ const Reef=(()=>{
     AE26:['センジュイソギンチャク','長い触手の先をたどろう。ハタゴイソギンチャクとの違いは？']
   };
   const decor={AE03:'白いサンゴ砂風の底砂',AE27:'自然光の照明',...Object.fromEntries(Object.entries(life).map(([id,row])=>[id,row[0]]))};
+  const levels={AE21:4,AE25:5};
   function milestone(w,rank){
     const added=[];
-    for(const [id,level] of [['AE21',4],['AE25',5]]){
+    for(const [id,level] of Object.entries(levels)){
       if(rank<level||w.reefDecor1?.[id])continue;
       (w.reefDecor1??={})[id]=Date.now();
       added.push(decor[id]);
@@ -49,7 +50,7 @@ const Reef=(()=>{
     return added.join('・');
   }
   function bonus(w,random=Math.random){
-    const pool=Object.keys(decor).filter(id=>!['AE21','AE25'].includes(id)&&!w.reefDecor1?.[id]);
+    const pool=Object.keys(decor).filter(id=>!Object.hasOwn(levels,id)&&!w.reefDecor1?.[id]);
     if(!pool.length||random()>=.15)return '';
     const id=pool[Math.floor(random()*pool.length)];
     (w.reefDecor1??={})[id]=Date.now();
@@ -99,7 +100,7 @@ const Reef=(()=>{
     if(dates!==undefined&&(!record(dates)||Object.entries(dates).some(([k,v])=>!/^((fresh|tropical|reef|ocean|jelly)[2-5]|unlock(12|28|48|72))$/.test(k)||!time(v))))
       throw Error('水槽の発展記録が不正です');
   }
-  return {entries,ids,tiers,validate,grows,young,bonus,layout,decor,life,milestone};
+  return {entries,ids,tiers,validate,grows,young,bonus,layout,decor,life,levels,milestone};
 })();
 
 const Ocean=(()=>{

@@ -87,6 +87,14 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         assert page.locator('#environmentBook p').count()==36
         page.select_option('#environmentFilter','reefLife')
         assert page.locator('#environmentBook p').count()==6
+        page.select_option('#environmentArea','fresh')
+        assert page.locator('#environmentBook p').count()==0
+        page.select_option('#environmentFilter','missing')
+        assert 'Lv.5以上' in page.locator('#environmentBook').inner_text()
+        page.select_option('#environmentArea','fantasy')
+        assert page.locator('#environmentBook p').count()==4
+        assert '15%' in page.locator('#environmentBook').inner_text()
+        page.select_option('#environmentArea','')
         page.select_option('#environmentFilter','owned')
         assert page.locator('#environmentBook p').filter(has_text='AE28').count()==1
         assert page.evaluate("AquariumEnvironment.collect(run.world).AE28.first===100")

@@ -110,5 +110,5 @@ const FantasyTank=(()=>{
     }
     book.append('環境　'+(Object.keys(f.decor).map(k=>decor[k]).join('・')||'未獲得'));
   }
-  return {status,visit,validate,target,panel,frame,empty};
+  return {decor,status,visit,validate,target,panel,frame,empty};
 })();

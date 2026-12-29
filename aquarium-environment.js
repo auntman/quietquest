@@ -72,6 +72,20 @@ const AquariumEnvironment=(()=>{
     }
     return result;
   }
+  // Derive the atlas from the live reward pools. Shared items count only once.
+  function routes(){
+    const byId={};
+    const add=(id,area,level=0)=> (byId[id]??=[]).push({area,level});
+    for(const [id,[area,level]] of Object.entries(milestones))add(id,area,level);
+    for(const area of ['fresh','tropical']){
+      for(const [id,row] of Object.entries(AquariumHabitat.catalog))
+        if(AquariumHabitat.allowed(area,id))add(id,area,row[3]);
+    }
+    for(const [area,tank] of Object.entries({reef:Reef,ocean:Ocean,jelly:Jelly}))
+      for(const id of Object.keys(tank.decor))add(id,area,Reef.levels[id]);
+    for(const id of Object.keys(FantasyTank.decor))add(id,'fantasy');
+    return byId;
+  }
   function show(w,report){
     const box=$('environmentBook'),controls=$('marineSettings');
     const items=collect(w),m=w.marine1||blank();
@@ -101,24 +115,29 @@ const AquariumEnvironment=(()=>{
       controls.append(label);
     }
     controls.append('各水槽で条件達成後の自動発見時に記録します。岩組みを外すと、その上のサンゴも非表示になります。');
+    const paths=routes();
+    const labels={...areas,fresh:'日本の淡水',tropical:'熱帯淡水',fantasy:'幻想'};
     function list(){
       const filter=$('environmentFilter').value;
+      const area=$('environmentArea').value;
       box.replaceChildren();
       for(const [id,title] of Object.entries(names)){
-        const item=items[id];
+        const item=items[id],options=paths[id].filter(path=>!area||area===path.area);
+        if(!options.length)continue;
         if(filter==='owned'&&!item||filter==='missing'&&item||filter==='reefLife'&&!Object.hasOwn(Reef.life,id))continue;
         const row=document.createElement('p');
-        const stage=milestones[id]||({AE21:['reef',4],AE25:['reef',5]})[id];
+        const hint=options.map(({area,level})=>labels[area]+(level?' Lv.'+level+'以上':'')).join('・');
+        const how=options[0].level?'自動発見時に獲得':'追加抽選 15%（候補全体）';
         row.textContent=id+'　'+title+'　'+(item?item.places.join('・')+'　初回 '+new Date(item.first).toLocaleString('ja-JP'):
-          stage?areas[stage[0]]+' Lv.'+stage[1]+'　未獲得':'未獲得');
+          '未獲得　'+hint+' ／ '+how);
         box.append(row);
       }
       if(!box.childElementCount)box.textContent='該当する素材はありません。';
     }
     const fantasy=Object.keys(items).filter(id=>id>='AE33').length;
     $('environmentCount').textContent='環境素材図鑑　'+Object.keys(items).length+' / 36　通常 '+(Object.keys(items).length-fantasy)+'/32・幻想 '+fantasy+'/4';
-    $('environmentFilter').onchange=list;
+    $('environmentArea').onchange=$('environmentFilter').onchange=list;
     list();
   }
-  return {award,validate,collect,show};
+  return {award,validate,collect,routes,show};
 })();

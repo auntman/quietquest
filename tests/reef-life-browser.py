@@ -81,11 +81,15 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
             page.locator('[data-specimen="'+key+'"]').evaluate('e=>e.click()')
             for tab in (page,proj):
                 wait_until(tab,dataset+"specimen==='"+key+"'")
+        for tab in (page,proj):
+            tab.emulate_media(reduced_motion='reduce')
         page.locator('.reefInspect:not([data-specimen])').first.evaluate('e=>e.click()')
         for key in ('AE25','none','AE26'):
             page.locator('#reefHost1').evaluate("(e,k)=>{e.value=k;e.dispatchEvent(new Event('change'))}",key)
             for tab in (page,proj):
                 wait_until(tab,dataset+"host==='"+('' if key=='none' else key)+"'")
+                scene="document.querySelector('.freshViewport')?.contentWindow?.observedScene"
+                wait_until(tab,scene+("!=='pair'" if key=='none' else "==='pair'"))
         page.click('#end')
         wait_until(page,'!run')
         page.evaluate('validate(structuredClone(data))')

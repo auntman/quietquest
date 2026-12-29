@@ -145,8 +145,15 @@
      }
      g.restore();
    }
-   if(host())sprite(host(),158,431,host()==='AE25'?290:226);
-   animals(time);
+   const partner=host();
+   if(partner&&cache.get(partner)?.naturalWidth){
+     sprite(partner,158,431,partner==='AE25'?290:226);
+     // Clip only the fish behind the near tentacles. No second host draw.
+     g.save();g.beginPath();g.rect(0,0,960,540);
+     g.moveTo(246,444);g.ellipse(151,444,95,56,0,0,2*PI);g.clip('evenodd');
+     animals(time);
+     g.restore();
+   }else animals(time);
  }
  function restart(){
    clearInterval(timer);
