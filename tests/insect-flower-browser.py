@@ -68,7 +68,7 @@ with sync_playwright() as pw:
       }
       return painted
     }''')
-    assert seen==[*range(12),22,30,38,48],seen
+    assert seen==[*range(12),*range(20,30),30,38,48],seen
     assert snapshot()['log']==log
     assert not errors,errors
     browser.close()

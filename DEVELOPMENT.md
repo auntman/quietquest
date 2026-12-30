@@ -1,3 +1,11 @@
+## 2026-12-31　v0.8.164 β　④水辺の成虫10種
+
+独立試験 insect-trail.html?preview=water にトンボ5種の比較、ゲンゴロウの遊泳、タガメの待ち伏せ、アメンボの滑走・波紋、夜のホタル2種の腹部発光を追加。水辺からの見本と発見後の育成ノートに対応。抽選、保存形式、授業版の生物IDは維持。
+
+共通v2.0、昆虫個別v1.0、準備v0.1、画風台帳v0.2・04候補絵を参照。ギンヤンマと景観を再利用。新規透過WebP9点（535110バイト）は暫定。軌道・翅の動き・光の周期は演出で、実測や種同定の基準には使わない。アメンボの種未確定。
+参考 [農水省](https://www.maff.go.jp/j/nousin/keityo/kankyo/pdf/kaisetu_file3.pdf#page=8)・[教育出版](https://www.kyoiku-shuppan.co.jp/docs/pages/rika/guide/insect/akiakane.html)・[栃木県立博物館](https://www.digitalmuseum.pref.tochigi.lg.jp/exh1/search?no=010)・[タガメ](https://www.kubota.co.jp/kubotatanbo/livingthing/lethocerus-deyrollei.html)・[お茶の水女子大学](https://steam.cf.ocha.ac.jp/cos/biology/アメンボ/)・[国交省](https://www.cgr.mlit.go.jp/ootagawa/Bio/aquatic/index134.htm)。
+Chromiumで10種画像と比較欄、停止、360px、減動、静止、育成ノートからの呼出、試験JSON閲覧ログ不変、旧水辺・草原と花畑の回帰を確認。Nodeで50種・世代交代・[台帳](docs/insect-review/coverage-08164.csv)照合。成虫25種、全段階6種。次は水辺9種の未成熟段階、雑木林の成虫。学校実機、45分、形態・画風の最終確認、授業統合は未完。復旧点 095ed249828f2629809a515dde6a9c3845047e0d。
+
 ## 2026-12-30　v0.8.163 β　④巣の観察記録と花畑
 
 独立試験。発見済みの社会性昆虫4種は巣の観察と育成ノートで同じ段階の記録を共有。記録場所・自由記述は保存せず旧ログの意味を維持。見本は記録不可。花畑10種の成虫見本（?preview=flowers）、ナナホシテントウの成長比較、育成ノートの成虫画像を追加。抽選と授業データに変更なし。

@@ -6,10 +6,10 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>昆虫の楽園 ｜ QuietQuest</title>
-<link rel="stylesheet" href="insect-trail.css?v=08163">
+<link rel="stylesheet" href="insect-trail.css?v=08164">
 </head>
 <body>
-<header><a href="./">← QuietQuest</a><span>開発試験　v0.8.163 β</span></header>
+<header><a href="./">← QuietQuest</a><span>開発試験　v0.8.164 β</span></header>
 <main>
 <div class="row"><h1>昆虫の楽園</h1><label><input id="still" type="checkbox"> 静止表示</label></div>
 <p class="fine">観察ルートの試験です。授業の記録には加わりません。閉じる前に試験JSONを保存してください。</p>
@@ -25,7 +25,7 @@
   <span id="badge"></span>
  </div>
  <div class="row"><h2 id="area"></h2><button id="follow">巡回先に戻る</button></div>
- <p id="hint"></p>
+ <p id="hint"></p><button id="waterHere" hidden>水辺の成虫を見比べる（見本）</button>
 </section>
 <section class="paper">
  <small>観察の記録</small><h2 id="progress"></h2>
@@ -49,7 +49,7 @@
   </div>
   <div>
    <strong id="fieldTitle"></strong>
-   <button id="myFlower" hidden>成虫の見本を見る</button><button id="myNest" hidden></button><p id="fieldNote"></p>
+   <button id="myWater" hidden>水辺の成虫を観察</button><button id="myFlower" hidden>成虫の見本を見る</button><button id="myNest" hidden></button><p id="fieldNote"></p>
    <button id="placeHere" hidden></button>
    <p id="question"></p><p id="compare"></p>
    <div class="row"><button id="observeNow">観察を記録</button><button id="breed"></button></div>
@@ -79,6 +79,19 @@
   <small>巣の内外と育成ノートで、各段階につき１回だけ記録できます。</small>
  </section>
  <small>働く成虫の観察です。巣の発展と表示数はゲームの演出で、育成中の１匹の成長とは別です。</small>
+</dialog>
+<button id="waterStart">水辺の成虫10種を観察する</button>
+<dialog id="waterDialog" aria-labelledby="waterTitle">
+ <div class="row"><h2 id="waterTitle">水辺の成虫</h2><button id="waterClose">閉じる</button></div>
+ <div class="row"><select id="waterType" aria-label="水辺の昆虫"></select>
+ <button id="waterPause">動きを止める</button></div>
+ <div id="waterScene" aria-hidden="true">
+  <div id="waterAnimal"><img id="waterPic" alt=""></div>
+  <span id="waterBand"></span>
+ </div>
+ <strong id="waterTask"></strong><p id="waterFact"></p>
+ <details id="waterCompare"><summary>体の模様を見比べる</summary><div id="waterStrip"></div></details>
+ <small>成虫の見本です。大きさや動き、光の間隔は観察用の演出です。発見・育成の記録には入りません。</small>
 </dialog>
 <button id="flowerStart">花畑の成虫を観察する</button>
 <dialog id="flowerDialog" aria-labelledby="flowerTitle">
@@ -123,5 +136,5 @@
 <p id="message" role="status"></p>
 </details>
 </main>
-<script src="insect-candidates.js?v=08163"></script><script src="insect-trial.js?v=08163"></script><script src="insect-view.js?v=08163"></script>
+<script src="insect-candidates.js?v=08164"></script><script src="insect-trial.js?v=08164"></script><script src="insect-view.js?v=08164"></script>
 </body></html>

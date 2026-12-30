@@ -104,6 +104,57 @@
   $('sampleSpecies').value=preview==='kokuwa'?'11':preview==='kabuto'?'10':preview==='anax'?'22':preview==='locust'?'30':'0';
   $('sampleStart').click();
  }
+ const waterData={
+  20:['skimmer','空中','短い飛行と休止','成熟したオスの例。水色の腹の先は何色かな？'],
+  21:['darter','空中','旋回と休止','赤くなったオスの例。胸と腹の色を見比べよう。'],
+  22:['anax-adult','空中','巡回','胸の緑色と腹のつけ根の青色を探そう。'],
+  23:['goldenring','空中','広い巡回','黄色いしまは、腹のどこまで続いているかな？'],
+  24:['demoiselle','空中','緩い飛翔','オスの例。黒いはねと光沢のある体を見比べよう。'],
+  25:['diver','水中','遊泳と浮上','左右に張り出した後ろあしを探そう。オールのように使って泳ぐよ。'],
+  26:['giantbug','水中','待ち伏せ','水草のそばでじっと待つ様子を見よう。獲物をつかむ前あしはどこかな？'],
+  27:['strider','水面','滑走と波紋','水面をすべったあと、どこに波紋が残るかな？'],
+  28:['genji','夜の水辺','発光','光るのは腹の先。赤い胸の黒い模様も見比べよう。ゲンジボタルは十字形が目印だよ。'],
+  29:['heike','夜の水辺','発光','腹の先の光を追おう。ヘイケボタルの赤い胸には黒い縦すじがあるよ。']
+ };
+ for(const id of Object.keys(waterData))$('waterType').add(new Option(species[id][0],id));
+ function compareWater(){
+  if(!$('waterCompare').open)return;
+  const id=+$('waterType').value;
+  const group=id<25?[20,21,22,23,24]:id<28?[25,26,27]:[28,29];
+  $('waterStrip').replaceChildren(...group.map(i=>{
+   const b=btn(species[i][0],()=>{ $('waterType').value=i;waterView() });
+   const img=new Image();img.alt='';img.src=asset(waterData[i][0]);b.prepend(img);
+   b.setAttribute('aria-pressed',String(id===i));return b;
+  }));
+ }
+ function waterView(){
+  const id=+$('waterType').value,[key,band,move,task]=waterData[id],scene=$('waterScene');
+  scene.dataset.zone=id<25?'air':id<27?'deep':id===27?'surface':'night';
+  scene.dataset.form=key;
+  setPicture($('waterPic'),key,species[id][0]);
+  $('waterBand').textContent=band+'　'+move;
+  $('waterTask').textContent=task;
+  $('waterFact').textContent=InsectCandidates.notes[species[id][0]][1];
+  $('waterPause').hidden=$('still').checked||matchMedia('(prefers-reduced-motion: reduce)').matches;
+  compareWater();
+ }
+ $('waterCompare').ontoggle=compareWater;
+ $('waterType').onchange=waterView;
+ matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',()=>{
+  if($('waterDialog').open)waterView();
+ });
+ $('waterPause').onclick=()=>{$('waterPause').textContent=$('waterScene').classList.toggle('stop')?'動かす':'動きを止める'};
+ $('waterHere').onclick=()=>{
+  $('waterType').value=waterData[focus]?focus:22;
+  $('waterStart').click();
+ };
+ $('waterClose').onclick=()=>$('waterDialog').close();
+ $('waterStart').onclick=()=>{waterView();$('waterDialog').showModal()};
+ $('myWater').onclick=()=>{$('waterType').value=focus;$('waterStart').click()};
+ if(['water','fireflies','surface','dive'].includes(preview)){
+  $('waterType').value=({fireflies:28,surface:27,dive:25})[preview]||20;
+  $('waterStart').click();
+ }
  const flowerData=[
   ['white','cosmos','glide','白いはねに黒い模様を探そう。'],
   ['yellow','clover','dip','黄色いはねのふちには、何色が見える？'],
@@ -144,7 +195,7 @@
  };
  // Reuse adult views only. Never substitute an adult for an immature stage.
  for(let i=0;i<species.length;i++){
-  const adult=flowerData[i]?.[0]||(nestKinds[i]&&nestKinds[i][1]+'-worker');
+  const adult=waterData[i]?.[0]||flowerData[i]?.[0]||(nestKinds[i]&&nestKinds[i][1]+'-worker');
   if(adult&&!illustrations[i])illustrations[i]=[null,null,null,adult];
  }
  function nestRank(f){
@@ -225,6 +276,7 @@
   }
   watch.value=focus;
   const f=lab.field(s,focus),unit=f.colony?'組':'世代';
+  $('myWater').hidden=!waterData[focus];
   $('myFlower').hidden=!flowerData[focus];
   $('myNest').hidden=!nestKinds[focus];
   if(nestKinds[focus])$('myNest').textContent='巣を観察する　発展 '+nestRank(f).level+' / 3';
@@ -297,6 +349,7 @@
    b.lastChild.textContent=i<s.open?'Lv.'+s.zones[i].level+'　'+s.zones[i].visits+'回':'未解放・見本';
    $('route').options[i+2].disabled=i>=s.open;
   });
+  $('waterHere').hidden=view!==2;
   $('area').textContent=lab.areas[view];
   $('badge').textContent=locked?'景観見本':(s.last?.a===view?'巡回中':'景観見本')+'　Lv.'+z.level;
   $('hint').textContent=hints[view];
