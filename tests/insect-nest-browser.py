@@ -35,25 +35,40 @@ with sync_playwright() as pw:
     def load(data):
         page.set_input_files('#load',{'name':'insect.json','mimeType':'application/json','buffer':json.dumps(data).encode()})
     page.goto(base+'insect-trail.html?preview=nest',timeout=60000)
-    for id,kind in [('38','ant'),('6','bee')]:
+    for id,kind in [('38','ant'),('6','bee'),('7','bumble'),('48','cutter')]:
         page.select_option('#nestType',id)
         for count in [1,2,3]:
             page.select_option('#nestLevel',str(count))
             assert page.locator('.worker').count()==count
-            assert kind+'-worker' in page.locator('.worker').first.get_attribute('src')
+            assert kind+'-worker' in page.locator('.worker img').first.get_attribute('src')
         page.evaluate("Promise.all([...document.querySelectorAll('#nestScene img')].map(im=>im.decode()))")
         page.click('#nestPause')
         assert page.locator('.worker').first.evaluate('e=>e.getAnimations()[0].playState')=='paused'
+        for fraction,expected in [(0.2,'0'),(0.7,'1')]:
+            opacity=page.locator('.worker').first.evaluate('''(e,t)=>{
+              for(const a of e.getAnimations({subtree:true}))a.currentTime=t*a.effect.getTiming().duration;
+              return getComputedStyle(e.querySelector('.cargo')).opacity;
+            }''',fraction)
+            assert opacity==expected
         page.locator('#nestScene').screenshot(path='/tmp/'+kind+'.png')
         page.click('#nestPause')
+        page.select_option('#nestSide','in')
+        page.evaluate("Promise.all([...document.querySelectorAll('#nestScene img:not([hidden])')].map(im=>im.decode()))")
+        assert page.locator('.nurse').count()==1
+        assert page.locator('.worker').first.evaluate('e=>getComputedStyle(e).animationName')=='deliver162'
+        page.click('#nestPause')
+        assert page.locator('#nestScene').evaluate("e=>e.getAnimations({subtree:true}).every(a=>a.playState==='paused')")
+        page.locator('#nestScene').screenshot(path='/tmp/'+kind+'-in.png')
+        page.click('#nestPause')
+        page.select_option('#nestSide','out')
     page.click('#nestClose')
     page.locator('details').last.locator('summary').click()
     assert snapshot()['log']==[]
     page.emulate_media(reduced_motion='reduce')
-    for id in [6,38]:
+    for id in [6,38,7,48]:
         log=page.evaluate("""id=>{
           const s=InsectTrial.fresh(3),act=row=>InsectTrial.act(s,row);
-          while(!s.seen[id]&&s.total<500)act([0,id===6?0:s.open>3?3:-1,1]);
+          while(!s.seen[id]&&s.total<500)act([0,s.open>Math.floor(id/10)?Math.floor(id/10):-1,1]);
           for(const step of [0,1,3,4]){
             while(InsectTrial.field(s,id).step<step)act([0,0,1]);
             act([2,id,step]);
@@ -75,4 +90,4 @@ with sync_playwright() as pw:
     assert not errors,errors
     browser.close()
 server.shutdown()
-print('PASS 2 nests, preview isolation, pause, reduced motion, JSON and next group')
+print('PASS 4 nests and interiors, preview isolation, pause, reduced motion, JSON and next group')

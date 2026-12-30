@@ -6,10 +6,10 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>昆虫の楽園 ｜ QuietQuest</title>
-<link rel="stylesheet" href="insect-trail.css?v=08161">
+<link rel="stylesheet" href="insect-trail.css?v=08162">
 </head>
 <body>
-<header><a href="./">← QuietQuest</a><span>開発試験　v0.8.161 β</span></header>
+<header><a href="./">← QuietQuest</a><span>開発試験　v0.8.162 β</span></header>
 <main>
 <div class="row"><h1>昆虫の楽園</h1><label><input id="still" type="checkbox"> 静止表示</label></div>
 <p class="fine">観察ルートの試験です。授業の記録には加わりません。閉じる前に試験JSONを保存してください。</p>
@@ -61,14 +61,14 @@
 </section>
 <section class="paper" id="life">
  <div class="row"><h2>モンシロチョウの成長</h2><a href="https://www.kyoiku-shuppan.co.jp/docs/pages/rika/guide/insect/monshirocho.html" target="_blank" rel="noopener noreferrer">資料を見る ↗</a></div>
- <button id="nestSample">アリとミツバチの巣を見比べる</button>
+ <button id="nestSample">アリとハチ４種の巣を見比べる</button>
 <dialog id="nest" aria-labelledby="nestTitle">
  <div class="row"><h2 id="nestTitle"></h2><button id="nestClose">閉じる</button></div>
  <div id="nestOptions" class="row">
-  <select id="nestType" aria-label="巣の見本"><option value="38">クロオオアリ</option><option value="6">ニホンミツバチ</option></select>
+  <select id="nestType" aria-label="巣の見本"><option value="38">クロオオアリ</option><option value="6">ニホンミツバチ</option><option value="7">コマルハナバチ</option><option value="48">ハキリアリの一種</option></select>
   <select id="nestLevel" aria-label="発展の見本"><option value="1">１　巣の入口</option><option value="2">２　採餌の道</option><option value="3" selected>３　にぎわう巣</option></select>
  </div>
- <p id="nestStatus"></p>
+ <div class="row"><p id="nestStatus"></p><label>観察場所 <select id="nestSide"><option value="out">巣の外</option><option value="in">巣の中（模式図）</option></select></label></div>
  <div id="nestScene" aria-hidden="true"><img id="nestHome" alt=""><img id="nestFood" alt=""></div>
  <div class="row"><strong id="nestTask"></strong><button id="nestPause">動きを止める</button></div>
  <p id="nestRole"></p>
@@ -109,5 +109,5 @@
 <p id="message" role="status"></p>
 </details>
 </main>
-<script src="insect-candidates.js?v=08161"></script><script src="insect-trial.js?v=08161"></script><script src="insect-view.js?v=08161"></script>
+<script src="insect-candidates.js?v=08162"></script><script src="insect-trial.js?v=08162"></script><script src="insect-view.js?v=08162"></script>
 </body></html>

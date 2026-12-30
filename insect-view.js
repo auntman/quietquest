@@ -102,7 +102,15 @@
   $('sampleSpecies').value=preview==='kokuwa'?'11':preview==='kabuto'?'10':preview==='anax'?'22':preview==='locust'?'30':'0';
   $('sampleStart').click();
  }
+ const rooms={
+  ant:['ant-brood','幼虫のそばで、働きアリがどう動くかな？','外から持ち帰った食べ物は仲間の食事に。巣の中では働きアリが幼虫の世話をするよ。'],
+  bee:['bee-brood','六角形の部屋の中に、白い幼虫を探そう。','花粉を持ち帰る働きバチと、巣の部屋をのぞいて幼虫に食べ物を与える働きバチがいるよ。'],
+  bumble:['bumble-pots','ミツバチの巣と部屋の形を比べよう。','マルハナバチの仲間の巣を参考にした見本だよ。蜜をためるつぼや、子どもを育てる場所があるよ。'],
+  cutter:['fungus','葉を運ぶアリと、菌の世話をするアリの大きさを比べよう。','葉を細かくして菌を育てる場所が菌園（きんえん）。小さな働きアリは菌園や子どもの世話をするよ。']
+ };
  const nestKinds={
+  7:['flowers','bumble','clover','花に近づいて体を傾けるところを見よう。','黒っぽい働きバチの例だよ。花蜜や花粉を集めるとき、体の毛にも花粉がつくよ。'],
+  48:['tropics','cutter','shrub','葉を持つのは行きと帰りのどちらかな？','切り取った葉をあごで運ぶよ。巣の中で食べ物になる菌を育てるために使うよ。'],
   38:['grass','ant','shrub','草の根元から巣へ戻る道をたどろう。','女王アリは卵を産み、働きアリは幼虫の世話や食べ物集めをするよ。小さな虫などを巣へ運ぶよ。'],
   6:['flowers','bee','blossom','花の上で止まった後、どこへ戻るかな？','女王バチは卵を産むよ。働きバチには巣の中で幼虫の世話をするものや、外で花蜜や花粉を集めるものがいるよ。']
  };
@@ -124,19 +132,31 @@
   $('nestTitle').textContent=species[id][0]+'の巣';
   $('nestOptions').hidden=!!f;
   $('nestStatus').textContent=f?'巣の発展 '+level+' / 3　全組の観察 '+checks+'回'+(level<3?'　あと'+(level*2-checks)+'回で発展':''):'見本　発見・育成の記録には入りません';
+  const inside=$('nestSide').value==='in';
+  const [brood,question,explanation]=rooms[type];
   scene.dataset.kind=type;
-  scene.style.backgroundImage='url('+asset(bg)+')';
-  setPicture($('nestHome'),type+'-nest','');
-  setPicture($('nestFood'),food,'');
-  scene.querySelectorAll('.worker').forEach(el=>el.remove());
-  for(let i=0;i<level;i++){
-   const worker=new Image();
-   worker.alt='';worker.src=asset(type+'-worker');worker.className='worker';
-   worker.style.setProperty('--slot',i);
-   scene.append(worker);
+  scene.classList.toggle('inside',inside);
+  scene.style.backgroundImage=inside?'':'url('+asset(bg)+')';
+  const home={bumble:'moss',cutter:'ant'}[type]||type;
+  setPicture($('nestHome'),inside?null:home+'-nest','');
+  setPicture($('nestFood'),inside?brood:food,'');
+  scene.querySelectorAll('.worker,.nurse').forEach(el=>el.remove());
+  function insect(job,i){
+   const holder=document.createElement('span'),body=new Image();
+   holder.className=job;holder.style.setProperty('--slot',i);
+   body.alt='';body.src=asset(type+'-worker');
+   holder.append(body);
+   if(job==='worker'){
+    const cargo=document.createElement('i');
+    cargo.className='cargo';holder.append(cargo);
+   }
+   scene.append(holder);
   }
-  $('nestTask').textContent=task;
-  $('nestRole').textContent=role;
+  for(let i=0;i<(inside?1:level);i++)insect('worker',i);
+  if(inside)insect('nurse',0);
+  $('nestSide').onchange=()=>drawNest(id,f);
+  $('nestTask').textContent=inside?question:task;
+  $('nestRole').textContent=inside?explanation:role;
   motion();
  }
  function previewNest(){drawNest(+$('nestType').value,null)}
@@ -144,7 +164,10 @@
  $('nestSample').onclick=()=>{previewNest();$('nest').showModal()};
  $('myNest').onclick=()=>{drawNest(focus,lab.field(s,focus));$('nest').showModal()};
  $('nestClose').onclick=()=>$('nest').close();
- if(preview==='nest')$('nestSample').click();
+ if(['nest','cutter','bumble'].includes(preview)){
+  if(preview!=='nest')$('nestType').value=preview==='cutter'?'48':'7';
+  $('nestSample').click();
+ }
  function nursery(animate=false){
   $('nursery').hidden=!s.size;
   if(!s.size){focus=-1;previous='';return}
