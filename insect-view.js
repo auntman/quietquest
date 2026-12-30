@@ -38,7 +38,7 @@
     const tag=document.createElement('b');
     tag.textContent=k===2&&step===2?'脱皮後':stageNames[k];return tag;
    });
-   pair.dataset.kind=id===22?'pond':id===30?'grass':id===10?'beetle':'base';
+   pair.dataset.kind=id===22?'pond':id===30?'grass':(id===10||id===11)?'beetle':'base';
    pair.replaceChildren(...nodes);
    pair.className=animate?'event'+step:'';
    if(step===5)return '羽化後　白いはねから褐色へ';
@@ -46,18 +46,37 @@
  }
  const illustrations={
   0:art,
+  11:['kokuwa-egg','kokuwa-grub','kokuwa-pupa','kokuwa-adult'],
   10:['kabuto-egg','kabuto-grub','kabuto-pupa','kabuto-fresh','kabuto-adult'],
   22:['anax-egg','anax-nymph',null,'anax-adult'],
   30:['locust-egg','locust-nymph',null,'locust-adult']
  };
  const keyFor=(id,step)=>illustrations[id]?.[[0,1,1,2,3,4][step]];
  const samples={
+  11:['朽ち木の中の卵を探そう。','幼虫は朽ち木を食べて育つよ。','頭の近くの脚を探そう。','朽ち木の中で蛹になるよ。大あごはどこかな？','オスの成虫の例だよ。左右の大あごの内側に注目しよう。'],
   10:['腐葉土の中の卵を拡大した見本だよ。','卵から出た幼虫は、腐葉土などを食べて育つよ。','丸く曲がった幼虫の頭と脚はどこかな？','土の中に作った部屋を蛹室（ようしつ）と呼ぶよ。オスの蛹の角を探そう。','羽化したばかりのオスの例だよ。白いはねに注目しよう。','体が固まった後の成虫と羽化直後の姿を比べよう。成虫は樹液などに集まるよ。'],
   0:['','卵と、卵から出た幼虫の形を比べよう。','脱皮を繰り返して大きくなるよ。','幼虫から蛹へ。体の形と、枝に付いている様子に注目しよう。','蛹から成虫へ。広がったはねにどんな模様が見えるかな？'],
   22:['','水草の中に産みこまれた卵から、幼虫のヤゴが出てくるよ。','水中で育つヤゴ。脚のつき方と、背中の小さなはねのもとに注目しよう。','','ヤゴは水から出て茎などにつかまり、蛹にならずに羽化するよ。成虫はオスの例だよ。'],
   30:['','土の中の卵と、地上で草を食べる幼虫を見比べよう。','長い後ろ脚に注目しよう。脱皮して大きくなると、はねのもとも育つよ。','','蛹を経ずに成虫になるよ。幼虫のときと比べて、はねはどこまで伸びたかな？']
  };
+ function compareStage(){
+  const k=+$('compareStage').value;
+  setPicture($('rhino'),keyFor(10,k===4?5:k),'カブトムシの'+stageNames[k]);
+  setPicture($('stag'),keyFor(11,k),'コクワガタの'+stageNames[k]);
+  $('beetleQuestion').textContent=({
+   0:'卵のまわりを見よう。腐葉土と朽ち木の違いはどこかな？',
+   1:'どちらも体を丸めているね。カブトムシは腐葉土など、コクワガタは朽ち木を食べて育つよ。',
+   3:'土の中で蛹になるカブトムシと、朽ち木の中で蛹になるコクワガタ。頭の形はどう違うかな？',
+   4:'カブトムシの角と、コクワガタの左右の大あごを探そう。どちらの成虫も樹液に集まるよ。'
+  })[k];
+ }
+ $('compareStage').onchange=compareStage;
  function sample(step){
+  $('beetleCompare').hidden=!['10','11'].includes($('sampleSpecies').value);
+  if(!$('beetleCompare').hidden){
+   $('compareStage').value=String(step===2?1:Math.min(step,4));
+   compareStage();
+  }
   const id=+$('sampleSpecies').value;
   const complete=!!illustrations[id][2];
   const prior=step===4&&!complete?2:step-1;
@@ -79,8 +98,8 @@
  $('sampleStart').onclick=()=>{choices();$('sampleDialog').showModal()};
  $('sampleClose').onclick=()=>$('sampleDialog').close();
  const preview=new URLSearchParams(location.search).get('preview');
- if(['life','anax','locust','kabuto'].includes(preview)){
-  $('sampleSpecies').value=preview==='kabuto'?'10':preview==='anax'?'22':preview==='locust'?'30':'0';
+ if(['life','anax','locust','kabuto','kokuwa'].includes(preview)){
+  $('sampleSpecies').value=preview==='kokuwa'?'11':preview==='kabuto'?'10':preview==='anax'?'22':preview==='locust'?'30':'0';
   $('sampleStart').click();
  }
  function nursery(animate=false){
@@ -138,7 +157,7 @@
  }
  $('familyTitle').parentNode.ontoggle=historyRows;
  $('replay').onclick=()=>{previous='';nursery(true)};
- $('watch').onchange=()=>{focus=+$('watch').value;nursery()};
+ $('watch').onchange=()=>{focus=+$('watch').value;show()};
  $('placeHere').onclick=()=>{
   const f=lab.field(s,focus);
   if(!f||!f.owned)return;
@@ -192,17 +211,21 @@
   $('habitatTag').hidden=!animal;
   $('scene').classList.toggle('underwater',local===22&&animal?.phase===1);
   $('scene').classList.toggle('soil',local===30&&animal?.phase===0);
-  const beetle=view===1&&lab.field(s,10);
-  const beetleStep=beetle?(beetle.age>=3900?5:beetle.step):-1;
-  const chamber=beetleStep===3||beetleStep===4;
-  const sap=beetleStep===5&&z.placed.includes(12);
-  $('burrow').hidden=!beetle;
-  $('burrow').dataset.stage=beetleStep<0?'':beetleStep===5?(sap?'sap':'rest'):chamber?'chamber':'earth';
-  setPicture($('kabuto'),beetle&&keyFor(10,beetleStep),beetle?'カブトムシの'+stageNames[beetleStep]:'');
+  const idWood=focus===11||!s.seen[10]?11:10;
+  const stag=idWood===11;
+  const beetle=view===1&&lab.field(s,idWood);
+  const k=beetle?(!stag&&beetle.age>=3900?5:beetle.step):-1;
+  const adult=k===(stag?4:5);
+  const sap=adult&&z.placed.includes(12);
+  const room=$('burrow');
+  room.hidden=!beetle;
+  room.classList.toggle('wood',stag);
+  room.dataset.stage=!beetle?'':adult?(sap?'sap':'rest'):k>=3?'chamber':'earth';
+  setPicture($('kabuto'),beetle&&keyFor(idWood,k),beetle?species[idWood][0]+'の'+stageNames[k]:'');
   if(beetle){
    $('habitatTag').hidden=false;
-   $('habitatTag').textContent=['腐葉土の中の卵','幼虫','脱皮後の幼虫','蛹室の中','羽化直後',sap?'樹液の出る幹':'雑木林の成虫'][beetleStep];
-   $('hint').textContent='カブトムシ　'+samples[10][beetleStep]+(beetleStep===5&&!sap?' 「樹液の出る幹」を配置すると、樹液へ向かうよ。':'');
+   $('habitatTag').textContent=adult?(sap?'樹液の出る幹':'雑木林の成虫'):stag?'朽ち木の中の'+stageNames[k]:['腐葉土の中の卵','幼虫','脱皮後の幼虫','蛹室の中','羽化直後'][k];
+   $('hint').textContent=species[idWood][0]+'　'+samples[idWood][k]+(adult&&!sap?' 「樹液の出る幹」を配置すると、樹液へ向かうよ。':'');
   }
   $('progress').textContent='通常 '+s.total+'回　候補 '+s.size+' / 50種';
   const last=s.last;
@@ -245,7 +268,7 @@
    const note=document.createElement('small');
    note.className='fieldNote';note.textContent=kindNote+'　'+hint;
    row.append(note);
-   const open=btn('育成を見る',()=>{focus=i;nursery();$('nursery').scrollIntoView({block:'center'})});
+   const open=btn('育成を見る',()=>{focus=i;show();$('nursery').scrollIntoView({block:'center'})});
    row.append(open);rows.push(row);visible++;
   });
   $('lifeCount').textContent='発見済みのうち '+visible+'種を表示';

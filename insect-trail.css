@@ -73,7 +73,7 @@ summary{cursor:pointer;font-weight:bold}
 @keyframes emerge{from{opacity:0;transform:translate(-40%,25%) scaleX(.22)}60%{transform:translateY(4%) scaleX(.55)}80%{transform:scaleX(.94)}}
 @media(max-width:720px){.nurseryGrid{grid-template-columns:minmax(0,1fr);gap:8px}#nursery label{max-width:100%;min-width:0}:is(#stagePair,#samplePair){height:95px}}
 
-#compare{margin-top:6px;background:#eff5e2;border-color:#628659}
+#beetleCompare{margin-top:6px;background:#eff5e2;border-color:#628659}
 #replay,#placeHere{font-size:.85rem;padding:6px 10px}
 #scene.feeding #insect{filter:drop-shadow(0 1px 1px #142b16) drop-shadow(0 -1px 1px #ffffcd)}
 
@@ -169,3 +169,10 @@ summary{cursor:pointer;font-weight:bold}
 }
 @keyframes grub159{20%,65%{transform:rotate(-6deg)}35%{transform:rotate(3deg)}}
 @keyframes darken159{from{opacity:.3;filter:brightness(2)}}
+#beetleCompare{border-top:1px solid #bfcdb9;padding-top:4px}
+#beetleCompare>div{display:grid;grid-template-columns:1fr 1fr;margin-top:8px;text-align:center;background:#faf2df;border-radius:14px;padding:8px}
+#beetleCompare span+span{border-left:1px solid #d8c9ab}
+#beetleCompare img{display:block;object-fit:contain;width:100%;height:clamp(72px,14vh,140px);margin-bottom:5px}
+#burrow.wood:is([data-stage=earth],[data-stage=chamber]){
+ background:radial-gradient(ellipse at center,#ab7949 6%,transparent 52%),repeating-linear-gradient(174deg,#87542f,#9c6b3e 5px,#784423 8px,#946034 17px)
+}
