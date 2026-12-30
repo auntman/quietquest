@@ -102,6 +102,49 @@
   $('sampleSpecies').value=preview==='kokuwa'?'11':preview==='kabuto'?'10':preview==='anax'?'22':preview==='locust'?'30':'0';
   $('sampleStart').click();
  }
+ const nestKinds={
+  38:['grass','ant','shrub','草の根元から巣へ戻る道をたどろう。','女王アリは卵を産み、働きアリは幼虫の世話や食べ物集めをするよ。小さな虫などを巣へ運ぶよ。'],
+  6:['flowers','bee','blossom','花の上で止まった後、どこへ戻るかな？','女王バチは卵を産むよ。働きバチには巣の中で幼虫の世話をするものや、外で花蜜や花粉を集めるものがいるよ。']
+ };
+ function nestRank(f){
+  const checks=f.records.reduce((sum,r)=>sum+r.checks.length,0);
+  return {checks,level:checks>=4?3:checks>=2?2:1};
+ }
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ function motion(){
+  const locked=reduced.matches||$('still').checked;
+  $('nestPause').hidden=locked;
+  $('nestPause').textContent=$('nestScene').classList.contains('paused')?'動かす':'動きを止める';
+ }
+ $('nestPause').onclick=()=>{$('nestScene').classList.toggle('paused');motion()};
+ reduced.addEventListener('change',motion);
+ function drawNest(id,f){
+  const scene=$('nestScene'),[bg,type,food,task,role]=nestKinds[id];
+  const {level,checks}=f?nestRank(f):{level:+$('nestLevel').value};
+  $('nestTitle').textContent=species[id][0]+'の巣';
+  $('nestOptions').hidden=!!f;
+  $('nestStatus').textContent=f?'巣の発展 '+level+' / 3　全組の観察 '+checks+'回'+(level<3?'　あと'+(level*2-checks)+'回で発展':''):'見本　発見・育成の記録には入りません';
+  scene.dataset.kind=type;
+  scene.style.backgroundImage='url('+asset(bg)+')';
+  setPicture($('nestHome'),type+'-nest','');
+  setPicture($('nestFood'),food,'');
+  scene.querySelectorAll('.worker').forEach(el=>el.remove());
+  for(let i=0;i<level;i++){
+   const worker=new Image();
+   worker.alt='';worker.src=asset(type+'-worker');worker.className='worker';
+   worker.style.setProperty('--slot',i);
+   scene.append(worker);
+  }
+  $('nestTask').textContent=task;
+  $('nestRole').textContent=role;
+  motion();
+ }
+ function previewNest(){drawNest(+$('nestType').value,null)}
+ $('nestType').onchange=$('nestLevel').onchange=previewNest;
+ $('nestSample').onclick=()=>{previewNest();$('nest').showModal()};
+ $('myNest').onclick=()=>{drawNest(focus,lab.field(s,focus));$('nest').showModal()};
+ $('nestClose').onclick=()=>$('nest').close();
+ if(preview==='nest')$('nestSample').click();
  function nursery(animate=false){
   $('nursery').hidden=!s.size;
   if(!s.size){focus=-1;previous='';return}
@@ -112,6 +155,8 @@
   }
   watch.value=focus;
   const f=lab.field(s,focus),unit=f.colony?'組':'世代';
+  $('myNest').hidden=!nestKinds[focus];
+  if(nestKinds[focus])$('myNest').textContent='巣を観察する　発展 '+nestRank(f).level+' / 3';
   const visual=focus===10&&f.age>=3900?5:f.step;
   const key=[focus,f.generation,visual].join('-');
   $('stageCaption').textContent=illustrations[focus]?'成長の前後を比べる模式演出':'育成段階の比較（文字表示）';

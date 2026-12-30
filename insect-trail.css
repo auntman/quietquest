@@ -176,3 +176,40 @@ summary{cursor:pointer;font-weight:bold}
 #burrow.wood:is([data-stage=earth],[data-stage=chamber]){
  background:radial-gradient(ellipse at center,#ab7949 6%,transparent 52%),repeating-linear-gradient(174deg,#87542f,#9c6b3e 5px,#784423 8px,#946034 17px)
 }
+#nest{width:min(94vw,720px);padding:18px;border:none;border-radius:18px;color:inherit;background:#fffef6}
+#nest::backdrop{background:#0b2925aa}
+#nestOptions[hidden]{display:none}
+#nest h2{margin:0}
+#nestScene{position:relative;isolation:isolate;aspect-ratio:2.35;overflow:hidden;background-size:cover;background-position:center;border-radius:14px;margin:0 0 12px}
+#nestScene:before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 32%,#ffe6aecc 75%,#a37d4d)}
+#nestScene img{position:absolute;object-fit:contain}
+#nestHome{bottom:3%;left:0;width:32%;height:53%}
+#nestFood{bottom:0;right:0;width:25%;height:80%}
+#nestScene[data-kind=bee] #nestHome{height:98%;bottom:0}
+#nestScene .worker{width:11%;height:19%;left:14%;top:71%;filter:drop-shadow(0 1px 1px #ffefd4);transform:translate(calc(275% * var(--slot)),0)}
+#nestScene[data-kind=bee] .worker{top:43%;width:12%;height:24%}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.still) #nest[open] .worker{animation:trail161 16s linear calc(-5s * var(--slot)) infinite}
+ body:not(.still) #nest[open] [data-kind=bee] .worker{animation-name:flight161;animation-duration:13s}
+ body:not(.still) #nest[open] .paused .worker{animation-play-state:paused}
+}
+@keyframes trail161{
+ 0%,100%{transform:translate(0,0)}
+ 12%,14%{transform:translate(150%,25%) rotate(6deg)}
+ 28%{transform:translate(380%,-20%) rotate(-6deg)}
+ 44%,49%{transform:translate(590%,0)}
+ 51%,55%{transform:translate(590%,0) scaleX(-1)}
+ 69%{transform:translate(380%,-20%) scaleX(-1)}
+ 84%{transform:translate(150%,25%) scaleX(-1)}
+ 96%,98%{transform:translate(0,0) scaleX(-1)}
+}
+@keyframes flight161{
+ 0%,100%{transform:translate(0,0)}
+ 13%{transform:translate(130%,-90%) rotate(-15deg)}
+ 28%{transform:translate(345%,-65%) rotate(8deg)}
+ 40%,50%{transform:translate(540%,0) rotate(20deg)}
+ 52%{transform:translate(540%,0) scaleX(-1)}
+ 66%{transform:translate(415%,-94%) scaleX(-1) rotate(-12deg)}
+ 80%{transform:translate(210%,-38%) scaleX(-1)}
+ 94%,98%{transform:translate(0,0) scaleX(-1)}
+}

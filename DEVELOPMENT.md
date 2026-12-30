@@ -1,3 +1,10 @@
+## 2026-12-30　v0.8.161 β　④働きアリと働きバチの道
+
+独立試験 insect-trail.html?preview=nest でクロオオアリとニホンミツバチの採餌・帰巣と分業を観察。発見後は育成ノートから開ける。全組の既存観察記録を合算し、2回・4回で働く成虫の表示を増やす暫定演出。抽選、発見枠、保存形式に変更なし。
+
+共通v2.0・昆虫個別v1.0・準備パックv0.1・旧画風台帳v0.2と04候補絵を参照。独立WebP4点を暫定登録。[奈良教育大学](https://www2.nara-edu.ac.jp/cnee/Narakyou-InsectAndSoil_folder/Narakyou-InsectAndSoil/INSECT%20PAGES/Kuroooari.html)・[クロオオアリの分業](https://www.ntv.co.jp/dash/contents/island/content/book/06_ground/20/index.html)・[農林水産省](https://www.maff.go.jp/j/heya/sodan/2204/01.html)を参照。
+Chromiumで見本分離、停止・減動、次の組への引継ぎ、試験JSON、旧IDと育成履歴を検証。実機45分・画風と形態の確定・授業統合は未完。次は巣内の育児・餌の搬入、コマルハナバチとハキリアリの個別照合。復旧点 152f806375ad9212a72d923b84f4251d31aef215。
+
 ## 2026-12-30　v0.8.160 β　④朽ち木と腐葉土の比較観察
 
 独立試験 insect-trail.html?preview=kokuwa にコクワガタの卵・幼虫・蛹・成虫を追加。カブトムシと段階をそろえて比較。雑木林では育成ノートで選んだ甲虫を優先し、樹液の幹へ移動。抽選・育成条件・授業データは維持。
