@@ -1,7 +1,7 @@
 'use strict';
 (()=>{
  const $=id=>document.getElementById(id),lab=InsectTrial,{species,materials}=InsectCandidates;
- const asset=file=>'assets/insects/trail/'+file+'.webp';
+ const asset=file=>file.startsWith("ladybug")?"assets/insects/"+file+".webp":'assets/insects/trail/'+file+'.webp';
  const background=['flowers','woods','pond','grass','tropics','fantasy'];
  const hints=['モンシロチョウは発見前から見られる見本です。白いはねの模様を探そう。','木の幹と林の床を見比べよう。','左の流れと手前の池は別の環境です。','風を受ける草の高さを見比べよう。','地域ごとの展示を想定した架空の温室です。','架空の昆虫の庭です。実在の昆虫は別の区域に記録します。'];
  const stage=['卵','幼虫','蛹（さなぎ）','成虫'],art=['egg','larva','pupa','white'];
@@ -46,6 +46,7 @@
  }
  const illustrations={
   0:art,
+  8:['gold-eggs','ladybug-larva','ladybug-pupa','ladybug'],
   11:['kokuwa-egg','kokuwa-grub','kokuwa-pupa','kokuwa-adult'],
   10:['kabuto-egg','kabuto-grub','kabuto-pupa','kabuto-fresh','kabuto-adult'],
   22:['anax-egg','anax-nymph',null,'anax-adult'],
@@ -53,6 +54,7 @@
  };
  const keyFor=(id,step)=>illustrations[id]?.[[0,1,1,2,3,4][step]];
  const samples={
+  8:['','黄色い卵と、孵化した幼虫を比べよう。','幼虫の脚はどこかな？','蛹になると体の形はどう変わるかな？','成虫の丸い背中に注目しよう。幼虫も成虫もアブラムシを食べるよ。'],
   11:['朽ち木の中の卵を探そう。','幼虫は朽ち木を食べて育つよ。','頭の近くの脚を探そう。','朽ち木の中で蛹になるよ。大あごはどこかな？','オスの成虫の例だよ。左右の大あごの内側に注目しよう。'],
   10:['腐葉土の中の卵を拡大した見本だよ。','卵から出た幼虫は、腐葉土などを食べて育つよ。','丸く曲がった幼虫の頭と脚はどこかな？','土の中に作った部屋を蛹室（ようしつ）と呼ぶよ。オスの蛹の角を探そう。','羽化したばかりのオスの例だよ。白いはねに注目しよう。','体が固まった後の成虫と羽化直後の姿を比べよう。成虫は樹液などに集まるよ。'],
   0:['','卵と、卵から出た幼虫の形を比べよう。','脱皮を繰り返して大きくなるよ。','幼虫から蛹へ。体の形と、枝に付いている様子に注目しよう。','蛹から成虫へ。広がったはねにどんな模様が見えるかな？'],
@@ -102,6 +104,32 @@
   $('sampleSpecies').value=preview==='kokuwa'?'11':preview==='kabuto'?'10':preview==='anax'?'22':preview==='locust'?'30':'0';
   $('sampleStart').click();
  }
+ const flowerData=[
+  ['white','cosmos','glide','白いはねに黒い模様を探そう。'],
+  ['yellow','clover','dip','黄色いはねのふちには、何色が見える？'],
+  ['xuthus','cosmos','sail','前ばねのつけ根のしま模様を、キアゲハと比べよう。'],
+  ['machaon','cosmos','sail','前ばねのつけ根の黒い部分を、ナミアゲハと比べよう。'],
+  ['copper','clover','dip','前ばねと後ろばねで、オレンジ色の場所はどう違う？'],
+  ['fritillary','cosmos','glide','メスの例だよ。前ばねの先に白い帯を探そう。'],
+  ['bee-worker','cosmos','visit','花に着地するところを見よう。'],
+  ['bumble-worker','clover','visit','体をおおう毛に注目しよう。'],
+  ['ladybug','aphids','walk','葉の上でアブラムシに近づく様子を追おう。'],
+  ['clearwing','cosmos','hover','花の前で空中にとどまるよ。透明なはねを探そう。']
+ ];
+ flowerData.forEach((_,i)=>$('flowerType').add(new Option(species[i][0],i)));
+ function flower(){
+  const id=+$('flowerType').value,[bug,plant,move,task]=flowerData[id];
+  $('flowerScene').dataset.move=move;
+  setPicture($('flowerBug'),bug,species[id][0]);
+  setPicture($('flowerPlant'),plant,plant==='aphids'?'アブラムシ':plant==='clover'?'シロツメクサ':'コスモス');
+  $('flowerTask').textContent=task;
+  $('flowerInfo').textContent=InsectCandidates.notes[species[id][0]][1];
+ }
+ $('flowerType').onchange=flower;
+ $('flowerStart').onclick=()=>{flower();$('flowerDialog').showModal()};
+ $('flowerClose').onclick=()=>$('flowerDialog').close();
+ $('myFlower').onclick=()=>{$('flowerType').value=focus;$('flowerStart').click()};
+ if(preview==='flowers')$('flowerStart').click();
  const rooms={
   ant:['ant-brood','幼虫のそばで、働きアリがどう動くかな？','外から持ち帰った食べ物は仲間の食事に。巣の中では働きアリが幼虫の世話をするよ。'],
   bee:['bee-brood','六角形の部屋の中に、白い幼虫を探そう。','花粉を持ち帰る働きバチと、巣の部屋をのぞいて幼虫に食べ物を与える働きバチがいるよ。'],
@@ -114,6 +142,11 @@
   38:['grass','ant','shrub','草の根元から巣へ戻る道をたどろう。','女王アリは卵を産み、働きアリは幼虫の世話や食べ物集めをするよ。小さな虫などを巣へ運ぶよ。'],
   6:['flowers','bee','blossom','花の上で止まった後、どこへ戻るかな？','女王バチは卵を産むよ。働きバチには巣の中で幼虫の世話をするものや、外で花蜜や花粉を集めるものがいるよ。']
  };
+ // Reuse adult views only. Never substitute an adult for an immature stage.
+ for(let i=0;i<species.length;i++){
+  const adult=flowerData[i]?.[0]||(nestKinds[i]&&nestKinds[i][1]+'-worker');
+  if(adult&&!illustrations[i])illustrations[i]=[null,null,null,adult];
+ }
  function nestRank(f){
   const checks=f.records.reduce((sum,r)=>sum+r.checks.length,0);
   return {checks,level:checks>=4?3:checks>=2?2:1};
@@ -154,6 +187,20 @@
   }
   for(let i=0;i<(inside?1:level);i++)insect('worker',i);
   if(inside)insect('nurse',0);
+  $('nestNote').hidden=!f;
+  $('nestSave').onclick=null;
+  if(f){
+   $('nestPrompt').textContent='第'+f.generation+'組・'+stageNames[f.step]+'　'+f.task;
+   $('nestProgress').textContent=f.checked?'この段階は記録済みです。':'巣の仕事と、育てている個体の段階を比べよう。';
+   $('nestSave').disabled=f.checked;
+   $('nestSave').onclick=()=>{
+    const current=lab.field(s,id);
+    if(id!==focus||!current||current.checked||current.step!==f.step||current.generation!==f.generation)return;
+    if(!act([2,id,f.step])){$('nestProgress').textContent=$('last').textContent;return}
+    nursery();
+    drawNest(id,lab.field(s,id));
+   };
+  }
   $('nestSide').onchange=()=>drawNest(id,f);
   $('nestTask').textContent=inside?question:task;
   $('nestRole').textContent=inside?explanation:role;
@@ -178,11 +225,12 @@
   }
   watch.value=focus;
   const f=lab.field(s,focus),unit=f.colony?'組':'世代';
+  $('myFlower').hidden=!flowerData[focus];
   $('myNest').hidden=!nestKinds[focus];
   if(nestKinds[focus])$('myNest').textContent='巣を観察する　発展 '+nestRank(f).level+' / 3';
   const visual=focus===10&&f.age>=3900?5:f.step;
   const key=[focus,f.generation,visual].join('-');
-  $('stageCaption').textContent=illustrations[focus]?'成長の前後を比べる模式演出':'育成段階の比較（文字表示）';
+  $('stageCaption').textContent=illustrations[focus]?.[0]?'成長の前後を比べる模式演出':f.adult&&keyFor(focus,4)?(f.colony?'成虫は働く個体の見本':'成虫の見本と前の段階'):'育成段階の比較（文字表示）';
   const steps=f.steps.length===3?[0,1,2,4]:[0,1,2,3,4];
   const prior=steps[Math.max(0,steps.indexOf(f.step)-1)];
   if(previous!==key){
@@ -201,7 +249,7 @@
   $('fieldNote').textContent=f.context;
   $('placeHere').hidden=!f.owned;
   $('placeHere').textContent=!f.owned?'':f.placed?'この環境を見る':name+'を手動配置';
-  $('question').textContent='観察しよう　'+f.task;
+  $('question').textContent='観察しよう　'+f.task+(nestKinds[focus]?'　巣の中：'+rooms[nestKinds[focus][1]][1]:'');
   $('compare').hidden=!f.placed;
   $('compare').textContent=f.placed?'環境と比べよう　'+f.challenge:'';
   $('observeNow').disabled=f.checked;

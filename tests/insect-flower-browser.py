@@ -1,0 +1,76 @@
+"""Run against a temporary origin using python-playwright and Chromium."""
+import functools
+import http.server
+import os
+from pathlib import Path
+import shutil
+import threading
+
+from playwright.sync_api import sync_playwright
+
+root = Path(__file__).resolve().parents[1]
+class Handler(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler, directory=root))
+threading.Thread(target=server.serve_forever, daemon=True).start()
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM') or shutil.which('chromium'), args=['--no-sandbox'],proxy={'server':os.environ['HTTPS_PROXY']} if os.getenv('BASE_URL') and os.getenv('HTTPS_PROXY') else None)
+    page = browser.new_page(ignore_https_errors=True)
+
+    errors = []
+    page.on('pageerror', lambda error: errors.append(str(error)))
+    page.on('dialog', lambda dialog: dialog.accept('次年度テスト') if dialog.type=='prompt' else dialog.accept())
+    import json
+    import time
+    base=f'http://127.0.0.1:{server.server_port}/'
+    base=os.getenv('BASE_URL',base)
+    page.set_default_timeout(7000)
+    page.set_viewport_size({'width':1366,'height':768})
+    def snapshot():
+        with page.expect_download() as file:
+            page.click('#save')
+        return json.loads(file.value.path().read_text())
+    def load(data):
+        page.set_input_files('#load',{'name':'insect.json','mimeType':'application/json','buffer':json.dumps(data).encode()})
+    page.goto(base+'insect-trail.html?preview=flowers',timeout=60000)
+    page.set_viewport_size({'width':390,'height':740})
+    for i in range(10):
+        page.select_option('#flowerType',str(i))
+        page.evaluate("Promise.all([...document.querySelectorAll('#flowerScene img')].map(im=>im.decode()))")
+        assert page.locator('#flowerBug').evaluate('e=>e.getAnimations().length===1')
+        assert page.evaluate("document.querySelector('#flowerDialog').scrollWidth<=390")
+        page.locator('#flowerScene').screenshot(path=f'/tmp/flower{i}.png')
+    page.emulate_media(reduced_motion='reduce')
+    assert not page.locator('#flowerBug').evaluate('e=>e.getAnimations().length')
+    page.click('#flowerClose')
+    page.click('#sampleStart')
+    page.select_option('#sampleSpecies','8')
+    for k in range(4):
+        page.locator('#sampleChoices button').nth(k).click()
+        page.evaluate("Promise.all([...document.querySelectorAll('#samplePair img')].map(im=>im.decode()))")
+    page.click('#sampleClose')
+    page.locator('details').last.locator('summary').click()
+    assert snapshot()['log']==[]
+    log=[[0,-1,1]]*2000
+    load({'format':'QQ-insect-trial-1','seed':1,'log':log})
+    page.get_by_text('試験記録を復元しました。').wait_for()
+    seen=page.evaluate('''async ()=>{
+      const watch=document.querySelector('#watch'), painted=[];
+      if(watch.options.length!==50)throw Error('incomplete roster');
+      for(let i=0;i<50;i++){
+        watch.value=String(i);
+        watch.dispatchEvent(new Event('change'));
+        if(!document.querySelector('#question').textContent.trim())throw Error('empty task '+i);
+        const pic=document.querySelector('#stagePair img:last-child');
+        if(pic){await pic.decode();painted.push(i)}
+      }
+      return painted
+    }''')
+    assert seen==[*range(12),22,30,38,48],seen
+    assert snapshot()['log']==log
+    assert not errors,errors
+    browser.close()
+server.shutdown()
+print('PASS 10 flower adults, reduced motion, narrow layout, ladybug growth, preview isolation')

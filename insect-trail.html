@@ -6,10 +6,10 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>昆虫の楽園 ｜ QuietQuest</title>
-<link rel="stylesheet" href="insect-trail.css?v=08162">
+<link rel="stylesheet" href="insect-trail.css?v=08163">
 </head>
 <body>
-<header><a href="./">← QuietQuest</a><span>開発試験　v0.8.162 β</span></header>
+<header><a href="./">← QuietQuest</a><span>開発試験　v0.8.163 β</span></header>
 <main>
 <div class="row"><h1>昆虫の楽園</h1><label><input id="still" type="checkbox"> 静止表示</label></div>
 <p class="fine">観察ルートの試験です。授業の記録には加わりません。閉じる前に試験JSONを保存してください。</p>
@@ -49,7 +49,7 @@
   </div>
   <div>
    <strong id="fieldTitle"></strong>
-   <button id="myNest" hidden></button><p id="fieldNote"></p>
+   <button id="myFlower" hidden>成虫の見本を見る</button><button id="myNest" hidden></button><p id="fieldNote"></p>
    <button id="placeHere" hidden></button>
    <p id="question"></p><p id="compare"></p>
    <div class="row"><button id="observeNow">観察を記録</button><button id="breed"></button></div>
@@ -72,12 +72,26 @@
  <div id="nestScene" aria-hidden="true"><img id="nestHome" alt=""><img id="nestFood" alt=""></div>
  <div class="row"><strong id="nestTask"></strong><button id="nestPause">動きを止める</button></div>
  <p id="nestRole"></p>
+ <section id="nestNote" hidden>
+  <strong id="nestPrompt"></strong>
+  <p id="nestProgress" role="status"></p>
+  <button id="nestSave">育成ノートに記録</button>
+  <small>巣の内外と育成ノートで、各段階につき１回だけ記録できます。</small>
+ </section>
  <small>働く成虫の観察です。巣の発展と表示数はゲームの演出で、育成中の１匹の成長とは別です。</small>
 </dialog>
-<button id="sampleStart">コクワガタなど5種の成長を見比べる</button>
+<button id="flowerStart">花畑の成虫を観察する</button>
+<dialog id="flowerDialog" aria-labelledby="flowerTitle">
+ <div class="row"><h2 id="flowerTitle">花畑の成虫</h2><button id="flowerClose">閉じる</button></div>
+ <label>観察する昆虫 <select id="flowerType"></select></label>
+ <div id="flowerScene"><img id="flowerPlant" alt=""><img id="flowerBug" alt=""></div>
+ <strong id="flowerTask"></strong><p id="flowerInfo"></p>
+ <small>成虫の見本です。大きさと動きは観察用の演出です。獲得・育成の記録には入りません。</small>
+</dialog>
+<button id="sampleStart">ナナホシテントウなど6種の成長を見比べる</button>
 <dialog id="sampleDialog" aria-labelledby="sampleHeading">
  <div class="row"><h2 id="sampleHeading">モンシロチョウの成長見本</h2><button id="sampleClose">閉じる</button></div>
- <label>成長を比べる <select id="sampleSpecies"><option value="0">モンシロチョウ</option><option value="10">カブトムシ</option><option value="11">コクワガタ</option><option value="22">ギンヤンマ</option><option value="30">トノサマバッタ</option></select></label>
+ <label>成長を比べる <select id="sampleSpecies"><option value="0">モンシロチョウ</option><option value="8">ナナホシテントウ</option><option value="10">カブトムシ</option><option value="11">コクワガタ</option><option value="22">ギンヤンマ</option><option value="30">トノサマバッタ</option></select></label>
  <p id="sampleKind"></p>
  <div id="sampleChoices" class="row"></div>
  <div class="lifeStage"><div id="samplePair" aria-hidden="true"></div><strong id="sampleLabel" aria-live="polite"></strong></div>
@@ -109,5 +123,5 @@
 <p id="message" role="status"></p>
 </details>
 </main>
-<script src="insect-candidates.js?v=08162"></script><script src="insect-trial.js?v=08162"></script><script src="insect-view.js?v=08162"></script>
+<script src="insect-candidates.js?v=08163"></script><script src="insect-trial.js?v=08163"></script><script src="insect-view.js?v=08163"></script>
 </body></html>

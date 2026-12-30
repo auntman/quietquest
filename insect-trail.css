@@ -266,3 +266,33 @@ summary{cursor:pointer;font-weight:bold}
  96%{transform:scaleX(-1)}
 }
 #nestScene:not(.inside) .worker{transform:translate(calc(275% * var(--slot)),0) scaleX(-1)}
+#nestNote{padding:10px;border-left:4px solid #498561;background:#f2f7ec}
+#nestNote p{margin:4px 0}
+#flowerDialog{width:min(94vw,690px);padding:18px;border:0;border-radius:18px;color:inherit;background:#fffef6}
+#flowerDialog::backdrop{background:#0b2925aa}
+#flowerDialog h2{margin:0}
+#flowerScene{position:relative;aspect-ratio:2;overflow:hidden;background:linear-gradient(#eafff992,#faffd8bb),url(assets/insects/trail/flowers.webp) center/cover;border-radius:16px;margin:12px auto}
+#flowerScene img{position:absolute;object-fit:contain}
+#flowerPlant{width:40%;height:78%;bottom:-6%;right:5%}
+#flowerBug{width:37%;height:67%;left:22%;top:12%;filter:drop-shadow(0 4px 3px #31301640)}
+#flowerScene[data-move=walk] #flowerPlant{width:90%;right:4%;height:98%}
+#flowerScene[data-move=walk] #flowerBug{width:19%;height:34%;left:43%;top:39%}
+#flowerScene[data-move=visit] #flowerBug{left:43%;width:30%}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.still) #flowerDialog[open] #flowerBug{animation:visit163 11s ease-in-out infinite}
+ body:not(.still) #flowerDialog[open] [data-move=sail] #flowerBug{animation-duration:15s}
+ body:not(.still) #flowerDialog[open] [data-move=dip] #flowerBug{animation-duration:8s}
+ body:not(.still) #flowerDialog[open] [data-move=hover] #flowerBug{animation:hover163 4s ease-in-out infinite}
+ body:not(.still) #flowerDialog[open] [data-move=walk] #flowerBug{animation:walk163 12s ease-in-out infinite}
+ body:not(.still) #flowerDialog[open] [data-move=visit] #flowerBug{animation:bee163 9s ease-in-out infinite}
+}
+@keyframes visit163{
+ 0%{transform:translate(-38%,10%) rotate(48deg)}100%{transform:translate(-38%,10%) rotate(408deg)}
+ 25%{transform:translate(20%,-15%) rotate(75deg) scaleX(.82)}
+ 44%,57%{transform:translate(64%,5%) rotate(98deg)}
+ 67%{transform:translate(56%,12%) rotate(220deg) scaleX(.75)}
+ 87%{transform:translate(-32%,16%) rotate(291deg)}
+}
+@keyframes hover163{0%,100%{transform:translateX(9%)}40%{transform:translate(17%,4%)}70%{transform:translate(14%,-4%)}}
+@keyframes walk163{0%,100%{transform:translate(64%,-43%)}45%,54%{transform:translate(-20%,12%)}58%{transform:translate(-20%,12%) scaleX(-1)}94%{transform:translate(64%,-43%) scaleX(-1)}}
+@keyframes bee163{0%,100%{transform:translate(-90%,-10%)}45%,60%{transform:translate(20%,24%) rotate(28deg)}65%{transform:translate(20%,24%) scaleX(-1)}95%{transform:translate(-90%,-10%) scaleX(-1)}}

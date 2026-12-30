@@ -81,12 +81,23 @@ with sync_playwright() as pw:
         page.get_by_text('試験記録を復元しました。').wait_for()
         page.select_option('#watch',str(id))
         page.click('#myNest')
+        page.select_option('#nestSide','out')
         assert page.locator('.worker').count()==3
         assert not page.is_visible('#nestOptions')
         assert not page.locator('.worker').first.evaluate('e=>e.getAnimations().length')
         assert '4回' in page.inner_text('#nestStatus')
         page.click('#nestClose')
         assert snapshot()['log']==log
+        page.click('#myNest')
+        page.select_option('#nestSide','in')
+        page.click('#nestSave')
+        assert page.is_disabled('#nestSave')
+        page.click('#nestClose')
+        assert page.is_disabled('#observeNow')
+        assert snapshot()['log']==log+[[2,id,0]]
+        load(snapshot())
+        page.wait_for_function("document.querySelector('#observeNow').disabled")
+        assert snapshot()['log']==log+[[2,id,0]]
     assert not errors,errors
     browser.close()
 server.shutdown()

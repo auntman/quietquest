@@ -1,3 +1,11 @@
+## 2026-12-30　v0.8.163 β　④巣の観察記録と花畑
+
+独立試験。発見済みの社会性昆虫4種は巣の観察と育成ノートで同じ段階の記録を共有。記録場所・自由記述は保存せず旧ログの意味を維持。見本は記録不可。花畑10種の成虫見本（?preview=flowers）、ナナホシテントウの成長比較、育成ノートの成虫画像を追加。抽選と授業データに変更なし。
+
+共通v2.0、昆虫個別v1.0、準備v0.1、画風台帳v0.2・04候補絵を参照。新規WebP9点と旧版テントウムシ3点は暫定。資料 [長野市](https://www.city.nagano.nagano.jp/museum/sizensi/04_nature4b2.html)・[アゲハ](https://www.kyoiku-shuppan.co.jp/docs/pages/rika/guide/insect/ageha.html)・[福井市](https://nature-museum.city.fukui.lg.jp/shuppan/tayori/tayori3154.html)・[オオスカシバ](https://hanamokusanpo.jp/other_book/25638)・[テントウムシ](https://www.kyoiku-shuppan.co.jp/docs/seikatsu/mlink06/zukan/insect/nanahoshitentou.html)。
+[50種台帳](docs/insect-review/coverage-08163.csv) は独立試験の参照を集計。node tests/insect-coverage.cjs で照合。成虫16、全段階6、成虫画像・動き未実装34。訪花は軌道共用を含み、固有行動の完成を示さない。暫定図の模様・透過・雌雄や採用原本を要確認。
+ローカルChromiumで50種のノート切替・成虫画像復号・閲覧ログ不変、花畑10種、390px幅、巣4種からの記録と重複防止・JSON復元、甲虫・水辺・草原・旧IDを試験。学校端末45分と授業統合は未完。次は水辺の成虫差分・遊泳、花畑の未成熟段階、基準絵原本照合。復旧点 f08070fa870bfc4842b7bc125ad3c7ebda457e3f。
+
 ## 2026-12-30　v0.8.162 β　④巣の中と外
 
 独立試験 insect-trail.html?preview=nest と発見後の育成ノートで4種の採餌・搬入・育児または菌園の世話を切替。コマルハナバチの訪花とハキリアリの葉の運搬を追加。抽選・既存ID・試験ログ・授業版の保存形式は維持。
