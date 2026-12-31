@@ -141,16 +141,16 @@ const InsectClassArt=[
   "trail/striped"
  ],
  [
-  null,
-  null,
-  null,
+  "trail/skimmer-egg",
+  "trail/skimmer-young",
+  "trail/skimmer-young",
   null,
   "trail/skimmer"
  ],
  [
-  null,
-  null,
-  null,
+  "trail/darter-egg",
+  "trail/darter-young",
+  "trail/darter-young",
   null,
   "trail/darter"
  ],
@@ -162,52 +162,52 @@ const InsectClassArt=[
   "trail/anax-adult"
  ],
  [
-  null,
-  null,
-  null,
+  "trail/goldenring-egg",
+  "trail/goldenring-young",
+  "trail/goldenring-young",
   null,
   "trail/goldenring"
  ],
  [
-  null,
-  null,
-  null,
+  "trail/demoiselle-egg",
+  "trail/demoiselle-young",
+  "trail/demoiselle-young",
   null,
   "trail/demoiselle"
  ],
  [
-  null,
-  null,
-  null,
-  null,
+  "trail/diver-egg",
+  "trail/diver-young",
+  "trail/diver-young",
+  "trail/diver-pupa",
   "trail/diver"
  ],
  [
-  null,
-  null,
-  null,
+  "trail/giantbug-egg",
+  "trail/giantbug-young",
+  "trail/giantbug-young",
   null,
   "trail/giantbug"
  ],
  [
-  null,
-  null,
-  null,
+  "trail/strider-egg",
+  "trail/strider-young",
+  "trail/strider-young",
   null,
   "trail/strider"
  ],
  [
-  null,
-  null,
-  null,
-  null,
+  "trail/genji-egg",
+  "trail/genji-young",
+  "trail/genji-young",
+  "trail/genji-pupa",
   "trail/genji"
  ],
  [
-  null,
-  null,
-  null,
-  null,
+  "trail/heike-egg",
+  "trail/heike-young",
+  "trail/heike-young",
+  "trail/heike-pupa",
   "trail/heike"
  ],
  [

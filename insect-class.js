@@ -103,6 +103,8 @@ const InsectClass=(()=>{
   if(f)sel.value=a.focus;
   by('insectPrompt').textContent=f?'第'+f.generation+(f.colony?'組':'世代')+'・'+f.steps[f.phase]+'　'+f.task+' '+(f.challenge||f.context):'発見すると観察課題が表示されます。';
   if(f){
+   const study=InsectPond.info(a.focus,f.step);
+   if(study)by('insectPrompt').append(' '+study[2]);
    const leaf=InsectLeaves[a.focus];
    if(InsectWoodStudy[a.focus]&&!f.adult)by('insectPrompt').append(' '+InsectWoodStudy[a.focus][f.step]);
    if(leaf&&[1,2].includes(f.step))by('insectPrompt').append(' 食草の例は'+leaf[1]+'。'+leaf[2]);
@@ -187,6 +189,9 @@ const InsectClass=(()=>{
     picture(holder,'inswaterPic',file);scene.append(holder);
    }
    box.append(scene);
+  }else if(file&&InsectPond.info(x.i,x.step)){
+   const pond=document.createElement('div');
+   InsectPond.show(pond,x.i,x.step,'assets/insects/'+file+'.webp');box.append(pond);
   }else if(file&&InsectLeaves[x.i]&&[1,2].includes(x.step)){
    const scene=document.createElement('div');scene.className='insFeeding';
    picture(scene,'insLeaf','trail/host-'+InsectLeaves[x.i][0]);
@@ -199,6 +204,8 @@ const InsectClass=(()=>{
   }else if(file)picture(box,'insStill',file);
   const text=document.createElement('span');
   text.textContent=species[x.i][0]+'　'+phases[x.step]+(InsectWoodStudy[x.i]&&[1,2].includes(x.step)?(x.i<15?' ・ 朽ち木の周り':' ・ 土の中'):'')+(InsectLeaves[x.i]&&[1,2].includes(x.step)?' ・ 食草の例　'+InsectLeaves[x.i][1]:'');
+  const study=InsectPond.info(x.i,x.step);
+  if(study)text.append(' ・ '+study[1]);
   box.append(text);
  }
  return {start,restore,reset,options,panel,award,advance,frame,render,save};

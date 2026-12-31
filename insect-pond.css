@@ -1,0 +1,44 @@
+.pondStudy{position:relative;overflow:hidden;isolation:isolate;border-radius:14px;background:linear-gradient(#a9edda 0 5%,#57aaa8 7%,#296c73 60%,#18484c);--pond-time:10s}
+#pondExample{height:clamp(120px,21vh,220px)}
+.insLessonScene .pondStudy{width:min(96%,156cqh);height:72%}
+.pondStudy .pondYoung{position:absolute;left:33%;top:18%;width:34%;height:62%;object-fit:contain;filter:drop-shadow(0 2px 2px #0527208c)}
+.pondStudy:is([data-action=egg],[data-action=bank]){background:radial-gradient(ellipse,#fff9d9,#b4ab83)}
+.pondStudy[data-action=bank]{background:radial-gradient(ellipse,#704832,#402a1a 47%,#987146 50%,#543322)}
+.pondStudy[data-action=stem]{background:linear-gradient(#91c5cc,#bfd985 78%,#569f9b 79%,#255a62)}
+.pondStudy:is([data-action=reed],[data-action=wait],[data-action=marsh],[data-action=pause])::before{content:"";position:absolute;inset:0;background:url(assets/insects/trail/pond-weed.webp) 20% bottom/auto 88% no-repeat,url(assets/insects/trail/pond-weed.webp) right bottom/auto 65% no-repeat}
+.pondStudy:is([data-action=sand],[data-action=bottom],[data-action=stream],[data-action=marsh]){background:linear-gradient(#449393,#214e58 33%,#89785b 54%,#b69c73)}
+.pondStudy[data-action=sand]::after{content:"";position:absolute;inset:63% 0 0;background:linear-gradient(#bb9b6a00,#c9b080 34%,#99774b)}
+.pondStudy[data-action=skim]{background:radial-gradient(ellipse,#b6e6d5,#5298a2 70%,#396862)}
+.pondStudy[data-action=skim]::before{content:"";position:absolute;inset:31% 32%;border:2px solid #eefaff94;border-radius:50%}
+.pondStudy[data-action=rise] .pondYoung{rotate:180deg}
+.pondStudy[data-action=bottom]{--pond-motion:pondBottom}
+.pondStudy[data-action=pause]{--pond-motion:pondPause}
+.pondStudy[data-action=dart]{--pond-motion:pondDart}
+.pondStudy[data-action=sand]{--pond-motion:pondSand;--pond-time:14s}
+.pondStudy[data-action=reed]{--pond-motion:pondReed}
+.pondStudy[data-action=rise]{--pond-motion:pondRise;--pond-time:12s}
+.pondStudy[data-action=wait]{--pond-motion:pondWait;--pond-time:13s}
+.pondStudy[data-action=skim]{--pond-motion:pondSkim;--pond-time:7s}
+.pondStudy[data-action=stream]{--pond-motion:pondStream;--pond-time:15s}
+.pondStudy[data-action=marsh]{--pond-motion:pondMarsh;--pond-time:16s}
+@media(prefers-reduced-motion:no-preference){
+ :is(body:not(.still) #sampleDialog[open],.insLessonScene:not(.low)) .pondYoung{animation:var(--pond-motion,none) var(--pond-time) ease-in-out infinite}
+ :is(body:not(.still) #sampleDialog[open],.insLessonScene:not(.low)) .pondStudy[data-action=skim]::before{animation:pondRipples 7s ease-out infinite}
+}
+.insLessonScene.paused .pondStudy::before{animation-play-state:paused!important}
+@keyframes pondBottom{0%,70%,100%{transform:translateY(24%)}44%,55%{transform:translate(-12%,18%) rotate(-18deg)}}
+@keyframes pondPause{22%,45%{transform:translate(22%,-10%) rotate(13deg)}52%,86%{transform:translate(-8%,6%)}}
+@keyframes pondDart{12%,60%{transform:translate(-22%,13%) rotate(38deg)}19%,44%{transform:translate(21%,-16%) rotate(52deg)}}
+@keyframes pondSand{29%,74%{transform:translateY(50%) rotate(-12deg)}}
+@keyframes pondReed{0%,100%{transform:translate(-33%,8%) rotate(14deg)}51%{transform:translate(-27%,-10%) rotate(-4deg)}}
+@keyframes pondRise{33%,55%{transform:translateY(20%)}79%,94%{transform:translateY(-23%) rotate(-8deg)}}
+@keyframes pondWait{0%,54%,67%,100%{transform:translate(-25%,9%) rotate(25deg)}58%{transform:translate(-14%,-12%) rotate(32deg)}}
+@keyframes pondSkim{0%,21%,100%{transform:translate(-56%,10%) rotate(65deg)}32%,67%{transform:translate(20%,-7%) rotate(78deg)}78%,87%{transform:translate(20%,-7%) rotate(-95deg)}94%{transform:translate(-56%,10%) rotate(-95deg)}}
+@keyframes pondRipples{0%,21%,94%,100%{transform:translate(-53%,16%) scale(.7);opacity:0}32%{transform:translate(19%,-11%) scale(.6);opacity:1}64%,93%{transform:translate(19%,-11%) scale(1.7);opacity:0}}
+@keyframes pondStream{0%,100%{transform:translate(-18%,20%) rotate(60deg)}53%{transform:translate(23%,21%) rotate(87deg)}}
+@keyframes pondMarsh{0%,100%{transform:translate(-23%,21%) rotate(10deg)}48%{transform:translate(-18%,-5%) rotate(-14deg)}}
+.pondStudy[data-action=stream]::before{content:"";position:absolute;inset:0;background:url(assets/insects/trail/pond-stone.webp) left bottom/32% auto no-repeat,url(assets/insects/trail/pond-stone.webp) right bottom/24% auto no-repeat}
+.pondStudy[data-action=bank]{background:url(assets/insects/trail/pond-bank.webp) center/auto 118% no-repeat,radial-gradient(#af8054,#422515)}
+.pondStudy[data-action=bank] .pondYoung{height:53%;top:25%}
+.pondStudy[data-action=moss]{background:url(assets/insects/trail/pond-moss.webp) center/auto 125% no-repeat,linear-gradient(#52734d,#32412b)}
+.pondStudy[data-action=moss] .pondYoung{height:34%;top:38%}

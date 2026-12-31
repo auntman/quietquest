@@ -1,3 +1,12 @@
+## 2026-12-31　v0.8.170 β　④水辺10種の成長観察
+
+ギンヤンマを再利用し、9種の卵・幼虫とゲンゴロウ・ゲンジボタル・ヘイケボタルの蛹を追加。水草・川石・コケ・土の部屋を含む暫定WebP25点。独立見本、育成ノート、50種授業試験、投影に反映。標準11枠、旧ID・保存・抽選・URLは維持。
+
+共通v2.0、④個別v1.0、品質v0.2、横断監査v0.1。[基本段階](docs/insect-review/coverage-08170.csv)25種。未制作は卵25、幼虫25、蛹15。齢差は同一画像。水草等は共通見本で配置報酬・相互作用に算入しない。アメンボの種同定、ヤゴの尾・脚、卵形と色、ホタルの種差、動作の精度は要精査。動きは模式演出。
+独立 insect-trail.html?preview=yago / diverlife / tagame / striderlife / fireflylife 。Chromiumで10種の成長切替、蛹の有無、390px・減動・ログ不変、成虫回帰。教師・別窓投影内の描画関数に各段階を直接入力し画像デコード、動作、一時停止、軽量・静止と要素再利用を試験。通常授業の保存復元・旧記録分離とNode昆虫5試験も確認。実時間での全種獲得・学校端末負荷・形態承認は未確認。
+参考（生態の一部のみ） https://www.tokyo-zoo.net/topics/news/tama/4986_22062_2014-01-31.html ・ https://www.env.go.jp/content/000230939.pdf ・ https://www.biodic.go.jp/reports/2-3/a284.html ・ https://www.honda.co.jp/outdoor/adventure/genjibotaru.html ・ https://www.kankyo.metro.tokyo.lg.jp/documents/d/kankyo/red_data_book-400100a20230424184941875-files-17_08-
+次は草原の卵・幼虫と種別観察。復旧 5424fd5efeefc62a3ac65268ca2923f7381f30ce。
+
 ## 2026-12-31　v0.8.169 β　④雑木林の成長比較
 
 クワガタ3種の卵・幼虫・蛹とセミ2種の卵・幼虫、暫定WebP13点。成長見本、世代別ノート、50種授業試験と投影に接続。幼虫期は授業で朽ち木と地中を模式表示。見本の件数は選択肢から取得。旧11枠・保存形式・抽選・固定URLは維持。

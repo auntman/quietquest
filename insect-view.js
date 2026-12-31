@@ -46,6 +46,15 @@
  }
  const illustrations={
   0:art,
+  20:['skimmer-egg','skimmer-young',null,'skimmer'],
+  21:['darter-egg','darter-young',null,'darter'],
+  23:['goldenring-egg','goldenring-young',null,'goldenring'],
+  24:['demoiselle-egg','demoiselle-young',null,'demoiselle'],
+  25:['diver-egg','diver-young','diver-pupa','diver'],
+  26:['giantbug-egg','giantbug-young',null,'giantbug'],
+  27:['strider-egg','strider-young',null,'strider'],
+  28:['genji-egg','genji-young','genji-pupa','genji'],
+  29:['heike-egg','heike-young','heike-pupa','heike'],
   12:['saw-egg','saw-grub','saw-pupa','saw'],
   13:['miyama-egg','miyama-grub','miyama-pupa','miyama'],
   14:['dorcus-egg','dorcus-grub','dorcus-pupa','dorcus'],
@@ -79,6 +88,12 @@
   $('sampleSpecies').add(new Option(species[id][0],id));
   samples[id]=InsectWoodStudy[id];
  }
+ for(let id=20;id<30;id++){
+  if(id===22)continue;
+  $('sampleSpecies').add(new Option(species[id][0],id));
+  samples[id]=[0,1,2,3].map(k=>InsectPond.info(id,k)?.[2]||'');
+  samples[id].push(illustrations[id][2]?'蛹と成虫の脚を見比べよう。':'蛹を経ずに羽化するよ。幼虫と成虫の違いを探そう。');
+ }
  $('sampleStart').textContent=$('sampleSpecies').options.length+'種の成長を見比べる';
  function compareStage(){
   const k=+$('compareStage').value;
@@ -101,6 +116,10 @@
   const id=+$('sampleSpecies').value;
   const complete=!!illustrations[id][2];
   const prior=step===4&&!complete?2:step-1;
+  const pond=InsectPond.info(id,step);
+  $('pondExample').hidden=!pond;
+  if(pond)InsectPond.show($('pondExample'),id,step,asset(keyFor(id,step)));
+  else $('pondExample').replaceChildren();
   const leaf=InsectLeaves[id];
   $('leafExample').hidden=!leaf||step>2;
   if(leaf&&step<=2){
@@ -110,7 +129,7 @@
   }
   $('sampleHeading').textContent=species[id][0]+'の成長見本';
   $('sampleLabel').textContent=transition($('samplePair'),step,prior,id,true);
-  $('sampleHint').textContent=samples[id][step]+(step===2?'（同じ幼虫の絵を拡大した見本です。）':'');
+  $('sampleHint').textContent=(pond?pond[1]+' ・ ':'')+samples[id][step]+(step===2?'（同じ幼虫の絵を拡大した見本です。）':'');
   $('sampleKind').textContent=complete?'完全変態　卵 → 幼虫 → 蛹 → 成虫':'不完全変態　卵 → 幼虫 → 成虫';
   for(const [i,b] of Array.from($('sampleChoices').children).entries()){
    b.hidden=(!complete&&i===2)||(id!==10&&i===4);
@@ -128,6 +147,10 @@
  const preview=new URLSearchParams(location.search).get('preview');
  if(['staglife','cicadalife'].includes(preview)){
   $('sampleSpecies').value=preview==='staglife'?'12':'15';
+  $('sampleStart').click();
+ }
+ if(['yago','diverlife','striderlife','fireflylife','tagame'].includes(preview)){
+  $('sampleSpecies').value=({yago:23,diverlife:25,tagame:26,striderlife:27,fireflylife:28})[preview];
   $('sampleStart').click();
  }
  if(preview==='leaves'){$('sampleSpecies').value='2';choices();$('sampleDialog').showModal()}

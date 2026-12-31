@@ -61,6 +61,29 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
                 if(imgs.length!==(i<6&&[1,2,4].includes(step)?2:1))throw Error('stage '+i);
                 await Promise.all(imgs.map(im=>im.decode()));
               }
+              document.body.append(host);
+              try{
+                for(let i=20;i<30;i++)for(const step of [0,1,2,3,4]){
+                  if(step===3&&![25,28,29].includes(i)){
+                    if(InsectClassArt[i][step])throw Error('unexpected pupa');
+                    continue;
+                  }
+                  const x={i,step,hide:false};
+                  InsectClass.render(host,x,{motion:'normal'});
+                  await Promise.all([...host.querySelectorAll('img')].map(im=>im.decode()));
+                  const bug=host.querySelector('.pondYoung');
+                  if(step===4){if(bug||!host.querySelector('.inswaterPic'))throw Error('adult');continue}
+                  if(!bug||!bug.naturalWidth)throw Error('missing image '+i);
+                  const moving=step===1||step===2;
+                  if(!!bug.getAnimations().length!==moving)throw Error('motion '+i);
+                  InsectClass.render(host,x,{status:'一時停止'});
+                  if(moving&&bug.getAnimations()[0].playState!=='paused')throw Error('pause');
+                  for(const habitatQuality of ['light','still']){
+                    InsectClass.render(host,x,{habitatQuality});
+                    if(bug.getAnimations().length||host.querySelector('.pondYoung')!==bug)throw Error('quality');
+                  }
+                }
+              }finally{host.remove()}
               return true;
             }""")
         legacy="JSON.stringify([p.worlds.insects,p.catalog])"
