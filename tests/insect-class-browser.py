@@ -99,6 +99,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         page.click('#insectCheck')
         assert page.is_disabled('#insectCheck')
         page.click('#insectNotebook summary')
+        wait_until(page,"document.querySelectorAll('#insHistory li').length===1")
         assert page.locator('#insHistory li').count()==1
         assert page.locator('#insTimeline img').count()==1
         page.click('#pause')
@@ -133,9 +134,12 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         page.click('#start')
         assert page.evaluate('run.insect50.s.total===2&&InsectTrial.field(run.insect50.s,0).step===4')
         page.click('#end')
+        assert page.evaluate('InsectClass.restore(p.insect50).s.families[0][0].checks.map(c=>c.step)')==[0,1]
         if not page.locator('#insectNotebook').evaluate('e=>e.open'):
             page.click('#insectNotebook summary')
+        wait_until(page,"document.querySelectorAll('#insHistory li').length===2")
         assert page.locator('#insHistory li').count()==2
+        assert all(term in page.inner_text('#insHistory') for term in ('卵','幼虫'))
         page.check('#testMode')
         page.click('#manual')
         page.click('#start')
