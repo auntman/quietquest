@@ -83,6 +83,26 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
                     if(bug.getAnimations().length||host.querySelector('.pondYoung')!==bug)throw Error('quality');
                   }
                 }
+                for(let i=30;i<40;i++)for(const step of [0,1,2,3,4]){
+                  if(step===3&&i!==38){
+                    if(InsectClassArt[i][step])throw Error('unexpected pupa');
+                    continue;
+                  }
+                  const x={i,step,hide:false};
+                  InsectClass.render(host,x,{motion:'normal'});
+                  await Promise.all([...host.querySelectorAll('img')].map(im=>im.decode()));
+                  const bug=host.querySelector('.young171');
+                  if(step===4){if(bug||!host.querySelector('.fieldAdult'))throw Error('adult');continue}
+                  if(!bug||!bug.naturalWidth)throw Error('missing image '+i);
+                  const moving=step===1||step===2;
+                  if(!!bug.getAnimations().length!==moving)throw Error('motion '+i);
+                  InsectClass.render(host,x,{status:'一時停止'});
+                  if(moving&&bug.getAnimations()[0].playState!=='paused')throw Error('pause');
+                  for(const habitatQuality of ['light','still']){
+                    InsectClass.render(host,x,{habitatQuality});
+                    if(bug.getAnimations().length||host.querySelector('.young171')!==bug)throw Error('quality');
+                  }
+                }
               }finally{host.remove()}
               return true;
             }""")

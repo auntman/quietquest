@@ -1,0 +1,32 @@
+.meadowStudy{position:relative;overflow:hidden;border-radius:15px;background:radial-gradient(ellipse,#fff9dbf5 9%,#fff8c9c9 42%,#c3df7b44),url(assets/insects/trail/grass.webp) center/cover}
+#meadowExample{height:clamp(128px,22vh,240px)}
+.insLessonScene .meadowStudy{width:min(96%,156cqh);height:72%}
+.meadowStudy:is([data-action=egg],[data-action=brood],[data-action=cocoon]){background:radial-gradient(#af8662,#58371f)}
+.meadowStudy img{position:absolute;object-fit:contain;filter:drop-shadow(0 2px 2px #40270060)}
+.meadowStudy .young171{left:26%;width:48%;top:21%;height:64%}
+.meadowStudy[data-stage="1"]:not([data-action=hatch]) .young171{top:28%;height:51%;width:40%;left:30%}
+.meadowStudy .case171{width:42%;height:55%;top:1%;left:29%}
+.meadowStudy[data-action=hatch] .young171{left:39%;width:22%;height:27%;top:52%;--flight:0%;--tilt:85deg;transform:translate(var(--flight),20%) rotate(var(--tilt));--motion:emerge171}
+.meadowStudy[data-action=hatch] .emerging0{--flight:-90%;--tilt:120deg}
+.meadowStudy[data-action=hatch] .emerging2{--flight:90%;--tilt:40deg}
+.meadowStudy[data-action=jump]{--motion:hop171;--h:-29%}
+.meadowStudy[data-action=bound]{--motion:hop171;--h:-24%;--duration:8s}
+.meadowStudy[data-action=hop]{--motion:hop171;--h:-13%;--duration:6s}
+.meadowStudy[data-action=run]{--motion:hop171;--h:-2%;--duration:5s}
+.meadowStudy[data-action=feel]{--motion:peek171;--angle:4deg}
+.meadowStudy[data-action=climb]{--motion:peek171;--angle:-16deg}
+.meadowStudy[data-action=rock]{--motion:peek171;--angle:9deg}
+.meadowStudy[data-action=reach]{--motion:reach171}
+.meadowStudy[data-action=pose]{--motion:peek171;--angle:-8deg}
+.meadowStudy[data-action=brood]{--motion:brood171}
+@media(prefers-reduced-motion:no-preference){
+ :is(body:not(.still) #sampleDialog[open],.insLessonScene:not(.low)) .young171{animation:var(--motion,none) var(--duration,10s) ease-in-out infinite}
+ :is(body:not(.still) #sampleDialog[open],.insLessonScene:not(.low)) [data-action=hatch] .young171{animation-iteration-count:1;animation-duration:4s;animation-fill-mode:both}
+ .meadowStudy[data-action=hatch] .young171.emerging1{animation-delay:.6s}
+ .meadowStudy[data-action=hatch] .young171.emerging2{animation-delay:1.2s}
+}
+@keyframes emerge171{0%{transform:translateY(-80%) rotate(88deg) scale(.1);opacity:0}33%{opacity:1;transform:translateY(-30%) rotate(90deg) scale(.7)}100%{transform:translate(var(--flight),20%) rotate(var(--tilt))}}
+@keyframes hop171{0%,12%,100%{transform:translateX(-36%)}19%{transform:translateY(var(--h)) rotate(-9deg)}26%,46%{transform:translateX(36%)}50%,66%{transform:translateX(36%) scaleX(-1)}73%{transform:translateY(var(--h)) scaleX(-1) rotate(-9deg)}81%,96%{transform:translateX(-36%) scaleX(-1)}}
+@keyframes peek171{34%,57%{transform:translate(7%,-5%) rotate(var(--angle))}}
+@keyframes reach171{0%,56%,80%,100%{transform:none}62%{transform:translateX(13%) rotate(5deg)}}
+@keyframes brood171{42%,54%{transform:scaleX(.94) rotate(-5deg)}}

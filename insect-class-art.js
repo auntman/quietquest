@@ -218,65 +218,65 @@ const InsectClassArt=[
   "trail/locust-adult"
  ],
  [
-  null,
-  null,
-  null,
+  "trail/acrida-egg",
+  "trail/acrida-young",
+  "trail/acrida-young",
   null,
   "trail/acrida"
  ],
  [
-  null,
-  null,
-  null,
+  "trail/lata-egg",
+  "trail/lata-young",
+  "trail/lata-young",
   null,
   "trail/lata-v2"
  ],
  [
-  null,
-  null,
-  null,
+  "trail/emma-egg",
+  "trail/emma-young",
+  "trail/emma-young",
   null,
   "trail/emma"
  ],
  [
-  null,
-  null,
-  null,
+  "trail/bell-egg",
+  "trail/bell-young",
+  "trail/bell-young",
   null,
   "trail/bell"
  ],
  [
-  null,
-  null,
-  null,
+  "trail/gamps-egg",
+  "trail/gamps-young",
+  "trail/gamps-young",
   null,
   "trail/gamps"
  ],
  [
-  null,
-  null,
-  null,
+  "trail/tenodera-egg",
+  "trail/tenodera-young",
+  "trail/tenodera-young",
   null,
   "trail/tenodera"
  ],
  [
-  null,
-  null,
-  null,
+  "trail/hierodula-egg",
+  "trail/hierodula-young",
+  "trail/hierodula-young",
   null,
   "trail/hierodula"
  ],
  [
-  null,
-  null,
-  null,
-  null,
+  "trail/ant-egg",
+  "trail/ant-young",
+  "trail/ant-young",
+  "trail/ant-cocoon",
   "trail/ant-worker"
  ],
  [
-  null,
-  null,
-  null,
+  "trail/mecopoda-egg",
+  "trail/mecopoda-young",
+  "trail/mecopoda-young",
   null,
   "trail/mecopoda"
  ],

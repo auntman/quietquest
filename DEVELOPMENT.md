@@ -1,3 +1,11 @@
+## 2026-12-31　v0.8.171 β　④草原10種の成長と卵鞘
+
+トノサマバッタを再利用し、残る9種の卵期・幼虫とクロオオアリのまゆ外観を追加（暫定WebP19点）。カマキリ2種の卵鞘と一度だけの孵化見本、草原の種別観察課題を独立版・50種授業試験につなぎ、投影にも成長を表示。旧11枠、保存形式、抽選、公開URLは維持。
+
+共通v2.0、④個別v1.0、品質v0.2、横断監査v0.1。[段階表](docs/insect-review/coverage-08171.csv) 基本段階表示34種。未制作は卵16・幼虫16・蛹14。卵鞘とまゆは外観のみ。孵化数・時間は演出。同一幼虫画像の拡大を含む。種差、卵の色・形、キリギリスの種同定、脚・触角、学校実機と教師承認は残件。
+参考 https://ins.kahaku.go.jp/albums/abm.php?d=6623&f=abm00011336.pdf ・ https://ecsweb.center.spec.ed.jp/C007/app/webroot/rikadaisuki/mini/doubutu/kamakiri.pdf ・ https://www.kyoiku-shuppan.co.jp/docs/pages/rika/guide/insect/kuroooari.html 。
+独立 insect-trail.html?preview=mantis / broadmantis / grasslife / cricket / antlife。Node昆虫5試験、Chromiumで10種比較、390px、減動、ログ分離、4巣回帰、授業保存復元・世代交代。教師・別窓投影内で描画関数へ各段階を直接入力し画像読み込み・一時停止・軽量・静止を検証。全種実時間運用は未確認。次は熱帯林の成長差分。復旧 c0789cbae30893dd9e1e1793d2ff11c2f98e2dda。
+
 ## 2026-12-31　v0.8.170 β　④水辺10種の成長観察
 
 ギンヤンマを再利用し、9種の卵・幼虫とゲンゴロウ・ゲンジボタル・ヘイケボタルの蛹を追加。水草・川石・コケ・土の部屋を含む暫定WebP25点。独立見本、育成ノート、50種授業試験、投影に反映。標準11枠、旧ID・保存・抽選・URLは維持。
