@@ -1,0 +1,17 @@
+.earlyStudy{position:relative;isolation:isolate;overflow:hidden;border-radius:14px;background:radial-gradient(#b98445,#432614)}
+#earlyExample{height:clamp(128px,22vh,240px)}
+.insLessonScene .earlyStudy{width:min(96%,156cqh);height:72%}
+.earlyStudy img{position:absolute;left:23%;width:54%;height:72%;top:14%;object-fit:contain;filter:drop-shadow(0 2px 2px #2d170771)}
+.earlyStudy[data-stage="1"] img{left:29%;width:42%;height:56%;top:22%}
+.earlyStudy::before{content:"";position:absolute;inset:0;background:left center/30% auto no-repeat}
+.earlyStudy[data-bug="6"]::before{background-image:url(assets/insects/trail/bee-nest.webp)}
+.earlyStudy[data-bug="7"]::before{background-image:url(assets/insects/trail/bumble-pots.webp)}
+.earlyStudy:is([data-bug="9"],[data-bug="17"]){background:radial-gradient(#fffde0,#b9d88b99),url(assets/insects/trail/woods.webp) center/cover;--motion:earlyCrawl}
+.earlyStudy:is([data-bug="18"],[data-bug="19"]){background:linear-gradient(#31190077,#31190077),url(assets/insects/trail/log.webp) center/cover,#68402c;--motion:earlyBore}
+.earlyStudy[data-bug="17"],.earlyStudy[data-bug="19"],.earlyStudy[data-bug="7"]{--pace:14s}
+@media(prefers-reduced-motion:no-preference){
+ :is(body:not(.still) #sampleDialog[open],.insLessonScene:not(.low)) .earlyStudy:is([data-stage="1"],[data-stage="2"]) .earlyYoung{animation:var(--motion,earlyCurl) var(--pace,10s) ease-in-out infinite}
+}
+@keyframes earlyCurl{35%,56%{transform:rotate(-6deg) scaleX(.94)}}
+@keyframes earlyBore{33%,64%{transform:translateX(-7%) rotate(4deg)}47%{transform:translateX(-6%) scaleX(.94)}}
+@keyframes earlyCrawl{29%,54%{transform:translateX(7%) scaleX(.93)}44%{transform:translateX(11%)}}

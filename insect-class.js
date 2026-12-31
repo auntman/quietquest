@@ -103,6 +103,7 @@ const InsectClass=(()=>{
   if(f)sel.value=a.focus;
   by('insectPrompt').textContent=f?'第'+f.generation+(f.colony?'組':'世代')+'・'+f.steps[f.phase]+'　'+f.task+' '+(f.challenge||f.context):'発見すると観察課題が表示されます。';
   if(f){
+   if(InsectEarly.tasks[a.focus]&&!f.adult)by('insectPrompt').append(' '+InsectEarly.tasks[a.focus][f.step]);
    const study=InsectPond.info(a.focus,f.step);
    const meadow=InsectMeadow.info(a.focus,f.step)||InsectTropical.info(a.focus,f.step);
    if(meadow)by('insectPrompt').append(' '+meadow[1]);
@@ -191,6 +192,9 @@ const InsectClass=(()=>{
     picture(holder,'inswaterPic',file);scene.append(holder);
    }
    box.append(scene);
+  }else if(file&&InsectEarly.tasks[x.i]&&x.step<4){
+   const scene=document.createElement('div');
+   InsectEarly.show(scene,x.i,x.step,'assets/insects/'+file+'.webp');box.append(scene);
   }else if(file&&InsectTropical.info(x.i,x.step)){
    const scene=document.createElement('div');
    InsectTropical.show(scene,x.i,x.step,'assets/insects/'+file+'.webp');box.append(scene);

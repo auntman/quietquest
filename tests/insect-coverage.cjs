@@ -18,12 +18,14 @@ d.species.forEach(([name,,flag],i)=>{
  assert.ok(f.placed&&f.challenge&&f.context,name);
  const a=stages[i]||[],adult=a[4]||a[3]||field[i]?.[0]||woods[i]?.[0]||water[i]?.[0]||flowers[i]?.[0]||(nests[i]&&nests[i][1]+'-worker');
  const missing=['卵','幼虫','蛹','成虫'].filter((k,j)=>!(j===2&&f.steps.length===3)&&!(j===3?adult:a[j]));
+ assert.deepEqual(missing,[],name+' stage gap');
+ assert.equal(Boolean(a[2]),f.steps.length===4,name+' pupa');
  const moves=[field[i]?.[2]||motion[i]||woods[i]?.[2]||water[i]?.[2],flowers[i]&&labels[flowers[i][2]],nests[i]&&'採餌・搬入・巣内作業'].filter(Boolean);
  for(const key of [...a,adult].filter(Boolean))assert.ok(fs.existsSync('assets/insects/'+(key.startsWith('ladybug')?'':'trail/')+key+'.webp'),key);
  rows.push(['INS'+String(i+1).padStart(2,'0'),lab.areas[f.zone],name,flag,f.kind,a.filter(Boolean).join(' / '),adult||'未実装',missing.join('・')||'なし',moves.join('・')||'未実装',!moves.length?'専用素材と動作':flowers[i]&&!nests[i]&&![8,9].includes(i)?'訪花共通・種別調整':'種別精度確認',f.challenge,adult?'暫定・未承認':'独立試験未使用']);
 });
 const csv=rows.map(row=>row.map(v=>'"'+v.replaceAll('"','""')+'"').join(',')).join('\n')+'\n';
-const path='docs/insect-review/coverage-08172.csv';
+const path='docs/insect-review/coverage-08173.csv';
 if(process.argv.includes('--write'))fs.writeFileSync(path,csv);
 else assert.equal(fs.readFileSync(path,'utf8'),csv);
 const art=d.species.map((_,i)=>{

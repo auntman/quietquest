@@ -43,17 +43,17 @@ const InsectClassArt=[
   "trail/fritillary"
  ],
  [
-  null,
-  null,
-  null,
-  null,
+  "trail/bee-egg",
+  "trail/bee-young",
+  "trail/bee-young",
+  "trail/bee-pupa",
   "trail/bee-worker"
  ],
  [
-  null,
-  null,
-  null,
-  null,
+  "trail/bumble-egg",
+  "trail/bumble-young",
+  "trail/bumble-young",
+  "trail/bumble-pupa",
   "trail/bumble-worker"
  ],
  [
@@ -64,10 +64,10 @@ const InsectClassArt=[
   "ladybug"
  ],
  [
-  null,
-  null,
-  null,
-  null,
+  "trail/clearwing-egg",
+  "trail/clearwing-young",
+  "trail/clearwing-young",
+  "trail/clearwing-pupa",
   "trail/clearwing"
  ],
  [
@@ -120,24 +120,24 @@ const InsectClassArt=[
   "trail/dusk"
  ],
  [
-  null,
-  null,
-  null,
-  null,
+  "trail/emperor-egg",
+  "trail/emperor-young",
+  "trail/emperor-young",
+  "trail/emperor-pupa",
   "trail/emperor"
  ],
  [
-  null,
-  null,
-  null,
-  null,
+  "trail/spotted-egg",
+  "trail/spotted-young",
+  "trail/spotted-young",
+  "trail/spotted-pupa",
   "trail/spotted"
  ],
  [
-  null,
-  null,
-  null,
-  null,
+  "trail/striped-egg",
+  "trail/striped-young",
+  "trail/striped-young",
+  "trail/striped-pupa",
   "trail/striped"
  ],
  [

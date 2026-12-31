@@ -54,12 +54,16 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
             assert tab.evaluate("""async ()=>{
               const host=document.createElement('div');
               for(let i=0;i<50;i++)if(!InsectViews[i].at(-1)?.endsWith('。')&&!InsectViews[i].at(-1)?.endsWith('？'))throw Error('task '+i);
-              for(const i of [0,1,2,3,4,5,12,13,14,15,16])for(let step=0;step<5;step++){
-                if(i>=15&&step===3){if(InsectClassArt[i][3])throw Error('pupa');continue}
+              for(let i=0;i<20;i++)for(let step=0;step<5;step++){
+                if([15,16].includes(i)&&step===3){if(InsectClassArt[i][3])throw Error('pupa');continue}
                 InsectClass.render(host,{i,step,hide:false},{motion:'still'});
                 const imgs=[...host.querySelectorAll('img')];
-                if(imgs.length!==(i<6&&[1,2,4].includes(step)?2:1))throw Error('stage '+i);
+                if(imgs.length!==((i<6&&[1,2].includes(step)||i<10&&step===4)?2:1))throw Error('stage '+i);
                 await Promise.all(imgs.map(im=>im.decode()));
+                if([6,7,9,17,18,19].includes(i)&&step<4){
+                  const pic=host.querySelector('.earlyYoung');
+                  if(!pic||pic.getAnimations().length)throw Error('still '+i);
+                }
               }
               document.body.append(host);
               try{

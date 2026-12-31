@@ -46,6 +46,12 @@
  }
  const illustrations={
   0:art,
+  6:['bee-egg','bee-young','bee-pupa','bee-worker'],
+  7:['bumble-egg','bumble-young','bumble-pupa','bumble-worker'],
+  9:['clearwing-egg','clearwing-young','clearwing-pupa','clearwing'],
+  17:['emperor-egg','emperor-young','emperor-pupa','emperor'],
+  18:['spotted-egg','spotted-young','spotted-pupa','spotted'],
+  19:['striped-egg','striped-young','striped-pupa','striped'],
   40:['hercules-egg','hercules-young','hercules-pupa','hercules-v2'],
   41:['chiron-egg','chiron-young','chiron-pupa','chiron'],
   42:['rainbow-egg','rainbow-young','rainbow-pupa','rainbow'],
@@ -100,29 +106,35 @@
   30:['','土の中の卵と、地上で草を食べる幼虫を見比べよう。','長い後ろ脚に注目しよう。脱皮して大きくなると、はねのもとも育つよ。','','蛹を経ずに成虫になるよ。幼虫のときと比べて、はねはどこまで伸びたかな？']
  };
  for(let i=1;i<=5;i++){
-  $('sampleSpecies').add(new Option(species[i][0],i));
   samples[i]=['',InsectLeaves[i][2],'幼虫の体を端から端までたどってみよう。','幼虫と蛹では、体の輪郭がどう変わったかな？','蛹のときには見えなかった部分を探そう。'];
  }
  for(let id=12;id<=16;id++){
-  $('sampleSpecies').add(new Option(species[id][0],id));
   samples[id]=InsectWoodStudy[id];
  }
  for(let id=20;id<30;id++){
   if(id===22)continue;
-  $('sampleSpecies').add(new Option(species[id][0],id));
   samples[id]=[0,1,2,3].map(k=>InsectPond.info(id,k)?.[2]||'');
   samples[id].push(illustrations[id][2]?'蛹と成虫の脚を見比べよう。':'蛹を経ずに羽化するよ。幼虫と成虫の違いを探そう。');
  }
  for(let id=31;id<40;id++){
-  $('sampleSpecies').add(new Option(species[id][0],id));
   samples[id]=[0,1,2,3].map(k=>InsectMeadow.info(id,k)?.[1]||'');
   samples[id].push(id===38?'成虫は働きアリの見本。幼虫と体のくびれを比べよう。':'蛹を経ずに羽化するよ。幼虫と成虫の背中を比べよう。');
  }
  for(let id=40;id<50;id++){
-  $('sampleSpecies').add(new Option(species[id][0],id));
   samples[id]=[0,1,2,3].map(k=>InsectTropical.info(id,k)?.[1]||'');
   samples[id].push(id===48?'働きアリの見本。巣の中の観察もしてみよう。':illustrations[id][2]?'蛹と成虫の形を比べよう。':'蛹を経ずに羽化するよ。幼虫と成虫の違いを探そう。');
  }
+ Object.assign(samples,InsectEarly.tasks);
+ const groups=[];
+ species.forEach(([name],id)=>{
+  const zone=Math.floor(id/10);
+  if(!groups[zone]){
+   const group=document.createElement('optgroup');
+   group.label=lab.areas[zone];groups[zone]=group;
+  }
+  groups[zone].append(new Option(name,id));
+ });
+ $('sampleSpecies').replaceChildren(...groups);
  $('sampleStart').textContent=$('sampleSpecies').options.length+'種の成長を見比べる';
  function compareStage(){
   const k=+$('compareStage').value;
@@ -149,6 +161,10 @@
   const id=+$('sampleSpecies').value;
   const complete=!!illustrations[id][2];
   const prior=step===4&&!complete?2:step-1;
+  const early=InsectEarly.tasks[id]&&step<4;
+  $('earlyExample').hidden=!early;
+  if(early)InsectEarly.show($('earlyExample'),id,step,asset(keyFor(id,step)));
+  else $('earlyExample').replaceChildren();
   const tropical=InsectTropical.info(id,step);
   $('tropicFind').hidden=![44,45].includes(id)||step>2;
   $('tropicFind').textContent='虫だけを見る';
@@ -204,6 +220,10 @@
   $('sampleSpecies').value=({tropiclife:40,leaflife:44,orchidlife:45,goldlife:46,morpholife:47,cutterlife:48})[preview];
   $('sampleStart').click();
   if(preview==='goldlife')sample(3);
+ }
+ if(['beelife','bumblelife','clearwinglife','emperorlife','spottedlife','stripedlife'].includes(preview)){
+  $('sampleSpecies').value=({beelife:6,bumblelife:7,clearwinglife:9,emperorlife:17,spottedlife:18,stripedlife:19})[preview];
+  $('sampleStart').click();
  }
  if(preview==='leaves'){$('sampleSpecies').value='2';choices();$('sampleDialog').showModal()}
  if(['life','anax','locust','kabuto','kokuwa'].includes(preview)){
@@ -495,7 +515,7 @@
   $('fieldNote').textContent=f.context;
   $('placeHere').hidden=!f.owned;
   $('placeHere').textContent=!f.owned?'':f.placed?'この環境を見る':name+'を手動配置';
-  $('question').textContent='観察しよう　'+f.task+' '+(InsectTropical.info(focus,f.step)?.[1]||InsectMeadow.info(focus,f.step)?.[1]||'')+(nestKinds[focus]?'　巣の中：'+rooms[nestKinds[focus][1]][1]:'');
+  $('question').textContent='観察しよう　'+f.task+' '+(InsectEarly.tasks[focus]?.[f.step]||InsectTropical.info(focus,f.step)?.[1]||InsectMeadow.info(focus,f.step)?.[1]||'')+(nestKinds[focus]?'　巣の中：'+rooms[nestKinds[focus][1]][1]:'');
   $('compare').hidden=!f.placed;
   $('compare').textContent=f.placed?'環境と比べよう　'+f.challenge:'';
   $('observeNow').disabled=f.checked;
