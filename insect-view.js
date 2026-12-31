@@ -46,6 +46,11 @@
  }
  const illustrations={
   0:art,
+  1:['yellow-egg','yellow-larva','yellow-pupa','yellow'],
+  2:['xuthus-egg','xuthus-larva','xuthus-pupa','xuthus'],
+  3:['machaon-egg','machaon-larva','machaon-pupa','machaon'],
+  4:['copper-egg','copper-larva','copper-pupa','copper'],
+  5:['fritillary-egg','fritillary-larva','fritillary-pupa','fritillary'],
   8:['gold-eggs','ladybug-larva','ladybug-pupa','ladybug'],
   11:['kokuwa-egg','kokuwa-grub','kokuwa-pupa','kokuwa-adult'],
   10:['kabuto-egg','kabuto-grub','kabuto-pupa','kabuto-fresh','kabuto-adult'],
@@ -61,6 +66,10 @@
   22:['','水草の中に産みこまれた卵から、幼虫のヤゴが出てくるよ。','水中で育つヤゴ。脚のつき方と、背中の小さなはねのもとに注目しよう。','','ヤゴは水から出て茎などにつかまり、蛹にならずに羽化するよ。成虫はオスの例だよ。'],
   30:['','土の中の卵と、地上で草を食べる幼虫を見比べよう。','長い後ろ脚に注目しよう。脱皮して大きくなると、はねのもとも育つよ。','','蛹を経ずに成虫になるよ。幼虫のときと比べて、はねはどこまで伸びたかな？']
  };
+ for(let i=1;i<=5;i++){
+  $('sampleSpecies').add(new Option(species[i][0],i));
+  samples[i]=['',InsectLeaves[i][2],'幼虫の体を端から端までたどってみよう。','幼虫と蛹では、体の輪郭がどう変わったかな？','蛹のときには見えなかった部分を探そう。'];
+ }
  function compareStage(){
   const k=+$('compareStage').value;
   setPicture($('rhino'),keyFor(10,k===4?5:k),'カブトムシの'+stageNames[k]);
@@ -82,6 +91,13 @@
   const id=+$('sampleSpecies').value;
   const complete=!!illustrations[id][2];
   const prior=step===4&&!complete?2:step-1;
+  const leaf=InsectLeaves[id];
+  $('leafExample').hidden=!leaf||step>2;
+  if(leaf&&step<=2){
+   setPicture($('leafPlant'),'host-'+leaf[0],leaf[1]);
+   setPicture($('leafGuest'),keyFor(id,step),'幼虫の見本');
+   $('leafName').textContent='食草の例　'+leaf[1]+'（大きさは模式表示）';
+  }
   $('sampleHeading').textContent=species[id][0]+'の成長見本';
   $('sampleLabel').textContent=transition($('samplePair'),step,prior,id,true);
   $('sampleHint').textContent=samples[id][step]+(step===2?'（同じ幼虫の絵を拡大した見本です。）':'');
@@ -100,6 +116,7 @@
  $('sampleStart').onclick=()=>{choices();$('sampleDialog').showModal()};
  $('sampleClose').onclick=()=>$('sampleDialog').close();
  const preview=new URLSearchParams(location.search).get('preview');
+ if(preview==='leaves'){$('sampleSpecies').value='2';choices();$('sampleDialog').showModal()}
  if(['life','anax','locust','kabuto','kokuwa'].includes(preview)){
   $('sampleSpecies').value=preview==='kokuwa'?'11':preview==='kabuto'?'10':preview==='anax'?'22':preview==='locust'?'30':'0';
   $('sampleStart').click();
@@ -107,7 +124,7 @@
  const fieldData={
   30:['locust-adult', 'leap', '大跳躍', '後ろ脚の曲がるところを探そう。'],
   31:['acrida', 'bound', '斜め跳び', '頭の先から背中までの線を追おう。'],
-  32:['lata', 'hop', '小跳躍', '頭の形と体の長さを比べよう。'],
+  32:['lata-v2', 'hop', '小跳躍', '頭の形と体の長さを比べよう。'],
   33:['emma', 'dash', '短い駆け足', '頭と胸の色を見比べよう。'],
   34:['bell', 'trill', '細かな振動', '触角は体のどこまで届くかな？'],
   35:['gamps', 'step', '草を登る', 'はねの模様を探そう。'],
@@ -115,12 +132,12 @@
   37:['hierodula', 'sway', '揺れと構え', '胸の長さと腹の幅を比べよう。'],
   38:['ant-worker', 'trail', '足早な探索', '頭と腹の間をたどろう。'],
   39:['mecopoda', 'rock', '葉のような揺れ', 'はねの中に葉脈に似た線はあるかな？'],
-  40:['hercules', 'lift', '角を持ち上げる', '上下の角の長さを比べよう。'],
+  40:['hercules-v2', 'lift', '角を持ち上げる', '上下の角の長さを比べよう。'],
   41:['chiron', 'pivot', '角を左右へ', '角はどこから伸びているかな？'],
   42:['rainbow', 'turn', '光を受けて旋回', '背中に何色見つかるかな？'],
   43:['giraffa', 'probe', '大あごを先に前進', '大あごの内側の形を追おう。'],
   44:['phyllium', 'drift', '葉揺れ', '脚と腹のふちを見比べよう。'],
-  45:['orchid', 'ambush', '静止と素早い前進', '花びらに似た部分を探そう。'],
+  45:['orchid-v2', 'ambush', '静止と素早い前進', '花びらに似た部分を探そう。'],
   46:['idea', 'float', '緩やかな滑空', '白いはねの黒い点をたどろう。'],
   47:['menelaus', 'flash', '羽ばたきと旋回', '青い部分の外側は何色かな？'],
   48:['cutter-worker', 'carry', '運搬経路を歩く', '巣の観察で葉を運ぶ様子も見てみよう。'],

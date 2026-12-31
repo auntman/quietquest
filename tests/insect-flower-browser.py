@@ -46,6 +46,12 @@ with sync_playwright() as pw:
     assert not page.locator('#flowerBug').evaluate('e=>e.getAnimations().length')
     page.click('#flowerClose')
     page.click('#sampleStart')
+    for i in range(6):
+        page.select_option('#sampleSpecies',str(i))
+        for k in range(4):
+            page.locator('#sampleChoices button').nth(k).click()
+            page.evaluate("Promise.all([...document.querySelectorAll('#samplePair img,#leafExample img')].map(im=>im.decode()))")
+            assert page.locator('#leafExample').is_visible()==(k<2)
     page.select_option('#sampleSpecies','8')
     for k in range(4):
         page.locator('#sampleChoices button').nth(k).click()

@@ -55,6 +55,42 @@ const InsectClass=(()=>{
   if(cached!==p.insect50){view=restore(p.insect50);cached=p.insect50}
   return view;
  }
+ const phases=['卵','幼虫','脱皮後の幼虫','蛹','成虫'];
+ let limit=8,notebookKey='';
+ function notebook(a,f){
+  const book=by('insectNotebook');
+  book.hidden=!f;
+  if(!f||!book.open)return;
+  const key=[a.focus,f.generation,f.step,a.events.length].join('/');
+  if(key!==notebookKey){limit=8;notebookKey=key}
+  const line=by('insTimeline'),list=by('insHistory');
+  line.replaceChildren();list.replaceChildren();
+  const steps=f.steps.length===3?[0,1,2,4]:[0,1,2,3,4];
+  for(const j of steps){
+   const cell=document.createElement('div');
+   if(j===f.step)cell.setAttribute('aria-current','step');
+   const path=InsectClassArt[a.focus][j];
+   if(path&&j<=f.step){
+    const img=new Image();img.alt='';img.src='assets/insects/'+path+'.webp';cell.append(img);
+   }
+   cell.append(phases[j]+(f.records.at(-1)?.checks.some(c=>c.step===j)?' ✓':''));
+   line.append(cell);
+  }
+  const unit=f.colony?'組':'世代';
+  by('insHistoryTitle').textContent=species[a.focus][0]+' ・ 第'+f.generation+unit+'　観察した時点の累計育成時間（ゲーム内）';
+  outer:for(let j=f.records.length-1;j>=0;j--){
+   for(const c of [...f.records[j].checks].reverse()){
+    if(list.childElementCount>=limit)break outer;
+    const item=document.createElement('li');
+    item.textContent='第'+(j+1)+unit+'　'+phases[c.step]+' ・ '+Math.floor(c.time/60)+'分'+(c.material==null?'':' ・ '+InsectCandidates.materials[c.material][0]);
+    list.append(item);
+   }
+  }
+  by('insMore').hidden=list.childElementCount>=f.records.reduce((n,r)=>n+r.checks.length,0);
+  if(!list.childElementCount)list.textContent='この昆虫の観察記録はまだありません。';
+ }
+ by('insectNotebook').ontoggle=()=>{if(by('insectNotebook').open)panel()};
+ by('insMore').onclick=()=>{limit+=8;panel()};
  function panel(){
   const box=by('insectLesson'),a=current(),sel=by('insectWatch');
   box.hidden=!by('insect50').checked;
@@ -66,6 +102,13 @@ const InsectClass=(()=>{
   sel.replaceChildren(...species.flatMap(([name],i)=>a?.s.seen[i]?[new Option(name+' × '+a.s.seen[i],i)]:[]));
   if(f)sel.value=a.focus;
   by('insectPrompt').textContent=f?'第'+f.generation+(f.colony?'組':'世代')+'・'+f.steps[f.phase]+'　'+f.task+' '+(f.challenge||f.context):'発見すると観察課題が表示されます。';
+  if(f){
+   const leaf=InsectLeaves[a.focus];
+   if(leaf&&[1,2].includes(f.step))by('insectPrompt').append(' 食草の例は'+leaf[1]+'。'+leaf[2]);
+   if(f.adult&&InsectViews[a.focus])by('insectPrompt').append(' '+InsectViews[a.focus].at(-1));
+   if(f.adult&&!f.ready)by('insectPrompt').append(f.checked?' 次の育成まであと'+f.wait+'分。':' 成虫の観察を記録しよう。');
+  }
+  notebook(a,f);
   by('insectCheck').disabled=!run||!f||f.checked;
   by('insectCheck').textContent=f?.checked?'記録済み':'観察を記録';
   by('insectNext').disabled=!run||!f?.ready;
@@ -143,9 +186,13 @@ const InsectClass=(()=>{
     picture(holder,'inswaterPic',file);scene.append(holder);
    }
    box.append(scene);
+  }else if(file&&InsectLeaves[x.i]&&[1,2].includes(x.step)){
+   const scene=document.createElement('div');scene.className='insFeeding';
+   picture(scene,'insLeaf','trail/host-'+InsectLeaves[x.i][0]);
+   picture(scene,'insLarva',file);box.append(scene);
   }else if(file)picture(box,'insStill',file);
   const text=document.createElement('span');
-  text.textContent=species[x.i][0]+'　'+['卵','幼虫','脱皮後の幼虫','蛹','成虫'][x.step];
+  text.textContent=species[x.i][0]+'　'+phases[x.step]+(InsectLeaves[x.i]&&[1,2].includes(x.step)?' ・ 食草の例　'+InsectLeaves[x.i][1]:'');
   box.append(text);
  }
  return {start,restore,reset,options,panel,award,advance,frame,render,save};

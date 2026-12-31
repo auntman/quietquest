@@ -8,38 +8,38 @@ const InsectClassArt=[
   "trail/white"
  ],
  [
-  null,
-  null,
-  null,
-  null,
+  "trail/yellow-egg",
+  "trail/yellow-larva",
+  "trail/yellow-larva",
+  "trail/yellow-pupa",
   "trail/yellow"
  ],
  [
-  null,
-  null,
-  null,
-  null,
+  "trail/xuthus-egg",
+  "trail/xuthus-larva",
+  "trail/xuthus-larva",
+  "trail/xuthus-pupa",
   "trail/xuthus"
  ],
  [
-  null,
-  null,
-  null,
-  null,
+  "trail/machaon-egg",
+  "trail/machaon-larva",
+  "trail/machaon-larva",
+  "trail/machaon-pupa",
   "trail/machaon"
  ],
  [
-  null,
-  null,
-  null,
-  null,
+  "trail/copper-egg",
+  "trail/copper-larva",
+  "trail/copper-larva",
+  "trail/copper-pupa",
   "trail/copper"
  ],
  [
-  null,
-  null,
-  null,
-  null,
+  "trail/fritillary-egg",
+  "trail/fritillary-larva",
+  "trail/fritillary-larva",
+  "trail/fritillary-pupa",
   "trail/fritillary"
  ],
  [
@@ -229,7 +229,7 @@ const InsectClassArt=[
   null,
   null,
   null,
-  "trail/lata"
+  "trail/lata-v2"
  ],
  [
   null,
@@ -285,7 +285,7 @@ const InsectClassArt=[
   null,
   null,
   null,
-  "trail/hercules"
+  "trail/hercules-v2"
  ],
  [
   null,
@@ -320,7 +320,7 @@ const InsectClassArt=[
   null,
   null,
   null,
-  "trail/orchid"
+  "trail/orchid-v2"
  ],
  [
   null,

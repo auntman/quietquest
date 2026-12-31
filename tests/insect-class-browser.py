@@ -50,6 +50,18 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         projector=page.context.new_page()
         projector.on('pageerror',lambda e:errors.append(str(e)))
         projector.goto(url+'?view=project')
+        for tab in (page,projector):
+            assert tab.evaluate("""async ()=>{
+              const host=document.createElement('div');
+              for(let i=0;i<50;i++)if(!InsectViews[i].at(-1)?.endsWith('。')&&!InsectViews[i].at(-1)?.endsWith('？'))throw Error('task '+i);
+              for(let i=0;i<6;i++)for(let step=0;step<5;step++){
+                InsectClass.render(host,{i,step,hide:false},{motion:'still'});
+                const imgs=[...host.querySelectorAll('img')];
+                if(imgs.length!==([1,2,4].includes(step)?2:1))throw Error('stage '+i);
+                await Promise.all(imgs.map(im=>im.decode()));
+              }
+              return true;
+            }""")
         legacy="JSON.stringify([p.worlds.insects,p.catalog])"
         before=page.evaluate(legacy)
         page.click('#start')
@@ -61,6 +73,9 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
             wait_until(tab,"document.querySelector('.insLessonScene img')?.naturalWidth>0")
         page.click('#insectCheck')
         assert page.is_disabled('#insectCheck')
+        page.click('#insectNotebook summary')
+        assert page.locator('#insHistory li').count()==1
+        assert page.locator('#insTimeline img').count()==1
         page.click('#pause')
         page.evaluate("lastTick=performance.now()-1000;tick()")
         assert page.evaluate('run.insect50.s.time<2')
@@ -68,6 +83,9 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         page.evaluate("InsectClass.advance(run,650);draw(true)")
         for tab in (page,projector):
             wait_until(tab,"document.querySelector('.insLessonScene span')?.textContent.includes('幼虫')")
+            wait_until(tab,"document.querySelector('.insLarva')?.naturalWidth>0&&document.querySelector('.insLeaf')?.naturalWidth>0")
+        page.click('#insectCheck')
+        assert page.locator('#insHistory li').count()==2
         page.evaluate("InsectClass.advance(run,3100);draw(true)")
         for tab in (page,projector):
             wait_until(tab,"document.querySelector('.insflowerBug')?.naturalWidth>0")
@@ -90,6 +108,9 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         page.click('#start')
         assert page.evaluate('run.insect50.s.total===2&&InsectTrial.field(run.insect50.s,0).step===4')
         page.click('#end')
+        if not page.locator('#insectNotebook').evaluate('e=>e.open'):
+            page.click('#insectNotebook summary')
+        assert page.locator('#insHistory li').count()==2
         page.check('#testMode')
         page.click('#manual')
         page.click('#start')
@@ -112,6 +133,10 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         for tab in (page,projector):
             wait_until(tab,"document.querySelector('.insLessonScene span')?.textContent.includes('ゴライアス')")
         assert page.locator('.insLessonScene img').count()==1
+        page.click('#insectCheck')
+        page.click('#insectNext')
+        assert '第2世代' in page.inner_text('#insectPrompt')
+        assert '第1世代' in page.inner_text('#insHistory')
         page.click('#end')
         assert page.evaluate('JSON.stringify(p.insect50)')==saved
         assert page.evaluate(legacy)==before

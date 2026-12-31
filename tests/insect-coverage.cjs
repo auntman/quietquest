@@ -23,7 +23,7 @@ d.species.forEach(([name,,flag],i)=>{
  rows.push(['INS'+String(i+1).padStart(2,'0'),lab.areas[f.zone],name,flag,f.kind,a.filter(Boolean).join(' / '),adult||'未実装',missing.join('・')||'なし',moves.join('・')||'未実装',!moves.length?'専用素材と動作':flowers[i]&&!nests[i]&&![8,9].includes(i)?'訪花共通・種別調整':'種別精度確認',f.challenge,adult?'暫定・未承認':'独立試験未使用']);
 });
 const csv=rows.map(row=>row.map(v=>'"'+v.replaceAll('"','""')+'"').join(',')).join('\n')+'\n';
-const path='docs/insect-review/coverage-08167.csv';
+const path='docs/insect-review/coverage-08168.csv';
 if(process.argv.includes('--write'))fs.writeFileSync(path,csv);
 else assert.equal(fs.readFileSync(path,'utf8'),csv);
 const art=d.species.map((_,i)=>{
@@ -35,7 +35,7 @@ if(process.argv.includes('--write'))fs.writeFileSync('insect-class-art.js',sourc
 else assert.equal(fs.readFileSync('insect-class-art.js','utf8'),source);
 // Keep the classroom view in sync with the two independently tested observation scenes.
 const css=fs.readFileSync('insect-trail.css','utf8');
-const scope=(css.slice(css.indexOf('#flowerScene{'),css.indexOf('#waterDialog{'))+css.slice(css.indexOf('#waterScene{'),css.indexOf('#woodDialog{'))+css.slice(css.indexOf('#woodStage{')))
+const scope=(css.slice(css.indexOf('#flowerScene{'),css.indexOf('#waterDialog{'))+css.slice(css.indexOf('#waterScene{'),css.indexOf('#woodDialog{'))+css.slice(css.indexOf('#woodStage{'),css.indexOf('#leafExample{')))
  .replaceAll('body:not(.still) ','').replaceAll('body.still ','.insLessonScene.low ')
  .replace(/#(water|flower|wood|field)Dialog\[open\]/g,'.insLessonScene:not(.low)')
  .replaceAll('#waterDialog:not([open])','.insLessonScene.low')
@@ -43,7 +43,7 @@ const scope=(css.slice(css.indexOf('#flowerScene{'),css.indexOf('#waterDialog{')
  .replace(/^\.inswaterStrip.*$/gm,'');
 const files={
  'insect-class-motion.css':'/* Generated from insect-trail.css by tests/insect-coverage.cjs */\n'+scope,
- 'insect-class-motion.js':'const InsectViews='+JSON.stringify(Object.fromEntries([...flowers.map((v,i)=>[i,v.slice(0,3)]),...Object.entries({...woods,...field}).map(([i,v])=>[i,v.slice(0,2)]),...Object.entries(water).map(([i,v])=>[i,v.slice(0,2)])]))+';\n'
+ 'insect-class-motion.js':'const InsectViews='+JSON.stringify(Object.fromEntries([...flowers.map((v,i)=>[i,v.slice(0,4)]),...Object.entries({...woods,...field}).map(([i,v])=>[i,[...v.slice(0,2),v[3]]]),...Object.entries(water).map(([i,v])=>[i,[...v.slice(0,2),v[3]]])]))+';\n'
 };
 for(const [name,value] of Object.entries(files)){
  if(process.argv.includes('--write'))fs.writeFileSync(name,value);

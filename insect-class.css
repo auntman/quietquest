@@ -8,3 +8,14 @@
 .insLessonScene.paused *,.insLessonScene.paused *::after{animation-play-state:paused!important}
 .insLessonScene.low *,.insLessonScene.low *::after{animation:none!important}
 .insLessonScene span{max-width:96%;font-size:clamp(13px,6cqh,30px)}
+#insTimeline{display:flex;gap:4px;overflow:auto}
+#insTimeline div{flex:1;min-width:56px;background:#f1f7ec;border-radius:8px;color:#254732;padding:5px;text-align:center;font-size:13px}
+#insTimeline [aria-current]{box-shadow:inset 0 0 0 2px #237450}
+#insTimeline img{display:block;width:100%;height:54px;object-fit:contain}
+#insHistory{max-height:12em;overflow:auto}
+.insLessonScene .insFeeding{position:relative;height:72%;width:90%;background:radial-gradient(ellipse,#fffdecd9,transparent 70%)}
+.insFeeding img{position:absolute;object-fit:contain}
+.insFeeding .insLeaf{height:100%;width:80%;left:10%}
+.insFeeding .insLarva{height:28%;width:30%;left:34%;top:39%;filter:drop-shadow(0 2px 2px #252400a1)}
+@media(prefers-reduced-motion:no-preference){.insLessonScene:not(.low) .insLarva{animation:leafNibble168 9s ease-in-out infinite}}
+@keyframes leafNibble168{0%,80%,100%{transform:none}30%,52%{transform:translateX(-9%) rotate(4deg)}36%,46%{transform:translateX(-8%) scaleX(.94) rotate(-3deg)}}

@@ -420,3 +420,10 @@ summary{cursor:pointer;font-weight:bold}
  @keyframes field167climb{0%,7%,96%,100%{transform:none}55%{transform:translate(-6%,-18%) rotate(7deg)}}
  #fieldStage.stop .fieldAdult{animation-play-state:paused!important}
 }
+#leafExample{position:relative;height:145px;background:#edf4dd;border-radius:12px}
+#leafExample img{position:absolute;object-fit:contain}
+#leafPlant{width:65%;height:82%;left:17%}
+#leafGuest{width:28%;height:23%;left:36%;top:30%;filter:drop-shadow(0 2px 2px #252400a1)}
+#leafName{position:absolute;bottom:3px;left:5%;font-size:12px}
+@media(prefers-reduced-motion:no-preference){body:not(.still) #sampleDialog[open] #leafGuest{animation:leafTrial168 9s ease-in-out infinite}}
+@keyframes leafTrial168{0%,80%,100%{transform:none}30%,52%{transform:translateX(-9%) rotate(4deg)}36%,46%{transform:translateX(-8%) scaleX(.94) rotate(-3deg)}}

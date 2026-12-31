@@ -297,3 +297,13 @@ const InsectCandidates={
   [6, 16, 17, 18, 27],
   [30, 31, 32, 33]],
 };
+
+// Teaching examples only. Never grant an environment item or change the draw log.
+const InsectLeaves=[
+ ['cabbage','キャベツ','葉のふちと幼虫の色を比べよう。'],
+ ['trefoil','シロツメクサ','小さな葉に沿って、幼虫の横の線を探そう。'],
+ ['citrus','ミカン','頭の近くに目のような模様が見つかるかな？'],
+ ['carrot','ニンジン','黒いしまの間にどんな色が見えるかな？'],
+ ['sorrel','スイバ','幼虫の背中はどんな形に盛り上がっている？'],
+ ['violet','スミレ','背中のすじと、とげのような部分を探そう。']
+];
