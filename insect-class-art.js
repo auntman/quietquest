@@ -281,73 +281,73 @@ const InsectClassArt=[
   "trail/mecopoda"
  ],
  [
-  null,
-  null,
-  null,
-  null,
+  "trail/hercules-egg",
+  "trail/hercules-young",
+  "trail/hercules-young",
+  "trail/hercules-pupa",
   "trail/hercules-v2"
  ],
  [
-  null,
-  null,
-  null,
-  null,
+  "trail/chiron-egg",
+  "trail/chiron-young",
+  "trail/chiron-young",
+  "trail/chiron-pupa",
   "trail/chiron"
  ],
  [
-  null,
-  null,
-  null,
-  null,
+  "trail/rainbow-egg",
+  "trail/rainbow-young",
+  "trail/rainbow-young",
+  "trail/rainbow-pupa",
   "trail/rainbow"
  ],
  [
-  null,
-  null,
-  null,
-  null,
+  "trail/giraffa-egg",
+  "trail/giraffa-young",
+  "trail/giraffa-young",
+  "trail/giraffa-pupa",
   "trail/giraffa"
  ],
  [
-  null,
-  null,
-  null,
+  "trail/phyllium-egg",
+  "trail/phyllium-young",
+  "trail/phyllium-young",
   null,
   "trail/phyllium"
  ],
  [
-  null,
-  null,
-  null,
+  "trail/orchid-egg",
+  "trail/orchid-young",
+  "trail/orchid-young",
   null,
   "trail/orchid-v2"
  ],
  [
-  null,
-  null,
-  null,
-  null,
+  "trail/idea-egg",
+  "trail/idea-young",
+  "trail/idea-young",
+  "trail/idea-pupa",
   "trail/idea"
  ],
  [
-  null,
-  null,
-  null,
-  null,
+  "trail/menelaus-egg",
+  "trail/menelaus-young",
+  "trail/menelaus-young",
+  "trail/menelaus-pupa",
   "trail/menelaus"
  ],
  [
-  null,
-  null,
-  null,
-  null,
+  "trail/cutter-egg",
+  "trail/cutter-young",
+  "trail/cutter-young",
+  "trail/cutter-pupa",
   "trail/cutter-worker"
  ],
  [
-  null,
-  null,
-  null,
-  null,
+  "trail/goliath-egg",
+  "trail/goliath-young",
+  "trail/goliath-young",
+  "trail/goliath-pupa",
   "trail/goliath"
  ]
 ];

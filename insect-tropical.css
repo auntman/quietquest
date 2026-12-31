@@ -1,0 +1,32 @@
+.tropicStudy{position:relative;isolation:isolate;overflow:hidden;border-radius:14px;background:radial-gradient(ellipse,#b08a54,#47311d)}
+#tropicExample{height:clamp(128px,22vh,240px)}
+.insLessonScene .tropicStudy{width:min(96%,156cqh);height:72%}
+.tropicStudy .tropicYoung{position:absolute;object-fit:contain;width:52%;height:72%;left:24%;top:14%;filter:drop-shadow(0 3px 2px #28190877)}
+.tropicStudy[data-stage="1"] .tropicYoung{width:40%;left:30%;height:57%;top:22%}
+.tropicStudy:is([data-action=wood],[data-action=timber]){background:linear-gradient(#36200e40,#29170594),url(assets/insects/trail/log.webp) center/cover,#74422a}
+.tropicStudy:is([data-action=leaf],[data-action=orchid],[data-action=stripe],[data-action=brush],[data-action=gold],[data-action=jade]){background:radial-gradient(ellipse,#f5ffd8b0,#0b3726b0),url(assets/insects/trail/tropics.webp) center/cover}
+.tropicStudy::before{content:"";position:absolute;inset:0;background:center/contain no-repeat}
+.tropicStudy:is([data-action=nursery],[data-action=nestPupa])::before{background-image:url(assets/insects/trail/fungus.webp);background-position:left center;background-size:32% auto}
+.tropicStudy[data-action=leaf]::before{background-image:url(assets/insects/trail/tropic-leaf.webp);background-position:36% center}
+.tropicStudy[data-action=orchid]::before{background-image:url(assets/insects/trail/tropic-flower.webp);background-position:65% center}
+.tropicStudy:is([data-action=stripe],[data-action=brush])::before{background-image:url(assets/insects/trail/tropic-leaf.webp);transform:rotate(55deg)}
+.tropicStudy[data-action=curl]{--m:curl172}
+.tropicStudy[data-action=grub]{--m:curl172;--turn:-10deg}
+.tropicStudy[data-action=scarab]{--m:curl172;--turn:12deg}
+.tropicStudy[data-action=wood]{--m:curl172;--turn:5deg}
+.tropicStudy[data-action=timber]{--m:curl172;--turn:-6deg}
+.tropicStudy[data-action=leaf]{--m:sway172}
+.tropicStudy[data-action=orchid]{--m:reach172}
+.tropicStudy[data-action=stripe]{--m:crawl172}
+.tropicStudy[data-action=brush]{--m:crawl172;--pace:15s}
+.tropicStudy[data-action=nursery]{--m:curl172;--turn:3deg;--pace:16s}
+@media(prefers-reduced-motion:no-preference){
+ :is(body:not(.still) #sampleDialog[open],.insLessonScene:not(.low)) .tropicYoung{animation:var(--m,none) var(--pace,11s) ease-in-out infinite}
+}
+@keyframes curl172{30%,54%{transform:rotate(var(--turn,8deg)) scaleX(.94)}44%{transform:rotate(2deg)}}
+@keyframes sway172{25%{transform:rotate(-7deg)}72%{transform:rotate(6deg) translateY(-6%)}}
+@keyframes reach172{0%,60%,90%,100%{transform:none}65%{transform:translate(5%,-10%) rotate(6deg)}}
+@keyframes crawl172{32%,62%{transform:translateX(-8%) scaleX(.9)}47%{transform:translateX(-10%)}}
+.tropicStudy.solo:is([data-action=leaf],[data-action=orchid]){background:#334e42}
+.tropicStudy.solo::before{display:none}
+.tropicStudy:is([data-action=leaf],[data-action=orchid]) .tropicYoung{filter:drop-shadow(0 1px 2px #173224aa)}

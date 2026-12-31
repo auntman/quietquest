@@ -46,6 +46,16 @@
  }
  const illustrations={
   0:art,
+  40:['hercules-egg','hercules-young','hercules-pupa','hercules-v2'],
+  41:['chiron-egg','chiron-young','chiron-pupa','chiron'],
+  42:['rainbow-egg','rainbow-young','rainbow-pupa','rainbow'],
+  43:['giraffa-egg','giraffa-young','giraffa-pupa','giraffa'],
+  44:['phyllium-egg','phyllium-young',null,'phyllium'],
+  45:['orchid-egg','orchid-young',null,'orchid-v2'],
+  46:['idea-egg','idea-young','idea-pupa','idea'],
+  47:['menelaus-egg','menelaus-young','menelaus-pupa','menelaus'],
+  48:['cutter-egg','cutter-young','cutter-pupa','cutter-worker'],
+  49:['goliath-egg','goliath-young','goliath-pupa','goliath'],
   31:['acrida-egg','acrida-young',null,'acrida'],
   32:['lata-egg','lata-young',null,'lata-v2'],
   33:['emma-egg','emma-young',null,'emma'],
@@ -108,6 +118,11 @@
   samples[id]=[0,1,2,3].map(k=>InsectMeadow.info(id,k)?.[1]||'');
   samples[id].push(id===38?'成虫は働きアリの見本。幼虫と体のくびれを比べよう。':'蛹を経ずに羽化するよ。幼虫と成虫の背中を比べよう。');
  }
+ for(let id=40;id<50;id++){
+  $('sampleSpecies').add(new Option(species[id][0],id));
+  samples[id]=[0,1,2,3].map(k=>InsectTropical.info(id,k)?.[1]||'');
+  samples[id].push(id===48?'働きアリの見本。巣の中の観察もしてみよう。':illustrations[id][2]?'蛹と成虫の形を比べよう。':'蛹を経ずに羽化するよ。幼虫と成虫の違いを探そう。');
+ }
  $('sampleStart').textContent=$('sampleSpecies').options.length+'種の成長を見比べる';
  function compareStage(){
   const k=+$('compareStage').value;
@@ -121,6 +136,10 @@
   })[k];
  }
  $('compareStage').onchange=compareStage;
+ $('tropicFind').onclick=()=>{
+  const solo=$('tropicExample').classList.toggle('solo');
+  $('tropicFind').textContent=solo?'葉や花と見比べる':'虫だけを見る';
+ };
  function sample(step){
   $('beetleCompare').hidden=!['10','11'].includes($('sampleSpecies').value);
   if(!$('beetleCompare').hidden){
@@ -130,6 +149,12 @@
   const id=+$('sampleSpecies').value;
   const complete=!!illustrations[id][2];
   const prior=step===4&&!complete?2:step-1;
+  const tropical=InsectTropical.info(id,step);
+  $('tropicFind').hidden=![44,45].includes(id)||step>2;
+  $('tropicFind').textContent='虫だけを見る';
+  $('tropicExample').hidden=!tropical;
+  if(tropical)InsectTropical.show($('tropicExample'),id,step,asset(keyFor(id,step)));
+  else $('tropicExample').replaceChildren();
   const meadow=InsectMeadow.info(id,step);
   $('meadowExample').hidden=!meadow;
   if(meadow)InsectMeadow.show($('meadowExample'),id,step,asset(keyFor(id,step)),asset(keyFor(id,0)));
@@ -174,6 +199,11 @@
  if(['mantis','broadmantis','grasslife','cricket','antlife'].includes(preview)){
   $('sampleSpecies').value=({mantis:36,broadmantis:37,grasslife:31,cricket:33,antlife:38})[preview];
   $('sampleStart').click();
+ }
+ if(['tropiclife','leaflife','orchidlife','goldlife','morpholife','cutterlife'].includes(preview)){
+  $('sampleSpecies').value=({tropiclife:40,leaflife:44,orchidlife:45,goldlife:46,morpholife:47,cutterlife:48})[preview];
+  $('sampleStart').click();
+  if(preview==='goldlife')sample(3);
  }
  if(preview==='leaves'){$('sampleSpecies').value='2';choices();$('sampleDialog').showModal()}
  if(['life','anax','locust','kabuto','kokuwa'].includes(preview)){
@@ -465,7 +495,7 @@
   $('fieldNote').textContent=f.context;
   $('placeHere').hidden=!f.owned;
   $('placeHere').textContent=!f.owned?'':f.placed?'この環境を見る':name+'を手動配置';
-  $('question').textContent='観察しよう　'+f.task+' '+(InsectMeadow.info(focus,f.step)?.[1]||'')+(nestKinds[focus]?'　巣の中：'+rooms[nestKinds[focus][1]][1]:'');
+  $('question').textContent='観察しよう　'+f.task+' '+(InsectTropical.info(focus,f.step)?.[1]||InsectMeadow.info(focus,f.step)?.[1]||'')+(nestKinds[focus]?'　巣の中：'+rooms[nestKinds[focus][1]][1]:'');
   $('compare').hidden=!f.placed;
   $('compare').textContent=f.placed?'環境と比べよう　'+f.challenge:'';
   $('observeNow').disabled=f.checked;

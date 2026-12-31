@@ -63,16 +63,17 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
               }
               document.body.append(host);
               try{
-                for(let i=20;i<30;i++)for(const step of [0,1,2,3,4]){
-                  if(step===3&&![25,28,29].includes(i)){
+                for(let i=20;i<50;i++)for(const step of [0,1,2,3,4]){
+                  const young=i<30?'.pondYoung':i<40?'.young171':'.tropicYoung';
+                  if(step===3&&![25,28,29,38,40,41,42,43,46,47,48,49].includes(i)){
                     if(InsectClassArt[i][step])throw Error('unexpected pupa');
                     continue;
                   }
                   const x={i,step,hide:false};
                   InsectClass.render(host,x,{motion:'normal'});
                   await Promise.all([...host.querySelectorAll('img')].map(im=>im.decode()));
-                  const bug=host.querySelector('.pondYoung');
-                  if(step===4){if(bug||!host.querySelector('.inswaterPic'))throw Error('adult');continue}
+                  const bug=host.querySelector(young);
+                  if(step===4){if(bug||!host.querySelector(i<30?'.inswaterPic':'.fieldAdult'))throw Error('adult');continue}
                   if(!bug||!bug.naturalWidth)throw Error('missing image '+i);
                   const moving=step===1||step===2;
                   if(!!bug.getAnimations().length!==moving)throw Error('motion '+i);
@@ -80,27 +81,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
                   if(moving&&bug.getAnimations()[0].playState!=='paused')throw Error('pause');
                   for(const habitatQuality of ['light','still']){
                     InsectClass.render(host,x,{habitatQuality});
-                    if(bug.getAnimations().length||host.querySelector('.pondYoung')!==bug)throw Error('quality');
-                  }
-                }
-                for(let i=30;i<40;i++)for(const step of [0,1,2,3,4]){
-                  if(step===3&&i!==38){
-                    if(InsectClassArt[i][step])throw Error('unexpected pupa');
-                    continue;
-                  }
-                  const x={i,step,hide:false};
-                  InsectClass.render(host,x,{motion:'normal'});
-                  await Promise.all([...host.querySelectorAll('img')].map(im=>im.decode()));
-                  const bug=host.querySelector('.young171');
-                  if(step===4){if(bug||!host.querySelector('.fieldAdult'))throw Error('adult');continue}
-                  if(!bug||!bug.naturalWidth)throw Error('missing image '+i);
-                  const moving=step===1||step===2;
-                  if(!!bug.getAnimations().length!==moving)throw Error('motion '+i);
-                  InsectClass.render(host,x,{status:'一時停止'});
-                  if(moving&&bug.getAnimations()[0].playState!=='paused')throw Error('pause');
-                  for(const habitatQuality of ['light','still']){
-                    InsectClass.render(host,x,{habitatQuality});
-                    if(bug.getAnimations().length||host.querySelector('.young171')!==bug)throw Error('quality');
+                    if(bug.getAnimations().length||host.querySelector(young)!==bug)throw Error('quality');
                   }
                 }
               }finally{host.remove()}
@@ -181,6 +162,13 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         page.click('#insectNext')
         assert '第2世代' in page.inner_text('#insectPrompt')
         assert '第1世代' in page.inner_text('#insHistory')
+        for seconds,stage in [(0,'egg'),(650,'young'),(1800,'pupa')]:
+            page.evaluate('n=>{InsectClass.advance(run,n);draw(true)}',seconds)
+            for tab in (page,projector):
+                wait_until(tab,f"document.querySelector('.insLessonScene .tropicYoung[src$=\"goliath-{stage}.webp\"]')?.naturalWidth>0")
+        page.evaluate("InsectClass.advance(run,1200);draw(true)")
+        for tab in (page,projector):
+            wait_until(tab,"document.querySelector('.insLessonScene .fieldAdult')?.naturalWidth>0")
         page.click('#end')
         assert page.evaluate('JSON.stringify(p.insect50)')==saved
         assert page.evaluate(legacy)==before
