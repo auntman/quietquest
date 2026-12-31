@@ -164,7 +164,7 @@ const InsectTrial=(()=>{
   if(a===5)bonus(s,0,[phase===2,night,night||s.total%7===0,s.zones.every(z=>z.level===5)],stream(s,3));
   bonus(s,1,[a===0&&age(2)>=3600&&age(2)%3600<600,a===2&&age(28)>0&&night,a===3&&age(38)>0],stream(s,4));
  }
- function draw(s,mode,help){
+ function draw(s,mode,help,selected=null,lesson=false){
   const r=stream(s,1),e=stream(s,2),a=route(s,mode,r);
   let b=a;
   if(a===5){
@@ -175,9 +175,9 @@ const InsectTrial=(()=>{
   const weights=[55,25,15,5],extra=help===2?Math.min(80,s.miss*4):help===1&&s.miss>=20?80:0;
   const rates=weights.map((w,i)=>i<2?w*(80-extra)/80:w*(20+extra)/20);
   const tier=pick(tiers.filter(t=>ids.some(i=>species[i][1]===t)),r,t=>rates[tiers.indexOf(t)]);
-  const i=pick(ids.filter(j=>species[j][1]===tier),r,j=>s.seen[j]?1:4);
+  const i=selected??pick(ids.filter(j=>species[j][1]===tier),r,j=>s.seen[j]?1:4);
   if(help)s.miss=tiers.indexOf(tier)>1?0:s.miss+1;
-  s.time+=s.total?60:20;s.total++;
+  if(!lesson)s.time+=s.total?60:20;s.total++;
   s.zones[a].last=s.total;
   if(a===5){s.zones[a].visits++;develop(s,a,e)}
   const z=s.zones[b];z.visits++;
@@ -214,5 +214,11 @@ const InsectTrial=(()=>{
   }
   return s;
  }
- return {field,life,fresh,act,areas,requirements,restore,unlocked,categories};
+ function lessonDraw(s,selected=null){
+  if(s.total>=10000||selected!==null&&(!Number.isInteger(selected)||selected<0||selected>=Math.min(s.open,5)*10))
+   throw Error('授業の対象種または発見上限を確認してください');
+  draw(s,selected===null?-1:Math.floor(selected/10),1,selected,true);
+  while(s.open<6&&unlocked(s,s.open))s.open++;
+ }
+ return {field,life,fresh,act,areas,requirements,restore,unlocked,categories,lessonDraw};
 })();

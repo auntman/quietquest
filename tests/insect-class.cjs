@@ -1,0 +1,26 @@
+'use strict';
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const source=['insect-candidates','insect-trial','insect-class'].map(f=>fs.readFileSync(f+'.js','utf8')).join('\n');
+const [lab,lesson]=vm.runInNewContext(source+';[InsectTrial,InsectClass]',{document:{getElementById:()=>({})}});
+const s=lab.fresh(1),record={format:'QQ-insect-lesson-1',seed:1,events:[],ms:0};
+for(let j=1;j<=2000;j++){
+ record.ms=j*60000;
+ s.time=record.ms/1000;
+ const chosen=j%11===0?0:null;
+ lab.lessonDraw(s,chosen);
+ record.events.push([record.ms,chosen===null?0:1,s.last.i,Number(chosen!==null)]);
+ if(j===45||j===2000)assert.equal(JSON.stringify(lesson.restore(record).s),JSON.stringify(s));
+}
+assert.equal(s.size,50);assert.equal(s.open,6);
+for(let i=0;i<50;i++){
+ const f=lab.field(s,i);
+ assert.ok(f.adult&&f.challenge);
+ lab.act(s,[2,i,4]);record.events.push([record.ms,2,i,4]);
+ lab.act(s,[3,i,1]);record.events.push([record.ms,3,i,1]);
+}
+assert.equal(JSON.stringify(lesson.restore(record).s),JSON.stringify(s));
+for(const row of [[0,0,0,0],[record.ms,2,50,0],[record.ms,3,0,1],[record.ms,0,0,1],[record.ms,4,0,0]]){
+ assert.throws(()=>lesson.restore({...record,events:[...record.events,row]}));
+}
+assert.throws(()=>lesson.restore({format:'QQ-insect-trial-2',seed:1,log:[]}));
+console.log('PASS 45 simulated minutes, 2000 events, 50 families, invalid and out-of-order records');
