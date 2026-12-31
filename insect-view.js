@@ -38,7 +38,7 @@
     const tag=document.createElement('b');
     tag.textContent=k===2&&step===2?'脱皮後':stageNames[k];return tag;
    });
-   pair.dataset.kind=id===22?'pond':id===30?'grass':(id===10||id===11)?'beetle':'base';
+   pair.dataset.kind=id===22?'pond':id===30?'grass':(id>=10&&id<=16)?'beetle':'base';
    pair.replaceChildren(...nodes);
    pair.className=animate?'event'+step:'';
    if(step===5)return '羽化後　白いはねから褐色へ';
@@ -46,6 +46,11 @@
  }
  const illustrations={
   0:art,
+  12:['saw-egg','saw-grub','saw-pupa','saw'],
+  13:['miyama-egg','miyama-grub','miyama-pupa','miyama'],
+  14:['dorcus-egg','dorcus-grub','dorcus-pupa','dorcus'],
+  15:['oily-egg','oily-nymph',null,'oily'],
+  16:['dusk-egg','dusk-nymph',null,'dusk'],
   1:['yellow-egg','yellow-larva','yellow-pupa','yellow'],
   2:['xuthus-egg','xuthus-larva','xuthus-pupa','xuthus'],
   3:['machaon-egg','machaon-larva','machaon-pupa','machaon'],
@@ -70,6 +75,11 @@
   $('sampleSpecies').add(new Option(species[i][0],i));
   samples[i]=['',InsectLeaves[i][2],'幼虫の体を端から端までたどってみよう。','幼虫と蛹では、体の輪郭がどう変わったかな？','蛹のときには見えなかった部分を探そう。'];
  }
+ for(let id=12;id<=16;id++){
+  $('sampleSpecies').add(new Option(species[id][0],id));
+  samples[id]=InsectWoodStudy[id];
+ }
+ $('sampleStart').textContent=$('sampleSpecies').options.length+'種の成長を見比べる';
  function compareStage(){
   const k=+$('compareStage').value;
   setPicture($('rhino'),keyFor(10,k===4?5:k),'カブトムシの'+stageNames[k]);
@@ -116,6 +126,10 @@
  $('sampleStart').onclick=()=>{choices();$('sampleDialog').showModal()};
  $('sampleClose').onclick=()=>$('sampleDialog').close();
  const preview=new URLSearchParams(location.search).get('preview');
+ if(['staglife','cicadalife'].includes(preview)){
+  $('sampleSpecies').value=preview==='staglife'?'12':'15';
+  $('sampleStart').click();
+ }
  if(preview==='leaves'){$('sampleSpecies').value='2';choices();$('sampleDialog').showModal()}
  if(['life','anax','locust','kabuto','kokuwa'].includes(preview)){
   $('sampleSpecies').value=preview==='kokuwa'?'11':preview==='kabuto'?'10':preview==='anax'?'22':preview==='locust'?'30':'0';

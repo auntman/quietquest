@@ -52,6 +52,14 @@ with sync_playwright() as pw:
             page.locator('#sampleChoices button').nth(k).click()
             page.evaluate("Promise.all([...document.querySelectorAll('#samplePair img,#leafExample img')].map(im=>im.decode()))")
             assert page.locator('#leafExample').is_visible()==(k<2)
+    for i in range(12,17):
+        page.select_option('#sampleSpecies',str(i))
+        assert page.locator('#sampleChoices button').nth(2).is_visible()==(i<15)
+        for k in ([0,1,2,3] if i<15 else [0,1,3]):
+            page.locator('#sampleChoices button').nth(k).click()
+            assert page.locator('#samplePair img').count()==2
+            page.evaluate("Promise.all([...document.querySelectorAll('#samplePair img')].map(im=>im.decode()))")
+        assert ('幼虫 → 成虫' if i>=15 else '蛹 → 成虫') in page.inner_text('#sampleLabel')
     page.select_option('#sampleSpecies','8')
     for k in range(4):
         page.locator('#sampleChoices button').nth(k).click()

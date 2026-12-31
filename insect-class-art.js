@@ -85,37 +85,37 @@ const InsectClassArt=[
   "trail/kokuwa-adult"
  ],
  [
-  null,
-  null,
-  null,
-  null,
+  "trail/saw-egg",
+  "trail/saw-grub",
+  "trail/saw-grub",
+  "trail/saw-pupa",
   "trail/saw"
  ],
  [
-  null,
-  null,
-  null,
-  null,
+  "trail/miyama-egg",
+  "trail/miyama-grub",
+  "trail/miyama-grub",
+  "trail/miyama-pupa",
   "trail/miyama"
  ],
  [
-  null,
-  null,
-  null,
-  null,
+  "trail/dorcus-egg",
+  "trail/dorcus-grub",
+  "trail/dorcus-grub",
+  "trail/dorcus-pupa",
   "trail/dorcus"
  ],
  [
-  null,
-  null,
-  null,
+  "trail/oily-egg",
+  "trail/oily-nymph",
+  "trail/oily-nymph",
   null,
   "trail/oily"
  ],
  [
-  null,
-  null,
-  null,
+  "trail/dusk-egg",
+  "trail/dusk-nymph",
+  "trail/dusk-nymph",
   null,
   "trail/dusk"
  ],
