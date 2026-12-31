@@ -89,56 +89,56 @@ const InsectClassArt=[
   null,
   null,
   null,
-  null
+  "trail/saw"
  ],
  [
   null,
   null,
   null,
   null,
-  null
+  "trail/miyama"
  ],
  [
   null,
   null,
   null,
   null,
-  null
+  "trail/dorcus"
  ],
  [
   null,
   null,
   null,
   null,
-  null
+  "trail/oily"
  ],
  [
   null,
   null,
   null,
   null,
-  null
+  "trail/dusk"
  ],
  [
   null,
   null,
   null,
   null,
-  null
+  "trail/emperor"
  ],
  [
   null,
   null,
   null,
   null,
-  null
+  "trail/spotted"
  ],
  [
   null,
   null,
   null,
   null,
-  null
+  "trail/striped"
  ],
  [
   null,

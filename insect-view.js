@@ -104,6 +104,43 @@
   $('sampleSpecies').value=preview==='kokuwa'?'11':preview==='kabuto'?'10':preview==='anax'?'22':preview==='locust'?'30':'0';
   $('sampleStart').click();
  }
+ const woodData={
+  10:['kabuto-adult','climb','樹液へ登る','オスの見本。角の先はどんな形かな？'],
+  11:['kokuwa-adult','climb','樹液へ登る','オスの見本。細長い大あごの内側に注目しよう。'],
+  12:['saw','climb','樹液へ登る','大きなオスの見本。大あごの曲がり方を比べよう。'],
+  13:['miyama','climb','樹液へ登る','オスの見本。頭の後ろの左右にある出っ張りを探そう。'],
+  14:['dorcus','climb','樹液へ登る','オスの見本。コクワガタと大あごの太さを比べよう。'],
+  15:['oily','rest','幹にとまる','茶色いはねの模様を見よう。幹と似た色はどこかな？'],
+  16:['dusk','rest','幹にとまる','アブラゼミと比べて、はねの向こうの見え方はどう違うかな？'],
+  17:['emperor','fan','樹液で開閉','オスの見本。はねを広げたときに紫色と白い斑点を探そう。'],
+  18:['spotted','probe','幹を歩く','黒い体の白い斑点と、触角のしま模様を探そう。'],
+  19:['striped','probe','幹を歩く','ゴマダラカミキリと、体の色や斑点の並び方を比べよう。']
+ };
+ for(const i of Object.keys(woodData))$('woodType').add(new Option(species[i][0],i));
+ function displayWood(){
+  const i=+$('woodType').value,[key,move,,task]=woodData[i];
+  $('woodStage').dataset.move=move;
+  const pic=new Image();pic.alt=species[i][0];pic.src=asset(key);pic.className='woodAdult';
+  $('woodStage').replaceChildren(pic);
+  $('woodTask').textContent=task;
+  $('woodInfo').textContent=InsectCandidates.notes[species[i][0]][1];
+  const group=i<=14?[10,11,12,13,14]:i<=16?[15,16]:i===17?[17]:[18,19];
+  $('woodStrip').replaceChildren(...group.map(j=>{
+   const b=btn(species[j][0],()=>{$('woodType').value=j;displayWood()});
+   const img=new Image();img.src=asset(woodData[j][0]);img.alt='';b.prepend(img);
+   b.setAttribute('aria-pressed',String(i===j));return b;
+  }));
+  $('woodPause').hidden=$('still').checked||matchMedia('(prefers-reduced-motion: reduce)').matches;
+ }
+ $('woodType').onchange=displayWood;
+ $('woodPause').onclick=()=>{$('woodPause').textContent=$('woodStage').classList.toggle('stop')?'動かす':'動きを止める'};
+ $('woodClose').onclick=()=>$('woodDialog').close();
+ $('woodStart').onclick=()=>{displayWood();$('woodDialog').showModal()};
+ $('myWoods').onclick=()=>{$('woodType').value=focus;$('woodStart').click()};
+ if(['woods','cicada','purple','longhorn'].includes(preview)){
+  $('woodType').value=({cicada:15,purple:17,longhorn:18})[preview]||12;
+  $('woodStart').click();
+ }
  const waterData={
   20:['skimmer','空中','短い飛行と休止','成熟したオスの例。水色の腹の先は何色かな？'],
   21:['darter','空中','旋回と休止','赤くなったオスの例。胸と腹の色を見比べよう。'],
@@ -195,7 +232,7 @@
  };
  // Reuse adult views only. Never substitute an adult for an immature stage.
  for(let i=0;i<species.length;i++){
-  const adult=waterData[i]?.[0]||flowerData[i]?.[0]||(nestKinds[i]&&nestKinds[i][1]+'-worker');
+  const adult=woodData[i]?.[0]||waterData[i]?.[0]||flowerData[i]?.[0]||(nestKinds[i]&&nestKinds[i][1]+'-worker');
   if(adult&&!illustrations[i])illustrations[i]=[null,null,null,adult];
  }
  function nestRank(f){
@@ -276,6 +313,7 @@
   }
   watch.value=focus;
   const f=lab.field(s,focus),unit=f.colony?'組':'世代';
+  $('myWoods').hidden=!woodData[focus];
   $('myWater').hidden=!waterData[focus];
   $('myFlower').hidden=!flowerData[focus];
   $('myNest').hidden=!nestKinds[focus];

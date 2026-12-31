@@ -129,6 +129,9 @@ const InsectClass=(()=>{
    if(area===0){
     scene.className='insflowerScene';scene.dataset.move=detail[2];
     picture(scene,'insflowerPlant','trail/'+detail[1]);picture(scene,'insflowerBug',file);
+   }else if(area===1){
+    scene.className='inswoodStage';scene.dataset.move=detail[1];
+    picture(scene,'woodAdult',file);
    }else{
     scene.className='inswaterScene';scene.dataset.form=detail[0];
     scene.dataset.zone=x.i<25?'air':x.i<27?'deep':x.i===27?'surface':'night';

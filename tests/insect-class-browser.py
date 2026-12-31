@@ -100,6 +100,10 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
           if(a.s.size!==50||a.s.open!==6)throw Error('locked');
           InsectClass.options(a);
         }''')
+        for i in range(10,20):
+            page.select_option('#insectWatch',str(i))
+            for tab in (page,projector):
+                wait_until(tab,f"document.querySelector('.insLessonScene')?.dataset.key.startsWith('{i}/')&&document.querySelector('.woodAdult')?.naturalWidth>0")
         page.select_option('#insectWatch','28')
         for tab in (page,projector):
             wait_until(tab,"document.querySelector('.inswaterPic')?.naturalWidth>0")

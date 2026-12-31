@@ -345,3 +345,24 @@ summary{cursor:pointer;font-weight:bold}
 
 @keyframes wings164{0%,55%,100%{transform:scaleX(1)}76%{transform:scaleX(.72)}}
 @keyframes swim164{0%{offset-distance:0%}13%{offset-distance:19%}25%{offset-distance:25%}40%{offset-distance:46%}53%{offset-distance:51%}68%{offset-distance:73%}80%{offset-distance:76%}100%{offset-distance:100%}}
+#woodDialog{width:min(94vw,720px);border:0;border-radius:18px;background:#fffaf0;padding:18px;color:inherit}
+#woodDialog::backdrop{background:#162c29bc}
+#woodHeading{margin:0}
+#woodStrip{display:flex;flex-wrap:wrap;gap:5px}
+#woodStrip button{flex:1 1 110px;padding:5px;font-size:13px}
+#woodStrip img{display:block;width:100%;height:94px;object-fit:contain;background:#fff6e3;border-radius:9px}
+#woodStage{position:relative;isolation:isolate;aspect-ratio:2;overflow:hidden;margin:10px auto;border-radius:14px;background:url(assets/insects/trail/kabuto-bark.webp) center/auto 120% no-repeat,linear-gradient(#07251133,#0c24115e),url(assets/insects/trail/woods.webp) center/cover}
+#woodStage::before{content:"";position:absolute;inset:0;background:url(assets/insects/trail/oak-sprig.webp) right bottom/29% auto no-repeat}
+#woodStage .woodAdult{position:absolute;width:27%;height:53%;top:30%;left:37%;object-fit:contain;filter:drop-shadow(0 2px 2px #251400aa)}
+#woodStage[data-move=fan] .woodAdult{width:44%;height:70%;left:28%;top:19%}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.still) #woodDialog[open] [data-move=climb] .woodAdult{animation:sap166 9s ease-in-out both}
+ body:not(.still) #woodDialog[open] [data-move=rest] .woodAdult{animation:cling166 12s ease-in-out infinite}
+ body:not(.still) #woodDialog[open] [data-move=fan] .woodAdult{animation:open166 7s ease-in-out infinite}
+ body:not(.still) #woodDialog[open] [data-move=probe] .woodAdult{animation:walk166 14s ease-in-out both}
+ #woodStage.stop .woodAdult{animation-play-state:paused!important}
+}
+@keyframes sap166{0%{transform:translate(-18%,30%) rotate(7deg)}34%,53%{transform:translate(-11%,7%) rotate(12deg)}100%{transform:translate(4%,-26%) rotate(-5deg)}}
+@keyframes cling166{0%,75%,100%{transform:rotate(-10deg)}84%{transform:rotate(-7deg) translateY(-2%)}}
+@keyframes open166{0%,45%,100%{transform:scaleX(1)}63%,80%{transform:scaleX(.34)}}
+@keyframes walk166{0%{transform:translate(17%,29%) rotate(-19deg)}27%,43%{transform:translate(3%,7%) rotate(-9deg)}56%,72%{transform:translate(-4%,-12%) rotate(12deg)}100%{transform:translate(11%,-40%) rotate(10deg)}}
