@@ -70,6 +70,11 @@
 
 @keyframes wings164{0%,55%,100%{transform:scaleX(1)}76%{transform:scaleX(.72)}}
 @keyframes swim164{0%{offset-distance:0%}13%{offset-distance:19%}25%{offset-distance:25%}40%{offset-distance:46%}53%{offset-distance:51%}68%{offset-distance:73%}80%{offset-distance:76%}100%{offset-distance:100%}}
+.insfieldDialog{width:min(94vw,720px);border:0;border-radius:18px;background:#fffaf0;padding:18px;color:inherit}
+.insfieldDialog::backdrop{background:#162c29bc}
+.insfieldStrip{display:flex;flex-wrap:wrap;gap:5px}
+.insfieldStrip button{flex:1 1 110px;padding:5px;font-size:13px}
+.insfieldStrip img{display:block;width:100%;height:94px;object-fit:contain;background:#fff6e3;border-radius:9px}
 .inswoodStage{position:relative;isolation:isolate;aspect-ratio:2;overflow:hidden;margin:10px auto;border-radius:14px;background:url(assets/insects/trail/kabuto-bark.webp) center/auto 120% no-repeat,linear-gradient(#07251133,#0c24115e),url(assets/insects/trail/woods.webp) center/cover}
 .inswoodStage::before{content:"";position:absolute;inset:0;background:url(assets/insects/trail/oak-sprig.webp) right bottom/29% auto no-repeat}
 .inswoodStage .woodAdult{position:absolute;width:27%;height:53%;top:30%;left:37%;object-fit:contain;filter:drop-shadow(0 2px 2px #251400aa)}
@@ -85,3 +90,52 @@
 @keyframes cling166{0%,75%,100%{transform:rotate(-10deg)}84%{transform:rotate(-7deg) translateY(-2%)}}
 @keyframes open166{0%,45%,100%{transform:scaleX(1)}63%,80%{transform:scaleX(.34)}}
 @keyframes walk166{0%{transform:translate(17%,29%) rotate(-19deg)}27%,43%{transform:translate(3%,7%) rotate(-9deg)}56%,72%{transform:translate(-4%,-12%) rotate(12deg)}100%{transform:translate(11%,-40%) rotate(10deg)}}
+
+.insfieldStage{position:relative;isolation:isolate;aspect-ratio:2;overflow:hidden;margin:10px auto;border-radius:14px;background:linear-gradient(#09281944,#15291677),url(assets/insects/trail/grass.webp) center/cover}
+.insfieldStage[data-zone=tropics]{background-image:linear-gradient(#09281944,#15291677),url(assets/insects/trail/tropics.webp)}
+.insfieldStage[data-zone=grass]::after{content:"";position:absolute;inset:0;background:url(assets/insects/trail/tussock.webp) left bottom/26% auto no-repeat}
+.insfieldStage .fieldAdult{position:absolute;width:36%;height:59%;top:23%;left:32%;object-fit:contain;filter:drop-shadow(0 0 3px #fffbd8) drop-shadow(0 3px 2px #101f11aa)}
+.insfieldStage:is([data-move=trail],[data-move=carry]) .fieldAdult{height:32%;top:43%}
+@media(prefers-reduced-motion:no-preference){
+ .insLessonScene:not(.low) [data-move=leap] .fieldAdult{animation:field167leap 7s ease-in-out infinite}
+ @keyframes field167leap{0%,20%{transform:translateX(-32%)}26%{transform:translateY(-30%) rotate(-10deg)}32%,48%{transform:translateX(32%)}51%,69%{transform:translateX(32%) scaleX(-1)}75%{transform:scaleX(-1) translateY(-19%) rotate(-7deg)}81%,96%{transform:translateX(-32%) scaleX(-1)}100%{transform:translateX(-32%)}}
+ .insLessonScene:not(.low) [data-move=bound] .fieldAdult{animation:field167bound 6s ease-in-out infinite}
+ @keyframes field167bound{0%,20%{transform:translateX(-32%)}26%{transform:translateY(-24%) rotate(-10deg)}32%,48%{transform:translateX(32%)}51%,69%{transform:translateX(32%) scaleX(-1)}75%{transform:scaleX(-1) translateY(-19%) rotate(-7deg)}81%,96%{transform:translateX(-32%) scaleX(-1)}100%{transform:translateX(-32%)}}
+ .insLessonScene:not(.low) [data-move=hop] .fieldAdult{animation:field167hop 5s ease-in-out infinite}
+ @keyframes field167hop{0%,20%{transform:translateX(-32%)}26%{transform:translateY(-14%) rotate(-10deg)}32%,48%{transform:translateX(32%)}51%,69%{transform:translateX(32%) scaleX(-1)}75%{transform:scaleX(-1) translateY(-19%) rotate(-7deg)}81%,96%{transform:translateX(-32%) scaleX(-1)}100%{transform:translateX(-32%)}}
+ .insLessonScene:not(.low) [data-move=dash] .fieldAdult{animation:field167dash 6s ease-in-out infinite}
+ @keyframes field167dash{0%,20%{transform:translateX(-32%)}26%{transform:translateY(-2%) rotate(-10deg)}32%,48%{transform:translateX(32%)}51%,69%{transform:translateX(32%) scaleX(-1)}75%{transform:scaleX(-1) translateY(-3%) rotate(-7deg)}81%,96%{transform:translateX(-32%) scaleX(-1)}100%{transform:translateX(-32%)}}
+ .insLessonScene:not(.low) [data-move=trill] .fieldAdult{animation:field167trill 4s ease-in-out infinite}
+ @keyframes field167trill{0%,7%,96%,100%{transform:none}52%{transform:translate(0%,0%) rotate(-3deg)}56%,64%{transform:rotate(3deg)}60%,68%{transform:rotate(-3deg)}}
+ .insLessonScene:not(.low) [data-move=step] .fieldAdult{animation:field167step 8s ease-in-out infinite}
+ @keyframes field167step{0%,7%,96%,100%{transform:none}63%{transform:translate(25%,-14%) rotate(-9deg)}}
+ .insLessonScene:not(.low) [data-move=strike] .fieldAdult{animation:field167strike 6s ease-in-out infinite}
+ @keyframes field167strike{0%,72%,96%,100%{transform:none}76%{transform:translate(24%,3%) rotate(6deg)}}
+ .insLessonScene:not(.low) [data-move=sway] .fieldAdult{animation:field167sway 7s ease-in-out infinite}
+ @keyframes field167sway{0%,7%,96%,100%{transform:none}47%{transform:translate(6%,1%) rotate(8deg)}}
+ .insLessonScene:not(.low) [data-move=trail] .fieldAdult{animation:field167trail 8s ease-in-out infinite}
+ @keyframes field167trail{0%,20%{transform:translateX(-32%)}26%{transform:translateY(-5%) rotate(-10deg)}32%,48%{transform:translateX(32%)}51%,69%{transform:translateX(32%) scaleX(-1)}75%{transform:scaleX(-1) translateY(-3%) rotate(-7deg)}81%,96%{transform:translateX(-32%) scaleX(-1)}100%{transform:translateX(-32%)}}
+ .insLessonScene:not(.low) [data-move=rock] .fieldAdult{animation:field167rock 9s ease-in-out infinite}
+ @keyframes field167rock{0%,7%,96%,100%{transform:none}55%{transform:translate(-4%,2%) rotate(-7deg)}}
+ .insLessonScene:not(.low) [data-move=lift] .fieldAdult{animation:field167lift 7s ease-in-out infinite}
+ @keyframes field167lift{0%,7%,96%,100%{transform:none}63%{transform:translate(1%,-10%) rotate(-12deg)}}
+ .insLessonScene:not(.low) [data-move=pivot] .fieldAdult{animation:field167pivot 9s ease-in-out infinite}
+ @keyframes field167pivot{0%,7%,96%,100%{transform:none}42%{transform:translate(4%,-5%) rotate(17deg)}}
+ .insLessonScene:not(.low) [data-move=turn] .fieldAdult{animation:field167turn 8s ease-in-out infinite}
+ @keyframes field167turn{0%,7%,96%,100%{transform:none}60%{transform:translate(8%,-7%) rotate(-23deg);filter:brightness(1.22)}}
+ .insLessonScene:not(.low) [data-move=probe] .fieldAdult{animation:field167probe 7s ease-in-out infinite}
+ @keyframes field167probe{0%,7%,96%,100%{transform:none}57%{transform:translate(-3%,-16%) rotate(-4deg)}}
+ .insLessonScene:not(.low) [data-move=drift] .fieldAdult{animation:field167drift 9s ease-in-out infinite}
+ @keyframes field167drift{0%,7%,96%,100%{transform:none}54%{transform:translate(-5%,-3%) rotate(9deg)}}
+ .insLessonScene:not(.low) [data-move=ambush] .fieldAdult{animation:field167ambush 8s ease-in-out infinite}
+ @keyframes field167ambush{0%,76%,96%,100%{transform:none}80%{transform:translate(2%,-12%) rotate(4deg)}}
+ .insLessonScene:not(.low) [data-move=float] .fieldAdult{animation:field167float 10s ease-in-out infinite}
+ @keyframes field167float{0%,7%,96%,100%{transform:none}44%{transform:translate(23%,-16%) rotate(-16deg) scaleX(.48)}}
+ .insLessonScene:not(.low) [data-move=flash] .fieldAdult{animation:field167flash 6s ease-in-out infinite}
+ @keyframes field167flash{0%,7%,96%,100%{transform:none}39%{transform:translate(-26%,-14%) rotate(19deg) scaleX(.48)}}
+ .insLessonScene:not(.low) [data-move=carry] .fieldAdult{animation:field167carry 9s ease-in-out infinite}
+ @keyframes field167carry{0%,7%,96%,100%{transform:none}65%{transform:translate(34%,8%) rotate(-11deg)}}
+ .insLessonScene:not(.low) [data-move=climb] .fieldAdult{animation:field167climb 8s ease-in-out infinite}
+ @keyframes field167climb{0%,7%,96%,100%{transform:none}55%{transform:translate(-6%,-18%) rotate(7deg)}}
+ .insfieldStage.stop .fieldAdult{animation-play-state:paused!important}
+}

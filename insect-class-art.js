@@ -222,49 +222,49 @@ const InsectClassArt=[
   null,
   null,
   null,
-  null
+  "trail/acrida"
  ],
  [
   null,
   null,
   null,
   null,
-  null
+  "trail/lata"
  ],
  [
   null,
   null,
   null,
   null,
-  null
+  "trail/emma"
  ],
  [
   null,
   null,
   null,
   null,
-  null
+  "trail/bell"
  ],
  [
   null,
   null,
   null,
   null,
-  null
+  "trail/gamps"
  ],
  [
   null,
   null,
   null,
   null,
-  null
+  "trail/tenodera"
  ],
  [
   null,
   null,
   null,
   null,
-  null
+  "trail/hierodula"
  ],
  [
   null,
@@ -278,63 +278,63 @@ const InsectClassArt=[
   null,
   null,
   null,
-  null
+  "trail/mecopoda"
  ],
  [
   null,
   null,
   null,
   null,
-  null
+  "trail/hercules"
  ],
  [
   null,
   null,
   null,
   null,
-  null
+  "trail/chiron"
  ],
  [
   null,
   null,
   null,
   null,
-  null
+  "trail/rainbow"
  ],
  [
   null,
   null,
   null,
   null,
-  null
+  "trail/giraffa"
  ],
  [
   null,
   null,
   null,
   null,
-  null
+  "trail/phyllium"
  ],
  [
   null,
   null,
   null,
   null,
-  null
+  "trail/orchid"
  ],
  [
   null,
   null,
   null,
   null,
-  null
+  "trail/idea"
  ],
  [
   null,
   null,
   null,
   null,
-  null
+  "trail/menelaus"
  ],
  [
   null,
@@ -348,6 +348,6 @@ const InsectClassArt=[
   null,
   null,
   null,
-  null
+  "trail/goliath"
  ]
 ];

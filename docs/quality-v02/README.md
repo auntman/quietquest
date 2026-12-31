@@ -21,3 +21,6 @@
 ### ④ 昆虫の楽園
 [50種台帳](insect-targets.csv)・[34環境枠](insect-environment.csv)・[生活史出典](insect-life.csv)。各セルは必要最小数／独立試験参照数／授業試験参照数。成長差分は卵と完全変態の蛹、幼体は幼虫、改良は対象外。雌雄・齢・季節等の追加必要数は未確定。共通軌道を含む動作数は専用動作の完成数ではない。相互作用は訪花・巣・樹液等の演出候補。背景は種ごとの参照数で画像枚数ではない。環境は主課題に対応する区域配置用の代表キーで、共用を含む。全て暫定。生態の照合済み範囲は出典表の通り。
 再生成は node tests/insect-coverage.cjs --write と python tests/quality-coverage.py。管理用の仮番号と授業用従来IDは別。手動判定は acceptance.csv と inventory.csv に残し、自動生成表には直接記入しない。
+
+## 横断監査の運用（v0.8.167）
+共通品質管理v0.2を優先し、QuietQuest_cross_theme_audit_v0.1.zip（v0.8.164基点）の候補部分表を補助に使う。更新時は個別仕様の各節、候補全件と旧ID、必要数・独立・授業の各実装数、仮・旧画風・共通代用・未制作、検証証跡と残件を更新する。役割別必要総数の確定前に充足率は出さない。④は [節別](insect-audit.csv)・[対象](insect-targets.csv)・[環境](insect-environment.csv)・[旧ID](base-targets.csv)・[素材](inventory.csv) を併読。動作数は演出の割当数で、固有性や生態の合格数には含めない。

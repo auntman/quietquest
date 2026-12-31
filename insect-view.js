@@ -104,6 +104,55 @@
   $('sampleSpecies').value=preview==='kokuwa'?'11':preview==='kabuto'?'10':preview==='anax'?'22':preview==='locust'?'30':'0';
   $('sampleStart').click();
  }
+ const fieldData={
+  30:['locust-adult', 'leap', '大跳躍', '後ろ脚の曲がるところを探そう。'],
+  31:['acrida', 'bound', '斜め跳び', '頭の先から背中までの線を追おう。'],
+  32:['lata', 'hop', '小跳躍', '頭の形と体の長さを比べよう。'],
+  33:['emma', 'dash', '短い駆け足', '頭と胸の色を見比べよう。'],
+  34:['bell', 'trill', '細かな振動', '触角は体のどこまで届くかな？'],
+  35:['gamps', 'step', '草を登る', 'はねの模様を探そう。'],
+  36:['tenodera', 'strike', '待機と踏み込み', '前脚が折れる位置を見よう。'],
+  37:['hierodula', 'sway', '揺れと構え', '胸の長さと腹の幅を比べよう。'],
+  38:['ant-worker', 'trail', '足早な探索', '頭と腹の間をたどろう。'],
+  39:['mecopoda', 'rock', '葉のような揺れ', 'はねの中に葉脈に似た線はあるかな？'],
+  40:['hercules', 'lift', '角を持ち上げる', '上下の角の長さを比べよう。'],
+  41:['chiron', 'pivot', '角を左右へ', '角はどこから伸びているかな？'],
+  42:['rainbow', 'turn', '光を受けて旋回', '背中に何色見つかるかな？'],
+  43:['giraffa', 'probe', '大あごを先に前進', '大あごの内側の形を追おう。'],
+  44:['phyllium', 'drift', '葉揺れ', '脚と腹のふちを見比べよう。'],
+  45:['orchid', 'ambush', '静止と素早い前進', '花びらに似た部分を探そう。'],
+  46:['idea', 'float', '緩やかな滑空', '白いはねの黒い点をたどろう。'],
+  47:['menelaus', 'flash', '羽ばたきと旋回', '青い部分の外側は何色かな？'],
+  48:['cutter-worker', 'carry', '運搬経路を歩く', '巣の観察で葉を運ぶ様子も見てみよう。'],
+  49:['goliath', 'climb', '力強く登る', '胸のしま模様をたどろう。'],
+ };
+ for(const i of Object.keys(fieldData))$('fieldType').add(new Option(species[i][0],i));
+ function displayField(){
+  const i=+$('fieldType').value,[key,move,,task]=fieldData[i];
+  $('fieldStage').dataset.move=move;
+  const pic=new Image();pic.alt=species[i][0];pic.src=asset(key);pic.className='fieldAdult';
+  $('fieldStage').replaceChildren(pic);
+  $('fieldTask').textContent=task;
+  $('fieldInfo').textContent=InsectCandidates.notes[species[i][0]][1];
+  const group=Array.from({length:5},(_,j)=>5*Math.floor(i/5)+j);
+  $('fieldStage').dataset.zone=i<40?'grass':'tropics';
+  $('fieldHeading').textContent=(i<40?'草原':'熱帯林')+'の成虫 ・ '+species[i][0];
+  $('fieldStrip').replaceChildren(...group.map(j=>{
+   const b=btn(species[j][0],()=>{$('fieldType').value=j;displayField()});
+   const img=new Image();img.src=asset(fieldData[j][0]);img.alt='';b.prepend(img);
+   b.setAttribute('aria-pressed',String(i===j));return b;
+  }));
+  $('fieldPause').hidden=$('still').checked||matchMedia('(prefers-reduced-motion: reduce)').matches;
+ }
+ $('fieldType').onchange=displayField;
+ $('fieldPause').onclick=()=>{$('fieldPause').textContent=$('fieldStage').classList.toggle('stop')?'動かす':'動きを止める'};
+ $('fieldClose').onclick=()=>$('fieldDialog').close();
+ $('fieldStart').onclick=()=>{displayField();$('fieldDialog').showModal()};
+ $('myField').onclick=()=>{$('fieldType').value=focus;$('fieldStart').click()};
+ if(['grass','tropics'].includes(preview)){
+  $('fieldType').value=preview==='grass'?31:40;
+  $('fieldStart').click();
+ }
  const woodData={
   10:['kabuto-adult','climb','樹液へ登る','オスの見本。角の先はどんな形かな？'],
   11:['kokuwa-adult','climb','樹液へ登る','オスの見本。細長い大あごの内側に注目しよう。'],
@@ -232,7 +281,7 @@
  };
  // Reuse adult views only. Never substitute an adult for an immature stage.
  for(let i=0;i<species.length;i++){
-  const adult=woodData[i]?.[0]||waterData[i]?.[0]||flowerData[i]?.[0]||(nestKinds[i]&&nestKinds[i][1]+'-worker');
+  const adult=fieldData[i]?.[0]||woodData[i]?.[0]||waterData[i]?.[0]||flowerData[i]?.[0]||(nestKinds[i]&&nestKinds[i][1]+'-worker');
   if(adult&&!illustrations[i])illustrations[i]=[null,null,null,adult];
  }
  function nestRank(f){
@@ -313,6 +362,7 @@
   }
   watch.value=focus;
   const f=lab.field(s,focus),unit=f.colony?'組':'世代';
+  $('myField').hidden=!fieldData[focus];
   $('myWoods').hidden=!woodData[focus];
   $('myWater').hidden=!waterData[focus];
   $('myFlower').hidden=!flowerData[focus];
