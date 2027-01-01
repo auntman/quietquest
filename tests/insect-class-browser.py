@@ -125,6 +125,11 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         wait_until(page,"document.querySelectorAll('#insHistory li').length===1")
         assert page.locator('#insHistory li').count()==1
         assert page.locator('#insTimeline img').count()==1
+        assert page.evaluate("""()=>{
+          const image=$('insTimeline').querySelector('img'),option=$('insectWatch').selectedOptions[0];
+          for(let i=0;i<10;i++)InsectClass.panel();
+          return image && image===$('insTimeline').querySelector('img') && option===$('insectWatch').selectedOptions[0];
+        }""")
         page.click('#pause')
         page.evaluate("lastTick=performance.now()-1000;tick()")
         assert page.evaluate('run.insect50.s.time<2')

@@ -119,7 +119,7 @@ const InsectClass=(()=>{
   a.clock=record.ms;a.s.time=a.clock/1000;
   return a;
  }
- function reset(){cached=view=null;by('insRound').value='';by('insectLesson').hidden=true}
+ function reset(){cached=view=bookOwner=null;rosterKey=null;by('insRound').value='';by('insectLesson').hidden=true}
  function start(mode,test){
   return !test&&mode==='continue'&&p.insect50?restore(p.insect50):blank(crypto.getRandomValues(new Uint32Array(1))[0]);
  }
@@ -143,13 +143,15 @@ const InsectClass=(()=>{
   return view;
  }
  const phases=['卵','幼虫','脱皮後の幼虫','蛹','成虫'];
- let limit=8,notebookKey='';
+ let limit=8,notebookKey='',bookOwner=null,shownLimit=0,rosterKey=null;
  function notebook(a,f){
   const book=by('insectNotebook');
   book.hidden=!f;
   if(!f||!book.open)return;
   const key=[a.focus,f.generation,f.step,a.events.length].join('/');
-  if(key!==notebookKey){limit=8;notebookKey=key}
+  if(a===bookOwner&&key===notebookKey&&shownLimit===limit)return;
+  if(a!==bookOwner||key!==notebookKey)limit=8;
+  bookOwner=a;notebookKey=key;shownLimit=limit;
   const line=by('insTimeline'),list=by('insHistory');
   line.replaceChildren();list.replaceChildren();
   const steps=f.steps.length===3?[0,1,2,4]:[0,1,2,3,4];
@@ -374,7 +376,11 @@ const InsectClass=(()=>{
   const zone=f&&a.s.zones[f.zone];
   by('insectZone').textContent=f?lab.areas[f.zone]+'　Lv.'+zone.level+'　環境素材 '+zone.owned.length+'点　観察 '+f.records.reduce((n,r)=>n+r.checks.length,0)+'回':'';
   by('insectReport').textContent=a?'発見 '+a.s.size+' / 50種　区域 '+a.s.open+' / 6　有効育成 '+Math.floor(a.s.time/60)+'分':'50種版は「継続育成」で保存。図鑑・単発・テストは保存しません。';
-  sel.replaceChildren(...species.flatMap(([name],i)=>a?.s.seen[i]?[new Option(name+' × '+a.s.seen[i],i)]:[]));
+  const counts=a?species.map((_,i)=>a.s.seen[i]||0).join(','):'';
+  if(counts!==rosterKey){
+   rosterKey=counts;
+   sel.replaceChildren(...species.flatMap(([name],i)=>a?.s.seen[i]?[new Option(name+' × '+a.s.seen[i],i)]:[]));
+  }
   if(f)sel.value=a.focus;
   by('insectPrompt').textContent=f?'第'+f.generation+(f.colony?'組':'世代')+'・'+f.steps[f.phase]+'　'+f.task+' '+(f.challenge||f.context):'発見すると観察課題が表示されます。';
   if(f){
