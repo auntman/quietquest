@@ -382,7 +382,7 @@ const InsectClass=(()=>{
    sel.replaceChildren(...species.flatMap(([name],i)=>a?.s.seen[i]?[new Option(name+' × '+a.s.seen[i],i)]:[]));
   }
   if(f)sel.value=a.focus;
-  by('insectPrompt').textContent=f?'第'+f.generation+(f.colony?'組':'世代')+'・'+f.steps[f.phase]+'　'+f.task+' '+(f.challenge||f.context):'発見すると観察課題が表示されます。';
+  by('insectPrompt').textContent=f?'第'+f.generation+(f.colony?'組':'世代')+'・'+f.steps[f.phase]+'　'+f.task+(f.placed?'':' '+f.context):'発見すると観察課題が表示されます。';
   if(f){
    if(beetle(a.focus)){
     const [home,question]=beetleStudy(a.focus,f.step,zone.placed.includes(12));

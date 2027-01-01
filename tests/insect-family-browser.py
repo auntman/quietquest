@@ -50,8 +50,11 @@ with sync_playwright() as pw:
         page.evaluate("n=>{for(let i=0;i<n;i++)document.getElementById('five').click()}",n)
         assert page.locator('#stagePair').get_attribute('class')=='event'+str(step)
         assert page.evaluate("document.querySelector('#stagePair img:last-child').getAnimations().length===1")
+        if step==4:
+            assert '白い翅' in page.inner_text('#compare')
         page.click('#observeNow')
         if step==1:
+            assert '食べた跡' in page.inner_text('#compare')
             assert 'feeding' in page.locator('#scene').get_attribute('class')
             assert page.is_visible('#compare')
             old=snapshot()

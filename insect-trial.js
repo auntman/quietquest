@@ -70,6 +70,58 @@ const InsectTrial=(()=>{
   44:[16,'葉と体の輪郭を比べてみよう。'],
   46:[6,'幼虫はどの部分を食べて育つかな？']
  };
+ // Compare the drawings. A display layer does not establish diet or an egg-laying site.
+ const adultCompare=[
+  '白い翅と花の色は、どちらがよく目立つかな？',
+  '黄色い翅は白い花と緑の葉のどちらに近い色かな？',
+  '翅のふちとミカンの葉のふちを指でたどってみよう。',
+  '翅の黒い線とニンジンの葉の細い線を比べよう。',
+  'スイバの葉と翅の先は、どちらがとがって見える？',
+  '翅の白い帯は、スミレの葉の色を背景にすると見つけやすいかな？',
+  null,null,null,'クチナシの葉の上に重ねると、透明な翅から何が見えそう？',
+  '角と体の色は、土の色とどう違うかな？',null,'大あごの曲がり方を朽ち木の輪郭と比べよう。',
+  '朽ち木の色に近いのは、頭と背中のどちらかな？',
+  '大あごとヤナギの枝を比べ、曲がり方の違いを探そう。',
+  null,null,null,'白い点と黒い体は、木の幹の上でどう見えそう？',
+  '背中のすじと幹の模様は、どちら向きにのびているかな？',
+  '水面の色と腹の色は、どこが似ているかな？',
+  '赤い腹がいちばん目立ちそうな水辺の色を探そう。',
+  'ヨシの茎と細長い腹を、同じ向きに並べて想像しよう。',
+  '腹のしま模様は、流れの明るい所と暗い所のどちらで目立ちそう？',
+  '黒い翅の輪郭が見やすい場所を水辺の絵から探そう。',
+  '水の中を進むときに使いそうなあしを探そう。',
+  'ヨシにつかまるとしたら、どのあしが使えそう？',
+  null,'流れの白い所と暗い所で、光の見え方を想像しよう。',
+  '岸辺の土の色と、背中の色を比べよう。',
+  null,null,'草の中にかくれるなら、体をどちらに向けるとよいかな？',
+  '落ち葉に重なると、長い触角と体のどちらが見つけやすいかな？',
+  '黒い体と落ち葉の色を比べてみよう。',
+  '草の葉と重なると、長い後ろあしはどこまで見えそう？',
+  '枝に似ているのは体のどの部分かな？',null,null,
+  '葉のふちと、背中をおおう翅のふちを比べよう。',
+  '長い角の先が見やすい背景を探そう。','角の先と林の枝の形を比べよう。','木漏れ日の中で体の色はどう見えそう？',
+  '大あごと朽ち木の色は、どこが違うかな？',null,null,
+  '白い翅の黒いすじと葉のすじを比べよう。',
+  '青い翅のふちがはっきり見える背景はどこかな？',
+  '運ぶ葉とまわりの葉を見比べるなら、どこに注目する？',
+  '背中の白い模様が目立つ場所を林の絵から探そう。'
+ ];
+ function comparison(i,step,pair){
+  if(step===4)return adultCompare[i]||pair[1];
+  if(step===0)return [36,37,45].includes(i)?
+   '卵を包む形と、背景にある形を見比べよう。':
+   '卵の絵と似た色や形を、背景から探そう。';
+  if(step===3)return '蛹の色は背景のどこに近いかな？ 輪郭をたどろう。';
+  if(step===1&&[0,1,2,3,4,5,9,12,18,23,28,43,46].includes(i))return pair[1];
+  const early=step===1;
+  return [
+   early?'幼虫の体の色と、植物の色を比べよう。':'幼虫の体のふしと植物の模様を見比べよう。',
+   early?'木や土に似た色を幼虫の絵から探そう。':'幼虫の頭と体では、どちらが背景にまぎれそう？',
+   early?'水辺の絵で、幼虫の輪郭が見やすそうな場所はどこ？':'幼虫の体を水辺の明るい所と暗い所に重ねて想像しよう。',
+   early?'幼虫と草原の色の似ている所を探そう。':'草原の中で幼虫を探すなら、どんな形を目印にする？',
+   early?'幼虫の色に似ている場所を林の絵から探そう。':'幼虫の体のふちと、林の中の形を比べよう。'
+  ][Math.floor(i/10)];
+ }
  function field(s,i){
   if(!Number.isInteger(i)||i<0||i>=species.length||!s.seen[i])return null;
   const l=life(s,i),zone=Math.floor(i/10),z=s.zones[zone],pair=links[i];
@@ -88,7 +140,7 @@ const InsectTrial=(()=>{
   ][step];
   const colony=[6,7,38,48].includes(i);
   const wait=Math.max(0,Math.ceil(((l.steps.length===3?2400:3600)+300-l.age)/60));
-  return {...l,zone,generation,records,step,event,adult,task,context,challenge:placed?pair[1]:null,colony,material,
+  return {...l,zone,generation,records,step,event,adult,task,context,challenge:placed?comparison(i,step,pair):null,colony,material,
    placed:!!placed,owned:z.owned.includes(material),checked:!!current?.checks.some(c=>c.step===step),
    wait,ready:adult&&!wait&&!!current?.checks.some(c=>c.step===4)};
  }
