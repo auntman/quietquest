@@ -222,11 +222,19 @@ const InsectTrial=(()=>{
  }
  // Only draw acquired scenery. Keep the observed habitat visible without changing save order.
  const scenery=Object.freeze({0:'blossom',12:'kabuto-bark',14:'tussock',15:'shrub',17:'log',
-  18:'humus',19:'litter',20:'bank',21:'sand',24:'reed',26:'pond-moss',27:'ant-nest',28:'bee-nest'});
+  18:'humus',19:'litter',20:'bank',21:'sand',22:'brook',23:'marsh',24:'reed',25:'river-stones',26:'pond-moss',27:'ant-nest',28:'bee-nest',29:'perch'});
  function layers(zone,preferred,feeding=false){
   const ids=zone.placed.filter(id=>scenery[id]);
   const priority=id=>feeding&&id===0?2:id===preferred?1:0;
-  return ids.sort((a,b)=>priority(b)-priority(a)).slice(0,2);
+  ids.sort((a,b)=>priority(b)-priority(a));
+  // Show one water type per scene. Pair it with a shelter or perch if available.
+  const first=ids[0];
+  if(first===22||first===23){
+   const companion=first===22?25:29;
+   const next=ids.includes(companion)?companion:ids.find(id=>id!==22&&id!==23);
+   return next===undefined?[first]:[first,next];
+  }
+  return ids.slice(0,2);
  }
  return {scenery,layers,field,life,fresh,act,areas,requirements,restore,unlocked,categories,lessonDraw};
 })();

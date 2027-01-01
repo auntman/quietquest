@@ -34,3 +34,10 @@ for(const id of Object.keys(lab.scenery).map(Number)){
  assert.ok(fs.existsSync('assets/insects/trail/'+lab.scenery[id]+'.webp'));
  assert.equal(lab.layers({placed:[15,17,id]},id)[0],id);
 }
+
+const shore={placed:[23,24,22,29,25]};
+assert.deepEqual([...lab.layers(shore,22)],[22,25]);
+assert.deepEqual([...lab.layers(shore,23)],[23,29]);
+assert.deepEqual([...lab.layers({placed:[22,23]},23)],[23]);
+assert.deepEqual([...lab.layers({placed:[24,22]},22)],[22,24]);
+assert.deepEqual(shore.placed,[23,24,22,29,25]);
