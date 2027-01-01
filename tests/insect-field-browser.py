@@ -42,6 +42,17 @@ with sync_playwright() as pw:
         assert page.locator('#fieldStrip button').count()==5
         page.click('#fieldPause')
         assert page.locator('.fieldAdult').evaluate("e=>e.getAnimations()[0].playState==='paused'")
+        if i in (30,31,32,33,38):
+            assert page.locator('.fieldAdult').evaluate("""el=>{
+              const a=el.getAnimations()[0],t=a.effect.getTiming().duration;
+              const sample=n=>{
+                a.currentTime=t*n/100;
+                return new DOMMatrix(getComputedStyle(el).transform);
+              };
+              for(let n=0;n<=100;n++)if(Math.abs(sample(n).a)<.95)throw Error('collapsed '+n);
+              return sample(48).a>0&&sample(50).a<0&&sample(98).a<0&&
+                sample(23).e<sample(29).e&&sample(73).e>sample(79).e&&sample(26).f<0;
+            }""")
         page.locator('#fieldStage').screenshot(path=f'/tmp/grass{i}.png')
         page.click('#fieldPause')
     page.set_viewport_size({'width':360,'height':700})

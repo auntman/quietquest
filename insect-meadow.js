@@ -15,7 +15,7 @@ const InsectMeadow=(()=>{
  function info(i,k){
   if(!questions[i-30]||k===4)return null;
   const mantis=i===36||i===37;
-  if(!k)return ['egg',mantis?'卵鞘（卵の入ったかたまり）':'卵の拡大見本'];
+  if(!k)return ['egg',mantis?(i===36?'丸みのある卵鞘（らんしょう）。枝のどこを包んでいるかな？':'縦長の卵鞘（らんしょう）。枝に沿った形をたどろう。'):'卵の拡大見本'];
   if(k===3)return i===38?['cocoon','まゆの中で蛹になるよ。見えているのはまゆの外側だよ。']:null;
   return [mantis&&k===1?'hatch':['jump','bound','hop','run','feel','climb','reach','pose','brood','rock'][i-30],questions[i-30][k-1]];
  }

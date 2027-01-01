@@ -11,7 +11,7 @@
 .meadowStudy[data-action=hatch] .emerging2{--flight:90%;--tilt:40deg}
 .meadowStudy[data-action=jump]{--motion:hop171;--h:-29%}
 .meadowStudy[data-action=bound]{--motion:hop171;--h:-24%;--duration:8s}
-.meadowStudy[data-action=hop]{--motion:hop171;--h:-13%;--duration:6s}
+.meadowStudy[data-action=hop]{--stride:24%;--motion:hop171;--h:-13%;--duration:6s}
 .meadowStudy[data-action=run]{--motion:hop171;--h:-2%;--duration:5s}
 .meadowStudy[data-action=feel]{--motion:peek171;--angle:4deg}
 .meadowStudy[data-action=climb]{--motion:peek171;--angle:-16deg}
@@ -26,7 +26,21 @@
  .meadowStudy[data-action=hatch] .young171.emerging2{animation-delay:1.2s}
 }
 @keyframes emerge171{0%{transform:translateY(-80%) rotate(88deg) scale(.1);opacity:0}33%{opacity:1;transform:translateY(-30%) rotate(90deg) scale(.7)}100%{transform:translate(var(--flight),20%) rotate(var(--tilt))}}
-@keyframes hop171{0%,12%,100%{transform:translateX(-36%)}19%{transform:translateY(var(--h)) rotate(-9deg)}26%,46%{transform:translateX(36%)}50%,66%{transform:translateX(36%) scaleX(-1)}73%{transform:translateY(var(--h)) scaleX(-1) rotate(-9deg)}81%,96%{transform:translateX(-36%) scaleX(-1)}}
+/* The sprite faces right. Flip only while at rest, never interpolate through zero. */
+@keyframes hop171{
+ 0%,16%,100%{transform:translateX(calc(-1 * var(--stride,36%)))}
+ 20%{transform:translateX(calc(-1 * var(--stride,36%))) scaleY(.96)}
+ 23%{transform:translate(calc(-.5 * var(--stride,36%)),calc(.75 * var(--h))) rotate(-8deg)}
+ 26%{transform:translateY(var(--h)) rotate(-2deg)}
+ 29%{transform:translate(calc(.5 * var(--stride,36%)),calc(.75 * var(--h))) rotate(6deg)}
+ 32%,46%{transform:translateX(var(--stride,36%));animation-timing-function:step-end}
+ 50%,66%{transform:translateX(var(--stride,36%)) scaleX(-1)}
+ 70%{transform:translateX(var(--stride,36%)) scale(-1,.96)}
+ 73%{transform:translate(calc(.5 * var(--stride,36%)),calc(.75 * var(--h))) rotate(8deg) scaleX(-1)}
+ 76%{transform:translateY(var(--h)) rotate(2deg) scaleX(-1)}
+ 79%{transform:translate(calc(-.5 * var(--stride,36%)),calc(.75 * var(--h))) rotate(-6deg) scaleX(-1)}
+ 82%,96%{transform:translateX(calc(-1 * var(--stride,36%))) scaleX(-1);animation-timing-function:step-end}
+}
 @keyframes peek171{34%,57%{transform:translate(7%,-5%) rotate(var(--angle))}}
 @keyframes reach171{0%,56%,80%,100%{transform:none}62%{transform:translateX(13%) rotate(5deg)}}
 @keyframes brood171{42%,54%{transform:scaleX(.94) rotate(-5deg)}}
