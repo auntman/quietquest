@@ -1,5 +1,7 @@
 """Insect lesson acceptance with a separate projector and isolated browser profile."""
 import functools
+import json
+import copy
 import http.server
 import os
 from pathlib import Path
@@ -124,6 +126,52 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         assert '自動再訪' in page.inner_text('#insProgressBody')
         page.locator('#insProgressBody button').first.click()
         assert '自動再訪' in page.inner_text('#insEvidence')
+        # A second completed round and a fresh active world.
+        page.evaluate("p.insect50=structuredClone(p.insectRounds[0]);InsectClass.panel()")
+        page.click('#insNewRound')
+        wait_until(page,'p.insectRounds.length===2&&!document.querySelector("#insNewRound").disabled')
+        page.select_option('#insRound','1')
+        with page.expect_download() as dl:
+            page.evaluate("document.getElementById('backup').click()")
+        backup=json.loads(dl.value.path().read_text())
+        def restore(payload):
+            page.set_input_files('#restore',dict(name='world.json',mimeType='application/json',
+                                                  buffer=json.dumps(payload).encode()))
+            wait_until(page,"!document.getElementById('restore').value&&!document.body.inert")
+            return page.inner_text('#alert')
+        page.evaluate("p.name='復元前';lastFinal=null")
+        before=page.evaluate('JSON.stringify(data)')
+        for kind in ['broken','incomplete','trash']:
+            bad=copy.deepcopy(backup)
+            profile=next(x for x in bad['profiles'] if x['id']==bad['active'])
+            if kind=='incomplete':
+                profile['insectRounds'][1]=profile['insect50']
+            else:
+                profile['insectRounds'][1]['events'][0][2]=99
+            if kind=='trash':
+                bad['trash']=[dict(date='2027-01-01',profile=dict(profile,id='deleted'))]
+                del profile['insectRounds']
+            assert '復元できません' in restore(bad)
+            assert page.evaluate('JSON.stringify(data)')==before
+        for failure in ['persist=async()=>false',
+                        'selectProfile=id=>{selectProfile=window.realSelect;throw Error("画面切替失敗")}']:
+            page.evaluate('window.realPersist=persist;window.realSelect=selectProfile;'+failure+';true')
+            assert '復元できません' in restore(backup)
+            page.evaluate('persist=window.realPersist;true')
+            assert page.evaluate('JSON.stringify(data)')==before
+        page.select_option('#theme','insects')
+        page.check('#insect50')
+        page.select_option('#insRound','1')
+        assert '復元しました' in restore(backup)
+        page.select_option('#theme','insects')
+        page.check('#insect50')
+        assert page.input_value('#insRound')==''
+        page.reload()
+        wait_until(page,'ready')
+        saved=next(x for x in backup['profiles'] if x['id']==backup['active'])
+        for key in ['insect50','insectRounds','worlds','catalog','name']:
+            assert page.evaluate('key=>p[key]',key)==saved[key],key
+        print('PASS two rounds, full backup, corruption, trash, rollback and reload')
         assert not errors,errors
         browser.close()
 print('PASS legacy, four goals, notebook, title dates, certificate PDF, failed save, archive and reload')

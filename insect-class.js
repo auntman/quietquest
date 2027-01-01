@@ -119,7 +119,7 @@ const InsectClass=(()=>{
   a.clock=record.ms;a.s.time=a.clock/1000;
   return a;
  }
- function reset(){cached=view=null;by('insectLesson').hidden=true}
+ function reset(){cached=view=null;by('insRound').value='';by('insectLesson').hidden=true}
  function start(mode,test){
   return !test&&mode==='continue'&&p.insect50?restore(p.insect50):blank(crypto.getRandomValues(new Uint32Array(1))[0]);
  }
