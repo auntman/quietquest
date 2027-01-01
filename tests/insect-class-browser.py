@@ -167,11 +167,20 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         page.click('#insGarden summary')
         assert page.locator('#insGardenList p').count()==6
         page.eval_on_selector_all('#insGardenList img','imgs=>Promise.all(imgs.map(i=>{i.loading="eager";return i.decode()}))')
-        assert page.evaluate("new Set([...document.querySelectorAll('#insGardenList img')].map(i=>i.src)).size") == 21
+        assert page.evaluate("new Set([...document.querySelectorAll('#insGardenList img')].map(i=>i.src)).size") == 34
         assert page.locator('#insGardenList .insTree img').count()==4
         assert 'シダレヤナギの例' in page.inner_text('#insGardenList')
         assert '34 / 34' in page.inner_text('#insGardenTitle')
         page.click('#insGarden summary')
+        before_show=page.evaluate('run.insect50.events.length')
+        for key,asset in [('4-6','parsonsia'),('0-7','gardenia'),('3-13','miscanthus'),('4-16','understory'),('5-30','starflower'),('5-31','moongrass'),('5-32','prism-leaf'),('5-33','glow-log')]:
+            page.select_option('#insShow',key)
+            for tab in (page,projector):
+                wait_until(tab,f"document.querySelector('.insLessonScene .insStill[src$=\"{asset}.webp\"]')?.naturalWidth>0")
+                assert ('架空' in tab.inner_text('.insLessonScene'))==key.startswith('5-')
+            assert page.is_disabled('#insectCheck') and page.is_disabled('#insectNext')
+        page.select_option('#insShow','')
+        assert page.evaluate('run.insect50.events.length')==before_show
         for i,kind in [(6,'bee'),(7,'bumble'),(38,'ant'),(48,'cutter')]:
             page.select_option('#insectWatch',str(i))
             assert page.input_value('#insSide')==''

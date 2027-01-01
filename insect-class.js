@@ -98,9 +98,15 @@ const InsectClass=(()=>{
   menu.hidden=!a;
   compare.textContent=f?.placed&&!a.side?'環境と比べよう ・ '+materialName(f.material)+'　'+f.challenge:'';
   compare.hidden=!compare.textContent;
+  const pick=by('insShow');
+  by('insShowLabel').hidden=!run||!a;
   if(!a)return;
   const zones=a.s.zones.slice(0,a.s.open);
   const total=new Set(zones.flatMap(z=>z.owned)).size;
+  const choices=zones.flatMap((z,i)=>z.placed.map(id=>new Option(lab.areas[i]+' ・ '+materialName(id),i+'-'+id)));
+  pick.replaceChildren(new Option('昆虫の観察',''),...choices);
+  pick.value=a.exhibit||'';
+  by('insShowLabel').hidden=!run||!choices.length;
   by('insGardenTitle').textContent='環境のコレクション　'+total+' / '+InsectCandidates.materials.length+'種類';
   by('insGardenList').replaceChildren(...zones.map((z,i)=>{
    const row=document.createElement('p'),title=document.createElement('strong');
@@ -167,6 +173,13 @@ const InsectClass=(()=>{
   by('insectCheck').disabled=!run||!f||f.checked;
   by('insectCheck').textContent=f?.checked?'記録済み':'観察を記録';
   by('insectNext').disabled=!run||!f?.ready;
+  if(run&&a?.exhibit){
+   const [area,id]=a.exhibit.split('-').map(Number);
+   by('insColony').hidden=by('insCompare').hidden=true;
+   by('insectCheck').disabled=by('insectNext').disabled=true;
+   by('insectZone').textContent=lab.areas[area]+' ・ '+materialName(id);
+   by('insectPrompt').textContent=area===5?'物語の中の素材です。どこが光って見えるかな？':lab.leafQuestions[id]||'形や色を見比べよう。';
+  }
  }
  function advance(r,seconds){
   const a=r.insect50,prior=Math.floor((a.s.time-(a.s.families[a.focus]?.at(-1)?.start??a.s.joined[a.focus]??0))/60);
@@ -178,7 +191,7 @@ const InsectClass=(()=>{
   if(a.events.length>=12000||s.total>=10000){warn('昆虫50種の試験上限です。記録を保持します。');return false}
   if(selected!==null&&(!manual||selected<0||selected>=s.open*10))return false;
   lab.lessonDraw(s,selected);
-  a.side="";
+  a.side="";a.exhibit="";
   const i=a.focus=s.last.i,[name,tier]=species[i],rarity=['N','UC','R','SR'].indexOf(tier);
   a.events.push([Math.floor(a.clock),manual?1:0,i,Number(selected!==null)]);
   r.world.total=s.total;
@@ -199,13 +212,21 @@ const InsectClass=(()=>{
  by('insectCheck').onclick=()=>note(2);
  by('insectNext').onclick=()=>{if(confirm('今の記録を残して次の卵から育てますか？'))note(3)};
  by('insect50').onchange=panel;
- by('insectWatch').onchange=()=>{const a=current();if(a){a.side='';a.focus=+by('insectWatch').value;panel();draw(true)}};
+ by('insectWatch').onchange=()=>{const a=current();if(a){a.exhibit='';a.side='';a.focus=+by('insectWatch').value;panel();draw(true)}};
  by('insSide').onchange=()=>{
   const a=run?.insect50;
   if(!a||!lab.field(a.s,a.focus)?.colony)return;
   a.side=by('insSide').value;panel();draw(true);
  };
+ by('insShow').onchange=()=>{
+  const a=run?.insect50;if(!a)return;
+  a.exhibit=by('insShow').value;panel();draw(true);
+ };
  function frame(a,hide){
+  if(!hide&&a.exhibit){
+   const [area,id]=a.exhibit.split('-').map(Number);
+   if(area<a.s.open&&a.s.zones[area]?.placed.includes(id))return {i:a.focus,size:a.s.size,area,material:id};
+  }
   const i=a.focus,f=lab.field(a.s,i);
   const x={i,hide,size:a.s.size,step:f?.step??0};
   if(!hide&&a.side&&f?.colony){
@@ -219,15 +240,15 @@ const InsectClass=(()=>{
  function render(world,x,state){
   let box=world.querySelector('.insLessonScene');
   if(!x){box?.remove();return}
-  const key=[x.i,x.step,x.hide,x.side,x.level,x.layers].join('/');
+  const key=[x.i,x.step,x.hide,x.side,x.level,x.layers,x.area,x.material].join('/');
 
   if(!box){box=document.createElement('div');box.className='insLessonScene';world.append(box)}
   box.classList.toggle('low',state.motion==='still'||['light','still'].includes(state.habitatQuality));
   box.classList.toggle('paused',!!state.message?.pause||['一時停止','終了','準備中'].includes(state.status));
   if(box.dataset.key===key)return;
   box.dataset.key=key;
-  const area=Math.max(0,Math.floor(x.i/10));
-  box.style.background='center / cover url(assets/insects/trail/'+['flowers','woods','pond','grass','tropics'][area]+'.webp)';
+  const area=x.area??Math.max(0,Math.floor(x.i/10));
+  box.style.background='center / cover url(assets/insects/trail/'+['flowers','woods','pond','grass','tropics','fantasy'][area]+'.webp)';
   if(!x.hide&&!x.side&&x.layers?.length){
    const base=box.style.backgroundImage;
    const plants=x.layers.filter(id=>scenery[id]).slice(0,2).map((id,j)=>
@@ -240,6 +261,12 @@ const InsectClass=(()=>{
   const picture=(parent,cls,path)=>{
    const pic=new Image();pic.src='assets/insects/'+path+'.webp';pic.alt='';pic.className=cls;parent.append(pic);
   };
+  if(scenery[x.material]){
+   picture(box,'insStill','trail/'+scenery[x.material]);
+   const label=document.createElement('span');
+   label.textContent=lab.areas[area]+' ・ '+materialName(x.material)+(area===5?'（架空）':'');
+   box.append(label);return;
+  }
   if(x.side&&InsectNests[x.i]){
    const [,kind,food,task]=InsectNests[x.i],inside=x.side==='in';
    const [brood,question]=InsectRooms[kind];

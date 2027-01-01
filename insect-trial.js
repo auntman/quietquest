@@ -227,8 +227,8 @@ const InsectTrial=(()=>{
   10:'葉のつけ根からのびる太いすじをたどろう。',
   11:'絵はシダレヤナギの例。葉の細さと枝の向きを見よう。'
  });
- const scenery=Object.freeze({0:'blossom',8:'kunugi',9:'konara',10:'enoki',11:'willow',12:'kabuto-bark',14:'tussock',15:'shrub',17:'log',
-  18:'humus',19:'litter',20:'bank',21:'sand',22:'brook',23:'marsh',24:'reed',25:'river-stones',26:'pond-moss',27:'ant-nest',28:'bee-nest',29:'perch'});
+ const scenery=Object.freeze({0:'blossom',1:'host-citrus',2:'host-carrot',3:'host-trefoil',4:'host-sorrel',5:'host-violet',6:'parsonsia',7:'gardenia',8:'kunugi',9:'konara',10:'enoki',11:'willow',12:'kabuto-bark',13:'miscanthus',14:'tussock',15:'shrub',16:'understory',17:'log',
+  18:'humus',19:'litter',20:'bank',21:'sand',22:'brook',23:'marsh',24:'reed',25:'river-stones',26:'pond-moss',27:'ant-nest',28:'bee-nest',29:'perch',30:'starflower',31:'moongrass',32:'prism-leaf',33:'glow-log'});
  function layers(zone,preferred,feeding=false){
   const ids=zone.placed.filter(id=>scenery[id]);
   const priority=id=>feeding&&id===0?2:id===preferred?1:0;
