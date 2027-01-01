@@ -1,3 +1,9 @@
+## 2027-01-02　④熱帯林の授業・投影試験拡張（未公開）
+
+- 87e37619e3ce94b94345afa023d70a689ea1dd4d でINS41〜50のInsectClassArt成虫キー・InsectViews・両CSSのセレクタとキーフレーム名が一致。試験用CSSから授業用CSSを生成規則に従い再構築し全文一致を確認。画像追加・保存処理変更なし。
+- tests/insect-class-browser.pyに両画面の描画関数で成虫画像読み込み、動作名、停止・警告停止・終了・再開の同一アニメーション維持、軽量・静止・通常復帰時の要素維持を追加。ブラウザ未実行。通信を含む実授業の全種確認とは区別。
+- 復旧時はcheckpoint/colony-08193から先に検証。次にこの枝でnode tests/insect-coverage.cjs、python tests/insect-tropical-alpha.py、python tests/insect-field-browser.py、python tests/insect-class-browser.pyを実行。公開前に版・キャッシュの更新が必要。学校実機・教師承認は保留。
+
 ## 2027-01-02　④熱帯林の試験変更（未公開・版番号未更新）
 
 - 退避元 8def85d3f2b5cd889af84363885091bbe6e87a54。先にv0.8.193候補の試験・公開を行い、差分だけ次版に取り込む。授業と独立試験のCSS生成規則を照合し、変更前の生成結果が一致。

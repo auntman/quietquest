@@ -96,7 +96,33 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
                   InsectClass.render(host,x,{motion:'normal'});
                   await Promise.all([...host.querySelectorAll('img')].map(im=>im.decode()));
                   const bug=host.querySelector(young);
-                  if(step===4){if(bug||!host.querySelector(i<30?'.inswaterPic':'.fieldAdult'))throw Error('adult');continue}
+                  if(step===4){
+                    const adult=host.querySelector(i<30?'.inswaterPic':'.fieldAdult');
+                    if(bug||!adult||(i>=40&&!adult.naturalWidth))throw Error('adult '+i);
+                    if(i<40)continue;
+                    const [key,move]=InsectViews[i];
+                    const name='field167'+move;
+                    if(!adult.src.endsWith('/'+key+'.webp')||
+                       adult.parentNode.dataset.move!==move||
+                       getComputedStyle(adult).animationName!==name)throw Error('tropical mapping '+i);
+                    const original=adult.getAnimations()[0];
+                    for(const state of [{status:'一時停止'},{message:{pause:true}},{status:'終了'}]){
+                      InsectClass.render(host,x,state);
+                      if(adult.getAnimations()[0]!==original||
+                         getComputedStyle(adult).animationPlayState!=='paused')throw Error('adult pause '+i);
+                      InsectClass.render(host,x,{motion:'normal'});
+                      if(adult.getAnimations()[0]!==original||
+                         getComputedStyle(adult).animationPlayState!=='running')throw Error('adult resume '+i);
+                    }
+                    for(const state of [{habitatQuality:'light'},{habitatQuality:'still'},{motion:'still'}]){
+                      InsectClass.render(host,x,state);
+                      if(getComputedStyle(adult).animationName!=='none'||
+                         host.querySelector('.fieldAdult')!==adult)throw Error('adult still '+i);
+                      InsectClass.render(host,x,{motion:'normal'});
+                      if(getComputedStyle(adult).animationName!==name)throw Error('adult restore '+i);
+                    }
+                    continue;
+                  }
                   if(!bug||!bug.naturalWidth)throw Error('missing image '+i);
                   const moving=step===1||step===2;
                   if(!!bug.getAnimations().length!==moving)throw Error('motion '+i);
