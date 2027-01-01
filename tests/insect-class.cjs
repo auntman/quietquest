@@ -59,3 +59,29 @@ for(const focus of [10,11]){
 assert.equal(lesson.areaLabel({i:10,size:7}),'樹液の雑木林 ・ 発見 7 / 50種');
 assert.equal(lesson.areaLabel({i:11,size:7,hide:true}),'');
 assert.equal(lesson.areaLabel({i:11,size:7,area:5}),'光の幻想庭園 ・ 発見 7 / 50種');
+// Placement is replayed in order, including the draws between edits.
+{
+ const state=lab.fresh(87),events=[];
+ const draw=()=>{
+  state.time+=60;lab.lessonDraw(state);
+  events.push([state.time*1000,0,state.last.i,0]);
+ };
+ const edit=(zone,id)=>{
+  lab.act(state,[1,zone,id]);events.push([state.time*1000,4,zone,id]);
+ };
+ draw();draw();edit(0,state.zones[0].owned[0]);
+ for(let j=0;j<9;j++)draw();
+ assert.equal(state.zones[0].placed.length,0);
+ edit(0,-1);
+ for(let j=0;j<400;j++)draw();
+ assert(state.zones[4].owned.includes(16));
+ events.push([state.time*1000,5,4,3]);
+ const data={format:'QQ-insect-lesson-2',seed:87,ms:state.time*1000,events};
+ const restored=lesson.restore(JSON.parse(JSON.stringify(data)));
+ assert.equal(restored.region,3);
+ assert.equal(restored.focus,state.last.i);
+ assert.equal(JSON.stringify(restored.s),JSON.stringify(state));
+ assert.throws(()=>lesson.restore({...data,format:'QQ-insect-lesson-1'}));
+ for(const row of [[0,4,0,0],[0,4,0,-1],[0,4,1,1],[0,5,4,2],[0,5,4,999]])
+  assert.throws(()=>lesson.restore({...data,events:[row]}));
+}

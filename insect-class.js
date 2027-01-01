@@ -2,6 +2,9 @@
 // Separate, opt-in profile log. The independent trial's draw clock and JSON never enter this record.
 const InsectClass=(()=>{
  const lab=InsectTrial,{species}=InsectCandidates,by=id=>document.getElementById(id);
+ const regions=['共通','熱帯アメリカ','東南アジア','オーストラリア北東部','熱帯アフリカ'];
+ const plants=['understory','bromeliad','rattan','tree-fern','ensete'];
+ const artFor=(id,region)=>id===16?plants[region]||plants[0]:scenery[id];
  let cached=null,view=null;
  const code=i=>'INS'+String(i+1).padStart(2,'0');
  function blank(seed){return {s:lab.fresh(seed),events:[],focus:-1,clock:0}}
@@ -18,16 +21,24 @@ const InsectClass=(()=>{
     lab.lessonDraw(s,value?id:null);
     if(s.last.i!==id)throw Error('昆虫の抽選記録が一致しません');
    }else if(op===2||op===3)lab.act(s,[op,id,value]);
-   else throw Error('昆虫の記録種別が不正です');
+   else if(op===4){
+    if(value===-1&&!s.zones[id]?.manual)throw Error('自動配置済みです');
+    lab.act(s,[1,id,value]);
+   }else if(op===5&&id===4&&s.open>4&&s.zones[4].owned.includes(16)&&value>=0&&value<regions.length){
+    session.region=value;
+   }else throw Error('昆虫の記録種別が不正です');
   }catch(error){s.time=before;throw error}
-  events.push(row);session.focus=id;
+  events.push(row);if(op<4)session.focus=id;else session.edited=true;
  }
  function restore(record){
-  if(record?.format!=='QQ-insect-lesson-1'||!Number.isInteger(record.seed)||record.seed<0||record.seed>4294967295||
+  if(!['QQ-insect-lesson-1','QQ-insect-lesson-2'].includes(record?.format)||!Number.isInteger(record.seed)||record.seed<0||record.seed>4294967295||
    !Array.isArray(record.events)||record.events.length>12000||!Number.isSafeInteger(record.ms)||record.ms<0||record.ms>1e12)
    throw Error('昆虫50種の授業記録を確認してください');
   const a=blank(record.seed);
-  for(const row of record.events)apply(a,row);
+  for(const row of record.events){
+   if(record.format==='QQ-insect-lesson-1'&&row?.[1]>=4)throw Error('旧形式に配置記録があります');
+   apply(a,row);
+  }
   if(record.ms<a.s.time*1000-.01)throw Error('昆虫の経過時間が不正です');
   a.clock=record.ms;a.s.time=a.clock/1000;
   return a;
@@ -39,7 +50,7 @@ const InsectClass=(()=>{
  function save(r){
   if(r.test||r.mode!=='continue')return;
   const a=r.insect50;
-  p.insect50={format:'QQ-insect-lesson-1',seed:a.s.seed,ms:Math.floor(a.clock),events:a.events.slice()};
+  p.insect50={format:a.edited?'QQ-insect-lesson-2':'QQ-insect-lesson-1',seed:a.s.seed,ms:Math.floor(a.clock),events:a.events.slice()};
   cached=p.insect50;view=a;
  }
  function checkpoint(r){if(!r.test&&r.mode==='continue'){save(r);persist(true)}}
@@ -100,6 +111,12 @@ const InsectClass=(()=>{
  }
  const scenery=lab.scenery;
  const materialName=id=>InsectCandidates.materials[id][0];
+ function arrange(op,zone,value){
+  const a=run?.insect50;if(!a)return;
+  try{apply(a,[Math.floor(a.clock),op,zone,value])}catch(e){warn(e.message);return}
+  if(a.exhibit===zone+'-'+value&&op===4)a.exhibit='';
+  checkpoint(run);options(a);draw(true);
+ }
  function garden(a,f){
   const menu=by('insGarden'),compare=by('insCompare');
   menu.hidden=!a;
@@ -120,16 +137,32 @@ const InsectClass=(()=>{
    const row=document.createElement('p'),title=document.createElement('strong');
    title.textContent=(i===f?.zone?'観察中 ・ ':'')+lab.areas[i]+'　Lv.'+(z.level||1)+'　'+lab.categories(z)+'分類';
    row.append(title,document.createElement('br'));
-   if(!z.placed.length)row.append('まだ素材がありません');
-   for(const id of z.placed){
-    const item=document.createElement('span');
+   if(!z.owned.length)row.append('まだ素材がありません');
+   else row.append(z.manual?'手動配置　':'自動配置　');
+   if(run&&z.manual){
+    const auto=document.createElement('button');auto.type='button';auto.dataset.auto=i;
+    auto.textContent='すべて自動配置に戻す';auto.onclick=()=>arrange(4,i,-1);row.append(auto);
+   }
+   if(i===4&&z.owned.includes(16)){
+    const label=document.createElement('label'),select=document.createElement('select');
+    label.textContent='植生の見本（生息地の指定ではありません）';
+    select.id='insRegion';select.disabled=!run;
+    regions.forEach((name,n)=>select.add(new Option(name,n)));
+    select.value=a.region||0;select.onchange=()=>arrange(5,4,+select.value);
+    label.append(select);row.append(label);
+   }
+   for(const id of z.owned){
+    const item=document.createElement('button'),placed=z.placed.includes(id);
+    item.type='button';item.disabled=!run;item.dataset.slot=i+'-'+id;
+    item.setAttribute('aria-pressed',String(placed));
+    item.onclick=()=>arrange(4,i,id);
     item.className='insMaterial';
     if(scenery[id]){
      const img=new Image();img.loading='lazy';img.alt='';
-     img.src='assets/insects/trail/'+scenery[id]+'.webp';
+     img.src='assets/insects/trail/'+artFor(id,a.region)+'.webp';
      item.append(img);
     }
-    item.append(materialName(id));
+    item.append(materialName(id)+(placed?' ・ 配置中':' ・ 保管中'));
     if(lab.leafQuestions[id]){
      item.classList.add('insTree');
      const question=document.createElement('small');
@@ -237,7 +270,7 @@ const InsectClass=(()=>{
  function frame(a,hide){
   if(!hide&&a.exhibit){
    const [area,id]=a.exhibit.split('-').map(Number);
-   if(area<a.s.open&&a.s.zones[area]?.placed.includes(id))return {i:a.focus,size:a.s.size,area,material:id};
+   if(area<a.s.open&&a.s.zones[area]?.placed.includes(id))return {i:a.focus,size:a.s.size,area,material:id,region:id===16?a.region:undefined};
   }
   const i=a.focus,f=lab.field(a.s,i);
   const x={i,hide,size:a.s.size,step:f?.step??0};
@@ -247,12 +280,13 @@ const InsectClass=(()=>{
   if(f&&!hide&&!x.side){
    x.layers=lab.layers(a.s.zones[f.zone],beetle(i)&&f.adult?12:f.material);
   }
+  if(x.layers?.includes(16))x.region=a.region;
   return x;
  }
  function render(world,x,state){
   let box=world.querySelector('.insLessonScene');
   if(!x){box?.remove();return}
-  const key=[x.i,x.step,x.hide,x.side,x.level,x.layers,x.area,x.material].join('/');
+  const key=[x.i,x.step,x.hide,x.side,x.level,x.layers,x.area,x.material,x.region].join('/');
 
   if(!box){box=document.createElement('div');box.className='insLessonScene';world.append(box)}
   box.classList.toggle('low',state.motion==='still'||['light','still'].includes(state.habitatQuality));
@@ -264,7 +298,7 @@ const InsectClass=(()=>{
   if(!x.hide&&!x.side&&x.layers?.length){
    const base=box.style.backgroundImage;
    const plants=x.layers.filter(id=>scenery[id]&&!(beetle(x.i)&&id===(x.step===4?12:x.i===10?18:17))).slice(0,2).map((id,j)=>
-    'url(assets/insects/trail/'+scenery[id]+'.webp) no-repeat '+(j?'right':'left')+' bottom / 24% auto');
+    'url(assets/insects/trail/'+artFor(id,x.region)+'.webp) no-repeat '+(j?'right':'left')+' bottom / 24% auto');
    if(plants.length)box.style.background=[...plants,base+' center / cover'].join(',');
   }
   box.replaceChildren();
@@ -274,9 +308,9 @@ const InsectClass=(()=>{
    const pic=new Image();pic.src='assets/insects/'+path+'.webp';pic.alt='';pic.className=cls;parent.append(pic);
   };
   if(scenery[x.material]){
-   picture(box,'insStill','trail/'+scenery[x.material]);
+   picture(box,'insStill','trail/'+artFor(x.material,x.region));
    const label=document.createElement('span');
-   label.textContent=lab.areas[area]+' ・ '+materialName(x.material)+(area===5?'（架空）':'');
+   label.textContent=lab.areas[area]+' ・ '+materialName(x.material)+(area===5?'（架空）':'')+(x.material===16&&x.region?' ・ '+regions[x.region]+'の例':'');
    box.append(label);return;
   }
   if(x.side&&InsectNests[x.i]){

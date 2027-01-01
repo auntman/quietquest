@@ -141,8 +141,15 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         page.click('#pause')
         wait_until(projector,"!!document.querySelector('.insLessonScene.paused')")
         page.click('#pause')
+        assert page.evaluate("p.insect50.format==='QQ-insect-lesson-1'")
+        page.click('#insGarden summary')
+        slot=page.locator('#insGardenList [data-slot]').first
+        slot.click()
+        assert slot.get_attribute('aria-pressed')=='false'
+        page.click('#insGarden summary')
         page.click('#end')
         assert page.evaluate('persist(true)')
+        assert page.evaluate("p.insect50.format==='QQ-insect-lesson-2'")
         page.evaluate('validate(structuredClone(data));true')
         assert page.evaluate(legacy)==before
         saved=page.evaluate('JSON.stringify(p.insect50)')
@@ -155,6 +162,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         page.select_option('#theme','insects')
         page.check('#insect50')
         page.click('#start')
+        assert page.evaluate("run.insect50.s.zones[0].manual&&!run.insect50.s.zones[0].placed.includes(run.insect50.s.zones[0].owned[0])")
         assert page.evaluate('run.insect50.s.total===2&&InsectTrial.field(run.insect50.s,0).step===4')
         page.click('#end')
         assert page.evaluate('InsectClass.restore(p.insect50).s.families[0][0].checks.map(c=>c.step)')==[0,1]
@@ -190,6 +198,16 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         assert page.locator('#insGardenList .insTree img').count()==4
         assert 'シダレヤナギの例' in page.inner_text('#insGardenList')
         assert '34 / 34' in page.inner_text('#insGardenTitle')
+        page.select_option('#insShow','4-16')
+        for n,art in enumerate(['bromeliad','rattan','tree-fern','ensete'],1):
+            page.select_option('#insRegion',str(n))
+            for tab in (page,projector):
+                wait_until(tab,f"document.querySelector('.insLessonScene .insStill')?.src.endsWith('/{art}.webp') && document.querySelector('.insLessonScene .insStill').naturalWidth>0")
+        page.select_option('#insRegion','0')
+        page.click('[data-slot="4-16"]')
+        assert page.input_value('#insShow')==''
+        page.click('[data-auto="4"]')
+        assert page.locator('[data-slot="4-16"]').get_attribute('aria-pressed')=='true'
         page.click('#insGarden summary')
         before_show=page.evaluate('run.insect50.events.length')
         for key,asset in [('4-6','parsonsia'),('0-7','gardenia'),('3-13','miscanthus'),('4-16','understory'),('5-30','starflower'),('5-31','moongrass'),('5-32','prism-leaf'),('5-33','glow-log')]:
