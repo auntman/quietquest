@@ -221,7 +221,13 @@ const InsectTrial=(()=>{
   while(s.open<6&&unlocked(s,s.open))s.open++;
  }
  // Only draw acquired scenery. Keep the observed habitat visible without changing save order.
- const scenery=Object.freeze({0:'blossom',12:'kabuto-bark',14:'tussock',15:'shrub',17:'log',
+ const leafQuestions=Object.freeze({
+  8:'細長い葉のふちに、どんなぎざぎざがあるかな？',
+  9:'葉のつけ根から先まで、どこがいちばん広いかな？',
+  10:'葉のつけ根からのびる太いすじをたどろう。',
+  11:'絵はシダレヤナギの例。葉の細さと枝の向きを見よう。'
+ });
+ const scenery=Object.freeze({0:'blossom',8:'kunugi',9:'konara',10:'enoki',11:'willow',12:'kabuto-bark',14:'tussock',15:'shrub',17:'log',
   18:'humus',19:'litter',20:'bank',21:'sand',22:'brook',23:'marsh',24:'reed',25:'river-stones',26:'pond-moss',27:'ant-nest',28:'bee-nest',29:'perch'});
  function layers(zone,preferred,feeding=false){
   const ids=zone.placed.filter(id=>scenery[id]);
@@ -236,5 +242,5 @@ const InsectTrial=(()=>{
   }
   return ids.slice(0,2);
  }
- return {scenery,layers,field,life,fresh,act,areas,requirements,restore,unlocked,categories,lessonDraw};
+ return {leafQuestions,scenery,layers,field,life,fresh,act,areas,requirements,restore,unlocked,categories,lessonDraw};
 })();

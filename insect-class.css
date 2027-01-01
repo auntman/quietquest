@@ -34,3 +34,7 @@
 
 #insGardenList .insMaterial{display:inline-flex;align-items:center;gap:.35em;padding:.25em .55em;margin:.15em;border:1px solid #95bba5;border-radius:.65em}
 #insGardenList img{width:3em;height:2.4em;object-fit:contain}
+
+#insGardenList .insTree{vertical-align:top;flex-direction:column;width:min(10em,90%);white-space:normal}
+#insGardenList .insTree img{width:100%;height:7em;object-fit:contain}
+#insGardenList .insTree small{line-height:1.5;text-align:left}

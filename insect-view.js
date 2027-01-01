@@ -626,7 +626,7 @@
   $('materials').replaceChildren(...z.owned.map(j=>{
    const on=z.placed.includes(j);
    const b=btn(materials[j][0]+' ・ '+(on?'配置中':'保管中'),()=>place(j));
-   b.title=materials[j][1];b.setAttribute('aria-pressed',String(on));return b;
+   b.title=lab.leafQuestions[j]||materials[j][1];b.setAttribute('aria-pressed',String(on));return b;
   }));
   $('album').textContent='試験図鑑　通常 '+s.size+' / 50　幻想 '+s.bonus[0].length+' / 4　特別 '+s.bonus[1].length+' / 3　素材 '+new Set(s.zones.flatMap(q=>q.owned)).size+' / 34';
   if($('album').parentNode.open)ledger();

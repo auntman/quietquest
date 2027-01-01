@@ -115,7 +115,13 @@ const InsectClass=(()=>{
      img.src='assets/insects/trail/'+scenery[id]+'.webp';
      item.append(img);
     }
-    item.append(materialName(id));row.append(item);
+    item.append(materialName(id));
+    if(lab.leafQuestions[id]){
+     item.classList.add('insTree');
+     const question=document.createElement('small');
+     question.textContent=lab.leafQuestions[id];item.append(question);
+    }
+    row.append(item);
    }
    return row;
   }));
