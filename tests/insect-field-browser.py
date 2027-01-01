@@ -53,6 +53,23 @@ with sync_playwright() as pw:
               return sample(48).a>0&&sample(50).a<0&&sample(98).a<0&&
                 sample(23).e<sample(29).e&&sample(73).e>sample(79).e&&sample(26).f<0;
             }""")
+        if i in (41,44,45,48):
+            assert page.locator('.fieldAdult').evaluate("""(el,i)=>{
+              const a=el.getAnimations()[0], duration=a.effect.getTiming().duration;
+              const at=n=>{
+                a.currentTime=duration*n/100;
+                return new DOMMatrix(getComputedStyle(el).transform);
+              };
+              if(i===41||i===44)return at(29).b<0&&at(66).b>0;
+              if(i===45)return at(65).f===0&&at(73).f>0&&at(77).f<0;
+              let prev=at(0);
+              for(let n=1;n<=100;n++){
+                const m=at(n);
+                if(Math.abs(m.a)<.98||(m.e-prev.e)*m.a<-.01)throw Error('carry '+n);
+                prev=m;
+              }
+              return at(45).a>0&&at(50).a<0&&at(95).a<0&&at(0).a>0;
+            }""",i)
         page.locator('#fieldStage').screenshot(path=f'/tmp/grass{i}.png')
         page.click('#fieldPause')
     page.set_viewport_size({'width':360,'height':700})
