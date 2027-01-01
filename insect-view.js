@@ -383,9 +383,10 @@
  function flower(){
   const id=+$('flowerType').value,[bug,plant,move,task]=flowerData[id];
   $('flowerScene').dataset.move=move;
+  $('flowerScene').dataset.visitor=id;
   setPicture($('flowerBug'),bug,species[id][0]);
   setPicture($('flowerPlant'),plant,plant==='aphids'?'アブラムシ':plant==='clover'?'シロツメクサ':'コスモス');
-  $('flowerTask').textContent=task;
+  $('flowerTask').textContent=task+(id<6?' 飛ぶ道すじはゲームの演出です。':'');
   $('flowerInfo').textContent=InsectCandidates.notes[species[id][0]][1];
  }
  $('flowerType').onchange=flower;

@@ -138,6 +138,8 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         page.evaluate("InsectClass.advance(run,3100);draw(true)")
         for tab in (page,projector):
             wait_until(tab,"document.querySelector('.insflowerBug')?.naturalWidth>0")
+            wait_until(tab,"document.querySelector('.insflowerScene')?.dataset.visitor==='0'")
+            assert tab.evaluate("getComputedStyle(document.querySelector('.insflowerBug')).getPropertyValue('--loop').trim()==='11s'")
         page.click('#pause')
         wait_until(projector,"!!document.querySelector('.insLessonScene.paused')")
         page.click('#pause')

@@ -23,7 +23,7 @@ data=load(r"""const vm=require('node:vm'),fs=require('node:fs');
 console.log(JSON.stringify(vm.runInNewContext(['insect-candidates','insect-trial','insect-class-art'].map(n=>fs.readFileSync(n+'.js','utf8')).join('\n')+
  ';(()=>{let s=InsectTrial.fresh(1);for(let i=0;i<2000;i++)InsectTrial.act(s,[0,-1,1]);return [InsectTrial.scenery,InsectClassArt,InsectCandidates.materials,InsectCandidates.species.map((_,i)=>InsectTrial.field(s,i).material)]})()')))""")
 scenery,art,materials,linked=data
-coverage=read(root/'docs/insect-review/coverage-08184.csv')
+coverage=read(root/'docs/insect-review/coverage-08185.csv')
 science=read(out/'insect-life.csv')
 assert len(art)==len(coverage)==len(science)==50
 rows=[['仮番号','候補名','生活史']+[k+' 必要/独立/授業' for k in categories]+['観察課題','環境キー','動作内容','補完対象','素材区分','照合URL','授業受入']]

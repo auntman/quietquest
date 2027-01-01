@@ -279,20 +279,43 @@ summary{cursor:pointer;font-weight:bold}
 #flowerScene[data-move=walk] #flowerBug{width:19%;height:34%;left:43%;top:39%}
 #flowerScene[data-move=visit] #flowerBug{left:43%;width:30%}
 @media(prefers-reduced-motion:no-preference){
- body:not(.still) #flowerDialog[open] #flowerBug{animation:visit163 11s ease-in-out infinite}
- body:not(.still) #flowerDialog[open] [data-move=sail] #flowerBug{animation-duration:15s}
- body:not(.still) #flowerDialog[open] [data-move=dip] #flowerBug{animation-duration:8s}
  body:not(.still) #flowerDialog[open] [data-move=hover] #flowerBug{animation:hover163 4s ease-in-out infinite}
  body:not(.still) #flowerDialog[open] [data-move=walk] #flowerBug{animation:walk163 12s ease-in-out infinite}
  body:not(.still) #flowerDialog[open] [data-move=visit] #flowerBug{animation:bee163 9s ease-in-out infinite}
 }
-@keyframes visit163{
- 0%{transform:translate(-38%,10%) rotate(48deg)}100%{transform:translate(-38%,10%) rotate(408deg)}
- 25%{transform:translate(20%,-15%) rotate(75deg) scaleX(.82)}
- 44%,57%{transform:translate(64%,5%) rotate(98deg)}
- 67%{transform:translate(56%,12%) rotate(220deg) scaleX(.75)}
- 87%{transform:translate(-32%,16%) rotate(291deg)}
+/* Staged paths for observation, not measured insect trajectories.
+   Targets are relative to the existing cosmos and clover heads. */
+#flowerScene[data-visitor="0"]{--loop:11s;--rise:-30%;--home:14%;--turn:55%;--landing:27%;--reach:105%;--bank:56deg}
+#flowerScene[data-visitor="1"]{--loop:9s;--rise:21%;--home:-12%;--turn:31%;--landing:-16%;--reach:99%;--bank:111deg}
+#flowerScene[data-visitor="2"]{--loop:15s;--rise:-37%;--home:32%;--turn:15%;--landing:25%;--reach:101%;--bank:73deg}
+#flowerScene[data-visitor="3"]{--loop:14s;--rise:29%;--home:-19%;--turn:47%;--landing:23%;--reach:103%;--bank:105deg}
+#flowerScene[data-visitor="4"]{--loop:8s;--rise:36%;--home:18%;--turn:60%;--landing:12%;--reach:151%;--bank:90deg;--size:.72}
+#flowerScene[data-visitor="5"]{--loop:13s;--rise:-15%;--home:39%;--turn:2%;--landing:29%;--reach:104%;--bank:64deg}
+#flowerScene:is([data-move=glide],[data-move=dip],[data-move=sail]) #flowerBug{
+ width:26%;height:48%;top:23%;left:22%;
+ transform:translate(var(--reach),var(--landing)) rotate(90deg) scale(var(--size,1))
 }
+@media(prefers-reduced-motion:no-preference){
+ body:not(.still) #flowerDialog[open] #flowerScene:is([data-move=glide],[data-move=dip],[data-move=sail]) #flowerBug{
+  animation:visit185 var(--loop) linear infinite
+ }
+ body:not(.still) #flowerDialog[open] #flowerScene:is([data-move=glide],[data-move=dip],[data-move=sail]) #flowerPlant{
+  transform-origin:50% 95%;animation:stem185 var(--loop) ease-in-out infinite
+ }
+}
+@keyframes visit185{
+ 0%{transform:translate(-51%,var(--home)) rotate(30deg) scale(var(--size,1))}
+ 100%{transform:translate(-51%,var(--home)) rotate(390deg) scale(var(--size,1))}
+ 12%{transform:translate(-19%,var(--rise)) rotate(var(--bank)) scale(var(--size,1)) scaleX(.58)}
+ 25%{transform:translate(39%,var(--rise)) rotate(93deg) scale(var(--size,1))}
+ 36%{transform:translate(82%,var(--landing)) rotate(92deg) scale(var(--size,1)) scaleX(.64)}
+ 43%,61%{transform:translate(var(--reach),var(--landing)) rotate(90deg) scale(var(--size,1))}
+ 52%{transform:translate(var(--reach),var(--landing)) rotate(92deg) scale(var(--size,1)) scaleX(.74)}
+ 69%{transform:translate(87%,40%) rotate(208deg) scale(var(--size,1)) scaleX(.55)}
+ 81%{transform:translate(var(--turn),42%) rotate(275deg) scale(var(--size,1))}
+ 93%{transform:translate(-45%,39%) rotate(295deg) scale(var(--size,1)) scaleX(.65)}
+}
+@keyframes stem185{0%,40%,72%,100%{transform:rotate(0)}46%,60%{transform:rotate(-1.6deg)}65%{transform:rotate(.65deg)}}
 @keyframes hover163{0%,100%{transform:translateX(9%)}40%{transform:translate(17%,4%)}70%{transform:translate(14%,-4%)}}
 @keyframes walk163{0%,100%{transform:translate(64%,-43%)}45%,54%{transform:translate(-20%,12%)}58%{transform:translate(-20%,12%) scaleX(-1)}94%{transform:translate(64%,-43%) scaleX(-1)}}
 @keyframes bee163{0%,100%{transform:translate(-90%,-10%)}45%,60%{transform:translate(20%,24%) rotate(28deg)}65%{transform:translate(20%,24%) scaleX(-1)}95%{transform:translate(-90%,-10%) scaleX(-1)}}

@@ -36,13 +36,24 @@ with sync_playwright() as pw:
         page.set_input_files('#load',{'name':'insect.json','mimeType':'application/json','buffer':json.dumps(data).encode()})
     page.goto(base+'insect-trail.html?preview=flowers',timeout=60000)
     page.set_viewport_size({'width':390,'height':740})
+    routes=set()
     for i in range(10):
         page.select_option('#flowerType',str(i))
         page.evaluate("Promise.all([...document.querySelectorAll('#flowerScene img')].map(im=>im.decode()))")
-        assert page.locator('#flowerBug').evaluate('e=>e.getAnimations().length===1')
+        assert page.locator('#flowerBug').evaluate('e=>e.getAnimations().length===1'),(i,page.locator('#flowerBug').evaluate('e=>e.getAnimations().map(a=>a.animationName)'))
+        if i<6:
+            routes.add(page.evaluate("""()=>{
+              const bug=document.querySelector('#flowerBug'),plant=document.querySelector('#flowerPlant');
+              const [a]=bug.getAnimations(),[b]=plant.getAnimations();
+              if(a.animationName!=='visit185'||b.animationName!=='stem185')throw Error('missing flower motion');
+              return a.effect.getTiming().duration
+            }"""))
         assert page.evaluate("document.querySelector('#flowerDialog').scrollWidth<=390")
         page.locator('#flowerScene').screenshot(path=f'/tmp/flower{i}.png')
+    assert len(routes)==6
     page.emulate_media(reduced_motion='reduce')
+    page.select_option('#flowerType','0')
+    assert not page.locator('#flowerPlant').evaluate('e=>e.getAnimations().length')
     assert not page.locator('#flowerBug').evaluate('e=>e.getAnimations().length')
     page.click('#flowerClose')
     page.click('#sampleStart')

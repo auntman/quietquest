@@ -557,7 +557,7 @@ const InsectClass=(()=>{
   }else if(detail){
    const scene=document.createElement('div');
    if(area===0){
-    scene.className='insflowerScene';scene.dataset.move=detail[2];
+    scene.className='insflowerScene';scene.dataset.move=detail[2];scene.dataset.visitor=x.i;
     picture(scene,'insflowerPlant','trail/'+detail[1]);picture(scene,'insflowerBug',file);
    }else if(area===3||area===4){
     scene.className='insfieldStage';scene.dataset.move=detail[1];
