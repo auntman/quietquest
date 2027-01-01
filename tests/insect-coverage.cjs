@@ -25,7 +25,7 @@ d.species.forEach(([name,,flag],i)=>{
  rows.push(['INS'+String(i+1).padStart(2,'0'),lab.areas[f.zone],name,flag,f.kind,a.filter(Boolean).join(' / '),adult||'未実装',missing.join('・')||'なし',moves.join('・')||'未実装',!moves.length?'専用素材と動作':flowers[i]&&!nests[i]&&![8,9].includes(i)?'訪花共通・種別調整':'種別精度確認',f.challenge,adult?'暫定・未承認':'独立試験未使用']);
 });
 const csv=rows.map(row=>row.map(v=>'"'+v.replaceAll('"','""')+'"').join(',')).join('\n')+'\n';
-const path='docs/insect-review/coverage-08179.csv';
+const path='docs/insect-review/coverage-08180.csv';
 if(process.argv.includes('--write'))fs.writeFileSync(path,csv);
 else assert.equal(fs.readFileSync(path,'utf8'),csv);
 const art=d.species.map((_,i)=>{

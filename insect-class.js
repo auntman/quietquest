@@ -82,7 +82,7 @@ const InsectClass=(()=>{
    for(const c of [...f.records[j].checks].reverse()){
     if(list.childElementCount>=limit)break outer;
     const item=document.createElement('li');
-    item.textContent='第'+(j+1)+unit+'　'+phases[c.step]+' ・ '+Math.floor(c.time/60)+'分'+(c.material==null?'':' ・ '+InsectCandidates.materials[c.material][0]);
+    item.textContent='第'+(j+1)+unit+'　'+phases[c.step]+' ・ '+Math.floor(c.time/60)+'分'+(c.material==null?'':' ・ '+(beetle(a.focus)&&c.step===4?'区域の素材：':'')+InsectCandidates.materials[c.material][0]);
     list.append(item);
    }
   }
@@ -91,12 +91,20 @@ const InsectClass=(()=>{
  }
  by('insectNotebook').ontoggle=()=>{if(by('insectNotebook').open)panel()};
  by('insMore').onclick=()=>{limit+=8;panel()};
+ const beetle=i=>i===10||i===11;
+ function beetleStudy(i,step,sap){
+  const stag=i===11,home=stag?'朽ち木の中':'腐葉土の中';
+  if(step===4)return sap?['樹液の出る幹','樹液に近づいたとき、口はどこにあるかな？']:['雑木林','樹液の出る幹が加わると、どこに向かうかな？'];
+  if(step===3)return [stag?'朽ち木の中の蛹室':'土の中の蛹室',stag?'蛹の大あごを探そう。':'蛹の角と脚を探そう。'];
+  return [home,step===0?'卵の形をたどってみよう。':step===1?'幼虫の頭と脚はどこかな？':'体の曲がり方と節を見比べよう。'];
+ }
  const scenery=lab.scenery;
  const materialName=id=>InsectCandidates.materials[id][0];
  function garden(a,f){
   const menu=by('insGarden'),compare=by('insCompare');
   menu.hidden=!a;
   compare.textContent=f?.placed&&!a.side?'環境と比べよう ・ '+materialName(f.material)+'　'+f.challenge:'';
+  if(f?.adult&&beetle(a.focus))compare.textContent='';
   compare.hidden=!compare.textContent;
   const pick=by('insShow');
   by('insShowLabel').hidden=!run||!a;
@@ -145,6 +153,10 @@ const InsectClass=(()=>{
   if(f)sel.value=a.focus;
   by('insectPrompt').textContent=f?'第'+f.generation+(f.colony?'組':'世代')+'・'+f.steps[f.phase]+'　'+f.task+' '+(f.challenge||f.context):'発見すると観察課題が表示されます。';
   if(f){
+   if(beetle(a.focus)){
+    const [home,question]=beetleStudy(a.focus,f.step,zone.placed.includes(12));
+    by('insectPrompt').textContent='第'+f.generation+'世代 ・ '+phases[f.step]+' ・ '+home+'　'+question;
+   }
    if(InsectEarly.tasks[a.focus]&&!f.adult)by('insectPrompt').append(' '+InsectEarly.tasks[a.focus][f.step]);
    const study=InsectPond.info(a.focus,f.step);
    const meadow=InsectMeadow.info(a.focus,f.step)||InsectTropical.info(a.focus,f.step);
@@ -233,7 +245,7 @@ const InsectClass=(()=>{
    x.side=a.side;x.level=insectNestRank(f).level;
   }
   if(f&&!hide&&!x.side){
-   x.layers=lab.layers(a.s.zones[f.zone],f.material);
+   x.layers=lab.layers(a.s.zones[f.zone],beetle(i)&&f.adult?12:f.material);
   }
   return x;
  }
@@ -251,9 +263,9 @@ const InsectClass=(()=>{
   box.style.background='center / cover url(assets/insects/trail/'+['flowers','woods','pond','grass','tropics','fantasy'][area]+'.webp)';
   if(!x.hide&&!x.side&&x.layers?.length){
    const base=box.style.backgroundImage;
-   const plants=x.layers.filter(id=>scenery[id]).slice(0,2).map((id,j)=>
+   const plants=x.layers.filter(id=>scenery[id]&&!(beetle(x.i)&&id===(x.step===4?12:x.i===10?18:17))).slice(0,2).map((id,j)=>
     'url(assets/insects/trail/'+scenery[id]+'.webp) no-repeat '+(j?'right':'left')+' bottom / 24% auto');
-   box.style.background=[...plants,base+' center / cover'].join(',');
+   if(plants.length)box.style.background=[...plants,base+' center / cover'].join(',');
   }
   box.replaceChildren();
   if(x.hide||!species[x.i])return;
@@ -292,7 +304,16 @@ const InsectClass=(()=>{
    box.append(caption);return;
   }
   const detail=x.step===4&&InsectViews[x.i];
-  if(detail){
+  const sap=x.layers?.includes(12);
+  if(beetle(x.i)&&x.step<4){
+   const chamber=document.createElement('div');
+   chamber.className='insWoodLife insBeetleRoom';
+   chamber.dataset.stage=x.step;
+   chamber.dataset.kind=x.i===10?'soil':'timber';
+   const id=x.i===10?18:17;
+   if(x.layers?.includes(id))chamber.style.setProperty('--floor','url(assets/insects/trail/'+scenery[id]+'.webp)');
+   picture(chamber,'insYoung',file);box.append(chamber);
+  }else if(detail){
    const scene=document.createElement('div');
    if(area===0){
     scene.className='insflowerScene';scene.dataset.move=detail[2];
@@ -303,6 +324,10 @@ const InsectClass=(()=>{
     picture(scene,'fieldAdult',file);
    }else if(area===1){
     scene.className='inswoodStage';scene.dataset.move=detail[1];
+    if(beetle(x.i)){
+     scene.dataset.kind=x.i===10?'horn':'jaw';
+     scene.dataset.move=sap?'sap':'wait';
+    }
     picture(scene,'woodAdult',file);
    }else{
     scene.className='inswaterScene';scene.dataset.form=detail[0];
@@ -336,6 +361,7 @@ const InsectClass=(()=>{
   }else if(file)picture(box,'insStill',file);
   const text=document.createElement('span');
   text.textContent=species[x.i][0]+'　'+phases[x.step]+(InsectWoodStudy[x.i]&&[1,2].includes(x.step)?(x.i<15?' ・ 朽ち木の周り':' ・ 土の中'):'')+(InsectLeaves[x.i]&&[1,2].includes(x.step)?' ・ 食草の例　'+InsectLeaves[x.i][1]:'');
+  if(beetle(x.i))text.append(' ・ '+beetleStudy(x.i,x.step,sap)[0]);
   const study=InsectPond.info(x.i,x.step);
   if(study)text.append(' ・ '+study[1]);
   const meadow=InsectMeadow.info(x.i,x.step);
@@ -343,5 +369,9 @@ const InsectClass=(()=>{
   if(x.i===45&&!x.step)text.append(' ・ 卵鞘');
   box.append(text);
  }
- return {start,restore,reset,options,panel,award,advance,frame,render,save};
+ function areaLabel(x){
+  if(x.hide)return '';
+  return (lab.areas[x.area??Math.floor(x.i/10)]||'昆虫の楽園')+' ・ 発見 '+x.size+' / 50種';
+ }
+ return {areaLabel,start,restore,reset,options,panel,award,advance,frame,render,save};
 })();

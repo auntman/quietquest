@@ -67,6 +67,25 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
               }
               document.body.append(host);
               try{
+                for(const i of [10,11]){
+                  for(const step of [0,1,2,3,4]){
+                    const x={i,step,layers:[step===4?12:i===10?18:17]};
+                    InsectClass.render(host,x,{});
+                    const node=host.querySelector(step===4?'.woodAdult':'.insYoung');
+                    if(!node||!host.textContent.includes(step===4?'樹液':i===11?'朽ち木':step===3?'土の中':'腐葉土'))throw Error('habitat '+i+'/'+step);
+                    const active=[1,2,4].includes(step);
+                    if(!!node.getAnimations().length!==active)throw Error('beetle motion '+step);
+                    InsectClass.render(host,x,{status:'一時停止'});
+                    if(active&&node.getAnimations()[0].playState!=='paused')throw Error('beetle pause');
+                    for(const habitatQuality of ['light','still']){
+                      InsectClass.render(host,x,{habitatQuality});
+                      if(node.getAnimations().length||!host.contains(node))throw Error('beetle quality');
+                    }
+                  }
+                  InsectClass.render(host,{i,step:4,layers:[]},{});
+                  const stage=host.querySelector('.inswoodStage');
+                  if(stage.dataset.move!=='wait'||getComputedStyle(stage).backgroundImage.includes('kabuto-bark'))throw Error('unearned sap');
+                }
                 for(let i=20;i<50;i++)for(const step of [0,1,2,3,4]){
                   const young=i<30?'.pondYoung':i<40?'.young171':'.tropicYoung';
                   if(step===3&&![25,28,29,38,40,41,42,43,46,47,48,49].includes(i)){
@@ -154,7 +173,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
           if(a.s.size!==50||a.s.open!==6)throw Error('locked');
           InsectClass.options(a);
         }''')
-        for ident,layer in [(0,'blossom'),(11,'log'),(15,'kunugi'),(16,'konara'),(14,'willow'),(22,'reed'),(23,'brook'),(20,'marsh'),(30,'tussock'),(36,'shrub'),(43,'log'),(17,'kabuto-bark'),(29,'bank'),(33,'litter'),(38,'ant-nest')]:
+        for ident,layer in [(0,'blossom'),(12,'log'),(15,'kunugi'),(16,'konara'),(14,'willow'),(22,'reed'),(23,'brook'),(20,'marsh'),(30,'tussock'),(36,'shrub'),(43,'log'),(17,'kabuto-bark'),(29,'bank'),(33,'litter'),(38,'ant-nest')]:
             page.select_option('#insectWatch',str(ident))
             for tab in (page,projector):
                 wait_until(tab,f"document.querySelector('.insLessonScene')?.style.backgroundImage.includes('{layer}.webp')")
@@ -177,6 +196,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
             page.select_option('#insShow',key)
             for tab in (page,projector):
                 wait_until(tab,f"document.querySelector('.insLessonScene .insStill[src$=\"{asset}.webp\"]')?.naturalWidth>0")
+                if key.startswith('5-'):assert '光の幻想庭園' in tab.locator('.insLessonScene').evaluate('e=>e.parentElement.querySelector(".stageLabel").textContent')
                 assert ('架空' in tab.inner_text('.insLessonScene'))==key.startswith('5-')
             assert page.is_disabled('#insectCheck') and page.is_disabled('#insectNext')
         page.select_option('#insShow','')
@@ -222,6 +242,10 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
             page.select_option('#insectWatch',str(i))
             for tab in (page,projector):
                 wait_until(tab,f"document.querySelector('.insLessonScene')?.dataset.key.startsWith('{i}/')&&document.querySelector('.{cls}')?.naturalWidth>0")
+                if i in (10,11):
+                    assert tab.locator('.inswoodStage').get_attribute('data-move')=='sap'
+                    assert '樹液の雑木林' in tab.locator('.insLessonScene').evaluate('e=>e.parentElement.querySelector(".stageLabel").textContent')
+                    if tab==projector:tab.locator('.insLessonScene').screenshot(path=f'/tmp/beetle{i}.png')
         page.select_option('#insectWatch','28')
         for tab in (page,projector):
             wait_until(tab,"document.querySelector('.inswaterPic')?.naturalWidth>0")

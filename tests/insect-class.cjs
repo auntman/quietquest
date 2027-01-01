@@ -41,3 +41,21 @@ assert.deepEqual([...lab.layers(shore,23)],[23,29]);
 assert.deepEqual([...lab.layers({placed:[22,23]},23)],[23]);
 assert.deepEqual([...lab.layers({placed:[24,22]},22)],[22,24]);
 assert.deepEqual(shore.placed,[23,24,22,29,25]);
+// A mature beetle follows the current placement, even if bark was acquired last.
+for(const focus of [10,11]){
+ const a=lesson.restore(record);
+ a.focus=focus;
+ a.s.time+=7200;
+ assert.equal(lab.field(a.s,focus).adult,true);
+ const z=a.s.zones[1];
+ z.placed=[18,17,12];
+ const before=JSON.stringify(a);
+ assert.equal(lesson.frame(a,false).layers[0],12);
+ assert.equal(lesson.frame(a,true).layers,undefined);
+ assert.equal(JSON.stringify(a),before);
+ z.placed.pop();
+ assert.ok(!lesson.frame(a,false).layers.includes(12));
+}
+assert.equal(lesson.areaLabel({i:10,size:7}),'樹液の雑木林 ・ 発見 7 / 50種');
+assert.equal(lesson.areaLabel({i:11,size:7,hide:true}),'');
+assert.equal(lesson.areaLabel({i:11,size:7,area:5}),'光の幻想庭園 ・ 発見 7 / 50種');

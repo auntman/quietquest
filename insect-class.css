@@ -38,3 +38,25 @@
 #insGardenList .insTree{vertical-align:top;flex-direction:column;width:min(10em,90%);white-space:normal}
 #insGardenList .insTree img{width:100%;height:7em;object-fit:contain}
 #insGardenList .insTree small{line-height:1.5;text-align:left}
+
+.insLessonScene .insBeetleRoom{
+ --floor:none;isolation:isolate;position:relative;
+ background:linear-gradient(#361c0e25,#28100455),var(--floor) center/cover,#513321
+}
+.insBeetleRoom[data-kind=timber]{background:linear-gradient(#391d1330,#49200955),var(--floor) center/cover,repeating-linear-gradient(8deg,#795337,#936949 7%,#65422b 9%)}
+.insBeetleRoom::before{content:"";position:absolute;inset:7% 21%;border-radius:50%;background:radial-gradient(ellipse,#e9c48d,#854b25 67%,#422715);box-shadow:inset 0 4px 12px #210e07a6;z-index:-1}
+.insBeetleRoom[data-kind=timber]::before{inset:15% 12%;border-radius:42% 55% 46% 35%}
+.insBeetleRoom[data-stage="0"] .insYoung{height:25cqh}
+.insLessonScene .inswoodStage[data-move=wait]{background:linear-gradient(#102e1e40,#18321c90),url(assets/insects/trail/woods.webp) center/cover}
+.inswoodStage[data-move=wait] .woodAdult{transform:rotate(-18deg);top:41%}
+.inswoodStage[data-move=sap] .woodAdult{top:23%;left:36%}
+.inswoodStage[data-kind=jaw] .woodAdult{height:42%}
+@media(prefers-reduced-motion:no-preference){
+ .insLessonScene:not(.low) [data-move=sap][data-kind=horn] .woodAdult{animation:horn180 10s ease-in-out both}
+ .insLessonScene:not(.low) [data-move=sap][data-kind=jaw] .woodAdult{animation:jaw180 12s ease-in-out both}
+ .insLessonScene:not(.low) .insBeetleRoom:is([data-stage="1"],[data-stage="2"]) .insYoung{animation:grub180 12s ease-in-out infinite}
+ .insBeetleRoom[data-kind=timber] .insYoung{animation-direction:reverse}
+}
+@keyframes horn180{0%{transform:translate(-12%,42%) rotate(9deg)}42%,56%{transform:translate(-4%,23%) rotate(2deg)}100%{transform:none}}
+@keyframes jaw180{0%{transform:translate(26%,58%) rotate(-19deg)}28%,41%{transform:translate(10%,32%) rotate(-12deg)}68%,78%{transform:translate(3%,12%) rotate(-5deg)}100%{transform:none}}
+@keyframes grub180{0%,36%,100%{transform:none}54%,66%{transform:translate(2%,2%) rotate(4deg)}}
