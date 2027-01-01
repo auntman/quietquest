@@ -35,12 +35,12 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         page = browser.new_context(ignore_https_errors=True).new_page()
         errors=[]
         url=os.getenv('BASE_URL',url)
-        peer=page.context.new_page()
-        for tab in (page,peer):
-            tab.on('pageerror',lambda e:errors.append(str(e)))
-        page.goto(url,timeout=60000)
+        page.on('pageerror',lambda e:errors.append(str(e)))
+        page.goto(url,timeout=60000,wait_until='domcontentloaded')
         wait_until(page,'ready')
-        peer.goto(url+'?view=project',timeout=60000)
+        peer=page.context.new_page()
+        peer.on('pageerror',lambda e:errors.append(str(e)))
+        peer.goto(url+'?view=project',timeout=60000,wait_until='domcontentloaded')
         peer.evaluate("""()=>{
           window.listener=new BroadcastChannel(SCOPE+'state');
           listener.onmessage=e=>{if(e.data.kind==='state'&&e.data.s.theme==='class')window.incoming=e.data.s};
