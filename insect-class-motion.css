@@ -191,21 +191,25 @@
  0%,100%{transform:translate(0,0)}
  12%,14%{transform:translate(150%,25%) rotate(6deg)}
  28%{transform:translate(380%,-20%) rotate(-6deg)}
- 44%,49%{transform:translate(590%,0)}
+ 44%{transform:translate(590%,0)}
+ 49%{transform:translate(590%,0);animation-timing-function:step-end}
  51%,55%{transform:translate(590%,0) scaleX(-1)}
  69%{transform:translate(380%,-20%) scaleX(-1)}
  84%{transform:translate(150%,25%) scaleX(-1)}
- 96%,98%{transform:translate(0,0) scaleX(-1)}
+ 96%{transform:translate(0,0) scaleX(-1)}
+ 98%{transform:translate(0,0) scaleX(-1);animation-timing-function:step-end}
 }
 @keyframes flight161{
  0%,100%{transform:translate(0,0)}
  13%{transform:translate(130%,-90%) rotate(-15deg)}
  28%{transform:translate(345%,-65%) rotate(8deg)}
- 40%,50%{transform:translate(540%,0) rotate(20deg)}
+ 40%{transform:translate(540%,0) rotate(20deg)}
+ 50%{transform:translate(540%,0) rotate(20deg);animation-timing-function:step-end}
  52%{transform:translate(540%,0) scaleX(-1)}
  66%{transform:translate(415%,-94%) scaleX(-1) rotate(-12deg)}
  80%{transform:translate(210%,-38%) scaleX(-1)}
- 94%,98%{transform:translate(0,0) scaleX(-1)}
+ 94%{transform:translate(0,0) scaleX(-1)}
+ 98%{transform:translate(0,0) scaleX(-1);animation-timing-function:step-end}
 }
 .insNestScene{--cycle:16s}
 .insNestScene[data-kind=bee]{--cycle:13s}
@@ -235,28 +239,30 @@
 @keyframes drop162{0%,44%,100%{opacity:1}50%,96%{opacity:0}}
 @keyframes deliver162{
  0%,100%{transform:translateX(0)}
- 41%,50%{transform:translateX(194%)}
+ 41%{transform:translateX(194%)}
+ 50%{transform:translateX(194%);animation-timing-function:step-end}
  54%{transform:translateX(194%) scaleX(-1)}
- 95%{transform:scaleX(-1)}
+ 95%{transform:scaleX(-1);animation-timing-function:step-end}
 }
 @keyframes tend162{0%,100%{transform:rotate(-6deg)}35%,62%{transform:translate(12%,8%) rotate(17deg)}49%{transform:translate(9%,5%) rotate(9deg)}}
 @keyframes dip162{
  0%,100%{transform:translate(0,65%)}
  16%{transform:translate(200%,-64%) rotate(-10deg)}
  30%{transform:translate(445%,-41%) rotate(10deg)}
- 37%,47%{transform:translate(530%,10%) rotate(38deg)}
+ 37%{transform:translate(530%,10%) rotate(38deg)}
+ 47%{transform:translate(530%,10%) rotate(38deg);animation-timing-function:step-end}
  42%{transform:translate(522%,-6%) rotate(15deg)}
  52%{transform:translate(530%,0) scaleX(-1)}
  72%{transform:translate(300%,-96%) scaleX(-1)}
- 96%{transform:translate(0,65%) scaleX(-1)}
+ 96%{transform:translate(0,65%) scaleX(-1);animation-timing-function:step-end}
 }
 @keyframes march162{
  0%,100%{transform:translateX(0)}
  39%,43%{transform:translateX(575%) rotate(-21deg)}
- 47%{transform:translateX(580%) rotate(-5deg)}
+ 47%{transform:translateX(580%) rotate(-5deg);animation-timing-function:step-end}
  52%{transform:translateX(575%) scaleX(-1)}
  66%{transform:translate(376%,8%) scaleX(-1) rotate(-6deg)}
  80%{transform:translate(180%,-4%) scaleX(-1) rotate(4deg)}
- 96%{transform:scaleX(-1)}
+ 96%{transform:scaleX(-1);animation-timing-function:step-end}
 }
 .insNestScene:not(.inside) .insNest-worker{transform:translate(calc(275% * var(--slot)),0) scaleX(-1)}
