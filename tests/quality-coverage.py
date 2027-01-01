@@ -23,13 +23,14 @@ data=load(r"""const vm=require('node:vm'),fs=require('node:fs');
 console.log(JSON.stringify(vm.runInNewContext(['insect-candidates','insect-trial','insect-class-art'].map(n=>fs.readFileSync(n+'.js','utf8')).join('\n')+
  ';(()=>{let s=InsectTrial.fresh(1);for(let i=0;i<2000;i++)InsectTrial.act(s,[0,-1,1]);return [InsectClassArt,InsectCandidates.materials,InsectCandidates.species.map((_,i)=>InsectTrial.field(s,i).material)]})()')))""")
 art,materials,linked=data
-coverage=read(root/'docs/insect-review/coverage-08174.csv')
+coverage=read(root/'docs/insect-review/coverage-08175.csv')
 science=read(out/'insect-life.csv')
 assert len(art)==len(coverage)==len(science)==50
 rows=[['仮番号','候補名','生活史']+[k+' 必要/独立/授業' for k in categories]+['観察課題','環境キー','動作内容','補完対象','素材区分','照合URL','授業受入']]
 hosts={1:'host-citrus',2:'host-carrot',3:'host-trefoil',4:'host-sorrel',5:'host-violet'}
 for key in [*hosts.values(),'host-cabbage']:assert (root/'assets/insects/trail'/(key+'.webp')).exists()
 env={**hosts,0:'blossom',15:'shrub',17:'log',24:'reed'}
+for n in env.values():assert (root/'assets/insects/trail'/(n+'.webp')).exists()
 for i,(a,r,c) in enumerate(zip(art,coverage,science)):
  assert r[0]==c[0] and r[2]==c[1] and r[4].startswith(c[2]) and r[10]
  for f in filter(None,a):assert (root/'assets/insects'/(f+'.webp')).exists()
@@ -40,7 +41,7 @@ for i,(a,r,c) in enumerate(zip(art,coverage,science)):
  assert stages<=count
  motion=int(r[8]!='未実装')
  interaction=int(i<6 or i in (6,7,8,10,11,38,48))
- rows.append([r[0],r[2],c[2],same(a[4]),same(a[1]),f'{count}/{stages}/{stages}','0/0/0',f'1/{motion}/{motion}',f'1/{interaction}/{int(i<=8 or i in (38,48))}','1/1/1',f'1/{int(m in env)}/{int(i<6 and m in hosts)}',r[10],materials[m][0],r[8],r[7],('暫定' if a[4] else '本体未実装・文字表示')+('・共通環境代用' if m in env and m not in hosts else ''),c[-1],'部分統合・実機未検証'])
+ rows.append([r[0],r[2],c[2],same(a[4]),same(a[1]),f'{count}/{stages}/{stages}','0/0/0',f'1/{motion}/{motion}',f'1/{interaction}/{int(i<=8 or i in (38,48))}','1/1/1',f'1/{int(m in env)}/{int((i<6 and m in hosts) or (m in env and m not in hosts))}',r[10],materials[m][0],r[8],r[7],('暫定' if a[4] else '本体未実装・文字表示')+('・共通環境代用' if m in env and m not in hosts else ''),c[-1],'部分統合・実機未検証'])
 write('insect-targets.csv',rows)
-write('insect-environment.csv',[['仮番号','名称','必要/独立/授業','表示区分']]+[[f'IE{i+1:02}',v[0],f'1/{int(i in env)}/{int(i in hosts)}',env.get(i,'区域独立描画なし')] for i,v in enumerate(materials)])
+write('insect-environment.csv',[['仮番号','名称','必要/独立/授業','表示区分']]+[[f'IE{i+1:02}',v[0],f'1/{int(i in env)}/{int(i in env)}',env.get(i,'区域独立描画なし')] for i,v in enumerate(materials)])
 print(len(legacy)-1,len(materials),[tuple(map(sum,zip(*(map(int,r[i].split('/')) for r in rows[1:])))) for i in range(3,11)])

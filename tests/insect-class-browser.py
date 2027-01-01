@@ -154,6 +154,16 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
           if(a.s.size!==50||a.s.open!==6)throw Error('locked');
           InsectClass.options(a);
         }''')
+        for ident,layer in [(0,'blossom'),(11,'log'),(22,'reed'),(30,'shrub'),(48,'log')]:
+            page.select_option('#insectWatch',str(ident))
+            for tab in (page,projector):
+                wait_until(tab,f"document.querySelector('.insLessonScene')?.style.backgroundImage.includes('{layer}.webp')")
+            if ident==22:
+                assert 'ヨシ' in page.inner_text('#insCompare')
+        page.click('#insGarden summary')
+        assert page.locator('#insGardenList p').count()==6
+        assert '34 / 34' in page.inner_text('#insGardenTitle')
+        page.click('#insGarden summary')
         for i,kind in [(6,'bee'),(7,'bumble'),(38,'ant'),(48,'cutter')]:
             page.select_option('#insectWatch',str(i))
             assert page.input_value('#insSide')==''
