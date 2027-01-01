@@ -63,3 +63,10 @@
 #insGardenList button.insMaterial{background:#eef9ed;color:#174932;min-height:44px}
 #insGardenList button.insMaterial[aria-pressed=false]{background:#fff;color:#495361;border-style:dashed}
 #insGardenList label{display:block;margin:.6em 0}
+#insProgress{margin:.7em 0;padding:.65em .8em;border-radius:12px;background:#f2f8ee;color:#193e32;border:1px solid #bad2bb}
+#insSummary{font-weight:700;cursor:pointer}
+#insProgressBody{max-height:45vh;overflow:auto;line-height:1.55}
+#insProgressBody h4{border-bottom:1px solid #adc9ba;margin:.8em 0 .3em}
+#insProgressBody p,#insEvidence p{margin:.35em 0}
+#insProgressBody button{margin-left:.4em}
+#insEvidence{border-left:3px solid #539473;padding-left:.5em}
