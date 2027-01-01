@@ -18,8 +18,22 @@ const InsectClass=(()=>{
   ['expert','昆虫博士','実在50種'],['finish','楽園の守り人','全区域Lv.5と４目標'],
   ['legend','伝説の昆虫園','全58枠・特別色の仕様待ち']
  ];
+ const album=[
+  ['黄金のカブト','gilt-beetle',5,'金色の角と背中の光を探そう。'],
+  ['星翅のチョウ','astral-wing',5,'翅の中に星をいくつ見つけられるかな？'],
+  ['水晶のホタル','quartz-light',5,'水晶のような翅に光がどう映るかな？'],
+  ['六翅の花守','petal-keeper',5,'花びらのような６枚の翅は、物語の中の姿です。'],
+  ['命のはじまり','xuthus',0,'ナミアゲハの羽化の記録。絵は翅が開いた成虫の見本です。'],
+  ['水辺の光の舞','genji',2,'ゲンジボタルの発光の記録。光る場所を探そう。'],
+  ['小さな社会','ant-worker',3,'クロオオアリの行列の記録。どちらへ進んでいるかな？']
+ ];
+ const albumTitle=n=>(n<4?'幻想昆虫（架空）':'特別観察')+' ・ '+album[n][0];
+ const hasEntry=(a,n)=>Number.isInteger(n)&&n>=0&&n<album.length&&a.s.bonus[n<4?0:1].includes(n%4);
  function assess(a,row,now){
   const {s,proof,earned}=a,[ms,op,id,step]=row;
+  if(op<=1)for(const [k,ids] of s.bonus.entries()){
+   if(ids.length)a.finds[k*4+ids.at(-1)]??={ms,draw:s.total};
+  }
   const mark=(key,i)=>{
    if(earned[key])return;
    earned[key]={at:now,index:a.events.length};
@@ -65,7 +79,7 @@ const InsectClass=(()=>{
   if(!Array.isArray(list))throw Error('周回一覧が不正です');
   for(const record of list)if(!restore(record).earned.finish)throw Error('未完成の周回記録です');
  }
- function blank(seed){return {s:lab.fresh(seed),events:[],proof:{},earned:{},startAt:0,focus:-1,clock:0}}
+ function blank(seed){return {s:lab.fresh(seed),events:[],finds:{},proof:{},earned:{},startAt:0,focus:-1,clock:0}}
  function apply(session,row,now=null){
   const {s,events}=session;
   if(!Array.isArray(row)||row.length!==4||!row.every(Number.isSafeInteger)||events.length>=12000)throw Error('昆虫の授業ログが不正です');
@@ -199,6 +213,7 @@ const InsectClass=(()=>{
   const zones=a.s.zones.slice(0,a.s.open);
   const total=new Set(zones.flatMap(z=>z.owned)).size;
   const choices=zones.flatMap((z,i)=>z.placed.map(id=>new Option(lab.areas[i]+' ・ '+materialName(id),i+'-'+id)));
+  album.forEach((_,n)=>{if(hasEntry(a,n))choices.push(new Option(albumTitle(n),'album-'+n))});
   pick.replaceChildren(new Option('昆虫の観察',''),...choices);
   pick.value=a.exhibit||'';
   by('insShowLabel').hidden=!run||!choices.length;
@@ -285,6 +300,18 @@ const InsectClass=(()=>{
   line(earned.finish?'完成後の挑戦':'収集記録','h4');
   line('実在 '+s.size+'/50種　環境 '+new Set(s.zones.flatMap(z=>z.owned)).size+'/34　幻想 '+s.bonus[0].length+'/4　特別 '+s.bonus[1].length+'/4　合計 '+total+'/58枠（特別色１枠は保留）');
   if(earned.finish)line('次世代を育てた昆虫 '+Object.values(s.families).filter(rows=>rows.length>1).length+'/50種。観察を続けるか、次のテーマ「氷の世界」も選べます。');
+  line('幻想昆虫と特別観察アルバム','h4');
+  album.forEach((entry,n)=>{
+   if(!hasEntry(b,n))return;
+   const stamp=b.finds[n],row=line(albumTitle(n)+(stamp?'　発見'+stamp.draw+'回目 ・ 累計育成'+Math.floor(stamp.ms/60000)+'分':''));
+   row.className='insAlbumEntry';
+   const img=new Image();img.loading='lazy';img.alt='';img.src='assets/insects/trail/'+entry[1]+'.webp';row.prepend(img);
+   if(run&&!past){
+    const btn=document.createElement('button');btn.type='button';btn.textContent='投影する';
+    btn.onclick=()=>{a.exhibit='album-'+n;panel();draw(true)};
+    row.append(btn);
+   }
+  });
   if(earned.finish){
    const next=s.seen.findIndex((n,i)=>n&&lab.field(s,i).adult&&!(s.families[i]?.length>1));
    if(next>=0)line('次の育成候補　'+species[next][0]+'の成虫を記録して、次の世代を育てよう。');
@@ -387,6 +414,10 @@ const InsectClass=(()=>{
    const [area,id]=a.exhibit.split('-').map(Number);
    by('insColony').hidden=by('insCompare').hidden=true;
    by('insectCheck').disabled=by('insectNext').disabled=true;
+   if(a.exhibit.startsWith('album-')&&hasEntry(a,id)){
+    by('insectZone').textContent=albumTitle(id);
+    by('insectPrompt').textContent=album[id][3];return;
+   }
    by('insectZone').textContent=lab.areas[area]+' ・ '+materialName(id);
    by('insectPrompt').textContent=area===5?'物語の中の素材です。どこが光って見えるかな？':lab.leafQuestions[id]||'形や色を見比べよう。';
   }
@@ -409,8 +440,9 @@ const InsectClass=(()=>{
   if(manual)r.manual++;else r.auto++;
   r.recent.unshift({name,emoji:'',rarity,rarityLabel:lab.areas[s.last.b],manual});
   r.recent.length=Math.min(5,r.recent.length);
+  const extra=album.flatMap((_,n)=>a.finds[n]?.draw===s.total?[albumTitle(n)]:[]);
   const filter=by('noticeFilter').value;
-  r.discovery=filter==='none'||filter==='rare'&&rarity<2?null:{text:name,serial:s.total,until:performance.now()+(by('noticeSeconds').value==='auto'?4200:num('noticeSeconds',2,15,5)*1000)};
+  r.discovery=filter==='none'||filter==='rare'&&rarity<2&&!extra.length?null:{text:[name,...extra].join(' ／ '),serial:s.total,until:performance.now()+(by('noticeSeconds').value==='auto'?4200:num('noticeSeconds',2,15,5)*1000)};
   checkpoint(r);options(a);draw(true);return true;
  }
  function note(op){
@@ -436,6 +468,7 @@ const InsectClass=(()=>{
  function frame(a,hide){
   if(!hide&&a.exhibit){
    const [area,id]=a.exhibit.split('-').map(Number);
+   if(a.exhibit.startsWith('album-')&&hasEntry(a,id))return {i:a.focus,size:a.s.size,area:album[id][2],entry:id};
    if(area<a.s.open&&a.s.zones[area]?.placed.includes(id))return {i:a.focus,size:a.s.size,area,material:id,region:id===16?a.region:undefined};
   }
   const i=a.focus,f=lab.field(a.s,i);
@@ -452,7 +485,7 @@ const InsectClass=(()=>{
  function render(world,x,state){
   let box=world.querySelector('.insLessonScene');
   if(!x){box?.remove();return}
-  const key=[x.i,x.step,x.hide,x.side,x.level,x.layers,x.area,x.material,x.region].join('/');
+  const key=[x.i,x.step,x.hide,x.side,x.level,x.layers,x.area,x.material,x.region,x.entry].join('/');
 
   if(!box){box=document.createElement('div');box.className='insLessonScene';world.append(box)}
   box.classList.toggle('low',state.motion==='still'||['light','still'].includes(state.habitatQuality));
@@ -473,6 +506,14 @@ const InsectClass=(()=>{
   const picture=(parent,cls,path)=>{
    const pic=new Image();pic.src='assets/insects/'+path+'.webp';pic.alt='';pic.className=cls;parent.append(pic);
   };
+  if(Number.isInteger(x.entry)&&album[x.entry]){
+   const scene=document.createElement('div'),caption=document.createElement('span');
+   scene.className='insAlbumScene';scene.dataset.art=album[x.entry][1];
+   for(let j=0;j<(x.entry===6?4:1);j++)picture(scene,'insSpecimen','trail/'+scene.dataset.art);
+   caption.textContent=albumTitle(x.entry);
+   if(x.entry===4)caption.append(' ・ ナミアゲハの成虫見本');
+   box.append(scene,caption);return;
+  }
   if(scenery[x.material]){
    picture(box,'insStill','trail/'+artFor(x.material,x.region));
    const label=document.createElement('span');

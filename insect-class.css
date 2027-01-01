@@ -70,3 +70,15 @@
 #insProgressBody p,#insEvidence p{margin:.35em 0}
 #insProgressBody button{margin-left:.4em}
 #insEvidence{border-left:3px solid #539473;padding-left:.5em}
+
+.insAlbumEntry{display:flex;align-items:center;gap:.6em;flex-wrap:wrap;margin:.4em 0}
+.insAlbumEntry img{width:54px;height:48px;object-fit:contain}
+.insAlbumScene{display:flex;justify-content:center;align-items:center;width:100%;height:62cqh;gap:3%}
+.insAlbumScene:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse,#fff8c52e,#19274766)}
+.insAlbumScene:is([data-art=genji],[data-art=quartz-light]):before{background:radial-gradient(ellipse,#12676780,#071939ed)}
+.insSpecimen{width:65%;height:100%;object-fit:contain}
+.insAlbumScene[data-art=ant-worker] img{width:17%;margin-top:15cqh}
+@media(prefers-reduced-motion:no-preference){
+ .insLessonScene:not(.low) .insAlbumScene:is([data-art=astral-wing],[data-art=petal-keeper],[data-art=quartz-light],[data-art=genji]) img{animation:insDrift183 6s ease-in-out infinite alternate}
+}
+@keyframes insDrift183{from{transform:translate(-3%,-4%) rotate(-4deg)}to{transform:translate(3%,4%) rotate(4deg)}}

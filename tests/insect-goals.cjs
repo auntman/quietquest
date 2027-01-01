@@ -10,6 +10,16 @@ for(let seed=0;seed<12;seed++){
  }
  const d={format:'QQ-insect-lesson-1',seed,events,ms:42000000,startAt:0};
  const a=lesson.restore(d);
+ if(seed===1){
+  const empty=lesson.restore({...d,events:[]});
+  for(let j=0;j<7;j++){
+   const view={focus:0,exhibit:'album-'+j};
+   assert(a.finds[j].draw>0);
+   assert.equal(lesson.frame({...a,...view},false).entry,j);
+   assert.equal(lesson.frame({...a,...view},true).entry,undefined);
+   assert.equal(lesson.frame({...empty,...view},false).entry,undefined);
+  }
+ }
  assert(a.earned.finish);
  assert.equal(Object.keys(a.proof).length,4);
  assert(!a.earned.legend);

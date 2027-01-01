@@ -61,6 +61,19 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         assert '日時未記録' in page.inner_text('#insProgressBody')
         assert '楽園完成' not in page.inner_text('#insSummary')
         page.click('#start')
+        projector=page.context.new_page()
+        projector.on('pageerror',lambda e:errors.append(str(e)))
+        projector.goto(url+'?view=project',timeout=60000)
+        before=page.evaluate("JSON.stringify(p.insect50)")
+        assert page.locator('.insAlbumEntry').count()==7
+        for n,art in enumerate('gilt-beetle astral-wing quartz-light petal-keeper xuthus genji ant-worker'.split()):
+            page.select_option('#insShow',f'album-{n}')
+            for tab in [page,projector]:
+                wait_until(tab,f"""document.querySelector('.insAlbumScene[data-art="{art}"] img')?.naturalWidth>0""")
+                assert tab.locator('.insAlbumScene img').count()==(4 if n==6 else 1)
+        page.select_option('#insShow','')
+        assert page.evaluate("JSON.stringify(p.insect50)")==before
+        projector.close()
         for i in [0,20,6]:
             page.select_option('#insectWatch',str(i))
             page.click('#insectCheck')
