@@ -91,7 +91,7 @@ const InsectClass=(()=>{
  }
  by('insectNotebook').ontoggle=()=>{if(by('insectNotebook').open)panel()};
  by('insMore').onclick=()=>{limit+=8;panel()};
- const scenery={0:'blossom',15:'shrub',17:'log',24:'reed'};
+ const scenery=lab.scenery;
  const materialName=id=>InsectCandidates.materials[id][0];
  function garden(a,f){
   const menu=by('insGarden'),compare=by('insCompare');
@@ -105,7 +105,18 @@ const InsectClass=(()=>{
   by('insGardenList').replaceChildren(...zones.map((z,i)=>{
    const row=document.createElement('p'),title=document.createElement('strong');
    title.textContent=(i===f?.zone?'観察中 ・ ':'')+lab.areas[i]+'　Lv.'+(z.level||1)+'　'+lab.categories(z)+'分類';
-   row.append(title,document.createElement('br'),z.placed.map(materialName).join('、')||'まだ素材がありません');
+   row.append(title,document.createElement('br'));
+   if(!z.placed.length)row.append('まだ素材がありません');
+   for(const id of z.placed){
+    const item=document.createElement('span');
+    item.className='insMaterial';
+    if(scenery[id]){
+     const img=new Image();img.loading='lazy';img.alt='';
+     img.src='assets/insects/trail/'+scenery[id]+'.webp';
+     item.append(img);
+    }
+    item.append(materialName(id));row.append(item);
+   }
    return row;
   }));
  }
@@ -195,7 +206,7 @@ const InsectClass=(()=>{
    x.side=a.side;x.level=insectNestRank(f).level;
   }
   if(f&&!hide&&!x.side){
-   x.layers=a.s.zones[f.zone].placed.filter(id=>scenery[id]);
+   x.layers=lab.layers(a.s.zones[f.zone],f.material);
   }
   return x;
  }

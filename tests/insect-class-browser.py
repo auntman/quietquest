@@ -154,7 +154,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
           if(a.s.size!==50||a.s.open!==6)throw Error('locked');
           InsectClass.options(a);
         }''')
-        for ident,layer in [(0,'blossom'),(11,'log'),(22,'reed'),(30,'shrub'),(48,'log')]:
+        for ident,layer in [(0,'blossom'),(11,'log'),(22,'reed'),(30,'tussock'),(36,'shrub'),(43,'log'),(17,'kabuto-bark'),(29,'bank'),(33,'litter'),(38,'ant-nest')]:
             page.select_option('#insectWatch',str(ident))
             for tab in (page,projector):
                 wait_until(tab,f"document.querySelector('.insLessonScene')?.style.backgroundImage.includes('{layer}.webp')")
@@ -162,6 +162,8 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
                 assert 'ヨシ' in page.inner_text('#insCompare')
         page.click('#insGarden summary')
         assert page.locator('#insGardenList p').count()==6
+        page.eval_on_selector_all('#insGardenList img','imgs=>Promise.all(imgs.map(i=>{i.loading="eager";return i.decode()}))')
+        assert page.evaluate("new Set([...document.querySelectorAll('#insGardenList img')].map(i=>i.src)).size") == 13
         assert '34 / 34' in page.inner_text('#insGardenTitle')
         page.click('#insGarden summary')
         for i,kind in [(6,'bee'),(7,'bumble'),(38,'ant'),(48,'cutter')]:

@@ -24,3 +24,13 @@ for(const row of [[0,0,0,0],[record.ms,2,50,0],[record.ms,3,0,1],[record.ms,0,0,
 }
 assert.throws(()=>lesson.restore({format:'QQ-insect-trial-2',seed:1,log:[]}));
 console.log('PASS 45 simulated minutes, 2000 events, 50 families, invalid and out-of-order records');
+// The current subject wins a visible slot, except that feeding needs the left edge.
+const zone={placed:[15,27,28,0]};
+assert.deepEqual([...lab.layers(zone,28,true)],[0,28]);
+assert.deepEqual([...lab.layers(zone,28)],[28,15]);
+assert.deepEqual([...lab.layers(zone,17)],[15,27]);
+assert.deepEqual(zone.placed,[15,27,28,0]);
+for(const id of Object.keys(lab.scenery).map(Number)){
+ assert.ok(fs.existsSync('assets/insects/trail/'+lab.scenery[id]+'.webp'));
+ assert.equal(lab.layers({placed:[15,17,id]},id)[0],id);
+}

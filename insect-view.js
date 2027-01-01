@@ -575,9 +575,8 @@
   setPicture($('insect'),view===0?(feeding?'larva':'white'):null,feeding?'アブラナの上の幼虫':'モンシロチョウの見本');
   if(feeding)$('hint').textContent='アブラナの葉と幼虫の色を見比べよう。';
 
-  const images={0:'blossom',17:'log',24:'reed',15:'shrub'};
-  const layers=z.placed.filter(j=>images[j]);
-  if(feeding)layers.sort((a,b)=>Number(b===0)-Number(a===0));
+  const images=lab.scenery,observed=lab.field(s,focus);
+  const layers=lab.layers(z,observed?.zone===view?observed.material:null,feeding);
   for(const [n,id] of ['plant','second'].entries()){
    const j=layers[n];setPicture($(id),images[j],materials[j]?.[0]);
   }

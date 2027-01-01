@@ -220,5 +220,13 @@ const InsectTrial=(()=>{
   draw(s,selected===null?-1:Math.floor(selected/10),1,selected,true);
   while(s.open<6&&unlocked(s,s.open))s.open++;
  }
- return {field,life,fresh,act,areas,requirements,restore,unlocked,categories,lessonDraw};
+ // Only draw acquired scenery. Keep the observed habitat visible without changing save order.
+ const scenery=Object.freeze({0:'blossom',12:'kabuto-bark',14:'tussock',15:'shrub',17:'log',
+  18:'humus',19:'litter',20:'bank',21:'sand',24:'reed',26:'pond-moss',27:'ant-nest',28:'bee-nest'});
+ function layers(zone,preferred,feeding=false){
+  const ids=zone.placed.filter(id=>scenery[id]);
+  const priority=id=>feeding&&id===0?2:id===preferred?1:0;
+  return ids.sort((a,b)=>priority(b)-priority(a)).slice(0,2);
+ }
+ return {scenery,layers,field,life,fresh,act,areas,requirements,restore,unlocked,categories,lessonDraw};
 })();
