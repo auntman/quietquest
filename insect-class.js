@@ -114,6 +114,19 @@ const InsectClass=(()=>{
    if(f.adult&&InsectViews[a.focus])by('insectPrompt').append(' '+InsectViews[a.focus].at(-1));
    if(f.adult&&!f.ready)by('insectPrompt').append(f.checked?' 次の育成まであと'+f.wait+'分。':' 成虫の観察を記録しよう。');
   }
+  const colony=f?.colony&&!!run;
+  by('insColony').hidden=!colony;
+  by('insSide').value=colony?a.side||'':'';
+  if(colony){
+   const [,kind,,task,role]=InsectNests[a.focus];
+   const [,question,explanation]=InsectRooms[kind];
+   const {level,checks}=insectNestRank(f);
+   by('insColonyHint').textContent='巣の発展 '+level+' / 3 ・ 全組の観察 '+checks+'回'+(level<3?'（あと'+(level*2-checks)+'回で発展）':'');
+   if(a.side){
+    const inside=a.side==='in';
+    by('insectPrompt').textContent=(inside?question:task)+' '+(inside?explanation:role)+'　観察記録は第'+f.generation+'組の'+phases[f.step]+'に共通です。';
+   }
+  }
   notebook(a,f);
   by('insectCheck').disabled=!run||!f||f.checked;
   by('insectCheck').textContent=f?.checked?'記録済み':'観察を記録';
@@ -129,6 +142,7 @@ const InsectClass=(()=>{
   if(a.events.length>=12000||s.total>=10000){warn('昆虫50種の試験上限です。記録を保持します。');return false}
   if(selected!==null&&(!manual||selected<0||selected>=s.open*10))return false;
   lab.lessonDraw(s,selected);
+  a.side="";
   const i=a.focus=s.last.i,[name,tier]=species[i],rarity=['N','UC','R','SR'].indexOf(tier);
   a.events.push([Math.floor(a.clock),manual?1:0,i,Number(selected!==null)]);
   r.world.total=s.total;
@@ -149,15 +163,24 @@ const InsectClass=(()=>{
  by('insectCheck').onclick=()=>note(2);
  by('insectNext').onclick=()=>{if(confirm('今の記録を残して次の卵から育てますか？'))note(3)};
  by('insect50').onchange=panel;
- by('insectWatch').onchange=()=>{const a=current();if(a){a.focus=+by('insectWatch').value;panel();draw(true)}};
+ by('insectWatch').onchange=()=>{const a=current();if(a){a.side='';a.focus=+by('insectWatch').value;panel();draw(true)}};
+ by('insSide').onchange=()=>{
+  const a=run?.insect50;
+  if(!a||!lab.field(a.s,a.focus)?.colony)return;
+  a.side=by('insSide').value;panel();draw(true);
+ };
  function frame(a,hide){
   const i=a.focus,f=lab.field(a.s,i);
-  return {i,hide,size:a.s.size,step:f?.step??0};
+  const x={i,hide,size:a.s.size,step:f?.step??0};
+  if(!hide&&a.side&&f?.colony){
+   x.side=a.side;x.level=insectNestRank(f).level;
+  }
+  return x;
  }
  function render(world,x,state){
   let box=world.querySelector('.insLessonScene');
   if(!x){box?.remove();return}
-  const key=[x.i,x.step,x.hide].join('/');
+  const key=[x.i,x.step,x.hide,x.side,x.level].join('/');
 
   if(!box){box=document.createElement('div');box.className='insLessonScene';world.append(box)}
   box.classList.toggle('low',state.motion==='still'||['light','still'].includes(state.habitatQuality));
@@ -172,6 +195,30 @@ const InsectClass=(()=>{
   const picture=(parent,cls,path)=>{
    const pic=new Image();pic.src='assets/insects/'+path+'.webp';pic.alt='';pic.className=cls;parent.append(pic);
   };
+  if(x.side&&InsectNests[x.i]){
+   const [,kind,food,task]=InsectNests[x.i],inside=x.side==='in';
+   const [brood,question]=InsectRooms[kind];
+   const parent=document.createElement('div'),scene=document.createElement('div');
+   parent.className='insColonyParent';
+   scene.className='insNestScene'+(inside?' inside':'');scene.dataset.kind=kind;
+   parent.append(scene);box.append(parent);
+   if(!inside)picture(scene,'insNestHome','trail/'+({bumble:'moss',cutter:'ant'}[kind]||kind)+'-nest');
+   picture(scene,'insNestFood','trail/'+(inside?brood:food));
+   function add(job,slot){
+    const holder=document.createElement('div');
+    holder.className='insNest-'+job;holder.style.setProperty('--slot',slot);
+    picture(holder,'insWorkerPic','trail/'+kind+'-worker');
+    if(job==='worker'){
+     const cargo=document.createElement('i');cargo.className='insNest-cargo';holder.append(cargo);
+    }
+    scene.append(holder);
+   }
+   for(let j=0;j<(inside?1:x.level);j++)add('worker',j);
+   if(inside)add('nurse',0);
+   const caption=document.createElement('span');
+   caption.textContent=species[x.i][0]+(inside?' ・ 巣の中　':' ・ 巣の外　')+(inside?question:task);
+   box.append(caption);return;
+  }
   const detail=x.step===4&&InsectViews[x.i];
   if(detail){
    const scene=document.createElement('div');

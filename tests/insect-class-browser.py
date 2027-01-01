@@ -154,6 +154,42 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
           if(a.s.size!==50||a.s.open!==6)throw Error('locked');
           InsectClass.options(a);
         }''')
+        for i,kind in [(6,'bee'),(7,'bumble'),(38,'ant'),(48,'cutter')]:
+            page.select_option('#insectWatch',str(i))
+            assert page.input_value('#insSide')==''
+            count=page.evaluate('run.insect50.events.length')
+            for side in ('out','in'):
+                page.select_option('#insSide',side)
+                for tab in (page,projector):
+                    wait_until(tab,f"document.querySelector('.insNestScene[data-kind={kind}]')?.classList.contains('inside')==={str(side=='in').lower()}")
+                    tab.evaluate("Promise.all([...document.querySelectorAll('.insNestScene img')].map(im=>im.decode()))")
+                    assert tab.locator('.insNest-nurse').count()==int(side=='in')
+                    assert tab.locator('.insNest-worker').first.evaluate('e=>e.getAnimations().length>0')
+                    if tab==projector:tab.locator('.insLessonScene').screenshot(path=f'/tmp/nest174-{i}-{side}.png')
+            assert page.evaluate('run.insect50.events.length')==count
+            page.click('#insectCheck')
+            assert page.is_disabled('#insectCheck')
+            page.select_option('#insSide','out')
+            assert page.is_disabled('#insectCheck')
+            assert page.evaluate('run.insect50.events.length')==count+1
+        page.click('#pause')
+        wait_until(projector,"document.querySelector('.insNest-worker')?.getAnimations()[0]?.playState==='paused'")
+        page.click('#pause')
+        assert page.evaluate('''()=>{
+          const host=document.createElement('div');document.body.append(host);
+          try{
+            for(const level of [1,2,3]){
+              const x={i:48,step:4,side:'out',level};
+              for(const habitatQuality of ['light','still']){
+                InsectClass.render(host,x,{habitatQuality});
+                if(host.querySelectorAll('.insNest-worker').length!==level||host.getAnimations({subtree:true}).length)return false;
+              }
+              InsectClass.render(host,{...x,hide:true},{});
+              if(host.querySelector('.insNestScene'))return false;
+            }
+            return true;
+          }finally{host.remove()}
+        }''')
         for i in [*range(10,20),*range(30,50)]:
             cls="woodAdult" if i<20 else "fieldAdult"
             page.select_option('#insectWatch',str(i))

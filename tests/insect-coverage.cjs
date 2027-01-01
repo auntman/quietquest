@@ -25,7 +25,7 @@ d.species.forEach(([name,,flag],i)=>{
  rows.push(['INS'+String(i+1).padStart(2,'0'),lab.areas[f.zone],name,flag,f.kind,a.filter(Boolean).join(' / '),adult||'未実装',missing.join('・')||'なし',moves.join('・')||'未実装',!moves.length?'専用素材と動作':flowers[i]&&!nests[i]&&![8,9].includes(i)?'訪花共通・種別調整':'種別精度確認',f.challenge,adult?'暫定・未承認':'独立試験未使用']);
 });
 const csv=rows.map(row=>row.map(v=>'"'+v.replaceAll('"','""')+'"').join(',')).join('\n')+'\n';
-const path='docs/insect-review/coverage-08173.csv';
+const path='docs/insect-review/coverage-08174.csv';
 if(process.argv.includes('--write'))fs.writeFileSync(path,csv);
 else assert.equal(fs.readFileSync(path,'utf8'),csv);
 const art=d.species.map((_,i)=>{
@@ -43,9 +43,16 @@ const scope=(css.slice(css.indexOf('#flowerScene{'),css.indexOf('#waterDialog{')
  .replaceAll('#waterDialog:not([open])','.insLessonScene.low')
  .replace(/#(water|flower|wood|field)([A-Z]\w*)/g,'.ins$1$2')
  .replace(/^\.inswaterStrip.*$/gm,'');
+const colonyCss=pickCss();
+function pickCss(){
+ return css.slice(css.indexOf('#nestScene{'),css.indexOf('#nestNote{'))
+  .replaceAll('body:not(.still) #nest[open]', '.insLessonScene:not(.low) .insColonyParent')
+  .replace(/#nest(Scene|Home|Food)/g,'.insNest$1')
+  .replace(/\.(worker|cargo|nurse)\b/g,'.insNest-$1');
+}
 const files={
- 'insect-class-motion.css':'/* Generated from insect-trail.css by tests/insect-coverage.cjs */\n'+scope,
- 'insect-class-motion.js':'const InsectViews='+JSON.stringify(Object.fromEntries([...flowers.map((v,i)=>[i,v.slice(0,4)]),...Object.entries({...woods,...field}).map(([i,v])=>[i,[...v.slice(0,2),v[3]]]),...Object.entries(water).map(([i,v])=>[i,[...v.slice(0,2),v[3]]])]))+';\n'
+ 'insect-class-motion.css':'/* Generated from insect-trail.css by tests/insect-coverage.cjs */\n'+scope+colonyCss,
+ 'insect-class-motion.js':pick('const rooms=','// Reuse adult').replace('const rooms=', 'const InsectRooms=').replace('const nestKinds=', 'const InsectNests=')+pick('function nestRank(', 'const reduced=').replace('function nestRank(', 'function insectNestRank(')+'const InsectViews='+JSON.stringify(Object.fromEntries([...flowers.map((v,i)=>[i,v.slice(0,4)]),...Object.entries({...woods,...field}).map(([i,v])=>[i,[...v.slice(0,2),v[3]]]),...Object.entries(water).map(([i,v])=>[i,[...v.slice(0,2),v[3]]])]))+';\n'
 };
 for(const [name,value] of Object.entries(files)){
  if(process.argv.includes('--write'))fs.writeFileSync(name,value);

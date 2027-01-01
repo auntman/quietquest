@@ -28,3 +28,6 @@
 }
 @keyframes grub169{0%,65%,100%{transform:none}28%,43%{transform:rotate(-6deg) scaleX(.93)}36%{transform:rotate(-3deg)}}
 @keyframes dig169{0%,75%,100%{transform:none}31%,50%{transform:translateY(-7%) rotate(5deg)}39%{transform:translateY(-5%) rotate(-2deg)}}
+.insColonyParent{width:min(98%,160cqh);flex:none}
+.insColonyParent .insNestScene{width:100%;margin:0}
+.insColonyParent+span{font-size:clamp(12px,4.8cqh,26px);text-align:center;line-height:1.3}
