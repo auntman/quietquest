@@ -329,12 +329,12 @@ summary{cursor:pointer;font-weight:bold}
 #waterScene[data-zone=surface]{background:repeating-radial-gradient(ellipse 70% 23% at 95% 60%,#eaffff1f,transparent 7%,#cffaff18 10%),linear-gradient(160deg,#a2deda,#368898 60%,#476d59)}
 #waterScene[data-zone=night]{background:linear-gradient(#05132adc,#031323ed),url(assets/insects/trail/pond.webp) center/cover}
 #waterAnimal{position:absolute;width:26%;aspect-ratio:1;left:37%;top:21%;filter:drop-shadow(0 2px 2px #06232340)}
-#waterPic{width:100%;height:100%;object-fit:contain}
+#waterPic{display:block;width:100%;height:100%;object-fit:contain}
 #waterScene[data-form=giantbug] #waterAnimal{left:25%;top:29%;transform:rotate(162deg)}
 #waterScene[data-zone=surface] #waterAnimal:after{content:"";position:absolute;inset:20% -10%;border:2px solid #efffffac;border-radius:50%;box-shadow:0 3px 0 #0c515858}
 #waterScene[data-zone=night] #waterAnimal{width:15%;left:42%;top:30%;filter:drop-shadow(0 0 2px #bac7df9c)}
 #waterScene[data-form=heike] #waterAnimal{width:12%}
-#waterScene[data-zone=night] #waterAnimal:after{content:"";position:absolute;width:130%;aspect-ratio:1;left:-15%;top:25%;background:radial-gradient(#fffed1 3%,#defe70 7%,#b3fb484d 23%,transparent 65%);mix-blend-mode:screen}
+#waterScene[data-zone=night] #waterAnimal:after{content:"";position:absolute;width:110%;aspect-ratio:1;left:-5%;top:34%;background:radial-gradient(#ffffdb 2%,#e7ff82 6%,#b3fb486b 17%,transparent 64%);mix-blend-mode:screen}
 #waterStrip{display:flex;flex-wrap:wrap;gap:6px}
 #waterStrip button{flex:1 1 95px;font-size:13px;padding:6px}
 #waterStrip img{display:block;height:85px;width:100%;object-fit:contain;background:#f3f8e9;border-radius:8px}
@@ -347,15 +347,17 @@ summary{cursor:pointer;font-weight:bold}
  #waterScene[data-form=darter]{--speed:17s;--ry:10%}
  #waterScene[data-form=goldenring]{--speed:10s;--rx:34%}
  #waterScene[data-form=demoiselle]{--speed:21s;--rx:21%}
- #waterScene[data-form=diver]{--speed:13s;--rx:18%;--ry:21%}
- body:not(.still) #waterDialog[open] #waterScene[data-form=diver] #waterAnimal{animation-name:swim164}
+ body:not(.still) #waterDialog[open] #waterScene[data-form=diver] #waterAnimal{
+  left:37%;top:21%;offset-path:none;animation:surface190 14s ease-in-out infinite
+ }
  #waterScene[data-form=demoiselle] #waterPic{animation:wings164 3.8s ease-in-out infinite}
  body.still #waterScene[data-form=demoiselle] #waterPic,#waterDialog:not([open]) #waterScene #waterPic{animation:none}
  #waterScene.stop #waterPic{animation-play-state:paused}
  #waterScene[data-zone=night]{--speed:26s;--ry:22%}
- body:not(.still) #waterDialog[open] #waterScene:is([data-form=skimmer],[data-form=darter],[data-form=strider]) #waterAnimal{animation-name:skim164}
+ body:not(.still) #waterDialog[open] #waterScene:is([data-form=skimmer],[data-form=darter]) #waterAnimal{animation-name:skim164}
  body:not(.still) #waterDialog[open] [data-form=giantbug] #waterAnimal{animation:wait164 15s ease-in-out infinite}
- body:not(.still) #waterDialog[open] [data-zone=surface] #waterAnimal:after{animation:rings164 3.5s ease-out infinite}
+ body:not(.still) #waterDialog[open] #waterScene[data-form=strider] #waterAnimal{animation:glide190 14s linear infinite}
+ body:not(.still) #waterDialog[open] [data-zone=surface] #waterAnimal:after{animation:rings190 3.5s ease-out infinite}
  body:not(.still) #waterDialog[open] [data-zone=night] #waterAnimal:after{animation:light164 5.5s ease-in-out infinite}
  body:not(.still) #waterDialog[open] [data-form=heike] #waterAnimal:after{animation-duration:4.4s}
  #waterDialog[open] #waterScene.stop #waterAnimal,#waterDialog[open] #waterScene.stop #waterAnimal:after{animation-play-state:paused!important}
@@ -364,10 +366,25 @@ summary{cursor:pointer;font-weight:bold}
 @keyframes skim164{0%,12%{offset-distance:0%}25%,37%{offset-distance:25%}50%,62%{offset-distance:50%}75%,87%{offset-distance:75%}100%{offset-distance:100%}}
 @keyframes wait164{0%,68%,100%{transform:rotate(162deg)}72%,77%{transform:translate(-11%,19%) rotate(181deg)}}
 @keyframes light164{0%,100%{opacity:.12}40%,54%{opacity:1}}
-@keyframes rings164{from{transform:scale(.65);opacity:.95}47%,100%{transform:scale(1.35);opacity:0}}
+/* One ripple per stop. Keep the ring invisible during travel. */
+@keyframes glide190{
+ 0%,12%{offset-distance:0%}25%,37%{offset-distance:25%}
+ 50%,62%{offset-distance:50%}75%,87%{offset-distance:75%}100%{offset-distance:100%}
+}
+@keyframes rings190{0%{transform:scale(.52);opacity:.94}45%,100%{transform:scale(1.28);opacity:0}}
 
 @keyframes wings164{0%,55%,100%{transform:scaleX(1)}76%{transform:scaleX(.72)}}
-@keyframes swim164{0%{offset-distance:0%}13%{offset-distance:19%}25%{offset-distance:25%}40%{offset-distance:46%}53%{offset-distance:51%}68%{offset-distance:73%}80%{offset-distance:76%}100%{offset-distance:100%}}
+/* The dark end of the abdomen rises to the pale waterline before the dive. */
+@keyframes surface190{
+ 0%,100%{transform:translate(-70%,16%) rotate(65deg)}
+ 21%{transform:translate(15%,23%) rotate(94deg)}
+ 32%{transform:translate(70%,8%) rotate(38deg)}
+ 41%{transform:translate(68%,-5%) rotate(178deg)}
+ 52%,63%{transform:translate(67%,-34%) rotate(178deg)}
+ 76%{transform:translate(48%,22%) rotate(221deg)}
+ 91%{transform:translate(-64%,20%) rotate(273deg)}
+ 96%{transform:translate(-74%,19%) rotate(177deg)}
+}
 #fieldDialog{width:min(94vw,720px);border:0;border-radius:18px;background:#fffaf0;padding:18px;color:inherit}
 #fieldDialog::backdrop{background:#162c29bc}
 #fieldStrip{display:flex;flex-wrap:wrap;gap:5px}

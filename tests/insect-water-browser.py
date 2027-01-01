@@ -48,6 +48,29 @@ with sync_playwright() as pw:
         assert page.locator('#waterStrip img').count()==(5 if i<25 else 3 if i<28 else 2)
         if i>=27:
             assert page.locator('#waterAnimal').evaluate("el=>el.getAnimations({subtree:true}).length===2")
+        if i==25:
+            assert page.evaluate("""()=>{
+              const el=document.querySelector('#waterAnimal'),a=el.getAnimations()[0];
+              if(a.animationName!=='surface190')return false;
+              a.currentTime=7800;
+              const r=el.getBoundingClientRect(),scene=el.parentElement.getBoundingClientRect();
+              return r.top>=scene.top&&r.top<scene.top+scene.height*.09
+            }""")
+        if i==27:
+            assert page.evaluate("""()=>{
+              const el=document.querySelector('#waterAnimal'),list=el.getAnimations({subtree:true});
+              const opacity=t=>{
+                for(const a of list)a.currentTime=t;
+                return +getComputedStyle(el,'::after').opacity;
+              };
+              return [0,3500,7000,10500].every(t=>opacity(t)>.9&&opacity(t+2000)===0);
+            }""")
+        if i>=28:
+            assert page.evaluate("""()=>{
+              const el=document.querySelector('#waterAnimal'),glow=getComputedStyle(el,'::after');
+              const center=(parseFloat(glow.top)+parseFloat(glow.width)/2)/el.offsetHeight;
+              return center>.85&&center<.94;
+            }""")
         page.locator('#waterScene').screenshot(path=f'/tmp/water{i}.png')
         page.click('#waterPause')
     page.set_viewport_size({'width':360,'height':700})
