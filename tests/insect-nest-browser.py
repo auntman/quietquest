@@ -35,6 +35,17 @@ with sync_playwright() as pw:
     def load(data):
         page.set_input_files('#load',{'name':'insect.json','mimeType':'application/json','buffer':json.dumps(data).encode()})
     page.goto(base+'insect-trail.html?preview=nest',timeout=60000)
+    def check_turn():
+        assert page.locator('.worker').first.evaluate("""e=>{
+          const a=e.getAnimations()[0], signs=new Set();
+          for(let i=0;i<=100;i++){
+            a.currentTime=i*a.effect.getTiming().duration/100;
+            const m=new DOMMatrix(getComputedStyle(e).transform);
+            if(Math.hypot(m.a,m.b)<.99)return false;
+            signs.add(Math.sign(m.a));
+          }
+          return signs.size===2;
+        }""")
     for id,kind in [('38','ant'),('6','bee'),('7','bumble'),('48','cutter')]:
         page.select_option('#nestType',id)
         for count in [1,2,3]:
@@ -44,6 +55,7 @@ with sync_playwright() as pw:
         page.evaluate("Promise.all([...document.querySelectorAll('#nestScene img')].map(im=>im.decode()))")
         page.click('#nestPause')
         assert page.locator('.worker').first.evaluate('e=>e.getAnimations()[0].playState')=='paused'
+        check_turn()
         for fraction,expected in [(0.2,'0'),(0.7,'1')]:
             opacity=page.locator('.worker').first.evaluate('''(e,t)=>{
               for(const a of e.getAnimations({subtree:true}))a.currentTime=t*a.effect.getTiming().duration;
@@ -58,6 +70,7 @@ with sync_playwright() as pw:
         assert page.locator('.worker').first.evaluate('e=>getComputedStyle(e).animationName')=='deliver162'
         page.click('#nestPause')
         assert page.locator('#nestScene').evaluate("e=>e.getAnimations({subtree:true}).every(a=>a.playState==='paused')")
+        check_turn()
         page.locator('#nestScene').screenshot(path='/tmp/'+kind+'-in.png')
         page.click('#nestPause')
         page.select_option('#nestSide','out')
