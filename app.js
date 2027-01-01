@@ -1,6 +1,6 @@
 
 'use strict';
-const SCOPE='quietquest-v1:'+location.pathname.replace(/index\.html$/,'').replace(/\/$/,'')+'/', VERSION='0.8.186-beta', $=id=>document.getElementById(id), el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), num=(id,min,max,def)=>{const raw=$(id).value;return raw!==''&&Number.isFinite(+raw)?clamp(+raw,min,max):def}, uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2), fmt=s=>s===Infinity?'∞':`${String(Math.floor(Math.ceil(Math.max(0,s))/60)).padStart(2,'0')}:${String(Math.ceil(Math.max(0,s))%60).padStart(2,'0')}`, today=()=>new Date().toLocaleDateString('ja-JP');
+const SCOPE='quietquest-v1:'+location.pathname.replace(/index\.html$/,'').replace(/\/$/,'')+'/', VERSION='0.8.187-beta', $=id=>document.getElementById(id), el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), num=(id,min,max,def)=>{const raw=$(id).value;return raw!==''&&Number.isFinite(+raw)?clamp(+raw,min,max):def}, uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2), fmt=s=>s===Infinity?'∞':`${String(Math.floor(Math.ceil(Math.max(0,s))/60)).padStart(2,'0')}:${String(Math.ceil(Math.max(0,s))%60).padStart(2,'0')}`, today=()=>new Date().toLocaleDateString('ja-JP');
 const R=['ノーマル','アンコモン','レア','激レア','伝説'], RC=['#8e9999','#48a575','#4a8bda','#a36cce','#d6a337'], DEFAULT_R=[55,25,14,5,1];
 const PARK_OPTIONS=['plManage','plRescue','plLimit','plTime','plWeather','plEvent','plQuality','plVisitors','plBoard'];
 const configIds=['activity','theme','mode','minutes','interval','first','variation','gameOff','timerLink','levels','quiet','loud','grace','penalty','midRate','slowRate','decayRate','layout','gauge','motion','effect','daylight','noticeMode','showClock','showCount','showSound','showDiscovery','goal','tasks','avatarLabels','avatarRepeat','messageStyle','messageTime','messagePause','forestVisit','forestRescue','forestDay','forestDayLength','forestSeason','forestWeather','forestReaction','forestLimit','forestFact','forestCamera','forestPriority','forestFocus','forestReview','forestQuality','forestOpen','growRate','specialDifficulty','specialAssist','noticeSeconds','noticeFilter','themeStatus','eventMode','habitatVisit',...['safari','aquarium','insects','ice'].flatMap(k=>[k+'Reaction',k+'Quality']),'safariStyle','classPace','classFantasy','classSpecial','classFocus','classAge','classZone','classHelp','classClimate','insectGrowRate','iceDayMode','iceFact','iceSeasonMode','townLifeMode','townDistrict','townSeason','townWeather','townQuality','townArtStyle','townRescueMode','townRescueThreshold','farmArtStyle','farmGrowRate','farmManageMode','farmDayMode','farmDayMinutes','farmSeason','farmWeather','farmQuality','farmZone','farmLifeMode','farmRescueMode','farmRescueThreshold','flowerGrowRate','flowerManageMode','flowerSeason','flowerWeather','flowerQuality','flowerLifeMode','flowerRescueMode','flowerRescueThreshold',...PARK_OPTIONS,...AUDIO_CHANNELS.map(key=>'audio-'+key)];
@@ -130,8 +130,41 @@ async function endRun(){if(!run)return;const r=run;if(!r.off)playCue('finish',39
  }
 }
 if(r.forestNewTitles?.length)$('result').textContent+=' ／ 新しい称号：'+r.forestNewTitles.join('・');renderHistory();renderCatalog();renderForestTitles();renderTownTitles();if(!$('tab-town-view').hidden)renderTownViewing();if(!$('tab-farm-view').hidden)renderFarmViewing();if(!$('tab-flower-view').hidden)renderFlowerViewing();if(!$('tab-population').hidden)renderForestPopulation();if(!$('tab-viewing').hidden)renderForestViewing();renderProjection($('preview'),final);lastFinal=final;broadcast(final);}
-function stopMic(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;if(ctx)ctx.close().catch(()=>{});ctx=null;analyser=null;samples=null;source='none';vol=null;smooth=null;calibrating=false;calibration=[];$('manualBox').hidden=true;$('mic').textContent='マイクを有効化';$('manual').textContent='手動モード'}
-async function startMic(){if(micPending||!writable)return;if(source==='mic'){stopMic();draw(true);return}stopMic();micPending=true;$('mic').disabled=true;try{if(!navigator.mediaDevices?.getUserMedia)throw Error('HTTPSのページで開いてください');const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},video:false});stream=st;ctx=new (window.AudioContext||window.webkitAudioContext)();await ctx.resume();analyser=ctx.createAnalyser();analyser.fftSize=1024;samples=new Float32Array(analyser.fftSize);ctx.createMediaStreamSource(st).connect(analyser);source='mic';$('mic').textContent='マイクを停止';st.getAudioTracks().forEach(t=>t.addEventListener('ended',()=>{if(stream===st){stopMic();warn('マイク接続が切れました。ゲームは停止します。');draw(true)}}));warn('')}catch(e){stopMic();warn('マイクを利用できません：'+(e.name||'')+' '+e.message)}finally{micPending=false;$('mic').disabled=false;draw(true)}}
+let micGeneration=0;
+function stopMic(){
+ micGeneration++;
+ if(micPending){micPending=false;$('mic').disabled=!writable}
+ if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;if(ctx)ctx.close().catch(()=>{});ctx=null;analyser=null;samples=null;source='none';vol=null;smooth=null;calibrating=false;calibration=[];$('manualBox').hidden=true;$('mic').textContent='マイクを有効化';$('manual').textContent='手動モード'}
+async function startMic(){
+ if(micPending||!writable)return;
+ if(source==='mic'){stopMic();draw(true);return}
+ stopMic();
+ const request=micGeneration;
+ micPending=true;$('mic').disabled=true;
+ try{
+  if(!navigator.mediaDevices?.getUserMedia)throw Error('HTTPSのページで開いてください');
+  const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},video:false});
+  if(request!==micGeneration){st.getTracks().forEach(t=>t.stop());return}
+  stream=st;
+  const audio=ctx=new (window.AudioContext||window.webkitAudioContext)();
+  await audio.resume();
+  if(request!==micGeneration)return;
+  if(!st.getAudioTracks().some(t=>t.readyState!=='ended'))throw Error('マイク接続が切れました。');
+  analyser=audio.createAnalyser();analyser.fftSize=1024;
+  samples=new Float32Array(analyser.fftSize);
+  audio.createMediaStreamSource(st).connect(analyser);
+  source='mic';$('mic').textContent='マイクを停止';
+  st.getAudioTracks().forEach(t=>t.addEventListener('ended',()=>{
+   if(request===micGeneration&&stream===st){stopMic();warn('マイク接続が切れました。ゲームは停止します。');draw(true)}
+  }));
+  warn('');
+ }catch(e){
+  if(request!==micGeneration)return;
+  stopMic();warn('マイクを利用できません：'+(e.name||'')+' '+e.message);draw(true);
+ }finally{
+  if(request===micGeneration){micPending=false;$('mic').disabled=false;draw(true)}
+ }
+}
 function measure(){if(source==='manual')return +$('sim').value;if(source!=='mic'||!analyser||ctx?.state!=='running'||!stream?.getAudioTracks().some(t=>t.readyState==='live'&&!t.muted))return null;analyser.getFloatTimeDomainData(samples);let sum=0;for(const v of samples)sum+=v*v;const rms=Math.sqrt(sum/samples.length);const raw=clamp((20*Math.log10(Math.max(rms,1e-6))+65)/65*100,0,100);smooth=smooth===null?raw:smooth*.72+raw*.28;return Math.round(smooth)}
 function stateFor(v){if(v===null)return 'invalid';if(v<=+$('quiet').value)return 'quiet';if($('levels').value==='3'&&v<=+$('loud').value)return 'mid';return 'loud'}
 function tick(){const now=performance.now();soundscape(now);const dt=(now-lastTick)/1000;lastTick=now;vol=measure();if(calibrating&&vol!==null)calibration.push(vol);if(run&&dt>0){const r=run;const state=stateFor(vol);r.state=state;if(message?.until&&now>=message.until)message=null;const gamePause=r.paused||message?.pause||r.off;const gap=dt>1.25;let rate=0;if(!r.paused){// Only count time up to the end of a timed activity.
