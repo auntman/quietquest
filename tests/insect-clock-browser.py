@@ -77,7 +77,11 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
           track.muted=true;frozen('interruption');track.muted=false;
           sample=0;const before=r.progress;step();
           check(r.state==='quiet'&&r.progress>before,'quiet recovery');
-          stopMic();frozen('disconnected');
+          dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true}));
+          check(!stream&&!ctx&&source==='none','mic after pagehide');
+          frozen('disconnected');
+          dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}));
+          check(run===r&&writable,'lost active lesson');
         }""")
         page.click('#end')
         wait_until(page,'!run')
