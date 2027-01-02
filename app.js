@@ -1,6 +1,6 @@
 
 'use strict';
-const SCOPE='quietquest-v1:'+location.pathname.replace(/index\.html$/,'').replace(/\/$/,'')+'/', VERSION='0.8.195-beta', $=id=>document.getElementById(id), el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), num=(id,min,max,def)=>{const raw=$(id).value;return raw!==''&&Number.isFinite(+raw)?clamp(+raw,min,max):def}, uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2), fmt=s=>s===Infinity?'∞':`${String(Math.floor(Math.ceil(Math.max(0,s))/60)).padStart(2,'0')}:${String(Math.ceil(Math.max(0,s))%60).padStart(2,'0')}`, today=()=>new Date().toLocaleDateString('ja-JP');
+const SCOPE='quietquest-v1:'+location.pathname.replace(/index\.html$/,'').replace(/\/$/,'')+'/', VERSION='0.8.196-beta', $=id=>document.getElementById(id), el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), num=(id,min,max,def)=>{const raw=$(id).value;return raw!==''&&Number.isFinite(+raw)?clamp(+raw,min,max):def}, uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2), fmt=s=>s===Infinity?'∞':`${String(Math.floor(Math.ceil(Math.max(0,s))/60)).padStart(2,'0')}:${String(Math.ceil(Math.max(0,s))%60).padStart(2,'0')}`, today=()=>new Date().toLocaleDateString('ja-JP');
 const R=['ノーマル','アンコモン','レア','激レア','伝説'], RC=['#8e9999','#48a575','#4a8bda','#a36cce','#d6a337'], DEFAULT_R=[55,25,14,5,1];
 const PARK_OPTIONS=['plManage','plRescue','plLimit','plTime','plWeather','plEvent','plQuality','plVisitors','plBoard'];
 const configIds=['activity','theme','mode','minutes','interval','first','variation','gameOff','timerLink','levels','quiet','loud','grace','penalty','midRate','slowRate','decayRate','layout','gauge','motion','effect','daylight','noticeMode','showClock','showCount','showSound','showDiscovery','goal','tasks','avatarLabels','avatarRepeat','messageStyle','messageTime','messagePause','forestVisit','forestRescue','forestDay','forestDayLength','forestSeason','forestWeather','forestReaction','forestLimit','forestFact','forestCamera','forestPriority','forestFocus','forestReview','forestQuality','forestOpen','growRate','specialDifficulty','specialAssist','noticeSeconds','noticeFilter','themeStatus','eventMode','habitatVisit',...['safari','aquarium','insects','ice'].flatMap(k=>[k+'Reaction',k+'Quality']),'safariStyle','classPace','classFantasy','classSpecial','classFocus','classAge','classZone','classHelp','classClimate','insectGrowRate','iceDayMode','iceFact','iceSeasonMode','townLifeMode','townDistrict','townSeason','townWeather','townQuality','townArtStyle','townRescueMode','townRescueThreshold','farmArtStyle','farmGrowRate','farmManageMode','farmDayMode','farmDayMinutes','farmSeason','farmWeather','farmQuality','farmZone','farmLifeMode','farmRescueMode','farmRescueThreshold','flowerGrowRate','flowerManageMode','flowerSeason','flowerWeather','flowerQuality','flowerLifeMode','flowerRescueMode','flowerRescueThreshold',...PARK_OPTIONS,...AUDIO_CHANNELS.map(key=>'audio-'+key)];
@@ -1113,7 +1113,25 @@ function bind(){
  }finally{document.body.inert=wasInert}
  document.body.classList.toggle('dark',!!data.dark);warn('復元しました。')}catch(e){warn('復元できません：'+e.message)}finally{$('restore').value='';$('restore').disabled=false}};
  $('raritySave').onclick=()=>{if(run||!writable)return;let a=R.map((_,i)=>num('rarity'+i,0,100,0));if(Math.abs(a.reduce((x,y)=>x+y,0)-100)>1e-6){$('rarityNote').textContent='合計を100%にしてください。';return}data.rarity=a;persist(true);$('rarityNote').textContent='保存しました。'};$('rarityReset').onclick=()=>{if(run||!writable)return;data.rarity=[...DEFAULT_R];renderRarity();persist(true)};$('csv').onclick=()=>{let rows=[['日付','活動','テーマ','活動秒数','自動出現','手動出現','目標音量内割合(%)'],...p.history.map(h=>[h.date,h.activity,T[h.theme]?.[0]||'',h.elapsed,h.auto,h.manual,h.rate??''])];download('QuietQuest-history.csv','\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n'),'text/csv;charset=utf-8')};
- window.addEventListener('pagehide',()=>{if(dirty)persist(true);stopMic();lockRelease?.()});window.addEventListener('beforeunload',e=>{if(run){e.preventDefault();e.returnValue=''}})
+ // Don't hand off the teacher lock while an older write is still queued.
+ // A cached active lesson keeps its in-memory state and ownership until it
+ // returns or the browser destroys the page. Never reload an active lesson.
+ let retired=false;
+ window.addEventListener('pagehide',event=>{
+  if(retired)return;
+  if(dirty)persist(true);
+  stopMic();
+  if(event.persisted&&run)return;
+  retired=true;
+  writable=false;
+  const release=lockRelease;
+  lockRelease=null;
+  if(release)saveChain.then(release,release);
+ });
+ window.addEventListener('pageshow',event=>{
+  if(event.persisted&&retired)location.reload();
+ });
+ window.addEventListener('beforeunload',e=>{if(run){e.preventDefault();e.returnValue=''}})
 }
 function setupChannel(){if('BroadcastChannel'in window){try{channel=new BroadcastChannel(SCOPE+'state')}catch{}}}
 function project(){document.body.classList.add('projectOnly');$('app').hidden=true;const root=$('projectRoot');root.hidden=false;initProjection(root);const full=el('button','fullbutton','全画面');full.onclick=()=>document.documentElement.requestFullscreen?.().catch(()=>{});document.body.append(full);const q=root.querySelector('.projection');q.querySelector('.ptitle').textContent='教師画面との接続待ち';setupChannel();if(!channel){q.querySelector('.ptitle').textContent='別画面同期に非対応';return}channel.onmessage=e=>{if(e.data?.kind==='state'&&e.data.s?.version===VERSION){lastSeen=performance.now();renderProjection(root,e.data.s)}};channel.postMessage({kind:'request'});setInterval(()=>{if(performance.now()-lastSeen>3500){q.querySelector('.pstatus').textContent='教師画面との接続待ち';q.querySelector('.ptitle').textContent='教師画面との接続待ち';channel.postMessage({kind:'request'})}},1500)}

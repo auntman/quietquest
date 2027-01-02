@@ -1,0 +1,10 @@
+統合整理v0.5工程4-3,項目,範囲,根拠（tests配下）,未確認・保留
+P43-04-01,生活史別成長,部分確認,insect-family.cjs / insect-life-regression.cjs / insect-tropical-browser.py,種別形態と画風の正式承認
+P43-04-02,食草適合,部分確認,hosts-08196.csv 6種の部分照合・insect-rewards.cjs 獲得経路・insect-family.cjs 素材除去 / insect-questions.cjs 観察課題,50種の食草対応の出典と適合性
+P43-04-03,世代,部分確認,insect-family.cjs 50系統と履歴再生,授業実機の世代更新
+P43-04-04,色彩変異保留,保留,既存の仮番号を維持,58枠目の根拠と採用判断
+P43-04-05,活動外進行,部分確認,insect-clock-browser.py 終了後の模擬経過と再読込・長い間隔,実休業と端末スリープ
+P43-04-06,音量・停止・測定不能,部分確認,insect-clock-browser.py 入力無効・中断・異常値・復帰と停止,実マイクの切断・再接続
+P43-04-07,デモ分離,部分確認,insect-field-browser.py / insect-class-browser.py,学校端末での複数画面切替
+P43-04-08,保存失敗・復元・重複報酬,部分確認,insect-goals-browser.py 候補書込abort後の原本一致・再試行・2周・全体復元・保存中の2タブと模擬離脱,全保存経路の競合と重複報酬の網羅
+P43-04-09,投影・長時間・学校実機,部分確認,insect-class-browser.py 教師と投影 / insect-class.cjs 45分相当の模擬,学校実機45分連続と負荷

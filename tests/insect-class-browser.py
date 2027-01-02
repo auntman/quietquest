@@ -178,6 +178,9 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         page.click('#insGarden summary')
         slot=page.locator('#insGardenList [data-slot]').first
         slot.click()
+        while page.evaluate('InsectTrial.categories(run.insect50.s.zones[0])>=2'):
+            page.locator('#insGardenList [data-slot^="0-"][aria-pressed="true"]').first.click()
+        assert '異なる2分類' in page.locator('#insGardenList').text_content()
         assert slot.get_attribute('aria-pressed')=='false'
         page.click('#insGarden summary')
         page.click('#end')

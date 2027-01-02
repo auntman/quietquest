@@ -226,6 +226,12 @@ const InsectClass=(()=>{
    row.append(title,document.createElement('br'));
    if(!z.owned.length)row.append('まだ素材がありません');
    else row.append(z.manual?'手動配置　':'自動配置　');
+   if(z.manual&&i<5&&z.level<5&&lab.categories(z)<2){
+    const hint=document.createElement('small');
+    hint.className='muted';
+    hint.textContent='Lv.5には異なる2分類以上の素材の配置も必要です。';
+    row.append(hint,document.createElement('br'));
+   }
    if(run&&z.manual){
     const auto=document.createElement('button');auto.type='button';auto.dataset.auto=i;
     auto.textContent='すべて自動配置に戻す';auto.onclick=()=>arrange(4,i,-1);row.append(auto);

@@ -145,10 +145,35 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
           const saved=disk.profiles.find(q=>q.id===p.id);
           return !saved.insectRounds&&JSON.stringify(saved.insect50)===JSON.stringify(originalRound);
         }''')
+        # Hold the candidate behind a barrier in the real IndexedDB queue.
+        page.evaluate("""()=>{
+          if(!navigator.locks||!writable)throw Error('teacher lock required');
+          persist=(immediate,state)=>{
+            if(state&&state!==data){
+              saveChain=saveChain.then(()=>new Promise(resolve=>window.releaseCandidate=resolve));
+            }
+            return realPersist(immediate,state);
+          };
+        }""")
         page.click('#insNewRound')
+        wait_until(page,'!!window.releaseCandidate')
+        page.evaluate("dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true}))")
+        other=page.context.new_page()
+        other.goto(url)
+        wait_until(other,'ready')
+        assert not other.evaluate('writable'), 'second teacher acquired lock before candidate was saved'
+        assert not page.evaluate('persist(true)'), 'departed teacher still accepts writes'
+        page.evaluate('releaseCandidate()')
         wait_until(page,'p.insectRounds?.length===1&&!document.querySelector("#insNewRound").disabled')
-        page.reload()
+        other.reload()
+        wait_until(other,'ready')
+        assert other.evaluate('writable&&p.insectRounds?.length===1')
+        other.close()
+        # A cached teacher page must reacquire its lock and read current data.
+        with page.expect_navigation():
+            page.evaluate("dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}))")
         wait_until(page,'ready')
+        assert page.evaluate('writable')
         page.select_option('#theme','insects')
         page.check('#insect50')
         page.click('#insSummary')
