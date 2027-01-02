@@ -442,21 +442,47 @@ summary{cursor:pointer;font-weight:bold}
  body:not(.still) #fieldDialog[open] [data-move=lift] .fieldAdult{animation:field167lift 7s ease-in-out infinite}
  @keyframes field167lift{0%,7%,96%,100%{transform:none}63%{transform:translate(1%,-10%) rotate(-12deg)}}
  body:not(.still) #fieldDialog[open] [data-move=pivot] .fieldAdult{animation:field167pivot 9s ease-in-out infinite}
- @keyframes field167pivot{0%,7%,96%,100%{transform:none}42%{transform:translate(4%,-5%) rotate(17deg)}}
+ @keyframes field167pivot{
+  0%,10%,94%,100%{transform:none}
+  26%,34%{transform:translate(-4%,-3%) rotate(-13deg)}
+  49%{transform:translate(0,-5%)}
+  66%,74%{transform:translate(4%,-3%) rotate(13deg)}
+ }
  body:not(.still) #fieldDialog[open] [data-move=turn] .fieldAdult{animation:field167turn 8s ease-in-out infinite}
  @keyframes field167turn{0%,7%,96%,100%{transform:none}60%{transform:translate(8%,-7%) rotate(-23deg);filter:brightness(1.22)}}
  body:not(.still) #fieldDialog[open] [data-move=probe] .fieldAdult{animation:field167probe 7s ease-in-out infinite}
  @keyframes field167probe{0%,7%,96%,100%{transform:none}57%{transform:translate(-3%,-16%) rotate(-4deg)}}
  body:not(.still) #fieldDialog[open] [data-move=drift] .fieldAdult{animation:field167drift 9s ease-in-out infinite}
- @keyframes field167drift{0%,7%,96%,100%{transform:none}54%{transform:translate(-5%,-3%) rotate(9deg)}}
+ @keyframes field167drift{
+  0%,9%,97%,100%{transform:none}
+  29%{transform:translate(-4%,-2%) rotate(-7deg)}
+  53%{transform:translate(4%,-3%) rotate(6deg)}
+  71%{transform:translate(-2%,-1%) rotate(-3deg)}
+  84%{transform:translate(1%,0) rotate(2deg)}
+ }
  body:not(.still) #fieldDialog[open] [data-move=ambush] .fieldAdult{animation:field167ambush 8s ease-in-out infinite}
- @keyframes field167ambush{0%,76%,96%,100%{transform:none}80%{transform:translate(2%,-12%) rotate(4deg)}}
+ @keyframes field167ambush{
+  0%,65%,98%,100%{transform:none}
+  73%{transform:translate(0,2%) rotate(-2deg)}
+  77%,82%{transform:translate(2%,-12%) rotate(4deg)}
+ }
  body:not(.still) #fieldDialog[open] [data-move=float] .fieldAdult{animation:field167float 10s ease-in-out infinite}
  @keyframes field167float{0%,7%,96%,100%{transform:none}44%{transform:translate(23%,-16%) rotate(-16deg) scaleX(.48)}}
  body:not(.still) #fieldDialog[open] [data-move=flash] .fieldAdult{animation:field167flash 6s ease-in-out infinite}
  @keyframes field167flash{0%,7%,96%,100%{transform:none}39%{transform:translate(-26%,-14%) rotate(19deg) scaleX(.48)}}
  body:not(.still) #fieldDialog[open] [data-move=carry] .fieldAdult{animation:field167carry 9s ease-in-out infinite}
- @keyframes field167carry{0%,7%,96%,100%{transform:none}65%{transform:translate(34%,8%) rotate(-11deg)}}
+ @keyframes field167carry{
+  0%,100%{transform:translate(-35%,0)}
+  12%{transform:translate(-14%,-3%) rotate(-4deg)}
+  25%{transform:translate(6%,2%) rotate(3deg)}
+  40%{transform:translate(35%,0)}
+  46%{transform:translate(35%,0);animation-timing-function:step-end}
+  50%{transform:translate(35%,0) scaleX(-1)}
+  64%{transform:translate(11%,-4%) scaleX(-1) rotate(-3deg)}
+  76%{transform:translate(-9%,2%) scaleX(-1) rotate(4deg)}
+  90%{transform:translate(-35%,0) scaleX(-1)}
+  96%{transform:translate(-35%,0) scaleX(-1);animation-timing-function:step-end}
+ }
  body:not(.still) #fieldDialog[open] [data-move=climb] .fieldAdult{animation:field167climb 8s ease-in-out infinite}
  @keyframes field167climb{0%,7%,96%,100%{transform:none}55%{transform:translate(-6%,-18%) rotate(7deg)}}
  #fieldStage.stop .fieldAdult{animation-play-state:paused!important}

@@ -353,18 +353,29 @@ const InsectClass=(()=>{
   if(run||rolling||!p.insect50||!current()?.earned.finish||by('insRound').value)return;
   if(!confirm('図鑑・称号・育成記録をこの周に保存し、新しい楽園を始めますか？'))return;
   rolling=true;
-  const owner=p,old=p.insect50,prior=p.insectRounds,buttons=[by('start'),by('insNewRound')];
-  const states=buttons.map(b=>b.disabled);buttons.forEach(b=>b.disabled=true);
+  const owner=p,old=owner.insect50,root=data;
+  const wasInert=document.body.inert;
+  const button=by('insNewRound');
+  button.disabled=true;
+  document.body.inert=true;
   try{
-   owner.insectRounds=[...(prior||[]),old];
-   owner.insect50=snapshot(blank(crypto.getRandomValues(new Uint32Array(1))[0]));
-   if(!await persist(true))throw Error('周回を保存できません。元の楽園を保持しました。');
+   // Flush delayed awards before preparing the next round. Never expose a pending
+   // round to other readers or to a pagehide snapshot.
+   if(!await persist(true))throw Error('元の楽園を保存できません。周回を中止しました。');
+   if(data!==root||p!==owner||owner.insect50!==old||!root.profiles.includes(owner)||run)
+    throw Error('保存先が変わったため周回を中止しました。');
+   const rounds=[...(owner.insectRounds||[]),old];
+   const next=snapshot(blank(crypto.getRandomValues(new Uint32Array(1))[0]));
+   const profiles=root.profiles.map(q=>q===owner?{...q,insectRounds:rounds,insect50:next}:q);
+   if(!await persist(true,{...root,profiles}))throw Error('周回を保存できません。元の楽園を保持しました。');
+   owner.insectRounds=rounds;
+   owner.insect50=next;
   }catch(err){
-   owner.insect50=old;
-   if(prior)owner.insectRounds=prior;else delete owner.insectRounds;
    warn(err.message);
   }finally{
-   rolling=false;buttons.forEach((b,i)=>b.disabled=states[i]);reset();panel();
+   document.body.inert=wasInert;
+   button.disabled=false;
+   rolling=false;reset();panel();
   }
  };
  function panel(){

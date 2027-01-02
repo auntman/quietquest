@@ -104,7 +104,47 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler
         page.evaluate('window.realPersist=persist;persist=async()=>false')
         page.click('#insNewRound')
         assert page.evaluate('!p.insectRounds&&!!p.insect50.dates.finish')
+        page.evaluate("""()=>{
+          window.originalRound=p.insect50;
+          window.flushes=0;
+          persist=async(immediate,state)=>{
+            if(++flushes===1)return realPersist(immediate);
+            window.pendingValid=state.profiles.find(x=>x.id===p.id).insectRounds[0]===originalRound;
+            return new Promise(resolve=>window.failRound=()=>resolve(false));
+          };
+        }""")
+        page.click('#insNewRound')
+        wait_until(page,'!!window.failRound')
+        assert page.evaluate('pendingValid&&p.insect50===originalRound&&!p.insectRounds&&document.body.inert')
+        page.evaluate('failRound()')
+        wait_until(page,'!document.body.inert')
+        assert page.evaluate('flushes===2&&p.insect50===originalRound&&!p.insectRounds')
         page.evaluate('persist=window.realPersist')
+        # Abort only the candidate write in this isolated browser profile.
+        page.evaluate('''()=>{
+          const put=IDBObjectStore.prototype.put;
+          window.roundWrites=0;
+          IDBObjectStore.prototype.put=function(...args){
+            const result=put.apply(this,args);
+            if(this.name==='state'&&args[1]==='main'&&++roundWrites===2){
+              IDBObjectStore.prototype.put=put;
+              this.transaction.abort();
+            }
+            return result;
+          };
+        }''')
+        page.click('#insNewRound')
+        wait_until(page,'roundWrites===2&&!document.body.inert')
+        assert page.evaluate('p.insect50===originalRound&&!p.insectRounds')
+        assert page.evaluate('''async()=>{
+          const req=db.transaction('state').objectStore('state').get('main');
+          const disk=await new Promise((resolve,reject)=>{
+            req.onsuccess=()=>resolve(req.result);
+            req.onerror=()=>reject(req.error);
+          });
+          const saved=disk.profiles.find(q=>q.id===p.id);
+          return !saved.insectRounds&&JSON.stringify(saved.insect50)===JSON.stringify(originalRound);
+        }''')
         page.click('#insNewRound')
         wait_until(page,'p.insectRounds?.length===1&&!document.querySelector("#insNewRound").disabled')
         page.reload()
